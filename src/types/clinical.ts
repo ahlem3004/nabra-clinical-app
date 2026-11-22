@@ -1,0 +1,67 @@
+export type ClinicalStatus = 'completed' | 'inProgress' | 'draft' | 'notStarted' | 'notAssessed';
+export type ObservationValue = 'observed' | 'notObserved' | 'notAssessed' | 'unknown' | string;
+
+export interface PatientRecord {
+  id: string;
+  displayName: string;
+  birthDate: string;
+  sex: 'female' | 'male' | 'unspecified';
+  phone: string;
+  email: string;
+  address: string;
+  consultReason: string;
+  referralReason: string;
+  medicalHistory: string;
+  priorConditions: string;
+  medications: string;
+  neurologicalHistory: string;
+  knownDiagnosis: string;
+  knownLesionLocation: string;
+  specialistNotes: string;
+  audioConsent: boolean;
+  clinicalDataConsent: boolean;
+  active: boolean;
+  lastActivity: string;
+  demo: boolean;
+}
+
+export interface AssessmentRecord {
+  id: string;
+  patientId: string;
+  date: string;
+  status: ClinicalStatus;
+}
+
+export interface TherapySession {
+  id: string;
+  patientId: string;
+  date: string;
+  durationMinutes: string;
+  goals: string;
+  exercise: string;
+  repetitions: string;
+  notes: string;
+  followUpDate: string;
+  recordingConsent: boolean;
+  demo: boolean;
+}
+
+export interface DSPMeasurement {
+  id: string;
+  name: string;
+  value: string;
+  unit: string;
+  sourceRecording: string;
+  state: 'example' | 'unavailable' | 'pending' | 'failed';
+}
+
+export interface ProfessionalPreferences {
+  locale: 'ar' | 'fr' | 'en';
+  appearance: 'light' | 'dark';
+  highContrast: boolean;
+  microphoneConsentRequired: boolean;
+  exportBackup: boolean;
+  notifications: boolean;
+}
+
+export interface PatientFormValues extends Omit<PatientRecord, 'id' | 'lastActivity' | 'demo' | 'active'> {}

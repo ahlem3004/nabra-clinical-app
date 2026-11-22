@@ -1,0 +1,8 @@
+export const profileFr: Record<string, string> = {
+  'Ataxique — النمط الرنحي': 'Profil ataxique', 'Flasque — النمط الرخو': 'Profil flasque', 'Spastique — النمط التشنجي': 'Profil spastique', 'Hypokinétique — النمط ناقص الحراك': 'Profil hypokinétique', 'Hyperkinétique — النمط مفرط الحراك': 'Profil hyperkinétique', 'Unilatérale UMN — النمط العصبوني العلوي أحادي الجانب': 'Profil unilatéral du motoneurone supérieur', 'Mixte — النمط المختلط': 'Profil mixte', 'Indéterminé — غير محدد': 'Indéterminé',
+  'غير معروف (Inconnu)': 'Inconnu', 'لم يتم التقييم (Non évalué)': 'Non évalué', 'Completed — مكتمل': 'Terminé', 'In progress — قيد الإنجاز': 'En cours', 'Incomplete — غير مكتمل': 'Incomplet', 'Not assessed — لم يتم التقييم': 'Non évalué', 'ملف': 'Dossier', 'مراجعة حسب المصدر': 'Revue par source', 'مراجعة مهنية وصفية': 'Revue professionnelle descriptive', 'اللغة المفعلة': 'Langue active', 'تجريبي': 'démo',
+};
+export const profileEn: Record<string, string> = {
+  'Ataxique — النمط الرنحي': 'Ataxic profile', 'Flasque — النمط الرخو': 'Flaccid profile', 'Spastique — النمط التشنجي': 'Spastic profile', 'Hypokinétique — النمط ناقص الحراك': 'Hypokinetic profile', 'Hyperkinétique — النمط مفرط الحراك': 'Hyperkinetic profile', 'Unilatérale UMN — النمط العصبوني العلوي أحادي الجانب': 'Unilateral upper motor neuron profile', 'Mixte — النمط المختلط': 'Mixed profile', 'Indéterminé — غير محدد': 'Undetermined',
+  'غير معروف (Inconnu)': 'Unknown', 'لم يتم التقييم (Non évalué)': 'Not assessed', 'ملف': 'Record', 'مراجعة حسب المصدر': 'Review by source', 'مراجعة مهنية وصفية': 'Descriptive professional review', 'اللغة المفعلة': 'Active language', 'تجريبي': 'demo',
+};
