@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "NABRA",
+    "slug": "nabra-clinical-dashboard",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "scheme": "nabra",
+    "plugins": ["expo-router"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "NABRA Clinical Workspace"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "supportsRTL": true,
+      "adaptiveIcon": {
+        "backgroundColor": "#E7F2FF"
+      }
+    }
+  }
+}
