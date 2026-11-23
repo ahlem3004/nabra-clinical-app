@@ -12,9 +12,9 @@ import { primaryNav, routePaths } from '../navigation/routes';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
-type Props = PropsWithChildren<{ title: string; subtitle?: string; activeKey?: string; backHref?: string; contentStyle?: object; printMode?: boolean; translateTitle?: boolean }>;
+type Props = PropsWithChildren<{ title: string; subtitle?: string; activeKey?: string; backHref?: string; contentStyle?: object; printMode?: boolean; translateTitle?: boolean; hideMobilePageHeader?: boolean; hidePageHeading?: boolean }>;
 
-export function WorkspaceShell({ children, title, subtitle, activeKey, backHref, contentStyle, printMode = false, translateTitle = true }: Props) {
+export function WorkspaceShell({ children, title, subtitle, activeKey, backHref, contentStyle, printMode = false, translateTitle = true, hideMobilePageHeader = false, hidePageHeading = false }: Props) {
   const { width } = useWindowDimensions();
   const { preferences } = useDemoClinicalStore();
   const insets = useSafeAreaInsets();
@@ -38,14 +38,14 @@ export function WorkspaceShell({ children, title, subtitle, activeKey, backHref,
             {!printMode && !desktop && <MobileBar onMenu={() => setDrawerOpen(true)} onSearch={() => navigate(routePaths.patients)} onNotifications={() => setNotificationsOpen((open) => !open)} onProfile={() => navigate(routePaths.settings)} />}
             {!printMode && !desktop && notificationsOpen && <NoticePopover />}
             <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scrollContent, contentStyle, printMode ? styles.printContent : desktop ? styles.desktopContent : { paddingBottom: 112 + insets.bottom }]}>
-              {!printMode && <View style={styles.pageHeader}>
-                <View style={styles.headingCopy}>
-                  <View style={styles.breadcrumbRow}>
+              {!printMode && (desktop || !hideMobilePageHeader) && <View style={styles.pageHeader}>
+                {!hidePageHeading && <View style={styles.headingCopy}>
+                    <View style={styles.breadcrumbRow}>
                     {backHref && <Pressable onPress={() => navigate(backHref)} style={styles.backButton} accessibilityLabel="العودة"><MaterialCommunityIcons name="arrow-right" size={18} color={colors.primary} /></Pressable>}
                     <Text translateText={translateTitle} style={styles.pageTitle}>{title}</Text>
                   </View>
                   {subtitle && <Text style={styles.pageSubtitle}>{subtitle}</Text>}
-                </View>
+                </View>}
                 {desktop && (
                   <View style={styles.desktopTools}>
                     <Pressable onPress={() => navigate(routePaths.patients)} style={styles.searchAction}><MaterialCommunityIcons name="magnify" size={20} color="#566276" /><Text style={styles.searchHint}>ابحث عن مريض أو تقييم</Text></Pressable>
