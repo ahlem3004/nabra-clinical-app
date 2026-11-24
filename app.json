@@ -13,7 +13,8 @@
     },
     "web": {
       "bundler": "metro",
-      "name": "NABRA Clinical Workspace"
+      "name": "NABRA Clinical Workspace",
+      "output": "static"
     },
     "ios": {
       "supportsTablet": true

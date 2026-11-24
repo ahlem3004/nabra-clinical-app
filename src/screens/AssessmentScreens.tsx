@@ -115,6 +115,7 @@ export function AssessmentModuleScreen({ assessmentId = DEMO_ASSESSMENT_ID, modu
   return (
     <WorkspaceShell title={`${module.number} — ${module.title}`} subtitle={`${module.french ?? ''} · ${assessmentId} · بيانات تجريبية`} activeKey="assessments" backHref={routePaths.assessment(assessmentId)}>
       <DemoNotice>{module.description} لا تُحوّل القياسات إلى تشخيص، ولا تُعرض نتائج مُصطنعة.</DemoNotice>
+      {!desktop && <MobileAssessmentNavigation assessmentId={assessmentId} current={moduleId} />}
       <View style={[styles.modulePageGrid, desktop && styles.modulePageGridDesktop]}>
         <View style={[styles.moduleMain, desktop && styles.moduleMainDesktop]}>
           {module.tabs && <View style={styles.tabs}>{module.tabs.map((tab, index) => <Pressable key={tab} onPress={() => setActiveTab(index)} style={[styles.tab, activeTab === index && styles.tabActive]}><Text style={[styles.tabText, activeTab === index && styles.tabTextActive]}>{tab}</Text></Pressable>)}</View>}
@@ -144,6 +145,25 @@ function ModuleProgressRail({ assessmentId, current }: { assessmentId: string; c
   return <Surface contentStyle={styles.progressRail}><Text style={styles.groupTitle}>أقسام التقييم</Text>{MODULES.map((module) => { const status = moduleStatuses[`${assessmentId}:${module.id}`] ?? initialStatusFor(assessmentId, module.id); return <Pressable key={module.id} onPress={() => router.push(routePaths.module(assessmentId, module.id) as Href)} style={[styles.railItem, current === module.id && styles.railItemActive]}><Text style={styles.moduleNumber}>{module.number}</Text><View style={styles.railText}><Text style={styles.railTitle}>{module.title}</Text><Text style={styles.railStatus}>{statusText[status as ClinicalStatus]}</Text></View></Pressable>; })}</Surface>;
 }
 
+function MobileAssessmentNavigation({ assessmentId, current }: { assessmentId: string; current: ModuleId }) {
+  const { width } = useWindowDimensions();
+  const { moduleStatuses } = useDemoClinicalStore();
+  const router = useRouter();
+  if (width >= 1200) return null;
+  return <Surface contentStyle={styles.mobileProgressPanel}>
+    <Text style={styles.groupTitle}>أقسام التقييم · اختر قسماً للانتقال مباشرة</Text>
+    <View style={styles.mobileProgressGrid}>
+      {MODULES.map((module) => {
+        const status = moduleStatuses[`${assessmentId}:${module.id}`] ?? initialStatusFor(assessmentId, module.id);
+        return <Pressable key={module.id} accessibilityRole="button" accessibilityLabel={`${module.number} · ${module.title} · ${statusText[status as ClinicalStatus]}`} accessibilityState={{ selected: current === module.id }} onPress={() => router.push(routePaths.module(assessmentId, module.id) as Href)} style={[styles.mobileProgressItem, current === module.id && styles.mobileProgressItemActive]}>
+          <Text style={styles.mobileProgressNumber}>{module.number}</Text>
+          <Text numberOfLines={3} style={[styles.mobileProgressTitle, current === module.id && styles.mobileProgressTitleActive]}>{module.title}</Text>
+        </Pressable>;
+      })}
+    </View>
+  </Surface>;
+}
+
 export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }: { assessmentId?: string }) {
   const router = useRouter();
   const { assessments, observations, moduleStatuses, setObservation, setModuleStatus, saveAssessment, professionalNotes, setProfessionalNote } = useDemoClinicalStore();
@@ -157,6 +177,7 @@ export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }
   return (
     <WorkspaceShell title="ملخص العلامات السريرية" subtitle={`08 · مراجعة حسب المصدر · ${assessmentId}`} activeKey="assessments" backHref={routePaths.assessment(assessmentId)}>
       <DemoNotice>الخلاصة هنا تُحررها الأخصائية. لا يتم توليد تشخيص أو نوع عسر تلفظ آلياً.</DemoNotice>
+      <MobileAssessmentNavigation assessmentId={assessmentId} current="clinical-signs" />
       <View style={styles.sectionTabs}>{['العلامات', 'الناقصة', 'الخلاصة'].map((tab) => <Pressable key={tab} onPress={() => setReview(tab === 'الخلاصة')} style={[styles.tab, review === (tab === 'الخلاصة') && styles.tabActive]}><Text style={[styles.tabText, review === (tab === 'الخلاصة') && styles.tabTextActive]}>{tab}</Text></Pressable>)}</View>
       {!review ? <>
         <PageSection title="1. نظرة عامة على العلامات المسجلة (حسب المصدر)"><Surface contentStyle={styles.findingsPanel}>{captured.length === 0 ? <Text style={styles.muted}>لا توجد ملاحظات مسجلة بعد. تُجمع إجابات الحالات والملاحظات من وحدات التقييم.</Text> : captured.map(([key, value]) => <View key={key} style={styles.findingRow}><Text style={styles.findingSource}>{sourceLabel(key)}</Text><Text style={styles.findingValue}>{value}</Text></View>)}</Surface></PageSection>
@@ -262,6 +283,13 @@ export function BreathinessFollowupScreen({ assessmentId = DEMO_ASSESSMENT_ID }:
 function moduleIcon(id: ModuleId): React.ComponentProps<typeof MaterialCommunityIcons>['name'] { const map: Record<ModuleId, React.ComponentProps<typeof MaterialCommunityIcons>['name']> = { 'oral-motor': 'face-man-outline', respiration: 'air-filter', phonation: 'waveform', resonance: 'waves', articulation: 'account-voice', prosody: 'music-note-outline', intelligibility: 'ear-hearing', 'clinical-signs': 'clipboard-list-outline' }; return map[id]; }
 
 const styles = StyleSheet.create({
+  mobileProgressPanel: { gap: 12, padding: 14 },
+  mobileProgressGrid: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  mobileProgressItem: { width: '48%', minWidth: 0, flexGrow: 1, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 9, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.78)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.38)' },
+  mobileProgressItemActive: { backgroundColor: colors.iceBlue, borderColor: colors.primary },
+  mobileProgressNumber: { color: colors.primary, fontFamily: font.mono, fontSize: 10 },
+  mobileProgressTitle: { flex: 1, minWidth: 0, color: colors.navy, fontFamily: font.medium, fontSize: 10, lineHeight: 16, textAlign: 'right' },
+  mobileProgressTitleActive: { color: colors.primary, fontFamily: font.semibold },
   moduleGrid: { width: '100%', minWidth: 0, gap: 16 },
   moduleGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
   moduleCard: { width: '100%', minWidth: 0, padding: 16, gap: 9, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)', backgroundColor: 'rgba(255,255,255,0.78)', shadowColor: colors.navy, shadowOpacity: 0.04, shadowRadius: 11, shadowOffset: { width: 0, height: 4 } },

@@ -23,6 +23,13 @@ export default function RootLayout() {
     if (fontsLoaded || fontError) void SplashScreen.hideAsync();
   }, [fontsLoaded, fontError]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    document.title = 'NABRA Clinical Workspace';
+    if (!window.isSecureContext || !('serviceWorker' in navigator)) return;
+    void navigator.serviceWorker.register('/service-worker.js', { scope: '/' }).catch(() => undefined);
+  }, []);
+
   if (!fontsLoaded && !fontError) return null;
 
   return (

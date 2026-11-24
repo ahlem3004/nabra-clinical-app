@@ -159,7 +159,7 @@ export function DashboardScreen() {
 
 function Atmosphere() {
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.atmosphere]}>
       <LinearGradient colors={['#E7F2FF', '#F7F9FF', '#EEF4FD']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.ribbonTop} />
       <View style={styles.ribbonBottom} />
@@ -214,7 +214,7 @@ function SidebarFooter({ onAction }: { onAction: (message: string) => void }) {
 
 function NavigationRow({ item, active, onPress, mobile = false }: { item: NavItem; active: boolean; onPress: () => void; mobile?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.navRow, active && styles.navRowActive, mobile && styles.navRowMobile, pressed && styles.pressed]}>
+    <Pressable accessibilityRole="button" accessibilityLabel={item.label} onPress={onPress} style={({ pressed }) => [styles.navRow, active && styles.navRowActive, mobile && styles.navRowMobile, pressed && styles.pressed]}>
       {active ? (
         <LinearGradient colors={[colors.primary, colors.electricBlue]} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={StyleSheet.absoluteFill} />
       ) : null}
@@ -588,7 +588,7 @@ function DrawerOverlay({ selected, onClose, onSelect, onAction }: { selected: st
     <View style={styles.drawerRoot}>
       <Pressable style={styles.drawerScrim} onPress={onClose} />
       <View style={styles.drawerPanel}>
-        <View style={styles.drawerHeader}><BrandMark /><Pressable onPress={onClose} style={styles.drawerClose}><MaterialCommunityIcons name="close" size={21} color={colors.navy} /></Pressable></View>
+        <View style={styles.drawerHeader}><BrandMark /><Pressable accessibilityRole="button" accessibilityLabel="إغلاق القائمة" onPress={onClose} style={styles.drawerClose}><MaterialCommunityIcons name="close" size={21} color={colors.navy} /></Pressable></View>
         <View style={styles.drawerLinks}>{NAV_ITEMS.map((item) => <NavigationRow key={item.label} item={item} active={selected === item.label} onPress={() => onSelect(item.label)} mobile />)}</View>
         <View style={styles.drawerFooter}><SidebarFooter onAction={onAction} /></View>
       </View>
@@ -606,6 +606,7 @@ const styles = StyleSheet.create({
   content: { width: '100%', minWidth: 0, gap: spacing.section },
   desktopContent: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 36, maxWidth: 1680, width: '100%', minWidth: 0, alignSelf: 'center' },
   mobileContent: { paddingHorizontal: 12, paddingTop: 4, paddingBottom: 24, gap: 22, minWidth: 0 },
+  atmosphere: { overflow: 'hidden' },
   ribbonTop: { position: 'absolute', width: '120%', height: 165, top: -100, left: -40, backgroundColor: 'rgba(56,189,248,0.10)', borderRadius: 140, transform: [{ rotate: '-7deg' }] },
   ribbonBottom: { position: 'absolute', width: '120%', height: 155, bottom: 60, right: -90, backgroundColor: 'rgba(37,99,235,0.055)', borderRadius: 160, transform: [{ rotate: '-9deg' }] },
   glowOne: { position: 'absolute', width: 270, height: 270, top: 50, right: -125, borderRadius: 140, backgroundColor: 'rgba(56,189,248,0.055)' },

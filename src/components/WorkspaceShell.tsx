@@ -67,7 +67,7 @@ export function WorkspaceShell({ children, title, subtitle, activeKey, backHref,
 }
 
 function AmbientCanvas() {
-  return <View pointerEvents="none" style={StyleSheet.absoluteFill}><LinearGradient colors={['#E7F2FF', '#F7F9FF', '#EEF4FD']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} /><View style={styles.ribbonA} /><View style={styles.ribbonB} /><View style={styles.glow} /></View>;
+  return <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.ambientCanvas]}><LinearGradient colors={['#E7F2FF', '#F7F9FF', '#EEF4FD']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} /><View style={styles.ribbonA} /><View style={styles.ribbonB} /><View style={styles.glow} /></View>;
 }
 
 function DesktopSidebar({ activeKey, navigate }: { activeKey?: string; navigate: (href: string) => void }) {
@@ -177,6 +177,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, width: '100%', minWidth: 0, backgroundColor: colors.background, direction: 'rtl' },
   printRoot: { backgroundColor: '#FFFFFF' },
   printShell: { flex: 1 },
+  ambientCanvas: { overflow: 'hidden' },
   printContent: { flexGrow: 1, width: '100%', maxWidth: 900, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 12, backgroundColor: '#FFFFFF' },
   shell: { flex: 1, width: '100%', minWidth: 0 },
   shellDesktop: { flexDirection: 'row' },
