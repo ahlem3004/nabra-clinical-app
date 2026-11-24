@@ -75,18 +75,18 @@ export function ClinicalWorkspaceScreen({ assessmentId = DEMO_ASSESSMENT_ID }: {
     <WorkspaceShell title="التقييم السريري" subtitle={`${patient.displayName} · ${assessmentId} · بيانات تجريبية`} activeKey="assessments" backHref={routePaths.patient(patient.id)}>
       <DemoNotice>مساحة عرض محلية. سجّل الملاحظات الوصفية، ولا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
       <PageSection title="أقسام التقييم" subtitle="ثمانية مجالات ضمن مسار واحد؛ التقييم المهني مسؤولية الأخصائي.">
-        <View style={[styles.moduleGrid, desktop && styles.moduleGridDesktop]}>{MODULES.map((module) => { const status = moduleStatuses[`${assessmentId}:${module.id}`] ?? initialStatusFor(assessmentId, module.id); return <Pressable key={module.id} onPress={() => router.push(routePaths.module(assessmentId, module.id) as Href)} style={({ pressed }) => [styles.moduleCard, pressed && styles.pressed]}><View style={styles.moduleTop}><View style={styles.moduleIcon}><MaterialCommunityIcons name={moduleIcon(module.id)} size={20} color={colors.primary} /></View><Text style={styles.moduleNumber}>{module.number}</Text></View><Text style={styles.moduleTitle}>{module.title}</Text><Text style={styles.moduleFrench}>{module.french}</Text><ClinicalStatusBadge status={status as ClinicalStatus} /><Text style={styles.openLabel}>فتح القسم <MaterialCommunityIcons name="arrow-left" size={14} color={colors.primary} /></Text></Pressable>; })}</View>
+        <View style={[styles.moduleGrid, desktop && styles.moduleGridDesktop]}>{MODULES.map((module) => { const status = moduleStatuses[`${assessmentId}:${module.id}`] ?? initialStatusFor(assessmentId, module.id); return <Pressable key={module.id} onPress={() => router.push(routePaths.module(assessmentId, module.id) as Href)} style={({ pressed }) => [styles.moduleCard, desktop && styles.moduleCardDesktop, pressed && styles.pressed]}><View style={styles.moduleTop}><View style={styles.moduleIcon}><MaterialCommunityIcons name={moduleIcon(module.id)} size={20} color={colors.primary} /></View><Text style={styles.moduleNumber}>{module.number}</Text></View><Text style={styles.moduleTitle}>{module.title}</Text><Text style={styles.moduleFrench}>{module.french}</Text><ClinicalStatusBadge status={status as ClinicalStatus} /><Text style={styles.openLabel}>فتح القسم <MaterialCommunityIcons name="arrow-left" size={14} color={colors.primary} /></Text></Pressable>; })}</View>
       </PageSection>
       <PageSection title="الاستبيان والنتائج" subtitle="تُراجع الإجابات والقياسات ولا تُعامل كتشخيص مستقل.">
-        <View style={[styles.actionGrid, desktop && styles.moduleGridDesktop]}><LaunchCard title="الاستبيان السريري التكيفي" icon="help-circle-outline" description="سؤال واحد في كل خطوة مع متابعة تفرعية محفوظة." onPress={() => router.push(routePaths.questionnaire(assessmentId) as Href)} /><LaunchCard title="ملخص العلامات السريرية" icon="clipboard-list-outline" description="ملاحظات مجمعة حسب المجال ومصدرها." onPress={() => router.push(routePaths.module(assessmentId, 'clinical-signs') as Href)} /><LaunchCard title="تحليل النتائج وDSP" icon="chart-line" description="القياسات متاحة فقط عند وجود تحليل فعلي." onPress={() => router.push(routePaths.results(assessmentId) as Href)} /></View>
+        <View style={[styles.actionGrid, desktop && styles.actionGridDesktop]}><LaunchCard desktop={desktop} title="الاستبيان السريري التكيفي" icon="help-circle-outline" description="سؤال واحد في كل خطوة مع متابعة تفرعية محفوظة." onPress={() => router.push(routePaths.questionnaire(assessmentId) as Href)} /><LaunchCard desktop={desktop} title="ملخص العلامات السريرية" icon="clipboard-list-outline" description="ملاحظات مجمعة حسب المجال ومصدرها." onPress={() => router.push(routePaths.module(assessmentId, 'clinical-signs') as Href)} /><LaunchCard desktop={desktop} title="تحليل النتائج وDSP" icon="chart-line" description="القياسات متاحة فقط عند وجود تحليل فعلي." onPress={() => router.push(routePaths.results(assessmentId) as Href)} /></View>
       </PageSection>
       <View style={styles.workflowButtons}><ActionButton label="مقارنة الأنماط السريرية" icon="compare-horizontal" variant="secondary" onPress={() => router.push(routePaths.comparison(assessmentId) as Href)} /><ActionButton label="تقييم الشدة" icon="tune-variant" variant="secondary" onPress={() => router.push(routePaths.severity(assessmentId) as Href)} /><ActionButton label="معاينة التقرير" icon="file-document-outline" variant="secondary" onPress={() => router.push(routePaths.report(assessmentId) as Href)} /></View>
     </WorkspaceShell>
   );
 }
 
-function LaunchCard({ title, icon, description, onPress }: { title: string; icon: React.ComponentProps<typeof MaterialCommunityIcons>['name']; description: string; onPress: () => void }) {
-  return <Pressable onPress={onPress} style={styles.launchCard}><View style={styles.moduleIcon}><MaterialCommunityIcons name={icon} size={21} color={colors.primary} /></View><Text style={styles.moduleTitle}>{title}</Text><Text style={styles.launchDescription}>{description}</Text><Text style={styles.openLabel}>فتح <MaterialCommunityIcons name="arrow-left" size={14} color={colors.primary} /></Text></Pressable>;
+function LaunchCard({ title, icon, description, onPress, desktop }: { title: string; icon: React.ComponentProps<typeof MaterialCommunityIcons>['name']; description: string; onPress: () => void; desktop: boolean }) {
+  return <Pressable onPress={onPress} style={[styles.launchCard, desktop && styles.launchCardDesktop]}><View style={styles.moduleIcon}><MaterialCommunityIcons name={icon} size={21} color={colors.primary} /></View><Text style={styles.moduleTitle}>{title}</Text><Text style={styles.launchDescription}>{description}</Text><Text style={styles.openLabel}>فتح <MaterialCommunityIcons name="arrow-left" size={14} color={colors.primary} /></Text></Pressable>;
 }
 
 export function AssessmentModuleScreen({ assessmentId = DEMO_ASSESSMENT_ID, moduleId }: { assessmentId?: string; moduleId: ModuleId }) {
@@ -116,7 +116,7 @@ export function AssessmentModuleScreen({ assessmentId = DEMO_ASSESSMENT_ID, modu
     <WorkspaceShell title={`${module.number} — ${module.title}`} subtitle={`${module.french ?? ''} · ${assessmentId} · بيانات تجريبية`} activeKey="assessments" backHref={routePaths.assessment(assessmentId)}>
       <DemoNotice>{module.description} لا تُحوّل القياسات إلى تشخيص، ولا تُعرض نتائج مُصطنعة.</DemoNotice>
       <View style={[styles.modulePageGrid, desktop && styles.modulePageGridDesktop]}>
-        <View style={styles.moduleMain}>
+        <View style={[styles.moduleMain, desktop && styles.moduleMainDesktop]}>
           {module.tabs && <View style={styles.tabs}>{module.tabs.map((tab, index) => <Pressable key={tab} onPress={() => setActiveTab(index)} style={[styles.tab, activeTab === index && styles.tabActive]}><Text style={[styles.tabText, activeTab === index && styles.tabTextActive]}>{tab}</Text></Pressable>)}</View>}
           {module.id === 'oral-motor' && <View style={styles.regionTabs}>{REGIONS.map((region, index) => <Pressable key={region} onPress={() => setRegionIndex(index)} style={[styles.regionTab, regionIndex === index && styles.regionTabActive]}><Text style={[styles.regionText, regionIndex === index && styles.regionTextActive]}>{region}</Text></Pressable>)}</View>}
           <PageSection title={groups[0]?.title ?? module.title} subtitle={module.id === 'oral-motor' ? 'قيّم العناصر التشريحية كلّاً على حدة.' : undefined}>
@@ -254,7 +254,7 @@ export function BreathinessFollowupScreen({ assessmentId = DEMO_ASSESSMENT_ID }:
     <WorkspaceShell title="الاستبيان السريري التكيفي — متابعة تفرعية" subtitle={`${assessmentId} · إجابة سابقة محفوظة`} activeKey="assessments" backHref={routePaths.questionnaire(assessmentId)}>
       <DemoNotice>اختَر المسار بناءً على إجابة السؤال السابق. جميع الخيارات وصفية ولا تعيّن نوعاً تشخيصياً.</DemoNotice>
       <PageSection title="المسارات المتاحة"><View style={styles.branchOptions}>{(Object.keys(branches) as Array<keyof typeof branches>).map((id) => <Pressable key={id} onPress={() => selectBranch(id)} style={[styles.branchButton, branch === id && styles.branchActive]}><Text style={[styles.branchText, branch === id && styles.branchTextActive]}>{branches[id].label}</Text></Pressable>)}</View></PageSection>
-      {!review ? <PageSection title={q.text} subtitle={`${q.num} · ${q.domain} (${q.french})`}><Surface contentStyle={styles.questionPanel}><Text style={styles.questionDescription}>{q.desc}</Text>{branch === 'skip' && <InlineNotice text="تم تخطي أسئلة المتابعة الصوتية المرتبطة بمسارات أخرى." />}<View style={styles.answerList}>{q.options.map((option) => <Pressable key={option} onPress={() => setQuestionnaireAnswer(assessmentId, key, option)} style={[styles.answerChoice, value === option && styles.answerSelected]}><View style={[styles.radio, value === option && styles.radioSelected]} /><Text style={styles.answerLabel}>{option}</Text></Pressable>)}</View><View style={styles.questionActions}><ActionButton label="حفظ التقدم" icon="content-save-outline" variant="secondary" onPress={() => setReview(true)} /><View style={styles.footerSpacer} /><ActionButton label="الانتقال إلى الرنين (04)" icon="arrow-left" onPress={advance} disabled={!value && branch !== 'skip'} /></View></Surface></PageSection> : <PageSection title="المراجعة النهائية للاستبيان التكيفي"><Surface contentStyle={styles.reviewPanel}><Text style={styles.groupTitle}>{q.num} · {q.domain}</Text><Text style={styles.answerLabel}>{value || 'تم تخطي المتابعة'}</Text><ActionButton label="العودة للسؤال" variant="secondary" icon="arrow-right" onPress={() => setReview(false)} /><InlineNotice text="الإجابة المفرّعة تُحفظ منفصلة وتظل قابلة للتعديل." /></Surface></PageSection>}
+      {!review ? <PageSection title={q.text} subtitle={`${q.num} · ${q.domain} (${q.french})`}><Surface contentStyle={styles.questionPanel}><Text style={styles.questionDescription}>{q.desc}</Text>{branch === 'skip' && <InlineNotice text="تم تخطي أسئلة المتابعة الصوتية المرتبطة بمسارات أخرى." />}<View style={styles.answerList}>{q.options.map((option) => <Pressable key={option} onPress={() => setQuestionnaireAnswer(assessmentId, key, option)} style={[styles.answerChoice, value === option && styles.answerSelected]}><View style={[styles.radio, value === option && styles.radioSelected]} /><Text style={styles.answerChoiceText}>{option}</Text></Pressable>)}</View><View style={styles.questionActions}><ActionButton label="حفظ التقدم" icon="content-save-outline" variant="secondary" onPress={() => setReview(true)} /><View style={styles.footerSpacer} /><ActionButton label="الانتقال إلى الرنين (04)" icon="arrow-left" onPress={advance} disabled={!value && branch !== 'skip'} /></View></Surface></PageSection> : <PageSection title="المراجعة النهائية للاستبيان التكيفي"><Surface contentStyle={styles.reviewPanel}><Text style={styles.groupTitle}>{q.num} · {q.domain}</Text><Text style={styles.answerLabel}>{value || 'تم تخطي المتابعة'}</Text><ActionButton label="العودة للسؤال" variant="secondary" icon="arrow-right" onPress={() => setReview(false)} /><InlineNotice text="الإجابة المفرّعة تُحفظ منفصلة وتظل قابلة للتعديل." /></Surface></PageSection>}
     </WorkspaceShell>
   );
 }
@@ -262,22 +262,26 @@ export function BreathinessFollowupScreen({ assessmentId = DEMO_ASSESSMENT_ID }:
 function moduleIcon(id: ModuleId): React.ComponentProps<typeof MaterialCommunityIcons>['name'] { const map: Record<ModuleId, React.ComponentProps<typeof MaterialCommunityIcons>['name']> = { 'oral-motor': 'face-man-outline', respiration: 'air-filter', phonation: 'waveform', resonance: 'waves', articulation: 'account-voice', prosody: 'music-note-outline', intelligibility: 'ear-hearing', 'clinical-signs': 'clipboard-list-outline' }; return map[id]; }
 
 const styles = StyleSheet.create({
-  moduleGrid: { gap: 12 },
-  moduleGridDesktop: { flexDirection: 'row', flexWrap: 'wrap' },
-  moduleCard: { flexBasis: '48%', flexGrow: 1, minWidth: 150, padding: 15, gap: 7, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)', backgroundColor: 'rgba(255,255,255,0.78)', shadowColor: colors.navy, shadowOpacity: 0.04, shadowRadius: 11, shadowOffset: { width: 0, height: 4 } },
+  moduleGrid: { width: '100%', minWidth: 0, gap: 16 },
+  moduleGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
+  moduleCard: { width: '100%', minWidth: 0, padding: 16, gap: 9, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)', backgroundColor: 'rgba(255,255,255,0.78)', shadowColor: colors.navy, shadowOpacity: 0.04, shadowRadius: 11, shadowOffset: { width: 0, height: 4 } },
+  moduleCardDesktop: { width: 'auto', flexBasis: '48%', flexGrow: 1, minWidth: 250 },
   moduleTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   moduleIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.iceBlue, alignItems: 'center', justifyContent: 'center' },
   moduleNumber: { color: colors.primary, fontFamily: font.mono, fontSize: 11 },
   moduleTitle: { color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 20, textAlign: 'right' },
   moduleFrench: { color: '#737F92', fontFamily: font.regular, fontSize: 10, textAlign: 'right' },
   openLabel: { color: colors.primary, fontFamily: font.semibold, fontSize: 11, textAlign: 'right', marginTop: 3 },
-  actionGrid: { gap: 11 },
-  launchCard: { padding: 15, gap: 8, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', backgroundColor: 'rgba(255,255,255,0.77)' },
-  launchDescription: { color: '#667287', fontFamily: font.regular, fontSize: 11, lineHeight: 17, textAlign: 'right' },
-  workflowButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  modulePageGrid: { gap: 18 },
+  actionGrid: { width: '100%', minWidth: 0, gap: 12 },
+  actionGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
+  launchCard: { width: '100%', minWidth: 0, padding: 16, gap: 9, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', backgroundColor: 'rgba(255,255,255,0.77)' },
+  launchCardDesktop: { width: 'auto', flexBasis: '30%', flexGrow: 1, minWidth: 220 },
+  launchDescription: { color: '#667287', fontFamily: font.regular, fontSize: 11, lineHeight: 19, textAlign: 'right' },
+  workflowButtons: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  modulePageGrid: { width: '100%', minWidth: 0, gap: 20 },
   modulePageGridDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
-  moduleMain: { flex: 1, minWidth: 0, gap: 17 },
+  moduleMain: { width: '100%', minWidth: 0, gap: 18 },
+  moduleMainDesktop: { width: 'auto', flex: 1 },
   tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   tab: { minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.35)' },
   tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -288,44 +292,45 @@ const styles = StyleSheet.create({
   regionTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   regionText: { color: '#596579', fontFamily: font.medium, fontSize: 11 },
   regionTextActive: { color: colors.white },
-  groupPanel: { gap: 14, padding: 16 },
-  groupTitle: { color: colors.navy, fontFamily: font.semibold, fontSize: 14, textAlign: 'right' },
-  fieldsGrid: { gap: 15 },
-  actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  moduleFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.3)' },
-  footerSpacer: { flex: 1 },
-  progressRail: { width: 290, gap: 6, padding: 13 },
-  railItem: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 8, borderRadius: 10 },
+  groupPanel: { width: '100%', minWidth: 0, gap: 16, padding: 18 },
+  groupTitle: { width: '100%', minWidth: 0, color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 22, textAlign: 'right' },
+  fieldsGrid: { width: '100%', minWidth: 0, gap: 16 },
+  actionRow: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  moduleFooter: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 16, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.3)' },
+  footerSpacer: { flex: 1, minWidth: 8 },
+  progressRail: { width: 290, maxWidth: '100%', minWidth: 0, gap: 8, padding: 15 },
+  railItem: { width: '100%', minWidth: 0, minHeight: 46, flexDirection: 'row', alignItems: 'flex-start', gap: 9, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 10 },
   railItemActive: { backgroundColor: colors.iceBlue },
-  railText: { flex: 1, alignItems: 'flex-start', gap: 2 },
-  railTitle: { color: colors.navy, fontFamily: font.medium, fontSize: 11, textAlign: 'right' },
-  railStatus: { color: '#69768B', fontFamily: font.regular, fontSize: 9, textAlign: 'right' },
-  findingsPanel: { gap: 8, padding: 15 },
-  findingRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.25)' },
-  findingSource: { color: colors.primary, fontFamily: font.medium, fontSize: 11, textAlign: 'right', flex: 1 },
-  findingValue: { color: colors.ink, fontFamily: font.regular, fontSize: 11, textAlign: 'left', flex: 1 },
-  sectionTabs: { flexDirection: 'row', gap: 8, alignSelf: 'flex-start' },
-  coverageStrip: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, coverageChip: { flexBasis: '23%', flexGrow: 1, minWidth: 120, padding: 10, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.74)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.35)', gap: 4 }, coverageChipDone: { backgroundColor: colors.iceBlue, borderColor: '#B8CDF5' }, coverageNumber: { color: colors.primary, fontFamily: font.mono, fontSize: 10, textAlign: 'right' }, coverageText: { color: colors.navy, fontFamily: font.medium, fontSize: 10, textAlign: 'right' }, coverageState: { color: '#707C90', fontFamily: font.regular, fontSize: 9, textAlign: 'right' }, coverageTextDone: { color: colors.primary }, missingDomain: { paddingVertical: 5 },
-  muted: { color: '#687488', fontFamily: font.regular, fontSize: 12, lineHeight: 19, textAlign: 'right' },
+  railText: { flex: 1, minWidth: 0, alignItems: 'stretch', gap: 3 },
+  railTitle: { width: '100%', color: colors.navy, fontFamily: font.medium, fontSize: 11, lineHeight: 17, textAlign: 'right' },
+  railStatus: { width: '100%', color: '#69768B', fontFamily: font.regular, fontSize: 9, lineHeight: 15, textAlign: 'right' },
+  findingsPanel: { width: '100%', minWidth: 0, gap: 10, padding: 16 },
+  findingRow: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.25)' },
+  findingSource: { color: colors.primary, fontFamily: font.medium, fontSize: 11, lineHeight: 18, textAlign: 'right', flex: 1, minWidth: 0 },
+  findingValue: { color: colors.ink, fontFamily: font.regular, fontSize: 11, lineHeight: 18, textAlign: 'right', flex: 1, minWidth: 0 },
+  sectionTabs: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  coverageStrip: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, coverageChip: { flexBasis: '23%', flexGrow: 1, minWidth: 120, padding: 11, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.74)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.35)', gap: 5 }, coverageChipDone: { backgroundColor: colors.iceBlue, borderColor: '#B8CDF5' }, coverageNumber: { color: colors.primary, fontFamily: font.mono, fontSize: 10, textAlign: 'right' }, coverageText: { color: colors.navy, fontFamily: font.medium, fontSize: 10, textAlign: 'right' }, coverageState: { color: '#707C90', fontFamily: font.regular, fontSize: 9, textAlign: 'right' }, coverageTextDone: { color: colors.primary }, missingDomain: { paddingVertical: 5 },
+  muted: { width: '100%', minWidth: 0, color: '#687488', fontFamily: font.regular, fontSize: 12, lineHeight: 20, textAlign: 'right' },
   pressed: { opacity: 0.83 },
-  questionPanel: { gap: 16, padding: 18 },
-  questionDescription: { color: '#647086', fontFamily: font.regular, fontSize: 12, lineHeight: 20, textAlign: 'right' },
-  answerList: { gap: 8 },
-  answerChoice: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 13, paddingVertical: 10, borderRadius: 13, backgroundColor: 'rgba(238,244,253,0.76)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.42)' },
+  questionPanel: { width: '100%', minWidth: 0, gap: 18, padding: 18 },
+  questionDescription: { width: '100%', color: '#647086', fontFamily: font.regular, fontSize: 12, lineHeight: 21, textAlign: 'right' },
+  answerList: { width: '100%', minWidth: 0, gap: 9 },
+  answerChoice: { width: '100%', minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'flex-start', gap: 11, paddingHorizontal: 13, paddingVertical: 12, borderRadius: 13, backgroundColor: 'rgba(238,244,253,0.76)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.42)' },
   answerSelected: { backgroundColor: colors.iceBlue, borderColor: colors.primary },
-  radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: '#96A2B5' },
+  radio: { width: 18, height: 18, flexShrink: 0, marginTop: 2, borderRadius: 9, borderWidth: 1.5, borderColor: '#96A2B5' },
   radioSelected: { borderColor: colors.primary, backgroundColor: colors.primary, shadowColor: colors.primary, shadowOpacity: 0.18, shadowRadius: 4 },
-  answerCopy: { flex: 1, gap: 2 },
-  answerLabel: { color: colors.ink, fontFamily: font.medium, fontSize: 12, textAlign: 'right' },
-  french: { color: '#6D788A', fontFamily: font.mono, fontSize: 10, textAlign: 'right' },
-  questionActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 13, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.28)' },
-  reviewPanel: { gap: 11, padding: 16 },
-  reviewAnswer: { padding: 12, borderRadius: 12, backgroundColor: 'rgba(238,244,253,0.68)' },
-  reviewHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  reviewClass: { gap: 6, flex: 1, alignItems: 'flex-start' },
-  reviewSubsection: { gap: 8, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.3)' },
+  answerCopy: { flex: 1, minWidth: 0, gap: 3 },
+  answerLabel: { color: colors.ink, fontFamily: font.medium, fontSize: 12, lineHeight: 19, textAlign: 'right' },
+  answerChoiceText: { flex: 1, minWidth: 0, color: colors.ink, fontFamily: font.medium, fontSize: 12, lineHeight: 20, textAlign: 'right' },
+  french: { color: '#6D788A', fontFamily: font.mono, fontSize: 10, lineHeight: 16, textAlign: 'right' },
+  questionActions: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 15, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.28)' },
+  reviewPanel: { width: '100%', minWidth: 0, gap: 14, padding: 18 },
+  reviewAnswer: { width: '100%', minWidth: 0, padding: 13, borderRadius: 12, backgroundColor: 'rgba(238,244,253,0.68)' },
+  reviewHeader: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 },
+  reviewClass: { flex: 1, minWidth: 0, alignItems: 'stretch', gap: 7 },
+  reviewSubsection: { width: '100%', minWidth: 0, gap: 10, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.3)' },
   link: { color: colors.primary, fontFamily: font.semibold, fontSize: 11 },
-  branchOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  branchOptions: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   branchButton: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.45)' },
   branchActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   branchText: { color: colors.navy, fontFamily: font.medium, fontSize: 11 },
