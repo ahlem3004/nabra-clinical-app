@@ -126,7 +126,7 @@ export function AssessmentModuleScreen({ assessmentId = DEMO_ASSESSMENT_ID, modu
           {savedMessage ? <InlineNotice tone={savedMessage.startsWith('أضف') ? 'warning' : 'success'} text={savedMessage} /> : null}
           <View style={styles.moduleFooter}>{previous.id !== moduleId && <ActionButton label={`السابق · ${previous.title}`} icon="arrow-right" variant="secondary" onPress={() => go(previous.id)} />}<View style={styles.footerSpacer} /><ActionButton label="حفظ التقدم" icon="content-save-outline" variant="secondary" onPress={saveProgress} /><ActionButton label={`إتمام القسم ${module.number}`} icon="check-circle-outline" onPress={complete} />{next.id !== moduleId && <ActionButton label="التالي" icon="arrow-left" onPress={() => go(next.id)} />}</View>
         </View>
-        {desktop && <ModuleProgressRail assessmentId={assessmentId} current={moduleId} />}
+        {desktop && <View style={styles.progressRailWrap}><ModuleProgressRail assessmentId={assessmentId} current={moduleId} /></View>}
       </View>
     </WorkspaceShell>
   );
@@ -282,15 +282,16 @@ const styles = StyleSheet.create({
   modulePageGridDesktop: { flexDirection: 'row', alignItems: 'flex-start' },
   moduleMain: { width: '100%', minWidth: 0, gap: 18 },
   moduleMainDesktop: { width: 'auto', flex: 1 },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  tab: { minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.35)' },
+  progressRailWrap: { width: 290, maxWidth: '42%', minWidth: 0, flexShrink: 0 },
+  tabs: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: 7 },
+  tab: { maxWidth: '100%', minWidth: 0, flexShrink: 1, minHeight: 38, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.35)' },
   tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tabText: { color: '#596579', fontFamily: font.medium, fontSize: 11 },
+  tabText: { maxWidth: '100%', flexShrink: 1, color: '#596579', fontFamily: font.medium, fontSize: 11, lineHeight: 17, textAlign: 'center' },
   tabTextActive: { color: colors.white },
-  regionTabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  regionTab: { paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.4)' },
+  regionTabs: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  regionTab: { maxWidth: '100%', minWidth: 0, flexShrink: 1, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.4)' },
   regionTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  regionText: { color: '#596579', fontFamily: font.medium, fontSize: 11 },
+  regionText: { maxWidth: '100%', flexShrink: 1, color: '#596579', fontFamily: font.medium, fontSize: 11, lineHeight: 17, textAlign: 'center' },
   regionTextActive: { color: colors.white },
   groupPanel: { width: '100%', minWidth: 0, gap: 16, padding: 18 },
   groupTitle: { width: '100%', minWidth: 0, color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 22, textAlign: 'right' },
@@ -305,9 +306,9 @@ const styles = StyleSheet.create({
   railTitle: { width: '100%', color: colors.navy, fontFamily: font.medium, fontSize: 11, lineHeight: 17, textAlign: 'right' },
   railStatus: { width: '100%', color: '#69768B', fontFamily: font.regular, fontSize: 9, lineHeight: 15, textAlign: 'right' },
   findingsPanel: { width: '100%', minWidth: 0, gap: 10, padding: 16 },
-  findingRow: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.25)' },
-  findingSource: { color: colors.primary, fontFamily: font.medium, fontSize: 11, lineHeight: 18, textAlign: 'right', flex: 1, minWidth: 0 },
-  findingValue: { color: colors.ink, fontFamily: font.regular, fontSize: 11, lineHeight: 18, textAlign: 'right', flex: 1, minWidth: 0 },
+  findingRow: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.25)' },
+  findingSource: { color: colors.primary, fontFamily: font.medium, fontSize: 11, lineHeight: 19, textAlign: 'right', flexGrow: 1, flexShrink: 1, flexBasis: '42%', minWidth: 128 },
+  findingValue: { color: colors.ink, fontFamily: font.regular, fontSize: 11, lineHeight: 19, textAlign: 'right', flexGrow: 1, flexShrink: 1, flexBasis: '42%', minWidth: 128 },
   sectionTabs: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   coverageStrip: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, coverageChip: { flexBasis: '23%', flexGrow: 1, minWidth: 120, padding: 11, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.74)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.35)', gap: 5 }, coverageChipDone: { backgroundColor: colors.iceBlue, borderColor: '#B8CDF5' }, coverageNumber: { color: colors.primary, fontFamily: font.mono, fontSize: 10, textAlign: 'right' }, coverageText: { color: colors.navy, fontFamily: font.medium, fontSize: 10, textAlign: 'right' }, coverageState: { color: '#707C90', fontFamily: font.regular, fontSize: 9, textAlign: 'right' }, coverageTextDone: { color: colors.primary }, missingDomain: { paddingVertical: 5 },
   muted: { width: '100%', minWidth: 0, color: '#687488', fontFamily: font.regular, fontSize: 12, lineHeight: 20, textAlign: 'right' },
