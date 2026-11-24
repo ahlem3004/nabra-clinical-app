@@ -19,7 +19,7 @@ export function WorkspaceShell({ children, title, subtitle, activeKey, backHref,
   const { preferences } = useDemoClinicalStore();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
@@ -173,12 +173,12 @@ export function DemoNotice({ children = 'بيانات تجريبية — لا ت
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.background },
-  root: { flex: 1, backgroundColor: colors.background, direction: 'rtl' },
+  safe: { flex: 1, width: '100%', minWidth: 0, backgroundColor: colors.background },
+  root: { flex: 1, width: '100%', minWidth: 0, backgroundColor: colors.background, direction: 'rtl' },
   printRoot: { backgroundColor: '#FFFFFF' },
   printShell: { flex: 1 },
   printContent: { flexGrow: 1, width: '100%', maxWidth: 900, alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 10, gap: 12, backgroundColor: '#FFFFFF' },
-  shell: { flex: 1 },
+  shell: { flex: 1, width: '100%', minWidth: 0 },
   shellDesktop: { flexDirection: 'row' },
   workspace: { flex: 1, minWidth: 0 },
   ribbonA: { position: 'absolute', top: -95, left: -30, width: '115%', height: 170, borderRadius: 120, backgroundColor: 'rgba(56,189,248,0.08)', transform: [{ rotate: '-6deg' }] },
@@ -204,25 +204,25 @@ const styles = StyleSheet.create({
   localeOptions: { flexDirection: 'row', gap: 8, alignItems: 'center' },
   localeOption: { color: '#69768B', fontFamily: font.mono, fontSize: 10, paddingHorizontal: 5, paddingVertical: 4 },
   localeSelected: { color: colors.white, backgroundColor: colors.primary, borderRadius: 5 },
-  scrollContent: { flexGrow: 1, gap: spacing.section, paddingHorizontal: 16, paddingTop: 16 },
-  desktopContent: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 40, width: '100%', maxWidth: 1680, alignSelf: 'center' },
-  pageHeader: { minHeight: 70, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 16, zIndex: 4 },
+  scrollContent: { flexGrow: 1, width: '100%', minWidth: 0, alignSelf: 'stretch', gap: spacing.section, paddingHorizontal: 16, paddingTop: 16 },
+  desktopContent: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 40, width: '100%', minWidth: 0, maxWidth: 1680, alignSelf: 'center' },
+  pageHeader: { width: '100%', minWidth: 0, minHeight: 70, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16, zIndex: 4 },
   headingCopy: { flex: 1, minWidth: 0, alignItems: 'stretch', gap: 8 },
   breadcrumbRow: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   backButton: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
   pageTitle: { maxWidth: '100%', flexShrink: 1, minWidth: 0, color: colors.ink, fontFamily: font.bold, fontSize: 28, lineHeight: 38, textAlign: 'right' },
   pageSubtitle: { width: '100%', minWidth: 0, color: '#5D6779', fontFamily: font.regular, fontSize: 13, lineHeight: 21, textAlign: 'right' },
-  desktopTools: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  searchAction: { width: 245, height: 44, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 1, borderColor: 'rgba(116,118,134,0.35)' },
+  desktopTools: { maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 11 },
+  searchAction: { width: 245, maxWidth: '100%', minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.75)', borderWidth: 1, borderColor: 'rgba(116,118,134,0.35)' },
   searchHint: { color: '#778297', flex: 1, textAlign: 'right', fontFamily: font.regular, fontSize: 12 },
   toolButton: { width: 43, height: 43, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', position: 'relative' },
   badge: { position: 'absolute', top: -4, left: -4, width: 18, height: 18, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: colors.electricBlue, borderWidth: 2, borderColor: colors.background },
   badgeText: { color: colors.white, fontFamily: font.medium, fontSize: 8 },
-  profileButton: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.55)' },
+  profileButton: { maxWidth: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.55)' },
   avatar: { width: 37, height: 37, borderRadius: 14, backgroundColor: '#E8F0FF', alignItems: 'center', justifyContent: 'center' },
-  profileCopy: { alignItems: 'flex-start' },
-  profileName: { color: colors.navy, fontFamily: font.semibold, fontSize: 11 },
-  profileRole: { color: '#69768B', fontFamily: font.regular, fontSize: 9 },
+  profileCopy: { minWidth: 0, alignItems: 'flex-start' },
+  profileName: { maxWidth: '100%', color: colors.navy, fontFamily: font.semibold, fontSize: 11, lineHeight: 16 },
+  profileRole: { maxWidth: '100%', color: '#69768B', fontFamily: font.regular, fontSize: 9, lineHeight: 14 },
   mobileBar: { minHeight: 64, paddingHorizontal: 16, flexDirection: 'row', direction: 'ltr', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(255,255,255,0.82)', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.92)', zIndex: 5 },
   mobileIdentity: { flexDirection: 'row', direction: 'ltr', alignItems: 'center', gap: 9, flexShrink: 0 },
   mobileWordmark: { color: colors.navy, fontFamily: font.semibold, fontSize: 16 },

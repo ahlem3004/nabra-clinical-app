@@ -35,7 +35,8 @@ export function DashboardScreen() {
   const router = useRouter();
   const { createAssessment, preferences } = useDemoClinicalStore();
   const insets = useSafeAreaInsets();
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
+  const wide = width >= 1360;
   const compact = width < 520;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedNav, setSelectedNav] = useState<string>(ar.dashboard);
@@ -123,14 +124,14 @@ export function DashboardScreen() {
                 ))}
               </View>
 
-              <QuickActions desktop={desktop} compact={compact} onAction={(target) => target === 'NEW_ASSESSMENT' ? navigate(routePaths.assessment(createAssessment(DEFAULT_PATIENT_ID).id)) : navigate(target)} />
+              <QuickActions desktop={wide} compact={compact} onAction={(target) => target === 'NEW_ASSESSMENT' ? navigate(routePaths.assessment(createAssessment(DEFAULT_PATIENT_ID).id)) : navigate(target)} />
 
-              <View style={[styles.lowerGrid, desktop && styles.lowerGridDesktop]}>
-                <View style={[styles.recordsColumn, desktop && styles.recordsColumnDesktop]}>
-                  <RecentPatients patients={filteredPatients} desktop={desktop} compact={compact} onAction={(href) => href.startsWith('/') ? navigate(href) : navigate(routePaths.patient(href))} />
-                  <RecentAssessments assessments={filteredAssessments} desktop={desktop} compact={compact} onAction={(href) => navigate(href)} />
+              <View style={[styles.lowerGrid, wide && styles.lowerGridDesktop]}>
+                <View style={[styles.recordsColumn, wide && styles.recordsColumnDesktop]}>
+                  <RecentPatients patients={filteredPatients} desktop={wide} compact={compact} onAction={(href) => href.startsWith('/') ? navigate(href) : navigate(routePaths.patient(href))} />
+                  <RecentAssessments assessments={filteredAssessments} desktop={wide} compact={compact} onAction={(href) => navigate(href)} />
                 </View>
-                <View style={[styles.workflowColumn, desktop && styles.workflowColumnDesktop]}>
+                <View style={[styles.workflowColumn, wide && styles.workflowColumnDesktop]}>
                   <WorkflowOverview compact={compact} />
                   <PrivacyReminder compact={compact} />
                 </View>
@@ -325,8 +326,9 @@ function Avatar({ small = false }: { small?: boolean }) {
 }
 
 function NotificationPopover({ mobile = false }: { mobile?: boolean }) {
+  const { width } = useWindowDimensions();
   return (
-    <View style={[styles.popover, mobile && styles.popoverMobile]}>
+    <View style={[styles.popover, mobile && styles.popoverMobile, mobile && { width: Math.min(275, Math.max(220, width - 56)) }]}>
       <View style={styles.popoverHeader}>
         <Text style={styles.popoverTitle}>تنبيهات عرض تجريبية</Text>
         <Text style={styles.newCount}>3 تجريبية</Text>
@@ -597,13 +599,13 @@ function DrawerOverlay({ selected, onClose, onSelect, onAction }: { selected: st
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   root: { flex: 1, backgroundColor: colors.background, direction: 'rtl' },
-  appShell: { flex: 1 },
+  appShell: { flex: 1, width: '100%', minWidth: 0 },
   desktopShell: { flexDirection: 'row' },
-  workspace: { flex: 1, minWidth: 0 },
+  workspace: { flex: 1, width: '100%', minWidth: 0 },
   scroll: { flex: 1 },
-  content: { gap: spacing.section },
-  desktopContent: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 36, maxWidth: 1680, width: '100%', alignSelf: 'center' },
-  mobileContent: { paddingHorizontal: 16, paddingTop: 4, gap: 22 },
+  content: { width: '100%', minWidth: 0, gap: spacing.section },
+  desktopContent: { paddingHorizontal: 32, paddingTop: 28, paddingBottom: 36, maxWidth: 1680, width: '100%', minWidth: 0, alignSelf: 'center' },
+  mobileContent: { paddingHorizontal: 12, paddingTop: 4, paddingBottom: 24, gap: 22, minWidth: 0 },
   ribbonTop: { position: 'absolute', width: '120%', height: 165, top: -100, left: -40, backgroundColor: 'rgba(56,189,248,0.10)', borderRadius: 140, transform: [{ rotate: '-7deg' }] },
   ribbonBottom: { position: 'absolute', width: '120%', height: 155, bottom: 60, right: -90, backgroundColor: 'rgba(37,99,235,0.055)', borderRadius: 160, transform: [{ rotate: '-9deg' }] },
   glowOne: { position: 'absolute', width: 270, height: 270, top: 50, right: -125, borderRadius: 140, backgroundColor: 'rgba(56,189,248,0.055)' },
@@ -631,10 +633,10 @@ const styles = StyleSheet.create({
   localeActive: { backgroundColor: colors.primary },
   localeText: { color: '#6C778A', fontFamily: font.mono, fontSize: 10 },
   localeTextActive: { color: colors.white },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 20, minHeight: 72 },
+  header: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 20, minHeight: 72 },
   mobileDashboardHeader: { alignItems: 'flex-start', flexDirection: 'column', gap: 12, minHeight: 0 },
   greetingBlock: { gap: 5, flex: 1 },
-  greetingTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 14, flexWrap: 'wrap' },
+  greetingTitleRow: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   greeting: { color: colors.ink, fontFamily: font.bold, fontSize: 34, lineHeight: 44, textAlign: 'right' },
   greetingCompact: { fontSize: 27, lineHeight: 35 },
   datePill: { backgroundColor: 'rgba(255,255,255,0.75)', borderColor: 'rgba(255,255,255,0.95)', borderWidth: 1, borderRadius: radius.full, paddingHorizontal: 12, paddingVertical: 6 },
@@ -642,8 +644,8 @@ const styles = StyleSheet.create({
   demoPill: { backgroundColor: 'rgba(37,99,235,0.08)', borderRadius: radius.full, paddingHorizontal: 9, paddingVertical: 5 },
   demoPillText: { color: colors.primary, fontFamily: font.medium, fontSize: 10, lineHeight: 15 },
   subtitle: { color: '#5D6779', fontFamily: font.regular, fontSize: 15, lineHeight: 23, textAlign: 'right' },
-  headerTools: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  searchBox: { width: 250, height: 46, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, backgroundColor: 'rgba(255,255,255,0.75)', borderColor: 'rgba(116,118,134,0.35)', borderWidth: 1, borderRadius: 11 },
+  headerTools: { maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
+  searchBox: { width: 250, maxWidth: '100%', minWidth: 0, minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 12, backgroundColor: 'rgba(255,255,255,0.75)', borderColor: 'rgba(116,118,134,0.35)', borderWidth: 1, borderRadius: 11 },
   searchBoxMobile: { width: '100%', height: 46 },
   searchInput: { flex: 1, padding: 0, color: colors.navy, fontFamily: font.regular, fontSize: 13, textAlign: 'right', outlineStyle: 'none' as never },
   iconButton: { width: 44, height: 44, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.77)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)', alignItems: 'center', justifyContent: 'center', position: 'relative', shadowColor: colors.navy, shadowOpacity: 0.04, shadowRadius: 7, shadowOffset: { width: 0, height: 2 } },
@@ -670,22 +672,22 @@ const styles = StyleSheet.create({
   profilePopoverMobile: { right: -34, width: 185 },
   profileMenuRow: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 9, paddingVertical: 10 },
   profileMenuText: { color: colors.navy, fontFamily: font.medium, fontSize: 12 },
-  mobileTopBar: { height: 66, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(255,255,255,0.74)', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.9)', zIndex: 5 },
+  mobileTopBar: { width: '100%', minWidth: 0, height: 66, paddingHorizontal: 16, flexDirection: 'row', direction: 'ltr', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'rgba(255,255,255,0.74)', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.9)', zIndex: 5 },
   mobileTopBarCompact: { height: 60 },
-  mobileBrand: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  mobileBrand: { flexDirection: 'row', direction: 'ltr', alignItems: 'center', gap: 9, flexShrink: 0 },
   mobileBrandName: { color: colors.navy, fontFamily: font.semibold, fontSize: 16 },
-  mobileTopActions: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  mobileTopActions: { flexDirection: 'row', direction: 'ltr', alignItems: 'center', gap: 7, flexShrink: 0 },
   avatarTouch: { padding: 3 },
-  section: { gap: 13 },
-  sectionHeadingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  sectionHeadingCopy: { flex: 1, alignItems: 'flex-end', gap: 3 },
-  sectionTitle: { color: colors.navy, fontFamily: font.semibold, fontSize: 21, lineHeight: 29, textAlign: 'right' },
-  sectionSubtitle: { color: '#687488', fontFamily: font.regular, fontSize: 11, lineHeight: 17, textAlign: 'right' },
+  section: { width: '100%', minWidth: 0, gap: 13 },
+  sectionHeadingRow: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
+  sectionHeadingCopy: { flex: 1, minWidth: 0, alignItems: 'flex-end', gap: 4 },
+  sectionTitle: { width: '100%', minWidth: 0, color: colors.navy, fontFamily: font.semibold, fontSize: 21, lineHeight: 30, textAlign: 'right' },
+  sectionSubtitle: { width: '100%', minWidth: 0, color: '#687488', fontFamily: font.regular, fontSize: 11, lineHeight: 18, textAlign: 'right' },
   textAction: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 5, borderRadius: 7 },
   textActionLabel: { color: colors.primary, fontFamily: font.medium, fontSize: 11, lineHeight: 16 },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  actionsGrid: { gap: 12 },
-  actionsGridDesktop: { flexDirection: 'row', alignItems: 'stretch' },
+  statsGrid: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  actionsGrid: { width: '100%', minWidth: 0, gap: 12 },
+  actionsGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
   actionShell: { minHeight: 165 },
   actionShellDesktop: { flex: 1 },
   actionCard: { flex: 1, minHeight: 164, borderRadius: 18 },
@@ -699,13 +701,13 @@ const styles = StyleSheet.create({
   actionTitlePrimary: { color: colors.white },
   actionDescription: { color: '#667287', fontFamily: font.regular, fontSize: 12, lineHeight: 19, textAlign: 'right' },
   actionDescriptionPrimary: { color: 'rgba(255,255,255,0.86)' },
-  lowerGrid: { gap: 18 },
+  lowerGrid: { width: '100%', minWidth: 0, gap: 18 },
   lowerGridDesktop: { flexDirection: 'row', alignItems: 'flex-start', gap: 20 },
   recordsColumn: { gap: 18 },
   recordsColumnDesktop: { flex: 2.1, minWidth: 0 },
   workflowColumn: { gap: 18 },
   workflowColumnDesktop: { flex: 0.95, minWidth: 280 },
-  panel: { width: '100%' },
+  panel: { width: '100%', minWidth: 0 },
   panelContent: { padding: 21, gap: 17 },
   panelContentCompact: { padding: 15, gap: 13 },
   tableWrap: { width: '100%', borderWidth: 1, borderColor: 'rgba(196,197,215,0.42)', borderRadius: 12, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.45)' },
@@ -721,14 +723,14 @@ const styles = StyleSheet.create({
   codeMuted: { color: '#657187', fontFamily: font.mono, fontSize: 10, lineHeight: 15, writingDirection: 'ltr', textAlign: 'left' },
   patientName: { color: colors.ink, fontFamily: font.regular, fontSize: 12, lineHeight: 19, textAlign: 'right' },
   rowAction: { color: colors.primary, fontFamily: font.semibold, fontSize: 11, lineHeight: 17, textAlign: 'right' },
-  mobileRecordsList: { gap: 9 },
-  mobileRecord: { padding: 13, borderRadius: 13, backgroundColor: 'rgba(238,244,253,0.61)', borderColor: 'rgba(196,197,215,0.28)', borderWidth: 1, gap: 10 },
-  mobileRecordTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
-  mobilePatientName: { color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 21, textAlign: 'right' },
-  mobileRecordBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.35)', paddingTop: 8 },
+  mobileRecordsList: { width: '100%', minWidth: 0, gap: 9 },
+  mobileRecord: { width: '100%', minWidth: 0, padding: 13, borderRadius: 13, backgroundColor: 'rgba(238,244,253,0.61)', borderColor: 'rgba(196,197,215,0.28)', borderWidth: 1, gap: 10 },
+  mobileRecordTop: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  mobilePatientName: { width: '100%', minWidth: 0, color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 22, textAlign: 'right' },
+  mobileRecordBottom: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.35)', paddingTop: 8 },
   mobileDateLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  assessmentMeta: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  assessmentMetaCell: { gap: 3, alignItems: 'flex-end' },
+  assessmentMeta: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10 },
+  assessmentMetaCell: { flex: 1, minWidth: 110, gap: 4, alignItems: 'flex-end' },
   metaLabel: { color: '#6D788A', fontFamily: font.regular, fontSize: 10 },
   mobileOpenAction: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingTop: 8, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.35)', width: '100%' },
   workflowCard: { width: '100%' },
@@ -738,12 +740,12 @@ const styles = StyleSheet.create({
   workflowIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.iceBlue, alignItems: 'center', justifyContent: 'center' },
   progressArea: { gap: 9 },
   progressTrack: { flexDirection: 'row', height: 13, borderRadius: 99, backgroundColor: colors.surfaceContainer, padding: 2, gap: 2, overflow: 'hidden' },
-  progressLabels: { flexDirection: 'row', justifyContent: 'space-between', gap: 5 },
+  progressLabels: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 5 },
   workflowBreakdown: { gap: 9 },
-  workflowLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 13, paddingVertical: 11, borderRadius: 12, backgroundColor: 'rgba(238,244,253,0.65)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)' },
-  workflowLineLabel: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  workflowLine: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 13, paddingVertical: 11, borderRadius: 12, backgroundColor: 'rgba(238,244,253,0.65)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)' },
+  workflowLineLabel: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 9 },
   workflowDot: { width: 10, height: 10, borderRadius: 6 },
-  workflowLineText: { color: colors.ink, fontFamily: font.regular, fontSize: 13 },
+  workflowLineText: { flex: 1, minWidth: 0, color: colors.ink, fontFamily: font.regular, fontSize: 13, lineHeight: 20 },
   workflowCount: { color: colors.navy, fontFamily: font.semibold, fontSize: 16, writingDirection: 'ltr' },
   demoFootnote: { color: '#778297', fontFamily: font.regular, fontSize: 10, lineHeight: 16, textAlign: 'right' },
   privacyCard: { width: '100%' },
@@ -755,8 +757,8 @@ const styles = StyleSheet.create({
   privacyRuleText: { color: colors.primary, fontFamily: font.medium, fontSize: 11 },
   emptyState: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingVertical: 20 },
   emptyText: { color: '#6A768A', fontFamily: font.regular, fontSize: 12 },
-  noticeBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, backgroundColor: 'rgba(234,241,255,0.95)', borderWidth: 1, borderColor: '#CFDCFA' },
-  noticeText: { flex: 1, textAlign: 'right', color: colors.navy, fontFamily: font.medium, fontSize: 12, lineHeight: 18 },
+  noticeBanner: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, backgroundColor: 'rgba(234,241,255,0.95)', borderWidth: 1, borderColor: '#CFDCFA' },
+  noticeText: { flex: 1, minWidth: 0, textAlign: 'right', color: colors.navy, fontFamily: font.medium, fontSize: 12, lineHeight: 20 },
   footerNote: { textAlign: 'center', color: '#778297', fontFamily: font.regular, fontSize: 10, marginTop: -12 },
   bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: 70, paddingTop: 8, paddingHorizontal: 7, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.92)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.98)', shadowColor: colors.navy, shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: -4 }, elevation: 10, zIndex: 10 },
   bottomItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },

@@ -70,7 +70,7 @@ export function ClinicalWorkspaceScreen({ assessmentId = DEMO_ASSESSMENT_ID }: {
   const { patients, assessments, moduleStatuses } = useDemoClinicalStore();
   const assessment = assessments.find((item) => item.id === assessmentId) ?? assessments[0];
   const patient = patients.find((item) => item.id === assessment.patientId) ?? patients[0];
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
   return (
     <WorkspaceShell title="التقييم السريري" subtitle={`${patient.displayName} · ${assessmentId} · بيانات تجريبية`} activeKey="assessments" backHref={routePaths.patient(patient.id)}>
       <DemoNotice>مساحة عرض محلية. سجّل الملاحظات الوصفية، ولا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
@@ -97,7 +97,7 @@ export function AssessmentModuleScreen({ assessmentId = DEMO_ASSESSMENT_ID, modu
   const [regionIndex, setRegionIndex] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
   const [savedMessage, setSavedMessage] = useState('');
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
   const groups = module.id === 'oral-motor' ? [{ ...module.groups[0], title: REGIONS[regionIndex], fields: module.groups[0].fields.map((field) => ({ ...field, id: `${REGIONS[regionIndex].split(' ')[0]}-${field.id}` })) }] : module.groups;
   const visibleGroups = module.id === 'phonation' && module.tabs ? module.groups.slice(activeTab, activeTab + 1) : module.id === 'articulation' && module.tabs ? (activeTab === 0 ? module.groups.slice(0, 3) : activeTab === 1 ? module.groups.slice(3, 4) : module.groups.slice(4, 5)) : module.id === 'prosody' && module.tabs ? (activeTab === 0 ? module.groups.slice(0, 2) : activeTab === 1 ? module.groups.slice(2, 4) : module.groups.slice(4)) : module.id === 'intelligibility' && module.tabs ? (activeTab === 0 ? module.groups.slice(0, 4) : activeTab === 1 ? module.groups.slice(4, 5) : module.groups.slice(5)) : groups;
   const previous = MODULES[Math.max(0, MODULES.findIndex((item) => item.id === moduleId) - 1)];
@@ -266,12 +266,12 @@ const styles = StyleSheet.create({
   moduleGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
   moduleCard: { width: '100%', minWidth: 0, padding: 16, gap: 9, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)', backgroundColor: 'rgba(255,255,255,0.78)', shadowColor: colors.navy, shadowOpacity: 0.04, shadowRadius: 11, shadowOffset: { width: 0, height: 4 } },
   moduleCardDesktop: { width: 'auto', flexBasis: '48%', flexGrow: 1, minWidth: 250 },
-  moduleTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  moduleTop: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   moduleIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.iceBlue, alignItems: 'center', justifyContent: 'center' },
   moduleNumber: { color: colors.primary, fontFamily: font.mono, fontSize: 11 },
-  moduleTitle: { color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 20, textAlign: 'right' },
-  moduleFrench: { color: '#737F92', fontFamily: font.regular, fontSize: 10, textAlign: 'right' },
-  openLabel: { color: colors.primary, fontFamily: font.semibold, fontSize: 11, textAlign: 'right', marginTop: 3 },
+  moduleTitle: { width: '100%', minWidth: 0, color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 21, textAlign: 'right' },
+  moduleFrench: { width: '100%', minWidth: 0, color: '#737F92', fontFamily: font.regular, fontSize: 10, lineHeight: 16, textAlign: 'right' },
+  openLabel: { maxWidth: '100%', color: colors.primary, fontFamily: font.semibold, fontSize: 11, lineHeight: 17, textAlign: 'right', marginTop: 3 },
   actionGrid: { width: '100%', minWidth: 0, gap: 12 },
   actionGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
   launchCard: { width: '100%', minWidth: 0, padding: 16, gap: 9, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', backgroundColor: 'rgba(255,255,255,0.77)' },
