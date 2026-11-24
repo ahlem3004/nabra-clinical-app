@@ -41,7 +41,7 @@ export function WorkspaceShell({ children, title, subtitle, activeKey, backHref,
               {!printMode && (desktop || !hideMobilePageHeader) && <View style={styles.pageHeader}>
                 {!hidePageHeading && <View style={styles.headingCopy}>
                     <View style={styles.breadcrumbRow}>
-                    {backHref && <Pressable onPress={() => navigate(backHref)} style={styles.backButton} accessibilityLabel="العودة"><MaterialCommunityIcons name="arrow-right" size={18} color={colors.primary} /></Pressable>}
+                    {backHref && <Pressable onPress={() => navigate(backHref)} style={[styles.backButton, !desktop && styles.mobileBackButton]} accessibilityLabel="العودة"><MaterialCommunityIcons name="arrow-right" size={18} color={colors.primary} /></Pressable>}
                     <Text translateText={translateTitle} style={styles.pageTitle}>{title}</Text>
                   </View>
                   {subtitle && <Text style={styles.pageSubtitle}>{subtitle}</Text>}
@@ -99,17 +99,17 @@ function MobileBar({ onMenu, onSearch, onNotifications, onProfile }: { onMenu: (
   return <View style={styles.mobileBar}>
     <View style={styles.mobileIdentity}><BrandMark compact /><Text style={styles.mobileWordmark}>نَبْرَة</Text></View>
     <View style={styles.mobileActions}>
-      <Pressable style={styles.mobileIconButton} onPress={onSearch} accessibilityLabel="البحث عن مريض"><MaterialCommunityIcons name="magnify" size={20} color={colors.navy} /></Pressable>
-      <Pressable style={styles.mobileIconButton} onPress={onNotifications} accessibilityLabel="الإشعارات"><MaterialCommunityIcons name="bell-outline" size={20} color={colors.navy} /><View style={styles.badge}><Text style={styles.badgeText}>3</Text></View></Pressable>
-      <Pressable style={styles.mobileIconButton} onPress={onProfile} accessibilityLabel="الملف المهني"><MaterialCommunityIcons name="account" size={20} color={colors.navy} /></Pressable>
-      <Pressable style={styles.mobileIconButton} onPress={onMenu} accessibilityLabel="فتح القائمة"><MaterialCommunityIcons name="menu" size={21} color={colors.navy} /></Pressable>
+      <Pressable style={styles.mobileIconButton} onPress={onSearch} accessibilityRole="button" accessibilityLabel="البحث عن مريض"><MaterialCommunityIcons name="magnify" size={20} color={colors.navy} /></Pressable>
+      <Pressable style={styles.mobileIconButton} onPress={onNotifications} accessibilityRole="button" accessibilityLabel="الإشعارات"><MaterialCommunityIcons name="bell-outline" size={20} color={colors.navy} /><View style={styles.badge}><Text style={styles.badgeText}>3</Text></View></Pressable>
+      <Pressable style={styles.mobileIconButton} onPress={onProfile} accessibilityRole="button" accessibilityLabel="الملف المهني"><MaterialCommunityIcons name="account" size={20} color={colors.navy} /></Pressable>
+      <Pressable style={styles.mobileIconButton} onPress={onMenu} accessibilityRole="button" accessibilityLabel="فتح القائمة"><MaterialCommunityIcons name="menu" size={21} color={colors.navy} /></Pressable>
     </View>
   </View>;
 }
 
 function MobileBottomBar({ activeKey, navigate, bottomInset }: { activeKey?: string; navigate: (href: string) => void; bottomInset: number }) {
   const tabs = [primaryNav[0], primaryNav[1], primaryNav[2], primaryNav[4]];
-  return <View style={[styles.bottomBar, { paddingBottom: Math.max(8, bottomInset) }]}>{tabs.map((item) => <Pressable key={item.key} onPress={() => navigate(item.href)} style={styles.bottomItem}><View style={[styles.bottomIconWrap, activeKey === item.key && styles.bottomIconActive]}><MaterialCommunityIcons name={item.icon as IconName} size={20} color={activeKey === item.key ? colors.primary : '#69768B'} /></View><Text numberOfLines={1} style={[styles.bottomLabel, activeKey === item.key && styles.bottomLabelActive]}>{item.key === 'dashboard' ? 'الرئيسية' : item.key === 'assessments' ? 'التقييمات' : item.key === 'reports' ? 'التقارير' : item.label}</Text></Pressable>)}</View>;
+  return <View style={[styles.bottomBar, { paddingBottom: Math.max(8, bottomInset) }]}>{tabs.map((item) => { const selected = activeKey === item.key; const label = item.key === 'dashboard' ? 'الرئيسية' : item.key === 'assessments' ? 'التقييمات' : item.key === 'reports' ? 'التقارير' : item.label; return <Pressable key={item.key} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }} onPress={() => navigate(item.href)} style={styles.bottomItem}><View style={[styles.bottomIconWrap, selected && styles.bottomIconActive]}><MaterialCommunityIcons name={item.icon as IconName} size={20} color={selected ? colors.primary : '#69768B'} /></View><Text numberOfLines={1} style={[styles.bottomLabel, selected && styles.bottomLabelActive]}>{label}</Text></Pressable>; })}</View>;
 }
 
 function Drawer({ onClose, activeKey, navigate, direction }: { onClose: () => void; activeKey?: string; navigate: (href: string) => void; direction: 'rtl' | 'ltr' }) {
@@ -149,7 +149,7 @@ function Drawer({ onClose, activeKey, navigate, direction }: { onClose: () => vo
       <Pressable style={StyleSheet.absoluteFill} onPress={() => closeDrawer()} accessibilityLabel="إغلاق القائمة" />
     </Animated.View>
     <Animated.View style={[styles.drawerPanel, { width: panelWidth, direction, transform: [{ translateX: slideX }] }]}>
-      <View style={styles.drawerHeader}><BrandMark /><Pressable onPress={() => closeDrawer()} style={styles.closeButton} accessibilityLabel="إغلاق القائمة"><MaterialCommunityIcons name="close" size={21} color={colors.navy} /></Pressable></View>
+      <View style={styles.drawerHeader}><BrandMark /><Pressable onPress={() => closeDrawer()} style={styles.mobileCloseButton} accessibilityRole="button" accessibilityLabel="إغلاق القائمة"><MaterialCommunityIcons name="close" size={21} color={colors.navy} /></Pressable></View>
       <View style={styles.drawerLinks}>{primaryNav.map((item) => <NavItem key={item.key} item={item} active={activeKey === item.key} onPress={() => closeDrawer(() => navigate(item.href))} />)}</View>
       <View style={styles.drawerFooter}><SidebarFooter navigate={(href) => closeDrawer(() => navigate(href))} /></View>
     </Animated.View>
@@ -211,6 +211,7 @@ const styles = StyleSheet.create({
   headingCopy: { flex: 1, minWidth: 0, alignItems: 'stretch', gap: 8 },
   breadcrumbRow: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   backButton: { width: 36, height: 36, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.75)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
+  mobileBackButton: { width: 44, height: 44 },
   pageTitle: { maxWidth: '100%', flexShrink: 1, minWidth: 0, color: colors.ink, fontFamily: font.bold, fontSize: 28, lineHeight: 38, textAlign: 'right' },
   pageSubtitle: { width: '100%', minWidth: 0, color: '#5D6779', fontFamily: font.regular, fontSize: 13, lineHeight: 21, textAlign: 'right' },
   desktopTools: { maxWidth: '100%', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 11 },
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   mobileIdentity: { flexDirection: 'row', direction: 'ltr', alignItems: 'center', gap: 9, flexShrink: 0 },
   mobileWordmark: { color: colors.navy, fontFamily: font.semibold, fontSize: 16 },
   mobileActions: { flexDirection: 'row', direction: 'ltr', gap: 8, flexShrink: 0 },
-  mobileIconButton: { width: 42, height: 42, flexShrink: 0, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  mobileIconButton: { width: 44, height: 44, flexShrink: 0, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   bottomBar: { width: '100%', minHeight: 69, flexShrink: 0, paddingHorizontal: 8, paddingTop: 6, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.95)', shadowColor: colors.navy, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 8, zIndex: 8 },
   bottomItem: { flex: 1, alignItems: 'center', gap: 2 },
   bottomIconWrap: { width: 45, height: 30, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
@@ -239,7 +240,7 @@ const styles = StyleSheet.create({
   drawerScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,23,42,0.3)' },
   drawerPanel: { position: 'absolute', top: 0, right: 0, bottom: 0, backgroundColor: 'rgba(250,252,255,0.98)', paddingHorizontal: 20, paddingTop: 19, paddingBottom: 20, borderRightWidth: 1, borderRightColor: 'rgba(255,255,255,0.9)', shadowColor: colors.navy, shadowOpacity: 0.16, shadowRadius: 26, shadowOffset: { width: -6, height: 0 }, elevation: 12 },
   drawerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.35)' },
-  closeButton: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.iceBlue, alignItems: 'center', justifyContent: 'center' },
+  mobileCloseButton: { width: 44, height: 44, borderRadius: 11, backgroundColor: colors.iceBlue, alignItems: 'center', justifyContent: 'center' },
   drawerLinks: { paddingTop: 19, gap: 5 },
   drawerFooter: { marginTop: 'auto' },
   noticePopover: { position: 'absolute', top: 56, left: 14, zIndex: 15, width: 290, padding: 14, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.97)', borderWidth: 1, borderColor: colors.outline, gap: 8, shadowColor: colors.navy, shadowOpacity: 0.12, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },

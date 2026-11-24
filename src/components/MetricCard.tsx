@@ -13,10 +13,10 @@ const tones = {
   slate: { color: '#475569', bg: colors.draftBg },
 } as const;
 
-export function MetricCard({ stat, compact = false }: { stat: DashboardStat; compact?: boolean }) {
+export function MetricCard({ stat, compact = false, singleColumn = false }: { stat: DashboardStat; compact?: boolean; singleColumn?: boolean }) {
   const tone = tones[stat.tone];
   return (
-    <GlassCard style={[styles.card, compact && styles.cardCompact]} contentStyle={[styles.content, compact && styles.compactContent]}>
+    <GlassCard style={[styles.card, compact && styles.cardCompact, singleColumn && styles.cardSingleColumn]} contentStyle={[styles.content, compact && styles.compactContent]}>
       <View style={styles.topRow}>
         <Text style={[styles.label, compact && styles.compactLabel]}>{stat.label}</Text>
         <View style={[styles.iconBox, compact && styles.iconBoxCompact, { backgroundColor: tone.bg }]}>
@@ -34,6 +34,7 @@ export function MetricCard({ stat, compact = false }: { stat: DashboardStat; com
 const styles = StyleSheet.create({
   card: { flexGrow: 1, flexBasis: 0, minWidth: 145 },
   cardCompact: { flexBasis: '46%', minWidth: 0 },
+  cardSingleColumn: { width: '100%', flexGrow: 0, flexBasis: 'auto' },
   content: { minHeight: 142, justifyContent: 'space-between', padding: 20, gap: 15 },
   compactContent: { minHeight: 124, padding: 14, gap: 10 },
   topRow: { flexDirection: 'row-reverse', alignItems: 'center', justifyContent: 'space-between', gap: 8 },

@@ -118,8 +118,8 @@ export function AssessmentModuleScreen({ assessmentId = DEMO_ASSESSMENT_ID, modu
       {!desktop && <MobileAssessmentNavigation assessmentId={assessmentId} current={moduleId} />}
       <View style={[styles.modulePageGrid, desktop && styles.modulePageGridDesktop]}>
         <View style={[styles.moduleMain, desktop && styles.moduleMainDesktop]}>
-          {module.tabs && <View style={styles.tabs}>{module.tabs.map((tab, index) => <Pressable key={tab} onPress={() => setActiveTab(index)} style={[styles.tab, activeTab === index && styles.tabActive]}><Text style={[styles.tabText, activeTab === index && styles.tabTextActive]}>{tab}</Text></Pressable>)}</View>}
-          {module.id === 'oral-motor' && <View style={styles.regionTabs}>{REGIONS.map((region, index) => <Pressable key={region} onPress={() => setRegionIndex(index)} style={[styles.regionTab, regionIndex === index && styles.regionTabActive]}><Text style={[styles.regionText, regionIndex === index && styles.regionTextActive]}>{region}</Text></Pressable>)}</View>}
+          {module.tabs && <View style={styles.tabs}>{module.tabs.map((tab, index) => <Pressable key={tab} onPress={() => setActiveTab(index)} style={[styles.tab, !desktop && styles.mobileTab, activeTab === index && styles.tabActive]}><Text style={[styles.tabText, activeTab === index && styles.tabTextActive]}>{tab}</Text></Pressable>)}</View>}
+          {module.id === 'oral-motor' && <View style={styles.regionTabs}>{REGIONS.map((region, index) => <Pressable key={region} onPress={() => setRegionIndex(index)} style={[styles.regionTab, !desktop && styles.mobileRegionTab, regionIndex === index && styles.regionTabActive]}><Text style={[styles.regionText, regionIndex === index && styles.regionTextActive]}>{region}</Text></Pressable>)}</View>}
           <PageSection title={groups[0]?.title ?? module.title} subtitle={module.id === 'oral-motor' ? 'قيّم العناصر التشريحية كلّاً على حدة.' : undefined}>
             {visibleGroups.map((group) => <Surface key={group.title} contentStyle={styles.groupPanel}><Text style={styles.groupTitle}>{group.title}</Text><View style={styles.fieldsGrid}>{group.fields.map((field) => <ModuleField key={field.id} field={field} value={fieldValue(field.id)} onChange={(value) => setField(field.id, value)} />)}</View>{module.id === 'oral-motor' && <ActionButton label="تحديد المنطقة كمكتملة" icon="check-circle-outline" variant="secondary" onPress={() => setField(`${REGIONS[regionIndex].split(' ')[0]}-region-status`, 'مكتمل')} />}</Surface>)}
           </PageSection>
@@ -166,6 +166,7 @@ function MobileAssessmentNavigation({ assessmentId, current }: { assessmentId: s
 
 export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }: { assessmentId?: string }) {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const { assessments, observations, moduleStatuses, setObservation, setModuleStatus, saveAssessment, professionalNotes, setProfessionalNote } = useDemoClinicalStore();
   const [sourceModule, setSourceModule] = useState(MODULES[0].title);
   const [taskName, setTaskName] = useState('');
@@ -178,7 +179,7 @@ export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }
     <WorkspaceShell title="ملخص العلامات السريرية" subtitle={`08 · مراجعة حسب المصدر · ${assessmentId}`} activeKey="assessments" backHref={routePaths.assessment(assessmentId)}>
       <DemoNotice>الخلاصة هنا تُحررها الأخصائية. لا يتم توليد تشخيص أو نوع عسر تلفظ آلياً.</DemoNotice>
       <MobileAssessmentNavigation assessmentId={assessmentId} current="clinical-signs" />
-      <View style={styles.sectionTabs}>{['العلامات', 'الناقصة', 'الخلاصة'].map((tab) => <Pressable key={tab} onPress={() => setReview(tab === 'الخلاصة')} style={[styles.tab, review === (tab === 'الخلاصة') && styles.tabActive]}><Text style={[styles.tabText, review === (tab === 'الخلاصة') && styles.tabTextActive]}>{tab}</Text></Pressable>)}</View>
+      <View style={styles.sectionTabs}>{['العلامات', 'الناقصة', 'الخلاصة'].map((tab) => <Pressable key={tab} onPress={() => setReview(tab === 'الخلاصة')} style={[styles.tab, width < 1200 && styles.mobileTab, review === (tab === 'الخلاصة') && styles.tabActive]}><Text style={[styles.tabText, review === (tab === 'الخلاصة') && styles.tabTextActive]}>{tab}</Text></Pressable>)}</View>
       {!review ? <>
         <PageSection title="1. نظرة عامة على العلامات المسجلة (حسب المصدر)"><Surface contentStyle={styles.findingsPanel}>{captured.length === 0 ? <Text style={styles.muted}>لا توجد ملاحظات مسجلة بعد. تُجمع إجابات الحالات والملاحظات من وحدات التقييم.</Text> : captured.map(([key, value]) => <View key={key} style={styles.findingRow}><Text style={styles.findingSource}>{sourceLabel(key)}</Text><Text style={styles.findingValue}>{value}</Text></View>)}</Surface></PageSection>
         <PageSection title="2. المعلومات الناقصة والعناصر غير المقيّمة"><Surface contentStyle={styles.findingsPanel}>{MODULES.filter((m) => m.id !== 'clinical-signs').map((module) => { const count = Object.keys(observations).filter((key) => key.startsWith(`${assessmentId}:${module.id}:`)).length; return <View key={module.id} style={styles.findingRow}><Text style={styles.findingSource}>{module.number} · {module.title}</Text><Text style={styles.findingValue}>{count ? `${count} عنصر موثق يدوياً` : 'لم تُسجل ملاحظات'}</Text></View>; })}</Surface></PageSection>
@@ -313,11 +314,13 @@ const styles = StyleSheet.create({
   progressRailWrap: { width: 290, maxWidth: '42%', minWidth: 0, flexShrink: 0 },
   tabs: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: 7 },
   tab: { maxWidth: '100%', minWidth: 0, flexShrink: 1, minHeight: 38, paddingHorizontal: 12, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.35)' },
+  mobileTab: { minHeight: 44 },
   tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   tabText: { maxWidth: '100%', flexShrink: 1, color: '#596579', fontFamily: font.medium, fontSize: 11, lineHeight: 17, textAlign: 'center' },
   tabTextActive: { color: colors.white },
   regionTabs: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   regionTab: { maxWidth: '100%', minWidth: 0, flexShrink: 1, alignItems: 'center', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 10, backgroundColor: 'rgba(238,244,253,0.8)', borderWidth: 1, borderColor: 'rgba(196,197,215,0.4)' },
+  mobileRegionTab: { minHeight: 44, justifyContent: 'center' },
   regionTabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   regionText: { maxWidth: '100%', flexShrink: 1, color: '#596579', fontFamily: font.medium, fontSize: 11, lineHeight: 17, textAlign: 'center' },
   regionTextActive: { color: colors.white },

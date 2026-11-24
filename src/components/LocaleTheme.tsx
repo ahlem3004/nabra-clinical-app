@@ -86,8 +86,9 @@ export const ThemedText = forwardRef<NativeText, LocalizedTextProps>(function Th
   const { width } = useWindowDimensions();
   const themed = themedStyle(style, locale, dark);
   const flattened = StyleSheet.flatten(themed) as { fontSize?: number; lineHeight?: number; writingDirection?: 'auto' | 'ltr' | 'rtl' } | undefined;
-  // Keep compact metadata readable on phones without changing the desktop type scale.
-  const mobileReadable = width < 600 && typeof flattened?.fontSize === 'number' && flattened.fontSize >= 9 && flattened.fontSize < 13
+  // Keep compact metadata readable in mobile/tablet layouts without changing desktop type.
+  const mobileViewport = width < 1200;
+  const mobileReadable = mobileViewport && typeof flattened?.fontSize === 'number' && flattened.fontSize >= 9 && flattened.fontSize < 13
     ? { ...flattened, fontSize: 13, lineHeight: Math.max(flattened.lineHeight ?? 0, 18) }
     : themed;
   const direction = flattened?.writingDirection ?? (locale === 'ar' ? 'rtl' : 'ltr');
