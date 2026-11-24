@@ -1,6 +1,6 @@
 import { ThemedPressable as Pressable, ThemedText as Text, ThemedTextInput as TextInput, ThemedView as View } from './LocaleTheme';
 import { useState } from 'react';
-import { StyleSheet, type KeyboardTypeOptions, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, useWindowDimensions, type KeyboardTypeOptions, type StyleProp, type ViewStyle } from 'react-native';
 import { ThemedMaterialCommunityIcons as MaterialCommunityIcons } from './LocaleTheme';
 import { colors, font, radius } from '../theme/tokens';
 
@@ -18,6 +18,8 @@ export function FormTextField({ label, value, onChange, placeholder, multiline, 
 
 export function ChoiceField({ label, value, options, onChange, required, helper, containerStyle }: { label: string; value: string; options: string[]; onChange: (value: string) => void; required?: boolean; helper?: string; containerStyle?: StyleProp<ViewStyle> }) {
   const [open, setOpen] = useState(false);
+  const { width } = useWindowDimensions();
+  const mobile = width < 1200;
   return (
     <View style={[styles.field, containerStyle]}>
       <Text style={styles.fieldLabel}>{label}{required ? ' *' : ''}</Text>
@@ -25,18 +27,21 @@ export function ChoiceField({ label, value, options, onChange, required, helper,
         <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={19} color={colors.primary} />
         <Text style={[styles.selectText, !value && styles.placeholder]}>{value || 'اختر من القائمة'}</Text>
       </Pressable>
-      {open && <View style={styles.optionList}>{options.map((option) => <Pressable key={option} onPress={() => { onChange(option); setOpen(false); }} style={[styles.option, option === value && styles.optionSelected]}><Text style={[styles.optionText, option === value && styles.optionSelectedText]}>{option}</Text>{option === value && <MaterialCommunityIcons name="check" size={17} color={colors.primary} />}</Pressable>)}</View>}
+      {open && <View style={styles.optionList}>{options.map((option) => <Pressable key={option} onPress={() => { onChange(option); setOpen(false); }} style={[styles.option, mobile && styles.mobileOption, option === value && styles.optionSelected]}><Text style={[styles.optionText, option === value && styles.optionSelectedText]}>{option}</Text>{option === value && <MaterialCommunityIcons name="check" size={17} color={colors.primary} />}</Pressable>)}</View>}
       {helper ? <Text style={styles.helper}>{helper}</Text> : null}
     </View>
   );
 }
 
 export function StatusChoices({ label, value, onChange, options = ['مُلاحظ', 'غير مُلاحظ بعد التقييم', 'لم يتم التقييم', 'غير معروف'] }: { label: string; value: string; onChange: (value: string) => void; options?: string[] }) {
-  return <View style={styles.field}><Text style={styles.fieldLabel}>{label}</Text><View style={styles.chips}>{options.map((option) => <Pressable key={option} onPress={() => onChange(option)} style={[styles.chip, value === option && styles.chipActive]}><Text style={[styles.chipText, value === option && styles.chipTextActive]}>{option}</Text></Pressable>)}</View></View>;
+  const { width } = useWindowDimensions();
+  const mobile = width < 1200;
+  return <View style={styles.field}><Text style={styles.fieldLabel}>{label}</Text><View style={styles.chips}>{options.map((option) => <Pressable key={option} onPress={() => onChange(option)} style={[styles.chip, mobile && styles.mobileChip, value === option && styles.chipActive]}><Text style={[styles.chipText, value === option && styles.chipTextActive]}>{option}</Text></Pressable>)}</View></View>;
 }
 
 export function CheckField({ label, value, onChange, helper }: { label: string; value: boolean; onChange: (value: boolean) => void; helper?: string }) {
-  return <View style={styles.checkWrap}><Pressable onPress={() => onChange(!value)} style={styles.checkRow}><View style={[styles.checkbox, value && styles.checkboxActive]}>{value && <MaterialCommunityIcons name="check" size={14} color={colors.white} />}</View><Text style={styles.checkLabel}>{label}</Text></Pressable>{helper ? <Text style={styles.helper}>{helper}</Text> : null}</View>;
+  const { width } = useWindowDimensions();
+  return <View style={styles.checkWrap}><Pressable onPress={() => onChange(!value)} style={[styles.checkRow, width < 1200 && styles.mobileCheckRow]}><View style={[styles.checkbox, value && styles.checkboxActive]}>{value && <MaterialCommunityIcons name="check" size={14} color={colors.white} />}</View><Text style={styles.checkLabel}>{label}</Text></Pressable>{helper ? <Text style={styles.helper}>{helper}</Text> : null}</View>;
 }
 
 export function ActionButton({ label, icon, onPress, variant = 'primary', disabled = false }: { label: string; icon?: React.ComponentProps<typeof MaterialCommunityIcons>['name']; onPress: () => void; variant?: 'primary' | 'secondary' | 'quiet' | 'danger'; disabled?: boolean }) {
@@ -60,16 +65,19 @@ const styles = StyleSheet.create({
   placeholder: { color: '#8993A4' },
   optionList: { borderRadius: 11, borderWidth: 1, borderColor: 'rgba(196,197,215,0.55)', backgroundColor: 'rgba(255,255,255,0.98)', overflow: 'hidden' },
   option: { width: '100%', minWidth: 0, minHeight: 42, paddingHorizontal: 12, paddingVertical: 9, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(196,197,215,0.4)' },
+  mobileOption: { minHeight: 44 },
   optionSelected: { backgroundColor: colors.iceBlue },
   optionText: { flex: 1, minWidth: 0, color: colors.ink, fontFamily: font.regular, fontSize: 12, lineHeight: 19, textAlign: 'right' },
   optionSelectedText: { color: colors.primary, fontFamily: font.semibold },
   chips: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   chip: { maxWidth: '100%', minWidth: 0, flexShrink: 1, borderWidth: 1, borderColor: 'rgba(196,197,215,0.6)', backgroundColor: 'rgba(255,255,255,0.65)', borderRadius: radius.full, paddingHorizontal: 11, paddingVertical: 7 },
+  mobileChip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, paddingVertical: 9 },
   chipActive: { borderColor: colors.primary, backgroundColor: colors.iceBlue },
   chipText: { flexShrink: 1, minWidth: 0, color: '#596579', fontFamily: font.medium, fontSize: 11, lineHeight: 17, textAlign: 'right' },
   chipTextActive: { color: colors.primary },
   checkWrap: { gap: 5 },
   checkRow: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  mobileCheckRow: { minHeight: 44, alignItems: 'center', paddingVertical: 6 },
   checkbox: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, borderColor: '#8E9AAF', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   checkboxActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   checkLabel: { flex: 1, minWidth: 0, color: colors.ink, fontFamily: font.regular, fontSize: 12, lineHeight: 20, textAlign: 'right' },

@@ -38,6 +38,7 @@ export function DashboardScreen() {
   const desktop = width >= 1200;
   const wide = width >= 1360;
   const compact = width < 520;
+  const statsSingleColumn = width < 340;
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedNav, setSelectedNav] = useState<string>(ar.dashboard);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -118,9 +119,9 @@ export function DashboardScreen() {
 
               {notice ? <NoticeBanner message={notice} onDismiss={() => setNotice('')} /> : null}
 
-              <View style={styles.statsGrid}>
+              <View style={[styles.statsGrid, statsSingleColumn && styles.statsGridSingleColumn]}>
                 {dashboardStats.map((stat) => (
-                  <MetricCard key={stat.label} stat={stat} compact={compact} />
+                  <MetricCard key={stat.label} stat={stat} compact={compact} singleColumn={statsSingleColumn} />
                 ))}
               </View>
 
@@ -280,7 +281,7 @@ function MobileTopBar({ compact, onMenu, onSearch, onNotifications, onProfile, o
           {notificationsOpen && <NotificationPopover mobile />}
         </View>
         <View style={styles.popoverAnchor}>
-          <Pressable onPress={onProfile} style={styles.avatarTouch}><Avatar small /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="الملف المهني" onPress={onProfile} style={styles.avatarTouch}><Avatar small /></Pressable>
           {profileOpen && <ProfilePopover mobile onAction={onAction} />}
         </View>
         <IconButton label="فتح القائمة" icon="menu" onPress={onMenu} />
@@ -573,7 +574,7 @@ function BottomNavigation({ selected, bottomInset, onSelect }: { selected: strin
       {mobileItems.map((item) => {
         const active = selected === item.label;
         return (
-          <Pressable key={item.label} onPress={() => onSelect(item.label)} style={styles.bottomItem}>
+          <Pressable key={item.label} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected: active }} onPress={() => onSelect(item.label)} style={styles.bottomItem}>
             <View style={[styles.bottomIconPill, active && styles.bottomIconPillActive]}><MaterialCommunityIcons name={item.icon} size={20} color={active ? colors.white : '#69768B'} /></View>
             <Text numberOfLines={1} style={[styles.bottomLabel, active && styles.bottomLabelActive]}>{item.label === ar.assessments ? 'التقييم' : item.label}</Text>
           </Pressable>
@@ -687,6 +688,7 @@ const styles = StyleSheet.create({
   textAction: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 7, paddingVertical: 5, borderRadius: 7 },
   textActionLabel: { color: colors.primary, fontFamily: font.medium, fontSize: 11, lineHeight: 16 },
   statsGrid: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  statsGridSingleColumn: { flexDirection: 'column' },
   actionsGrid: { width: '100%', minWidth: 0, gap: 12 },
   actionsGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
   actionShell: { minHeight: 165 },
@@ -771,7 +773,7 @@ const styles = StyleSheet.create({
   drawerScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(15,23,42,0.28)' },
   drawerPanel: { width: 300, maxWidth: '84%', height: '100%', paddingHorizontal: 22, paddingTop: 18, paddingBottom: 20, backgroundColor: 'rgba(250,252,255,0.98)', borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.9)', shadowColor: colors.navy, shadowOpacity: 0.18, shadowRadius: 28, shadowOffset: { width: -8, height: 0 }, elevation: 14 },
   drawerHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 22, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.35)' },
-  drawerClose: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.surfaceLow, alignItems: 'center', justifyContent: 'center' },
+  drawerClose: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.surfaceLow, alignItems: 'center', justifyContent: 'center' },
   drawerLinks: { paddingTop: 22, gap: 5 },
   drawerFooter: { marginTop: 'auto' },
   pressed: { opacity: 0.82, transform: [{ scale: 0.985 }] },
