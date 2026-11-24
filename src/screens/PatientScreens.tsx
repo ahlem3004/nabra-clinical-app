@@ -18,7 +18,8 @@ const EMPTY_FORM: PatientFormValues = {
 export function PatientDirectoryScreen() {
   const { patients, assessments } = useDemoClinicalStore();
   const { width } = useWindowDimensions();
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
+  const tablet = width >= 700;
   const router = useRouter();
   const { saved, draft } = useLocalSearchParams<{ saved?: string; draft?: string }>();
   const [query, setQuery] = useState('');
@@ -39,7 +40,7 @@ export function PatientDirectoryScreen() {
       <PageSection title="البحث والتصفية" subtitle="ابحث بالاسم أو الرمز، ثم اختر حالة الملف والفترة.">
         <Surface contentStyle={styles.filters}>
           <FormTextField label="بحث" value={query} onChange={setQuery} placeholder="ابحث عن مريض بالاسم أو الرمز" />
-          <View style={[styles.filterPair, desktop && styles.filterPairDesktop]}>
+          <View style={[styles.filterPair, tablet && styles.filterPairDesktop]}>
             <ChoiceField label="حالة الملف" value={status} options={['جميع الحالات', 'نشط', 'غير نشط', 'مسودة']} onChange={setStatus} />
             <ChoiceField label="تاريخ التسجيل" value={period} options={['جميع التواريخ', 'هذا الأسبوع', 'هذا الشهر', 'آخر 3 أشهر']} onChange={setPeriod} />
           </View>
@@ -47,7 +48,7 @@ export function PatientDirectoryScreen() {
         </Surface>
       </PageSection>
       <PageSection title="سجل المرضى" subtitle={`${filtered.length} ملف · بيانات تجريبية`}>
-        {desktop ? <DirectoryTable rows={filtered} onOpen={(id) => router.push(routePaths.patient(id) as Href)} /> : <View style={styles.patientCards}>{filtered.map((patient) => <PatientDirectoryCard key={patient.id} patient={patient} onOpen={() => router.push(routePaths.patient(patient.id) as Href)} />)}</View>}
+        {desktop ? <DirectoryTable rows={filtered} onOpen={(id) => router.push(routePaths.patient(id) as Href)} /> : <View style={styles.patientCards}>{filtered.map((patient) => <PatientDirectoryCard key={patient.id} patient={patient} tablet={tablet} onOpen={() => router.push(routePaths.patient(patient.id) as Href)} />)}</View>}
         {filtered.length === 0 && <EmptyResults />}
       </PageSection>
     </WorkspaceShell>
@@ -59,16 +60,16 @@ function DirectoryTable({ rows, onOpen }: { rows: PatientRecord[]; onOpen: (id: 
   return <Surface contentStyle={styles.tableSurface}><View style={styles.tableHeader}><Text style={[styles.th, styles.idCol]}>رمز المريض</Text><Text style={[styles.th, styles.nameCol]}>اسم المريض</Text><Text style={[styles.th, styles.dateCol]}>تاريخ الميلاد</Text><Text style={[styles.th, styles.dateCol]}>تاريخ آخر تقييم</Text><Text style={[styles.th, styles.statusCol]}>حالة الملف</Text><Text style={[styles.th, styles.actionCol]}>الإجراء</Text></View>{rows.map((patient) => { const last = assessments.find((item) => item.patientId === patient.id); return <View key={patient.id} style={styles.tableRow}><Text style={[styles.code, styles.idCol]}>{patient.id}</Text><Text translateText={false} numberOfLines={1} style={[styles.name, styles.nameCol]}>{patient.displayName}</Text><Text style={[styles.date, styles.dateCol]}>{patient.birthDate || '—'}</Text><Text style={[styles.date, styles.dateCol]}>{last?.date ?? '—'}</Text><Text style={[styles.fileState, styles.statusCol]}>{patient.active ? 'نشط' : 'غير نشط'}</Text><Pressable onPress={() => onOpen(patient.id)} style={styles.actionCol}><Text style={styles.link}>عرض الملف</Text></Pressable></View>; })}</Surface>;
 }
 
-function PatientDirectoryCard({ patient, onOpen }: { patient: PatientRecord; onOpen: () => void }) {
+function PatientDirectoryCard({ patient, onOpen, tablet = false }: { patient: PatientRecord; onOpen: () => void; tablet?: boolean }) {
   const { assessments } = useDemoClinicalStore();
   const status = assessments.find((item) => item.patientId === patient.id)?.status;
-  return <Surface contentStyle={styles.patientCard}><View style={styles.patientCardTop}><Text style={styles.code}>{patient.id}</Text><Text style={[styles.fileState, !patient.active && styles.inactive]}>{patient.active ? 'نشط' : 'غير نشط'}</Text></View><Text translateText={false} style={styles.patientName}>{patient.displayName}</Text><View style={styles.patientMeta}><Text style={styles.metaText}>تاريخ الميلاد</Text><Text style={styles.date}>{patient.birthDate || '—'}</Text></View><View style={styles.patientMeta}><Text style={styles.metaText}>آخر تقييم</Text>{status ? <ClinicalStatusBadge status={status} /> : <Text style={styles.metaText}>لا يوجد تقييم</Text>}</View><ActionButton label="عرض الملف" icon="arrow-left" variant="quiet" onPress={onOpen} /></Surface>;
+  return <Surface style={tablet ? styles.patientCardTablet : undefined} contentStyle={styles.patientCard}><View style={styles.patientCardTop}><Text style={styles.code}>{patient.id}</Text><Text style={[styles.fileState, !patient.active && styles.inactive]}>{patient.active ? 'نشط' : 'غير نشط'}</Text></View><Text translateText={false} style={styles.patientName}>{patient.displayName}</Text><View style={styles.patientMeta}><Text style={styles.metaText}>تاريخ الميلاد</Text><Text style={styles.date}>{patient.birthDate || '—'}</Text></View><View style={styles.patientMeta}><Text style={styles.metaText}>آخر تقييم</Text>{status ? <ClinicalStatusBadge status={status} /> : <Text style={styles.metaText}>لا يوجد تقييم</Text>}</View><ActionButton label="عرض الملف" icon="arrow-left" variant="quiet" onPress={onOpen} /></Surface>;
 }
 
 export function PatientProfileScreen({ patientId = DEFAULT_PATIENT_ID }: { patientId?: string }) {
   const { patients, assessments, updatePatient, createAssessment } = useDemoClinicalStore();
   const { width } = useWindowDimensions();
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
   const patient = patients.find((item) => item.id === patientId) ?? patients[0];
   const router = useRouter();
   const patientAssessments = assessments.filter((item) => item.patientId === patient.id);
@@ -106,7 +107,7 @@ function sexLabel(sex: PatientRecord['sex']) { return sex === 'female' ? 'أنث
 export function AddPatientScreen({ patientId }: { patientId?: string }) {
   const { patients, addPatient, updatePatient } = useDemoClinicalStore();
   const { width } = useWindowDimensions();
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
   const router = useRouter();
   const editing = Boolean(patientId);
   const oldPatient = patients.find((item) => item.id === patientId);
@@ -163,10 +164,10 @@ function formFromPatient(patient: PatientRecord): PatientFormValues { const { id
 function EmptyResults({ label = 'لا توجد ملفات مطابقة لمعايير البحث.' }: { label?: string }) { return <Surface contentStyle={styles.emptyState}><MaterialCommunityIcons name="folder-search-outline" size={28} color="#7A8799" /><Text style={styles.muted}>{label}</Text></Surface>; }
 
 const styles = StyleSheet.create({
-  filters: { gap: 15 },
-  filterPair: { gap: 14 },
+  filters: { width: '100%', minWidth: 0, gap: 16 },
+  filterPair: { width: '100%', minWidth: 0, gap: 14 },
   filterPairDesktop: { flexDirection: 'row' },
-  patientCards: { gap: 12 },
+  patientCards: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tableSurface: { padding: 0, overflow: 'hidden' },
   tableHeader: { minHeight: 46, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(238,244,253,0.85)', borderBottomWidth: 1, borderColor: 'rgba(196,197,215,0.35)' },
   tableRow: { minHeight: 58, paddingHorizontal: 13, flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderColor: 'rgba(196,197,215,0.25)' },
@@ -178,10 +179,11 @@ const styles = StyleSheet.create({
   fileState: { color: colors.success, fontFamily: font.medium, fontSize: 11, textAlign: 'right' },
   inactive: { color: colors.draft },
   link: { color: colors.primary, fontFamily: font.semibold, fontSize: 11, textAlign: 'right' },
-  patientCard: { gap: 10, padding: 15 },
-  patientCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  patientName: { color: colors.navy, fontFamily: font.semibold, fontSize: 15, textAlign: 'right' },
-  patientMeta: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.32)', paddingTop: 8 },
+  patientCard: { width: '100%', minWidth: 0, gap: 11, padding: 15 },
+  patientCardTablet: { width: 'auto', flexBasis: '48%', flexGrow: 1, minWidth: 260 },
+  patientCardTop: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  patientName: { width: '100%', minWidth: 0, color: colors.navy, fontFamily: font.semibold, fontSize: 15, lineHeight: 23, textAlign: 'right' },
+  patientMeta: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.32)', paddingTop: 8 },
   metaText: { color: '#69768B', fontFamily: font.regular, fontSize: 11 },
   emptyState: { alignItems: 'center', gap: 10, padding: 22 },
   muted: { color: '#677388', fontFamily: font.regular, fontSize: 12, lineHeight: 19, textAlign: 'right' },
@@ -190,18 +192,18 @@ const styles = StyleSheet.create({
   profileGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
   detailCard: { gap: 10, padding: 16 },
   detailSurfaceDesktop: { width: 'auto', flexBasis: '47%', flexGrow: 1, minWidth: 300 },
-  detailTitle: { color: colors.navy, fontFamily: font.semibold, fontSize: 14, textAlign: 'right' },
-  detailRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.2)', paddingVertical: 7 },
-  detailLabel: { color: '#69768B', fontFamily: font.regular, fontSize: 11, textAlign: 'right' },
-  detailValue: { flex: 1, color: colors.ink, fontFamily: font.medium, fontSize: 12, lineHeight: 18, textAlign: 'left' },
-  longValue: { color: colors.ink, fontFamily: font.regular, fontSize: 12, lineHeight: 20, textAlign: 'right' },
+  detailTitle: { width: '100%', minWidth: 0, color: colors.navy, fontFamily: font.semibold, fontSize: 14, lineHeight: 22, textAlign: 'right' },
+  detailRow: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 9, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.2)', paddingVertical: 7 },
+  detailLabel: { flexBasis: '34%', flexGrow: 1, flexShrink: 1, minWidth: 85, color: '#69768B', fontFamily: font.regular, fontSize: 11, lineHeight: 18, textAlign: 'right' },
+  detailValue: { flexBasis: '56%', flexGrow: 1, flexShrink: 1, minWidth: 120, color: colors.ink, fontFamily: font.medium, fontSize: 12, lineHeight: 20, textAlign: 'left' },
+  longValue: { width: '100%', minWidth: 0, color: colors.ink, fontFamily: font.regular, fontSize: 12, lineHeight: 21, textAlign: 'right' },
   caution: { color: colors.warning, fontFamily: font.regular, fontSize: 10, lineHeight: 17, textAlign: 'right' },
-  historyRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 9, paddingHorizontal: 13, paddingVertical: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.74)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
+  historyRow: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 9, paddingHorizontal: 13, paddingVertical: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.74)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)' },
   emptySurface: { alignItems: 'flex-start', gap: 10, padding: 16 },
   helper: { color: '#738098', fontFamily: font.regular, fontSize: 10, lineHeight: 16 },
-  wizardSurface: { gap: 20, padding: 18 },
-  stepper: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 9, paddingBottom: 15, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.3)' },
-  stepItem: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  wizardSurface: { width: '100%', minWidth: 0, gap: 20, padding: 18 },
+  stepper: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 9, paddingBottom: 15, borderBottomWidth: 1, borderBottomColor: 'rgba(196,197,215,0.3)' },
+  stepItem: { maxWidth: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 7 },
   stepNumber: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceLow },
   stepActive: { backgroundColor: colors.primary },
   stepDone: { backgroundColor: colors.success },
@@ -209,7 +211,7 @@ const styles = StyleSheet.create({
   stepNumberTextActive: { color: colors.white },
   stepText: { color: '#69768B', fontFamily: font.medium, fontSize: 10 },
   stepTextActive: { color: colors.primary },
-  formGrid: { gap: 15 },
+  formGrid: { width: '100%', minWidth: 0, gap: 16 },
   formGridDesktop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start' },
   formFieldDesktop: { width: '48%', flexGrow: 1, minWidth: 280 },
   consentStack: { gap: 13 },
@@ -217,7 +219,7 @@ const styles = StyleSheet.create({
   reviewStack: { gap: 13 },
   reviewTitle: { gap: 4 },
   reviewSection: { gap: 8, padding: 13, borderRadius: 12, backgroundColor: 'rgba(238,244,253,0.65)' },
-  reviewHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  reviewHeader: { width: '100%', minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 },
   reviewText: { color: '#596579', fontFamily: font.regular, fontSize: 11, lineHeight: 18, textAlign: 'right' },
   wizardActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 15, borderTopWidth: 1, borderTopColor: 'rgba(196,197,215,0.3)' },
   actionSpacer: { flex: 1 },

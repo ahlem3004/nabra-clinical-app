@@ -23,7 +23,7 @@ export function TherapyTrackingScreen() {
   const [followUpDate, setFollowUpDate] = useState('');
   const [recordingConsent, setRecordingConsent] = useState(false);
   const [message, setMessage] = useState('');
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
   const monthlyTrend = useMemo(() => {
     const counts = new Map<string, number>();
     therapySessions.forEach((session) => { const key = session.date.slice(0, 7); counts.set(key, (counts.get(key) ?? 0) + 1); });
@@ -109,7 +109,7 @@ export function SettingsScreen() {
   const router = useRouter();
   const { preferences, setPreference } = useDemoClinicalStore();
   const [message, setMessage] = useState('');
-  const desktop = width >= 1024;
+  const desktop = width >= 1200;
   const languageLabels = { ar: 'العربية (Arabic — RTL)', fr: 'Français (French)', en: 'English (الإنجليزية)' };
   const savePreference = async (key: 'locale' | 'appearance' | 'highContrast' | 'microphoneConsentRequired' | 'exportBackup' | 'notifications', value: 'ar' | 'fr' | 'en' | 'light' | 'dark' | boolean) => {
     try { await setPreference(key, value as never); setMessage('تم حفظ التفضيلات على هذا الجهاز.'); }
