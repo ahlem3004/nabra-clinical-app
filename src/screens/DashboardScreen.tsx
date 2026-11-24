@@ -98,7 +98,7 @@ export function DashboardScreen() {
               contentContainerStyle={[
                 styles.content,
                 desktop ? styles.desktopContent : styles.mobileContent,
-                !desktop && { paddingBottom: 108 + insets.bottom },
+                !desktop && { paddingBottom: 24 },
               ]}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
@@ -761,7 +761,7 @@ const styles = StyleSheet.create({
   noticeBanner: { width: '100%', minWidth: 0, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderRadius: 12, backgroundColor: 'rgba(234,241,255,0.95)', borderWidth: 1, borderColor: '#CFDCFA' },
   noticeText: { flex: 1, minWidth: 0, textAlign: 'right', color: colors.navy, fontFamily: font.medium, fontSize: 12, lineHeight: 20 },
   footerNote: { textAlign: 'center', color: '#778297', fontFamily: font.regular, fontSize: 10, marginTop: -12 },
-  bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, minHeight: 70, paddingTop: 8, paddingHorizontal: 7, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.92)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.98)', shadowColor: colors.navy, shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: -4 }, elevation: 10, zIndex: 10 },
+  bottomBar: { width: '100%', minHeight: 70, flexShrink: 0, paddingTop: 8, paddingHorizontal: 7, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.98)', shadowColor: colors.navy, shadowOpacity: 0.08, shadowRadius: 18, shadowOffset: { width: 0, height: -4 }, elevation: 10, zIndex: 10 },
   bottomItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
   bottomIconPill: { minWidth: 45, height: 30, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   bottomIconPillActive: { backgroundColor: colors.primary },

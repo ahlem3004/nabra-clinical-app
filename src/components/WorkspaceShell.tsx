@@ -37,7 +37,7 @@ export function WorkspaceShell({ children, title, subtitle, activeKey, backHref,
           <View style={styles.workspace}>
             {!printMode && !desktop && <MobileBar onMenu={() => setDrawerOpen(true)} onSearch={() => navigate(routePaths.patients)} onNotifications={() => setNotificationsOpen((open) => !open)} onProfile={() => navigate(routePaths.settings)} />}
             {!printMode && !desktop && notificationsOpen && <NoticePopover />}
-            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scrollContent, contentStyle, printMode ? styles.printContent : desktop ? styles.desktopContent : { paddingBottom: 112 + insets.bottom }]}>
+            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.scrollContent, contentStyle, printMode ? styles.printContent : desktop ? styles.desktopContent : { paddingBottom: 24 }]}>
               {!printMode && (desktop || !hideMobilePageHeader) && <View style={styles.pageHeader}>
                 {!hidePageHeading && <View style={styles.headingCopy}>
                     <View style={styles.breadcrumbRow}>
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   mobileWordmark: { color: colors.navy, fontFamily: font.semibold, fontSize: 16 },
   mobileActions: { flexDirection: 'row', direction: 'ltr', gap: 8, flexShrink: 0 },
   mobileIconButton: { width: 42, height: 42, flexShrink: 0, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', position: 'relative' },
-  bottomBar: { position: 'absolute', left: 0, right: 0, bottom: 0, minHeight: 69, paddingHorizontal: 8, paddingTop: 6, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.93)', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.95)', shadowColor: colors.navy, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 8, zIndex: 8 },
+  bottomBar: { width: '100%', minHeight: 69, flexShrink: 0, paddingHorizontal: 8, paddingTop: 6, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.95)', shadowColor: colors.navy, shadowOpacity: 0.08, shadowRadius: 16, shadowOffset: { width: 0, height: -4 }, elevation: 8, zIndex: 8 },
   bottomItem: { flex: 1, alignItems: 'center', gap: 2 },
   bottomIconWrap: { width: 45, height: 30, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   bottomIconActive: { backgroundColor: colors.iceBlue },

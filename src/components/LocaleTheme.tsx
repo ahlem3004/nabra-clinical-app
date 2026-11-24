@@ -5,6 +5,7 @@ import {
   TextInput as NativeTextInput,
   StyleSheet,
   View as NativeView,
+  useWindowDimensions,
   type PressableProps,
   type TextInputProps,
   type TextProps,
@@ -82,9 +83,15 @@ function translateChildren(children: React.ReactNode, locale: LocaleCode): React
 type LocalizedTextProps = TextProps & { translateText?: boolean };
 export const ThemedText = forwardRef<NativeText, LocalizedTextProps>(function ThemedText({ children, style, translateText = true, ...props }, ref) {
   const { locale, dark } = useThemePrefs();
-  const resolvedStyle = themedStyle(style, locale, dark);
-  const direction = (StyleSheet.flatten(resolvedStyle) as any)?.writingDirection ?? (locale === 'ar' ? 'rtl' : 'ltr');
-  return <NativeText ref={ref} {...props} style={[resolvedStyle, { writingDirection: direction }]}>{translateText ? translateChildren(children, locale) : children}</NativeText>;
+  const { width } = useWindowDimensions();
+  const themed = themedStyle(style, locale, dark);
+  const flattened = StyleSheet.flatten(themed) as { fontSize?: number; lineHeight?: number; writingDirection?: 'auto' | 'ltr' | 'rtl' } | undefined;
+  // Keep compact metadata readable on phones without changing the desktop type scale.
+  const mobileReadable = width < 600 && typeof flattened?.fontSize === 'number' && flattened.fontSize >= 9 && flattened.fontSize < 13
+    ? { ...flattened, fontSize: 13, lineHeight: Math.max(flattened.lineHeight ?? 0, 18) }
+    : themed;
+  const direction = flattened?.writingDirection ?? (locale === 'ar' ? 'rtl' : 'ltr');
+  return <NativeText ref={ref} {...props} style={[mobileReadable, { writingDirection: direction }]}>{translateText ? translateChildren(children, locale) : children}</NativeText>;
 });
 export const ThemedView = forwardRef<NativeView, ViewProps>(function ThemedView({ style, ...props }, ref) {
   const { locale, dark } = useThemePrefs();
