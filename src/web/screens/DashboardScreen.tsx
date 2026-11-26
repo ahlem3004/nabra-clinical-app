@@ -402,6 +402,7 @@ function DashboardHeader({
 
       {desktop && (
         <div className="max-w-full flex flex-row flex-wrap items-center gap-3">
+          <InstallAppButton variant="button" />
           <SearchBox value={query} onChange={onQuery} compact={false} />
           <div className="relative z-20">
             <IconButton label={t('الإشعارات')} icon="bell-outline" onPress={onNotifications} badge="3" />
