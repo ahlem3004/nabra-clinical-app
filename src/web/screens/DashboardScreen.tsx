@@ -9,6 +9,7 @@ import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { GlassCard } from '../components/GlassCard';
 import { Icon, type IconName } from '../components/Icon';
 import { InstallAppButton } from '../components/InstallAppButton';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { MetricCard } from '../components/MetricCard';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
@@ -403,6 +404,7 @@ function DashboardHeader({
       {desktop && (
         <div className="max-w-full flex flex-row flex-wrap items-center gap-3">
           <InstallAppButton variant="button" />
+          <ThemeToggleButton />
           <SearchBox value={query} onChange={onQuery} compact={false} />
           <div className="relative z-20">
             <IconButton label={t('الإشعارات')} icon="bell-outline" onPress={onNotifications} badge="3" />
@@ -469,6 +471,7 @@ function MobileTopBar({
       </div>
       <div dir="ltr" className="flex flex-row items-center gap-[7px] shrink-0">
         <InstallAppButton variant="compact" />
+        <ThemeToggleButton compact />
         <IconButton label={t('بحث')} icon="magnify" onPress={onSearch} />
         <div className="relative z-20">
           <IconButton label={t('الإشعارات')} icon="bell-outline" onPress={onNotifications} badge="3" />

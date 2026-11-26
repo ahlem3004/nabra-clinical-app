@@ -60,6 +60,8 @@ import {
   mdiViewDashboardOutline,
   mdiWaveform,
   mdiWaves,
+  mdiWeatherNight,
+  mdiWeatherSunny,
 } from '@mdi/js';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 
@@ -124,6 +126,8 @@ const ICON_MAP = {
   'view-dashboard-outline': mdiViewDashboardOutline,
   'waveform': mdiWaveform,
   'waves': mdiWaves,
+  'weather-night': mdiWeatherNight,
+  'weather-sunny': mdiWeatherSunny,
 } as const;
 
 export type IconName = keyof typeof ICON_MAP;

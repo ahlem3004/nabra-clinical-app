@@ -4,6 +4,7 @@ import { primaryNav, routePaths } from '../../navigation/routes';
 import { BrandMark } from './BrandMark';
 import { Icon, type IconName } from './Icon';
 import { InstallAppButton } from './InstallAppButton';
+import { ThemeToggleButton } from './ThemeToggleButton';
 import { useTranslation, useWindowWidth } from './LocaleHelpers';
 
 type Props = PropsWithChildren<{
@@ -110,6 +111,7 @@ export function WorkspaceShell({
                 {desktop && (
                   <div className="max-w-full flex flex-row flex-wrap items-center gap-[11px]">
                     <InstallAppButton variant="button" />
+                    <ThemeToggleButton />
                     <button
                       type="button"
                       onClick={() => go(routePaths.patients)}
@@ -330,6 +332,7 @@ function MobileBar({
       </div>
       <div dir="ltr" className="flex flex-row gap-[5px] sm:gap-2 shrink-0">
         <InstallAppButton variant="compact" />
+        <ThemeToggleButton compact />
         <button
           type="button"
           onClick={onSearch}
