@@ -1,0 +1,74 @@
+/**
+ * NABRA backend API client.
+ *
+ * Uses fetch with `credentials: 'include'` so the HTTP-only `sid` cookie
+ * (and the Bearer fallback) is sent on every request. The base URL is read
+ * from `import.meta.env.VITE_API_BASE` and defaults to a relative `/api` path
+ * so the Vite dev server proxies to the backend (see vite.config.ts) and no
+ * cross-origin call to localhost is ever made from the browser.
+ */
+
+const API_BASE = (import.meta.env?.VITE_API_BASE ?? '/api').replace(/\/$/, '');
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly body?: unknown,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init.headers ?? {}),
+    },
+  });
+
+  if (response.status === 204) return undefined as T;
+
+  const text = await response.text();
+  const body = text ? safeParse(text) : undefined;
+
+  if (!response.ok) {
+    const message = extractMessage(body) ?? `Request failed with ${response.status}`;
+    throw new ApiError(message, response.status, body);
+  }
+  return body as T;
+}
+
+function safeParse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
+function extractMessage(body: unknown): string | undefined {
+  if (body && typeof body === 'object' && 'message' in body) {
+    const message = (body as { message: unknown }).message;
+    if (typeof message === 'string') return message;
+    if (Array.isArray(message)) return message.join('; ');
+  }
+  if (typeof body === 'string' && body) return body;
+  return undefined;
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>(path),
+  post: <T>(path: string, data?: unknown) =>
+    request<T>(path, { method: 'POST', body: data ? JSON.stringify(data) : undefined }),
+  patch: <T>(path: string, data?: unknown) =>
+    request<T>(path, { method: 'PATCH', body: data ? JSON.stringify(data) : undefined }),
+  put: <T>(path: string, data?: unknown) =>
+    request<T>(path, { method: 'PUT', body: data ? JSON.stringify(data) : undefined }),
+  del: <T>(path: string) => request<T>(path, { method: 'DELETE' }),
+  base: API_BASE,
+};

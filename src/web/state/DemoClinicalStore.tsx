@@ -15,7 +15,7 @@ const initialAssessments: AssessmentRecord[] = [
   { id: 'ASM-2026-101', patientId: 'PAT-004', date: '2026-11-15', status: 'draft' },
 ];
 
-interface Store {
+export interface Store {
   patients: PatientRecord[];
   assessments: AssessmentRecord[];
   observations: Record<string, string>;
@@ -27,10 +27,10 @@ interface Store {
   severityForms: Record<string, Record<string, string>>;
   therapySessions: TherapySession[];
   preferences: ProfessionalPreferences;
-  addPatient: (values: PatientFormValues) => PatientRecord;
+  addPatient: (values: PatientFormValues) => PatientRecord | Promise<PatientRecord>;
   updatePatient: (id: string, values: Partial<PatientRecord>) => void;
   saveAssessment: (record: AssessmentRecord) => void;
-  createAssessment: (patientId: string) => AssessmentRecord;
+  createAssessment: (patientId: string) => AssessmentRecord | Promise<AssessmentRecord>;
   setObservation: (assessmentId: string, moduleId: string, fieldId: string, value: string) => void;
   setModuleStatus: (assessmentId: string, moduleId: string, value: 'completed' | 'inProgress' | 'notStarted' | 'notAssessed') => void;
   setQuestionnaireAnswer: (assessmentId: string, questionId: string, value: string) => void;
@@ -42,7 +42,7 @@ interface Store {
   setPreference: <K extends keyof ProfessionalPreferences>(key: K, value: ProfessionalPreferences[K]) => Promise<void>;
 }
 
-const DemoClinicalStore = createContext<Store | null>(null);
+export const DemoClinicalStore = createContext<Store | null>(null);
 const PREFERENCES_STORAGE_KEY = 'nabra.global-preferences.v1';
 const defaultPreferences: ProfessionalPreferences = {
   locale: 'ar',
