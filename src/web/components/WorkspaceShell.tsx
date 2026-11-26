@@ -109,6 +109,7 @@ export function WorkspaceShell({
 
                 {desktop && (
                   <div className="max-w-full flex flex-row flex-wrap items-center gap-[11px]">
+                    <InstallAppButton variant="button" />
                     <button
                       type="button"
                       onClick={() => go(routePaths.patients)}
