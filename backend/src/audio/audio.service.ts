@@ -58,14 +58,18 @@ export class AudioService {
 
     const storageKey = `nabra/${assessment.clinicId}/${assessment.id}/${randomUUID()}.webm`;
 
+    // id uses @default(uuid()) and updatedAt uses @updatedAt — both are
+    // Prisma-client-only defaults with NO database default, so raw INSERTs
+    // must supply them explicitly (otherwise NOT NULL violations).
+    const recordingId = randomUUID();
     const row = await this.prisma.$queryRaw<AudioRecordingRow[]>(
       Prisma.sql`
         INSERT INTO "AudioRecording"
-          ("clinicId", "assessmentId", "taskId", "consentId", "storageKey",
-           "mimeType", "fileSizeBytes", "status")
-        VALUES (${assessment.clinicId}, ${assessment.id}, ${dto.taskId ?? null},
+          ("id", "clinicId", "assessmentId", "taskId", "consentId", "storageKey",
+           "mimeType", "fileSizeBytes", "status", "updatedAt")
+        VALUES (${recordingId}, ${assessment.clinicId}, ${assessment.id}, ${dto.taskId ?? null},
                 ${consent.id}, ${storageKey}, ${dto.mimeType}, ${BigInt(dto.fileSizeBytes)},
-                'UPLOADING')
+                'UPLOADING', NOW())
         RETURNING *
       `,
     );
@@ -89,6 +93,10 @@ export class AudioService {
   }
 
   async confirm(session: SessionPayload, recordingId: string, dto: ConfirmRecordingDto) {
+    // Enforce assessment write access (clinic isolation + assignment), not
+    // just clinicId, so a clinical role cannot touch another clinician's
+    // recording.
+    await this.assertRecordingAccess(session, recordingId, true);
     const rows = await this.prisma.$queryRaw<AudioRecordingRow[]>(
       Prisma.sql`
         UPDATE "AudioRecording"
@@ -101,11 +109,12 @@ export class AudioService {
     const recording = rows[0];
     if (!recording) throw new NotFoundException('Recording not found');
 
+    const jobId = randomUUID();
     const job = await this.prisma.$queryRaw<{ id: string }[]>(
       Prisma.sql`
         INSERT INTO "DspJob"
-          ("clinicId", "audioRecordingId", "status", "algorithmVersion")
-        VALUES (${session.clinicId}, ${recording.id}, 'PENDING', NULL)
+          ("id", "clinicId", "audioRecordingId", "status", "algorithmVersion")
+        VALUES (${jobId}, ${session.clinicId}, ${recording.id}, 'PENDING', NULL)
         RETURNING "id"
       `,
     );
@@ -122,6 +131,7 @@ export class AudioService {
   }
 
   async deleteRecording(session: SessionPayload, recordingId: string) {
+    await this.assertRecordingAccess(session, recordingId, true);
     await this.prisma.$executeRaw(
       Prisma.sql`
         UPDATE "AudioRecording"
@@ -191,5 +201,29 @@ export class AudioService {
       'No DSP worker is provisioned in this build, so jobs remain PENDING and no measurements are produced. A standard microphone cannot measure airflow or nasalance without a validated measurement system.';
 
     return { recordings, jobs, caveat };
+  }
+
+  private async assertRecordingAccess(
+    session: SessionPayload,
+    recordingId: string,
+    write: boolean,
+  ) {
+    const rows = await this.prisma.$queryRaw<{ assessmentId: string }[]>(
+      Prisma.sql`
+        SELECT "assessmentId" FROM "AudioRecording"
+        WHERE "id" = ${recordingId} AND "clinicId" = ${session.clinicId}
+          AND "deletedAt" IS NULL
+      `,
+    );
+    const recording = rows[0];
+    if (!recording) throw new NotFoundException('Recording not found');
+    const where = write
+      ? assessmentWriteWhere(session, recording.assessmentId)
+      : assessmentAccessWhere(session, recording.assessmentId);
+    const assessment = await this.prisma.assessment.findFirst({
+      where,
+      select: { id: true },
+    });
+    if (!assessment) throw new NotFoundException('Recording not found');
   }
 }

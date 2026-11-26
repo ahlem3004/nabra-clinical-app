@@ -1,4 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../common/audit.service.js';
@@ -18,14 +19,16 @@ export class TemplatesService {
     );
     if (exists.length) throw new ConflictException('Template code already exists');
 
+    // id (@default(uuid())) and updatedAt (@updatedAt) have no database
+    // default, so raw INSERTs must supply them explicitly.
+    const id = randomUUID();
     const rows = await this.prisma.$queryRaw<{ id: string }[]>(
       Prisma.sql`
-        INSERT INTO "AssessmentTemplate" ("code", "name", "description")
-        VALUES (${dto.code}, ${dto.name}, ${dto.description ?? null})
+        INSERT INTO "AssessmentTemplate" ("id", "code", "name", "description", "updatedAt")
+        VALUES (${id}, ${dto.code}, ${dto.name}, ${dto.description ?? null}, NOW())
         RETURNING "id"
       `,
     );
-    const id = rows[0].id;
     await this.audit.recordFor(session, 'TEMPLATE_CREATE', 'AssessmentTemplate', id, { code: dto.code });
     return { id, code: dto.code, name: dto.name, description: dto.description ?? null };
   }
@@ -51,16 +54,17 @@ export class TemplatesService {
     );
     if (!template.length) throw new NotFoundException('Template not found');
 
+    const versionId = randomUUID();
     const rows = await this.prisma.$queryRaw<
       { id: string; templateId: string; version: number }[]
     >(
       Prisma.sql`
         INSERT INTO "AssessmentTemplateVersion"
-          ("templateId", "version", "definition", "published")
+          ("id", "templateId", "version", "definition", "published", "updatedAt")
         VALUES (
-          ${templateId}, ${dto.version},
+          ${versionId}, ${templateId}, ${dto.version},
           ${JSON.stringify(dto.definition)}::jsonb,
-          ${dto.published ?? false}
+          ${dto.published ?? false}, NOW()
         )
         RETURNING "id", "templateId", "version"
       `,

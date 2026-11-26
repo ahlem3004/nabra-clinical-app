@@ -278,7 +278,8 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
 
   const saveAssessment = useCallback(
     async (record: AssessmentRecord) => {
-      await api.patch(`/assessments/${record.id}/complete`, {});
+      // The backend finalizes an assessment via POST /assessments/:id/complete.
+      await api.post(`/assessments/${record.id}/complete`, {});
       setAssessments((current) =>
         current.map((a) => (a.id === record.id ? { ...a, status: record.status } : a)),
       );
