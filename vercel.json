@@ -1,18 +1,9 @@
 {
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/patients", "destination": "/patients.html" },
-    { "source": "/therapy", "destination": "/therapy.html" },
-    { "source": "/settings", "destination": "/settings.html" },
-    { "source": "/patients/new", "destination": "/patients/new.html" },
-    { "source": "/patients/:patientId", "destination": "/patients/[patientId].html" },
-    { "source": "/reports/:assessmentId", "destination": "/reports/[assessmentId].html" },
-    { "source": "/assessments/:assessmentId/questionnaire/breathy", "destination": "/assessments/[assessmentId]/questionnaire/breathy.html" },
-    { "source": "/assessments/:assessmentId/questionnaire", "destination": "/assessments/[assessmentId]/questionnaire.html" },
-    { "source": "/assessments/:assessmentId/results", "destination": "/assessments/[assessmentId]/results.html" },
-    { "source": "/assessments/:assessmentId/comparison", "destination": "/assessments/[assessmentId]/comparison.html" },
-    { "source": "/assessments/:assessmentId/severity", "destination": "/assessments/[assessmentId]/severity.html" },
-    { "source": "/assessments/:assessmentId/:moduleId", "destination": "/assessments/[assessmentId]/[moduleId].html" },
-    { "source": "/assessments/:assessmentId", "destination": "/assessments/[assessmentId].html" }
+    { "source": "/((?!assets/|icons/|manifest\\.json|manifest\\.webmanifest|service-worker\\.js).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
