@@ -11,3 +11,8 @@ coverage/
 
 expo-env.d.ts
 # @end expo-cli
+
+# Keep environment variables out of version control (keep .env.example)
+.env
+.env.*
+!.env.example
