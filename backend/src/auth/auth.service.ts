@@ -1,25 +1,27 @@
 import {
-  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
-import { randomBytes, createHash } from 'crypto';
+import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterInitialOwnerDto } from './dto/register-initial-owner.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+const BOOTSTRAP_KEY = 'initial-owner';
 
 @Injectable()
 export class AuthService {
   constructor(private readonly prisma: PrismaService) {}
 
   async bootstrapOwner(dto: RegisterInitialOwnerDto) {
-    // Idempotency: if already bootstrapped, refuse
-    const bootstrap = await this.prisma.bootstrapState.findFirst();
-    if (bootstrap?.ownerRegistered) {
+    // Idempotency: if already bootstrapped, refuse.
+    const existing = await this.prisma.bootstrapState.findFirst({
+      where: { key: BOOTSTRAP_KEY },
+    });
+    if (existing) {
       throw new ConflictException('Initial owner already registered');
     }
 
@@ -32,7 +34,7 @@ export class AuthService {
           passwordHash,
           firstName: dto.firstName,
           lastName: dto.lastName,
-          accountStatus: 'ACTIVE',
+          status: 'ACTIVE',
         },
       });
 
@@ -53,10 +55,20 @@ export class AuthService {
         },
       });
 
-      await tx.bootstrapState.upsert({
-        where: { id: bootstrap?.id ?? '00000000-0000-0000-0000-000000000001' },
-        create: { id: '00000000-0000-0000-0000-000000000001', ownerRegistered: true },
-        update: { ownerRegistered: true },
+      await tx.bootstrapState.create({
+        data: { key: BOOTSTRAP_KEY, ownerUserId: user.id },
+      });
+
+      await tx.auditLog.create({
+        data: {
+          clinicId: clinic.id,
+          actorUserId: user.id,
+          actorMembershipId: membership.id,
+          action: 'BOOTSTRAP_OWNER',
+          resourceType: 'Clinic',
+          resourceId: clinic.id,
+          metadata: {},
+        },
       });
 
       return { user, clinic, membership };
@@ -65,10 +77,12 @@ export class AuthService {
     return { userId: result.user.id, clinicId: result.clinic.id };
   }
 
-  async login(dto: LoginDto, ip?: string, ua?: string) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+  async login(dto: LoginDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
     if (!user) throw new UnauthorizedException('Invalid credentials');
-    if (user.accountStatus !== 'ACTIVE')
+    if (user.status !== 'ACTIVE')
       throw new UnauthorizedException('Account is not active');
 
     const valid = await argon2.verify(user.passwordHash, dto.password);
@@ -78,13 +92,30 @@ export class AuthService {
     const tokenHash = createHash('sha256').update(rawToken).digest('hex');
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
+    // Resolve the user's first active clinic membership for the default scope.
+    const membership = await this.prisma.clinicMembership.findFirst({
+      where: { userId: user.id, status: 'ACTIVE' },
+      orderBy: { createdAt: 'asc' },
+    });
+
     const session = await this.prisma.userSession.create({
       data: {
         userId: user.id,
+        activeClinicId: membership?.clinicId ?? null,
         tokenHash,
         expiresAt,
-        ipAddress: ip,
-        userAgent: ua?.slice(0, 512),
+      },
+    });
+
+    await this.prisma.auditLog.create({
+      data: {
+        clinicId: membership?.clinicId ?? null,
+        actorUserId: user.id,
+        actorMembershipId: membership?.id ?? null,
+        action: 'LOGIN',
+        resourceType: 'UserSession',
+        resourceId: session.id,
+        metadata: {},
       },
     });
 
@@ -106,11 +137,13 @@ export class AuthService {
         email: true,
         firstName: true,
         lastName: true,
-        accountStatus: true,
+        status: true,
         createdAt: true,
         memberships: {
           where: { clinicId, status: 'ACTIVE' },
-          include: { clinic: { select: { id: true, name: true, slug: true } } },
+          include: {
+            clinic: { select: { id: true, name: true, slug: true } },
+          },
           take: 1,
         },
       },
@@ -120,8 +153,10 @@ export class AuthService {
   }
 
   async bootstrapStatus() {
-    const state = await this.prisma.bootstrapState.findFirst();
-    return { bootstrapped: state?.ownerRegistered ?? false };
+    const state = await this.prisma.bootstrapState.findFirst({
+      where: { key: BOOTSTRAP_KEY },
+    });
+    return { bootstrapped: Boolean(state) };
   }
 
   private slugify(name: string): string {
