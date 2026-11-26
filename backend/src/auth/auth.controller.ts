@@ -4,7 +4,6 @@ import {
   Get,
   HttpCode,
   Post,
-  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
@@ -29,10 +28,7 @@ export class AuthController {
   }
 
   @Post('bootstrap-owner')
-  async bootstrapOwner(
-    @Body() dto: RegisterInitialOwnerDto,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async bootstrapOwner(@Body() dto: RegisterInitialOwnerDto) {
     return this.auth.bootstrapOwner(dto);
   }
 

@@ -14,7 +14,6 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'crypto';
-import { Prisma } from '../src/generated/prisma/client.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { AuditService } from '../src/common/audit.service.js';
 import { AuthService } from '../src/auth/auth.service.js';

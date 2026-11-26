@@ -22,7 +22,7 @@ export class TemplatesService {
     // id (@default(uuid())) and updatedAt (@updatedAt) have no database
     // default, so raw INSERTs must supply them explicitly.
     const id = randomUUID();
-    const rows = await this.prisma.$queryRaw<{ id: string }[]>(
+    await this.prisma.$queryRaw<{ id: string }[]>(
       Prisma.sql`
         INSERT INTO "AssessmentTemplate" ("id", "code", "name", "description", "updatedAt")
         VALUES (${id}, ${dto.code}, ${dto.name}, ${dto.description ?? null}, NOW())
