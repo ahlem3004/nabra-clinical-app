@@ -1,6 +1,7 @@
 const CACHE_PREFIX = 'nabra-public-static-';
 const CACHE_NAME = `${CACHE_PREFIX}v1`;
 const SAFE_PUBLIC_ASSETS = new Set([
+  '/manifest.json',
   '/manifest.webmanifest',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

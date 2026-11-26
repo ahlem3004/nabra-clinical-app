@@ -1,0 +1,568 @@
+import { useMemo, useState, type PropsWithChildren } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { DEFAULT_PATIENT_ID, DEMO_ASSESSMENT_ID, routePaths } from '../../navigation/routes';
+import type { TherapySession } from '../../types/clinical';
+import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice } from '../components/ClinicalControls';
+import { Icon } from '../components/Icon';
+import { InstallAppButton } from '../components/InstallAppButton';
+import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
+import { DemoNotice, Surface, WorkspaceShell } from '../components/WorkspaceShell';
+import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+
+export function TherapyTrackingScreen() {
+  const width = useWindowWidth();
+  const navigate = useNavigate();
+  const { t, dark } = useTranslation();
+  const { patients, therapySessions, addTherapySession } = useDemoClinicalStore();
+
+  const [patientId, setPatientId] = useState(DEFAULT_PATIENT_ID);
+  const [date, setDate] = useState(() => {
+    const today = new Date();
+    return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  });
+  const [durationMinutes, setDuration] = useState('');
+  const [goals, setGoals] = useState('');
+  const [exercise, setExercise] = useState('');
+  const [repetitions, setRepetitions] = useState('');
+  const [notes, setNotes] = useState('');
+  const [followUpDate, setFollowUpDate] = useState('');
+  const [recordingConsent, setRecordingConsent] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const desktop = width >= 1200;
+
+  const monthlyTrend = useMemo(() => {
+    const counts = new Map<string, number>();
+    therapySessions.forEach((session) => {
+      const key = session.date.slice(0, 7);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    });
+    return [...counts.entries()].sort(([a], [b]) => a.localeCompare(b)).slice(-6);
+  }, [therapySessions]);
+
+  const maxMonthlyCount = Math.max(1, ...monthlyTrend.map(([, count]) => count));
+
+  const save = () => {
+    if (!patientId || !date || !goals.trim()) {
+      setMessage('اختر مريضاً وأدخل التاريخ وهدف الجلسة قبل الحفظ.');
+      return;
+    }
+    const session: Omit<TherapySession, 'id' | 'demo'> = {
+      patientId,
+      date,
+      durationMinutes,
+      goals,
+      exercise,
+      repetitions,
+      notes,
+      followUpDate,
+      recordingConsent,
+    };
+    addTherapySession(session);
+    setMessage('أضيفت جلسة علاج تجريبية إلى ذاكرة هذه الجلسة فقط.');
+    setDuration('');
+    setGoals('');
+    setExercise('');
+    setRepetitions('');
+    setNotes('');
+    setFollowUpDate('');
+    setRecordingConsent(false);
+  };
+
+  return (
+    <WorkspaceShell title="متابعة العلاج" subtitle="سجل منفصل للجلسات والأهداف العلاجية" activeKey="therapy">
+      <DemoNotice>سجلات العلاج ليست تشخيصاً أو نتيجة تقييم. تحفظ هذه الواجهة بيانات تجريبية في الذاكرة فقط.</DemoNotice>
+
+      <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-start gap-6">
+        <div className="min-w-0 flex flex-col gap-6 w-full lg:w-auto lg:flex-[1.08]">
+          <TherapySection title="تسجيل جلسة علاجية" description="أدخل ما تم تنفيذه وملاحظات المختص.">
+            <Surface contentClassName="flex flex-col gap-[17px] !p-[18px]">
+              <ChoiceField
+                label="المريض"
+                value={patients.find((patient) => patient.id === patientId)?.displayName ?? ''}
+                options={patients.map((patient) => patient.displayName)}
+                onChange={(name) => setPatientId(patients.find((patient) => patient.displayName === name)?.id ?? DEFAULT_PATIENT_ID)}
+              />
+              <div className="w-full min-w-0 flex flex-col sm:flex-row gap-[15px]">
+                <FormTextField
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
+                  label="التاريخ"
+                  value={date}
+                  onChange={setDate}
+                  placeholder="YYYY-MM-DD"
+                />
+                <FormTextField
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
+                  label="مدة الجلسة (دقيقة)"
+                  value={durationMinutes}
+                  onChange={setDuration}
+                  inputType="number"
+                  placeholder="مثال: 45"
+                />
+              </div>
+              <FormTextField
+                label="الهدف أو المجال العلاجي"
+                value={goals}
+                onChange={setGoals}
+                multiline
+                placeholder="سجّل الهدف العلاجي المتفق عليه مع المريض..."
+              />
+              <FormTextField
+                label="التمرين أو النشاط"
+                value={exercise}
+                onChange={setExercise}
+                multiline
+                placeholder="وصف التمرين المنفذ خلال الجلسة..."
+              />
+              <div className="w-full min-w-0 flex flex-col sm:flex-row gap-[15px]">
+                <FormTextField
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
+                  label="عدد التكرارات أو المحاولات (اختياري)"
+                  value={repetitions}
+                  onChange={setRepetitions}
+                  placeholder="—"
+                />
+                <FormTextField
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
+                  label="موعد المتابعة (اختياري)"
+                  value={followUpDate}
+                  onChange={setFollowUpDate}
+                  placeholder="YYYY-MM-DD"
+                />
+              </div>
+              <FormTextField
+                label="ملاحظات الجلسة"
+                value={notes}
+                onChange={setNotes}
+                multiline
+                placeholder="ملاحظات وصفية دون استنتاجات تشخيصية..."
+              />
+              <CheckField
+                label="تم توثيق الموافقة قبل تسجيل صوت في نشاط علاجي"
+                value={recordingConsent}
+                onChange={setRecordingConsent}
+                helper="هذه النسخة لا تسجل الصوت؛ الموافقة هنا حقل توثيقي فقط."
+              />
+              <div
+                className={`w-full min-w-0 flex flex-col gap-[13px] pt-4 mt-[2px] border-t ${
+                  dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.45)]'
+                }`}
+              >
+                <ActionButton label="حفظ الجلسة محلياً" icon="content-save-outline" onPress={save} />
+                {message ? <InlineNotice tone={message.startsWith('اختر') ? 'warning' : 'success'} text={message} /> : null}
+              </div>
+            </Surface>
+          </TherapySection>
+        </div>
+
+        <div className="min-w-0 flex flex-col gap-6 w-full lg:w-auto lg:flex-[0.92]">
+          <TherapySection title="تواتر الجلسات المسجلة" description="عدد الجلسات التي أُدخلت محلياً حسب الشهر؛ لا يقيس التحسن العلاجي.">
+            <Surface contentClassName="flex flex-col gap-[14px] !p-4">
+              {monthlyTrend.length === 0 ? (
+                <span className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+                  {t('سيظهر ملخص التواتر بعد إضافة جلسة. لا توجد بيانات أداء علاجية مستنتجة.')}
+                </span>
+              ) : (
+                monthlyTrend.map(([month, count]) => (
+                  <div key={month} className="min-h-[32px] flex flex-row items-center gap-[10px]">
+                    <span dir="ltr" className={`w-[70px] font-mono-code text-[10px] text-left ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                      {month}
+                    </span>
+                    <div className={`flex-1 min-w-0 h-3 rounded-[6px] overflow-hidden ${dark ? 'bg-[#253247]' : 'bg-[#E8EEF7]'}`}>
+                      <div
+                        className="h-full rounded-[6px] bg-[#0037B0]"
+                        style={{ width: `${Math.max(10, (count / maxMonthlyCount) * 100)}%` }}
+                      />
+                    </div>
+                    <span className={`w-[54px] font-medium text-[10px] text-left ${dark ? 'text-[#CBD5E1]' : 'text-[#657187]'}`}>
+                      {count} {t('جلسة')}
+                    </span>
+                  </div>
+                ))
+              )}
+              <InlineNotice text="هذا عرض لعدد السجلات فقط، وليس مقياساً للفعالية أو نتيجة سريرية." />
+            </Surface>
+          </TherapySection>
+
+          <TherapySection title="سجل الجلسات وتطور التوثيق" description={`${therapySessions.length} جلسة أضيفت لهذه الجلسة`}>
+            {therapySessions.length === 0 ? (
+              <Surface contentClassName="min-h-[170px] flex flex-col items-center justify-center gap-[10px] !p-[18px]">
+                <Icon name="calendar-blank-outline" size={24} color="#0037B0" />
+                <span className={`font-semibold text-[14px] leading-[21px] text-center ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('لا توجد جلسات أضيفت بعد.')}
+                </span>
+                <span className={`text-[11px] leading-[18px] text-center ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+                  {t('تظهر الجلسات التي تسجلها هنا فقط إلى أن تغلق التطبيق.')}
+                </span>
+              </Surface>
+            ) : (
+              therapySessions.map((session) => (
+                <TherapySessionCard
+                  key={session.id}
+                  session={session}
+                  patientName={patients.find((patient) => patient.id === session.patientId)?.displayName ?? 'مريض غير معروف'}
+                />
+              ))
+            )}
+          </TherapySection>
+
+          <div className="w-full pt-[2px]">
+            <ActionButton
+              label="فتح التقييم المرتبط"
+              icon="clipboard-text-outline"
+              variant="secondary"
+              onPress={() => navigate(routePaths.assessment(DEMO_ASSESSMENT_ID))}
+            />
+          </div>
+        </div>
+      </div>
+    </WorkspaceShell>
+  );
+}
+
+function TherapySection({ title, description, children }: PropsWithChildren<{ title: string; description: string }>) {
+  const { t, dark } = useTranslation();
+  return (
+    <div className="w-full min-w-0 flex flex-col gap-[14px]">
+      <div className="w-full min-w-0 flex flex-col gap-2 px-[2px]">
+        <h2 className={`font-semibold text-[20px] leading-[29px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+          {t(title)}
+        </h2>
+        <p className={`text-[12px] leading-[20px] text-start m-0 ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
+          {t(description)}
+        </p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function TherapySessionCard({ session, patientName }: { session: TherapySession; patientName: string }) {
+  const { t, dark } = useTranslation();
+  return (
+    <Surface className="mb-3" contentClassName="flex flex-col gap-[9px] !p-4">
+      <div className="w-full flex flex-row flex-wrap items-center justify-between gap-2">
+        <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[18px]">
+          {session.date}
+        </span>
+        <span dir="ltr" className={`font-mono-code text-[10px] leading-[17px] ${dark ? 'text-[#C0CAD8]' : 'text-[#6B7689]'}`}>
+          {session.id} · {t('تجريبي')}
+        </span>
+      </div>
+      <span className={`w-full font-semibold text-[13px] leading-[21px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+        {patientName}
+      </span>
+      <span className={`w-full text-[12px] leading-[20px] text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>{session.goals}</span>
+      {session.exercise ? (
+        <span className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+          {t('النشاط')}: {session.exercise}
+        </span>
+      ) : null}
+      {session.durationMinutes ? (
+        <span className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+          {t('المدة')}: {session.durationMinutes} {t('دقيقة')}
+        </span>
+      ) : null}
+      {session.repetitions ? (
+        <span className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+          {t('المحاولات / التكرارات المسجلة')}: {session.repetitions}
+        </span>
+      ) : null}
+      {session.followUpDate ? (
+        <span className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+          {t('المتابعة المخططة')}: {session.followUpDate}
+        </span>
+      ) : null}
+      {session.notes ? (
+        <span className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+          {t('ملاحظات المختص')}: {session.notes}
+        </span>
+      ) : null}
+      <span className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
+        {t('موافقة تسجيل موثقة')}: {t(session.recordingConsent ? 'نعم كحقل محلي فقط' : 'غير مسجلة')} · {t('لا يوجد تسجيل صوتي.')}
+      </span>
+    </Surface>
+  );
+}
+
+export function SettingsScreen() {
+  const width = useWindowWidth();
+  const navigate = useNavigate();
+  const { t, dark } = useTranslation();
+  const { preferences, setPreference } = useDemoClinicalStore();
+  const [message, setMessage] = useState('');
+  const desktop = width >= 1200;
+
+  const languageLabels = {
+    ar: 'العربية (Arabic — RTL)',
+    fr: 'Français (French)',
+    en: 'English (الإنجليزية)',
+  };
+
+  const savePreference = async (
+    key: 'locale' | 'appearance' | 'highContrast' | 'microphoneConsentRequired' | 'exportBackup' | 'notifications',
+    value: 'ar' | 'fr' | 'en' | 'light' | 'dark' | boolean,
+  ) => {
+    try {
+      await setPreference(key, value as never);
+      setMessage('تم حفظ التفضيلات على هذا الجهاز.');
+    } catch {
+      setMessage('تعذر حفظ التفضيل على هذا الجهاز.');
+    }
+  };
+
+  const preferenceRow = (
+    label: string,
+    value: boolean,
+    key: 'highContrast' | 'microphoneConsentRequired' | 'exportBackup' | 'notifications',
+    description?: string,
+    unavailable = false,
+  ) => (
+    <button
+      type="button"
+      disabled={unavailable}
+      onClick={() => void savePreference(key, !value)}
+      className={`flex flex-row items-center justify-between gap-3 text-start ${
+        desktop
+          ? `basis-[48%] grow min-w-[230px] min-h-[58px] p-3 rounded-[10px] ${dark ? 'bg-[#202D42]/80' : 'bg-[rgba(238,244,253,0.7)]'}`
+          : 'w-full min-w-0 min-h-[42px] py-[7px] bg-transparent'
+      } ${unavailable ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+    >
+      <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
+        <span className={`font-medium text-[12px] leading-[19px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+          {t(label)}
+        </span>
+        {description ? (
+          <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>{t(description)}</span>
+        ) : null}
+      </div>
+      <span
+        className={`w-[19px] h-[19px] shrink-0 flex items-center justify-center rounded-[4px] border-[1.3px] ${
+          value ? 'bg-[#0037B0] border-[#0037B0]' : 'border-[#9AA6B7] bg-transparent'
+        } ${unavailable ? 'opacity-55' : ''}`}
+      >
+        {value && <Icon name="check" size={14} color="#FFFFFF" />}
+      </span>
+    </button>
+  );
+
+  const language = (mobile = false) => (
+    <div className="basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]">
+      <ChoiceField
+        label={mobile ? 'اللغة (AR / FR / EN)' : 'اختيار اللغة'}
+        value={languageLabels[preferences.locale]}
+        options={Object.values(languageLabels)}
+        onChange={(choice) => {
+          const locale = choice.startsWith('Français') ? 'fr' : choice.startsWith('English') ? 'en' : 'ar';
+          void savePreference('locale', locale);
+        }}
+      />
+    </div>
+  );
+
+  const profile = (
+    <div
+      className={`w-full min-w-0 flex flex-row items-center rounded-[18px] border ${
+        desktop ? 'min-h-[94px] flex-wrap gap-[14px] p-5' : 'min-h-[76px] flex-nowrap gap-3 p-[14px]'
+      } ${
+        dark
+          ? 'bg-[#172235]/86 border-[#35445A] shadow-[0_2px_8px_rgba(0,0,0,0.2)]'
+          : 'bg-white/86 border-white/90 shadow-[0_2px_8px_rgba(15,23,42,0.035)]'
+      }`}
+    >
+      <div
+        className={`w-14 h-14 shrink-0 flex items-center justify-center rounded-full border ${
+          dark ? 'bg-[#1D2D45] border-[#35445A]' : 'bg-[#E7F2FF] border-[rgba(196,197,215,0.4)]'
+        }`}
+      >
+        <Icon name="account" size={desktop ? 29 : 25} color="#0037B0" />
+      </div>
+      <div className="flex-1 min-w-0 flex flex-col gap-1">
+        <span className={`font-semibold text-[16px] leading-[24px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+          {t(desktop ? 'د. أمينة بن يوسف (حساب تجريبي)' : 'د. أمينة بن يوسف')}
+        </span>
+        <span className={`text-[12px] leading-[19px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
+          {t(desktop ? 'أخصائية تقويم النطق (Orthophoniste) • ORD-ORTHO-204' : 'Orthophoniste • حساب تجريبي')}
+        </span>
+      </div>
+      {desktop && (
+        <button
+          type="button"
+          onClick={() => setMessage('تسجيل الخروج غير متاح: لا يوجد حساب أو نظام مصادقة موصول.')}
+          className={`min-h-[40px] flex flex-row items-center justify-center gap-[6px] px-[14px] rounded-[10px] cursor-pointer ${
+            dark ? 'bg-[#3A2429]' : 'bg-[#FFF3F1]'
+          }`}
+        >
+          <Icon name="logout" size={18} color="#9B353B" />
+          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+        </button>
+      )}
+    </div>
+  );
+
+  const mobileHeader = (
+    <div className="w-full min-h-[48px] flex flex-row items-center gap-[11px] mb-3 px-[2px]">
+      <button
+        type="button"
+        onClick={() => navigate(routePaths.dashboard, { replace: true })}
+        aria-label={t('العودة')}
+        className={`w-9 h-9 flex items-center justify-center rounded-[8px] cursor-pointer ${
+          dark ? 'bg-[#202D42]' : 'bg-[#EEF4FD]'
+        }`}
+      >
+        <Icon name="arrow-right" size={19} color={dark ? '#F1F5F9' : '#0F172A'} />
+      </button>
+      <span className={`flex-1 font-semibold text-[16px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('الإعدادات')}</span>
+      <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px]">
+        v1.0.0
+      </span>
+    </div>
+  );
+
+  const settingsBody = (
+    <div className={`w-full min-w-0 flex flex-col pb-[14px] ${desktop ? 'max-w-[896px] mx-auto gap-4' : 'gap-[14px]'}`}>
+      {profile}
+      {desktop ? (
+        <div
+          className={`w-full min-w-0 flex flex-row flex-wrap gap-3 p-[18px] rounded-[18px] border ${
+            dark
+              ? 'bg-[#172235]/86 border-[#35445A] shadow-[0_2px_8px_rgba(0,0,0,0.2)]'
+              : 'bg-white/86 border-white/90 shadow-[0_2px_8px_rgba(15,23,42,0.035)]'
+          }`}
+        >
+          {language()}
+          <div className="basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]">
+            <ChoiceField
+              label="تفضيلات الواجهة"
+              value={
+                preferences.highContrast
+                  ? 'تباين عالٍ للقراءة السريرية'
+                  : preferences.appearance === 'dark'
+                    ? 'داكن'
+                    : 'Blue Liquid Glass (الافتراضي)'
+              }
+              options={['Blue Liquid Glass (الافتراضي)', 'تباين عالٍ للقراءة السريرية', 'داكن']}
+              onChange={async (choice) => {
+                await savePreference('appearance', choice === 'داكن' ? 'dark' : 'light');
+                await savePreference('highContrast', choice === 'تباين عالٍ للقراءة السريرية');
+              }}
+            />
+          </div>
+          {preferenceRow(
+            'أذونات الميكروفون والتسجيل الصوتي',
+            false,
+            'microphoneConsentRequired',
+            'غير متاح في هذا الإصدار؛ لا يطلب أذونات ولا يسجل الصوت.',
+            true,
+          )}
+          {preferenceRow('إلزامية توثيق موافقة المريض قبل التسجيل', preferences.microphoneConsentRequired, 'microphoneConsentRequired')}
+          {preferenceRow(
+            'تفعيل النسخ الاحتياطي وتصدير التقارير',
+            preferences.exportBackup,
+            'exportBackup',
+            'تفضيل محفوظ فقط؛ وظيفة النسخ الاحتياطي والتصدير غير متاحة.',
+          )}
+          {preferenceRow(
+            'إشعارات المواعيد والتقارير المعلقة',
+            preferences.notifications,
+            'notifications',
+            'تفضيل محفوظ فقط؛ لا توجد خدمة إشعارات موصولة.',
+          )}
+        </div>
+      ) : (
+        <div
+          className={`w-full min-w-0 flex flex-col gap-1 p-[14px] rounded-[18px] border ${
+            dark ? 'bg-[#172235]/86 border-[#35445A]' : 'bg-white/86 border-white/90'
+          }`}
+        >
+          {language(true)}
+          {preferenceRow('أذونات الميكروفون والتسجيل', false, 'microphoneConsentRequired', 'غير متاح في هذا الإصدار؛ لا يوجد تسجيل صوتي.', true)}
+          {preferenceRow('خصوصية البيانات وموافقة المريض', preferences.microphoneConsentRequired, 'microphoneConsentRequired')}
+          {preferenceRow('النسخ الاحتياطي والتصدير', preferences.exportBackup, 'exportBackup', 'غير متاح؛ يُحفظ هذا التفضيل فقط.')}
+          {preferenceRow('تفضيلات الإشعارات', preferences.notifications, 'notifications', 'لا توجد خدمة إشعارات موصولة.')}
+        </div>
+      )}
+
+      {!desktop && (
+        <button
+          type="button"
+          onClick={() => setMessage('تسجيل الخروج غير متاح: لا يوجد حساب أو نظام مصادقة موصول.')}
+          className={`w-full min-h-[44px] flex items-center justify-center px-[14px] py-[10px] rounded-[12px] cursor-pointer ${
+            dark ? 'bg-[#3A2429]' : 'bg-[#FCE8E6]'
+          }`}
+        >
+          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+        </button>
+      )}
+
+      {desktop && (
+        <div
+          className={`w-full min-h-[80px] flex flex-row flex-wrap items-center justify-between gap-3 p-[18px] rounded-[18px] border ${
+            dark ? 'bg-[#172235]/86 border-[#35445A]' : 'bg-white/86 border-white/90'
+          }`}
+        >
+          <div className="flex-1 min-w-0 flex flex-col gap-1">
+            <span className={`font-semibold text-[15px] leading-[22px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+              {t('حول تطبيق نَبْرَة (NABRA)')}
+            </span>
+            <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
+              {t('منصة دعم سريري لأخصائيي تقويم النطق في تقييم عسر التلفظ.')}
+            </span>
+          </div>
+          <div className="flex flex-row items-center gap-2">
+            <InstallAppButton variant="button" />
+            <span
+              dir="ltr"
+              className={`px-3 py-[6px] rounded-full font-mono-code text-[11px] ${
+                dark ? 'bg-[#1D2D45] text-[#93C5FD]' : 'bg-[#E7F2FF] text-[#0037B0]'
+              }`}
+            >
+              NABRA v1.0.0
+            </span>
+          </div>
+        </div>
+      )}
+      {!desktop && <InstallAppButton variant="button" />}
+
+      {message ? <InlineNotice tone={message.startsWith('تعذر') ? 'warning' : 'info'} text={message} /> : null}
+    </div>
+  );
+
+  return (
+    <WorkspaceShell
+      title="الإعدادات — Settings"
+      subtitle="تفضيلات الحساب، اللغة، الخصوصية، والتسجيل الصوتي."
+      activeKey="settings"
+      hideMobilePageHeader
+      hidePageHeading
+      contentClassName={desktop ? 'gap-4' : 'gap-2'}
+    >
+      {!desktop && mobileHeader}
+      {desktop && (
+        <div
+          className={`w-full min-h-[76px] flex flex-row flex-wrap items-center justify-between gap-3 mb-4 p-4 rounded-[18px] border ${
+            dark ? 'bg-[#172235]/86 border-[#35445A]' : 'bg-white/82 border-white/95'
+          }`}
+        >
+          <div>
+            <h1 className={`font-semibold text-[20px] leading-[30px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+              {t('الإعدادات — Settings')}
+            </h1>
+            <p className={`text-[11px] leading-[17px] text-start m-0 ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
+              {t('تفضيلات الحساب، اللغة، الخصوصية، والتسجيل الصوتي.')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMessage('تم حفظ التفضيلات على هذا الجهاز.')}
+            className="min-h-[42px] flex flex-row items-center justify-center gap-[7px] px-[17px] rounded-[12px] bg-[#0037B0] cursor-pointer"
+          >
+            <Icon name="content-save-outline" size={19} color="#FFFFFF" />
+            <span className="text-white font-semibold text-[13px]">{t('حفظ الإعدادات')}</span>
+          </button>
+        </div>
+      )}
+      {settingsBody}
+    </WorkspaceShell>
+  );
+}
