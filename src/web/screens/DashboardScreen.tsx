@@ -162,7 +162,10 @@ export function DashboardScreen() {
               compact={compact}
               onAction={(target) =>
                 target === 'NEW_ASSESSMENT'
-                  ? navigate(routePaths.assessment(createAssessment(DEFAULT_PATIENT_ID).id))
+                  ? void (async () => {
+                      const record = await createAssessment(DEFAULT_PATIENT_ID);
+                      navigate(routePaths.assessment(record.id));
+                    })()
                   : navigate(target)
               }
             />

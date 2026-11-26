@@ -234,8 +234,14 @@ export function PatientProfileScreen() {
   const goEdit = () => navigate(`/patients/new?patientId=${encodeURIComponent(patient.id)}`);
   const startAssessment = () => {
     const existing = patientAssessments[0];
-    const record = existing ?? createAssessment(patient.id);
-    navigate(routePaths.assessment(record.id));
+    if (existing) {
+      navigate(routePaths.assessment(existing.id));
+      return;
+    }
+    void (async () => {
+      const record = await createAssessment(patient.id);
+      navigate(routePaths.assessment(record.id));
+    })();
   };
 
   return (
@@ -442,14 +448,21 @@ export function AddPatientScreen() {
       setFeedback('أكمل الحقول الإلزامية وراجع المعلومات قبل الحفظ.');
       return;
     }
-    let savedPatientId = patientId ?? '';
-    if (editing && patientId) updatePatient(patientId, values);
-    else {
-      const created = addPatient(values);
-      savedPatientId = created.id;
-      if (asDraft) updatePatient(created.id, { active: false });
+    const finish = (savedPatientId: string) =>
+      navigate(`${routePaths.patients}?saved=${encodeURIComponent(savedPatientId)}&draft=${asDraft ? '1' : '0'}`, { replace: true });
+    if (editing && patientId) {
+      void (async () => {
+        await updatePatient(patientId, values);
+        finish(patientId);
+      })();
+    } else {
+      void (async () => {
+        const created = await addPatient(values);
+        const savedId = created.id;
+        if (asDraft) await updatePatient(savedId, { active: false });
+        finish(savedId);
+      })();
     }
-    navigate(`${routePaths.patients}?saved=${encodeURIComponent(savedPatientId)}&draft=${asDraft ? '1' : '0'}`, { replace: true });
   };
 
   const validStep = () => {

@@ -4,19 +4,16 @@ import {
   Get,
   HttpCode,
   Post,
-  Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterInitialOwnerDto } from './dto/register-initial-owner.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { SessionGuard } from '../common/guards/session.guard.js';
-import {
-  CurrentUser,
-  SessionPayload,
-} from '../common/decorators/current-user.decorator.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import type { SessionPayload } from '../common/decorators/current-user.decorator.js';
 
 const COOKIE_NAME = 'sid';
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -31,10 +28,7 @@ export class AuthController {
   }
 
   @Post('bootstrap-owner')
-  async bootstrapOwner(
-    @Body() dto: RegisterInitialOwnerDto,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async bootstrapOwner(@Body() dto: RegisterInitialOwnerDto) {
     return this.auth.bootstrapOwner(dto);
   }
 
@@ -42,12 +36,9 @@ export class AuthController {
   @HttpCode(200)
   async login(
     @Body() dto: LoginDto,
-    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const ip = req.ip;
-    const ua = req.headers['user-agent'];
-    const { rawToken, expiresAt, user } = await this.auth.login(dto, ip, ua);
+    const { rawToken, expiresAt, user } = await this.auth.login(dto);
 
     res.cookie(COOKIE_NAME, rawToken, {
       httpOnly: true,

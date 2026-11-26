@@ -15,10 +15,16 @@ import {
   SeverityAssessmentScreen,
 } from './screens/ResultsScreens';
 import { DemoClinicalStoreProvider } from './state/DemoClinicalStore';
+import { ApiClinicalStoreProvider } from './state/ApiClinicalStore';
+
+// When VITE_USE_API=true the app reads/writes the real NestJS/Prisma backend;
+// otherwise it runs against the in-memory demo store.
+const useApi = import.meta.env?.VITE_USE_API === 'true';
+const StoreProvider = useApi ? ApiClinicalStoreProvider : DemoClinicalStoreProvider;
 
 export function App() {
   return (
-    <DemoClinicalStoreProvider>
+    <StoreProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<DashboardScreen />} />
@@ -38,6 +44,6 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
-    </DemoClinicalStoreProvider>
+    </StoreProvider>
   );
 }
