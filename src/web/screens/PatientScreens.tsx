@@ -253,8 +253,8 @@ export function PatientProfileScreen() {
       </div>
 
       <PageSection title="بيانات المريض والسيرة السريرية">
-        <div className={`flex ${desktop ? 'flex-row flex-wrap items-stretch' : 'flex-col'} gap-[14px]`}>
-          <Surface className={desktop ? '!w-auto basis-[47%] grow min-w-[300px]' : ''} contentClassName="!p-4 flex flex-col gap-[10px]">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px]">
+          <Surface contentClassName="!p-4 flex flex-col gap-[10px]">
             <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
               {t('المعلومات الشخصية')}
             </h3>
@@ -267,7 +267,7 @@ export function PatientProfileScreen() {
             <Detail label="العنوان" value={patient.address || 'غير مسجل'} />
           </Surface>
 
-          <Surface className={desktop ? '!w-auto basis-[47%] grow min-w-[300px]' : ''} contentClassName="!p-4 flex flex-col gap-[10px]">
+          <Surface contentClassName="!p-4 flex flex-col gap-[10px]">
             <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
               {t('سبب الاستشارة والإحالة')}
             </h3>
@@ -275,7 +275,7 @@ export function PatientProfileScreen() {
             <Detail label="سبب الإحالة" value={patient.referralReason || 'غير مسجل'} />
           </Surface>
 
-          <Surface className={desktop ? '!w-auto basis-[47%] grow min-w-[300px]' : ''} contentClassName="!p-4 flex flex-col gap-[10px]">
+          <Surface contentClassName="!p-4 flex flex-col gap-[10px]">
             <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
               {t('التاريخ الطبي')}
             </h3>
@@ -284,7 +284,7 @@ export function PatientProfileScreen() {
             <Detail label="الأدوية والمعلومات الإضافية" value={patient.medications || 'غير متوفر'} />
           </Surface>
 
-          <Surface className={desktop ? '!w-auto basis-[47%] grow min-w-[300px]' : ''} contentClassName="!p-4 flex flex-col gap-[10px]">
+          <Surface contentClassName="!p-4 flex flex-col gap-[10px]">
             <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
               {t('التاريخ العصبي')}
             </h3>
@@ -296,7 +296,7 @@ export function PatientProfileScreen() {
             </p>
           </Surface>
 
-          <Surface className={desktop ? '!w-auto basis-[47%] grow min-w-[300px]' : ''} contentClassName="!p-4 flex flex-col gap-[10px]">
+          <Surface contentClassName="!p-4 flex flex-col gap-[10px]">
             <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
               {t('ملاحظات المختص')}
             </h3>
@@ -517,9 +517,8 @@ export function AddPatientScreen() {
         {feedback ? <InlineNotice text={feedback} tone="warning" /> : null}
 
         {step === 0 && (
-          <div className={`w-full min-w-0 flex ${desktop ? 'flex-row flex-wrap items-start' : 'flex-col'} gap-4`}>
+          <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="الاسم الكامل"
               required
               value={values.displayName}
@@ -527,14 +526,12 @@ export function AddPatientScreen() {
               placeholder="مثال: كريم بن علي (بيانات تجريبية)"
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="رمز المريض (تلقائي)"
               value={editing ? patientId ?? '' : t('يُنشأ عند الحفظ')}
               onChange={() => undefined}
               editable={false}
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="تاريخ الميلاد"
               required
               value={values.birthDate}
@@ -542,7 +539,6 @@ export function AddPatientScreen() {
               placeholder="YYYY-MM-DD"
             />
             <ChoiceField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="الجنس"
               required
               value={sexLabel(values.sex)}
@@ -550,7 +546,6 @@ export function AddPatientScreen() {
               onChange={(v) => patch('sex', v === 'أنثى' ? 'female' : 'male')}
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="رقم الهاتف (اختياري)"
               value={values.phone}
               onChange={(v) => patch('phone', v)}
@@ -558,7 +553,6 @@ export function AddPatientScreen() {
               inputType="tel"
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="البريد الإلكتروني (اختياري)"
               value={values.email}
               onChange={(v) => patch('email', v)}
@@ -566,7 +560,6 @@ export function AddPatientScreen() {
               inputType="email"
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="العنوان (اختياري)"
               value={values.address}
               onChange={(v) => patch('address', v)}
@@ -576,9 +569,8 @@ export function AddPatientScreen() {
         )}
 
         {step === 1 && (
-          <div className={`w-full min-w-0 flex ${desktop ? 'flex-row flex-wrap items-start' : 'flex-col'} gap-4`}>
+          <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="سبب الاستشارة"
               required
               value={values.consultReason}
@@ -587,7 +579,6 @@ export function AddPatientScreen() {
               placeholder="مثال: صعوبة في وضوح الكلام والتحكم بالنفس أثناء الحديث منذ ثلاثة أشهر."
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="التاريخ الطبي"
               value={values.medicalHistory}
               onChange={(v) => patch('medicalHistory', v)}
@@ -595,7 +586,6 @@ export function AddPatientScreen() {
               placeholder="الحالات الصحية المزمنة أو المتابعات الطبية الحالية إن وجدت."
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="الأمراض السابقة"
               value={values.priorConditions}
               onChange={(v) => patch('priorConditions', v)}
@@ -603,7 +593,6 @@ export function AddPatientScreen() {
               placeholder="الأمراض أو العمليات الجراحية السابقة ذات الصلة بالنطق أو البلع."
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="الأدوية والمعلومات الطبية الإضافية (اختياري)"
               value={values.medications}
               onChange={(v) => patch('medications', v)}
@@ -614,16 +603,14 @@ export function AddPatientScreen() {
         )}
 
         {step === 2 && (
-          <div className={`w-full min-w-0 flex ${desktop ? 'flex-row flex-wrap items-start' : 'flex-col'} gap-4`}>
+          <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="سبب الإحالة"
               value={values.referralReason}
               onChange={(v) => patch('referralReason', v)}
               placeholder="مثال: إحالة موثقة من الطبيب المحيل."
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="التاريخ العصبي"
               value={values.neurologicalHistory}
               onChange={(v) => patch('neurologicalHistory', v)}
@@ -631,7 +618,6 @@ export function AddPatientScreen() {
               placeholder="الأحداث العصبية الموثقة وتاريخ حدوثها إن توفرت."
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="تشخيص طبي موثق مسبقاً (اختياري)"
               value={values.knownDiagnosis}
               onChange={(v) => patch('knownDiagnosis', v)}
@@ -639,7 +625,6 @@ export function AddPatientScreen() {
               helper="لا يُستنتج التشخيص من نتائج الصوت."
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="موقع إصابة موثق مسبقاً (اختياري)"
               value={values.knownLesionLocation}
               onChange={(v) => patch('knownLesionLocation', v)}
@@ -647,7 +632,6 @@ export function AddPatientScreen() {
               helper="لا تُستنتج مواضع الإصابة من التقييم الصوتي."
             />
             <FormTextField
-              className={desktop ? '!w-[48%] grow min-w-[280px]' : ''}
               label="ملاحظات المختص"
               value={values.specialistNotes}
               onChange={(v) => patch('specialistNotes', v)}

@@ -92,7 +92,7 @@ export function WorkspaceShell({
                         </button>
                       )}
                       <h1
-                        className={`max-w-full shrink min-w-0 font-bold text-[28px] leading-[38px] text-start m-0 ${
+                        className={`max-w-full shrink min-w-0 font-bold text-[22px] leading-[30px] sm:text-[28px] sm:leading-[38px] text-start m-0 ${
                           dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'
                         }`}
                       >
@@ -319,21 +319,21 @@ function MobileBar({
   return (
     <header
       dir="ltr"
-      className={`min-h-[64px] px-4 flex flex-row items-center justify-between border-b backdrop-blur-md z-[5] ${
+      className={`min-h-[60px] sm:min-h-[64px] px-3 sm:px-4 flex flex-row items-center justify-between gap-2 border-b backdrop-blur-md z-[5] ${
         dark ? 'bg-[#172235]/85 border-[#35445A]' : 'bg-white/82 border-white/92'
       }`}
     >
-      <div dir="ltr" className="flex flex-row items-center gap-[9px] shrink-0">
+      <div dir="ltr" className="flex flex-row items-center gap-2 sm:gap-[9px] shrink-0">
         <BrandMark compact />
-        <span className={`font-semibold text-[16px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('نَبْرَة')}</span>
+        <span className={`font-semibold text-[15px] sm:text-[16px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('نَبْرَة')}</span>
       </div>
-      <div dir="ltr" className="flex flex-row gap-2 shrink-0">
+      <div dir="ltr" className="flex flex-row gap-[5px] sm:gap-2 shrink-0">
         <InstallAppButton variant="compact" />
         <button
           type="button"
           onClick={onSearch}
           aria-label={t('البحث عن مريض')}
-          className={`w-[42px] h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
+          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
             dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
           }`}
         >
@@ -343,7 +343,7 @@ function MobileBar({
           type="button"
           onClick={onNotifications}
           aria-label={t('الإشعارات')}
-          className={`w-[42px] h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center relative cursor-pointer ${
+          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center relative cursor-pointer ${
             dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
           }`}
         >
@@ -360,7 +360,7 @@ function MobileBar({
           type="button"
           onClick={onProfile}
           aria-label={t('الملف المهني')}
-          className={`w-[42px] h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
+          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
             dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
           }`}
         >
@@ -370,7 +370,7 @@ function MobileBar({
           type="button"
           onClick={onMenu}
           aria-label={t('فتح القائمة')}
-          className={`w-[42px] h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
+          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
             dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
           }`}
         >
@@ -386,7 +386,7 @@ function MobileBottomBar({ activeKey, navigate }: { activeKey?: string; navigate
   const tabs = [primaryNav[0], primaryNav[1], primaryNav[2], primaryNav[4]];
   return (
     <nav
-      className={`fixed left-0 right-0 bottom-0 min-h-[69px] px-2 pt-[6px] pb-2 flex flex-row justify-around items-center border-t backdrop-blur-md z-[8] ${
+      className={`fixed left-0 right-0 bottom-0 min-h-[69px] px-2 pt-[6px] pb-[max(8px,env(safe-area-inset-bottom))] flex flex-row justify-around items-center border-t backdrop-blur-md z-[8] ${
         dark
           ? 'bg-[#172235]/95 border-[#35445A] shadow-[0_-4px_16px_rgba(0,0,0,0.3)]'
           : 'bg-white/93 border-white/95 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]'
@@ -494,7 +494,7 @@ function NoticePopover() {
   const { t, dark } = useTranslation();
   return (
     <div
-      className={`absolute top-[56px] left-[14px] z-[15] w-[290px] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${
+      className={`absolute top-[56px] end-3 sm:end-4 z-[15] w-[290px] max-w-[calc(100vw-24px)] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${
         dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[#C4C5D7]'
       }`}
     >

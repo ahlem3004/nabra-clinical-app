@@ -73,8 +73,8 @@ export function TherapyTrackingScreen() {
     <WorkspaceShell title="متابعة العلاج" subtitle="سجل منفصل للجلسات والأهداف العلاجية" activeKey="therapy">
       <DemoNotice>سجلات العلاج ليست تشخيصاً أو نتيجة تقييم. تحفظ هذه الواجهة بيانات تجريبية في الذاكرة فقط.</DemoNotice>
 
-      <div className={`w-full min-w-0 flex ${desktop ? 'flex-row items-start' : 'flex-col'} gap-6`}>
-        <div className={`min-w-0 flex flex-col gap-6 ${desktop ? 'w-auto flex-[1.08]' : 'w-full'}`}>
+      <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-start gap-6">
+        <div className="min-w-0 flex flex-col gap-6 w-full lg:w-auto lg:flex-[1.08]">
           <TherapySection title="تسجيل جلسة علاجية" description="أدخل ما تم تنفيذه وملاحظات المختص.">
             <Surface contentClassName="flex flex-col gap-[17px] !p-[18px]">
               <ChoiceField
@@ -83,16 +83,16 @@ export function TherapyTrackingScreen() {
                 options={patients.map((patient) => patient.displayName)}
                 onChange={(name) => setPatientId(patients.find((patient) => patient.displayName === name)?.id ?? DEFAULT_PATIENT_ID)}
               />
-              <div className={`w-full min-w-0 flex ${desktop ? 'flex-row' : 'flex-col'} gap-[15px]`}>
+              <div className="w-full min-w-0 flex flex-col sm:flex-row gap-[15px]">
                 <FormTextField
-                  className={desktop ? '!w-auto flex-1 min-w-0' : ''}
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
                   label="التاريخ"
                   value={date}
                   onChange={setDate}
                   placeholder="YYYY-MM-DD"
                 />
                 <FormTextField
-                  className={desktop ? '!w-auto flex-1 min-w-0' : ''}
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
                   label="مدة الجلسة (دقيقة)"
                   value={durationMinutes}
                   onChange={setDuration}
@@ -114,16 +114,16 @@ export function TherapyTrackingScreen() {
                 multiline
                 placeholder="وصف التمرين المنفذ خلال الجلسة..."
               />
-              <div className={`w-full min-w-0 flex ${desktop ? 'flex-row' : 'flex-col'} gap-[15px]`}>
+              <div className="w-full min-w-0 flex flex-col sm:flex-row gap-[15px]">
                 <FormTextField
-                  className={desktop ? '!w-auto flex-1 min-w-0' : ''}
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
                   label="عدد التكرارات أو المحاولات (اختياري)"
                   value={repetitions}
                   onChange={setRepetitions}
                   placeholder="—"
                 />
                 <FormTextField
-                  className={desktop ? '!w-auto flex-1 min-w-0' : ''}
+                  className="w-full sm:w-auto sm:flex-1 min-w-0"
                   label="موعد المتابعة (اختياري)"
                   value={followUpDate}
                   onChange={setFollowUpDate}
@@ -155,7 +155,7 @@ export function TherapyTrackingScreen() {
           </TherapySection>
         </div>
 
-        <div className={`min-w-0 flex flex-col gap-6 ${desktop ? 'w-auto flex-[0.92]' : 'w-full'}`}>
+        <div className="min-w-0 flex flex-col gap-6 w-full lg:w-auto lg:flex-[0.92]">
           <TherapySection title="تواتر الجلسات المسجلة" description="عدد الجلسات التي أُدخلت محلياً حسب الشهر؛ لا يقيس التحسن العلاجي.">
             <Surface contentClassName="flex flex-col gap-[14px] !p-4">
               {monthlyTrend.length === 0 ? (

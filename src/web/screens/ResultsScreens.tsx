@@ -55,7 +55,7 @@ export function ResultsAnalysisScreen() {
     >
       <DemoNotice>لا توجد تسجيلات صوتية أو قياسات DSP فعلية. لا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
 
-      <div className={`w-full min-w-0 flex ${desktop ? 'flex-row flex-wrap' : 'flex-col'} gap-2`}>
+      <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2">
         {tabs.map((item) => {
           const active = tab === item.id;
           return (
@@ -397,7 +397,7 @@ function SeverityAssessmentContent({ assessmentId, compact }: { assessmentId: st
 
   return (
     <>
-      <div className={`w-full min-w-0 flex ${!compact ? 'flex-row items-start' : 'flex-col'} gap-4`}>
+      <div className="w-full min-w-0 grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="flex-1 min-w-0">
           <PageSection title={compact ? 'المقياس السريري المُعتمد' : 'حالة التقييم'}>
             <Surface contentClassName="w-full min-w-0 flex flex-col gap-4 !p-4">

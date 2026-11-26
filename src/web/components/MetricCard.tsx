@@ -16,10 +16,10 @@ export function MetricCard({ stat, compact = false }: { stat: DashboardStat; com
 
   return (
     <GlassCard
-      className={compact ? 'basis-[46%] grow min-w-0' : 'grow basis-0 min-w-[145px]'}
+      className="w-full min-w-0"
       contentClassName={
         compact
-          ? 'min-h-[124px] !p-[14px] flex flex-col justify-between gap-[10px]'
+          ? 'min-h-[116px] sm:min-h-[124px] !p-[14px] flex flex-col justify-between gap-[10px]'
           : 'min-h-[142px] !p-[20px] flex flex-col justify-between gap-[15px]'
       }
     >

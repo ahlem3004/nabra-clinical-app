@@ -32,7 +32,8 @@ export function DashboardScreen() {
   const { t, dark, isRtl } = useTranslation();
 
   const desktop = width >= 1200;
-  const wide = width >= 1360;
+  const tablet = width >= 768;
+  const wide = width >= 1200;
   const compact = width < 520;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -149,14 +150,14 @@ export function DashboardScreen() {
 
             {notice ? <NoticeBanner message={notice} onDismiss={() => setNotice('')} /> : null}
 
-            <div className="w-full min-w-0 flex flex-row flex-wrap gap-3">
+            <div className="w-full min-w-0 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3">
               {dashboardStats.map((stat) => (
                 <MetricCard key={stat.label} stat={stat} compact={compact} />
               ))}
             </div>
 
             <QuickActions
-              desktop={wide}
+              desktop={tablet}
               compact={compact}
               onAction={(target) =>
                 target === 'NEW_ASSESSMENT'
@@ -654,13 +655,13 @@ function QuickActions({ desktop, compact, onAction }: { desktop: boolean; compac
   return (
     <div className="w-full min-w-0 flex flex-col gap-[13px]">
       <SectionHeading title="الإجراءات السريعة" />
-      <div className={`w-full min-w-0 flex ${desktop ? 'flex-row flex-wrap items-stretch' : 'flex-col'} gap-3`}>
+      <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-3 gap-3">
         {actions.map((action) => (
           <button
             type="button"
             key={action.title}
             onClick={() => onAction(action.message)}
-            className={`min-h-[165px] ${desktop ? 'flex-1' : 'w-full'} flex flex-col text-start cursor-pointer transition-all hover:opacity-95 active:scale-[0.985]`}
+            className="min-h-[165px] w-full flex flex-col text-start cursor-pointer transition-all hover:opacity-95 active:scale-[0.985]"
           >
             {action.primary ? (
               <div
@@ -1089,7 +1090,7 @@ function BottomNavigation({ selected, onSelect }: { selected: string; onSelect: 
   const mobileItems: NavItem[] = [...NAV_ITEMS.slice(0, 3), { label: 'التقارير', icon: 'file-chart-outline' }];
   return (
     <nav
-      className={`fixed bottom-0 left-0 right-0 min-h-[70px] pt-2 pb-2 px-[7px] flex flex-row justify-around items-center border-t backdrop-blur-md z-10 ${
+      className={`fixed bottom-0 left-0 right-0 min-h-[70px] pt-2 pb-[max(8px,env(safe-area-inset-bottom))] px-[7px] flex flex-row justify-around items-center border-t backdrop-blur-md z-10 ${
         dark
           ? 'bg-[#172235]/95 border-[#35445A] shadow-[0_-4px_18px_rgba(0,0,0,0.3)]'
           : 'bg-white/92 border-white/98 shadow-[0_-4px_18px_rgba(15,23,42,0.08)]'

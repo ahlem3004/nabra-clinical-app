@@ -125,7 +125,7 @@ export function ClinicalWorkspaceScreen() {
     >
       <DemoNotice>مساحة عرض محلية. سجّل الملاحظات الوصفية، ولا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
       <PageSection title="أقسام التقييم" subtitle="ثمانية مجالات ضمن مسار واحد؛ التقييم المهني مسؤولية الأخصائي.">
-        <div className={`w-full min-w-0 flex ${desktop ? 'flex-row flex-wrap items-stretch' : 'flex-col'} gap-4`}>
+        <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {MODULES.map((module) => {
             const status = moduleStatuses[`${assessmentId}:${module.id}`] ?? initialStatusFor(assessmentId, module.id);
             return (
@@ -133,7 +133,7 @@ export function ClinicalWorkspaceScreen() {
                 type="button"
                 key={module.id}
                 onClick={() => navigate(routePaths.module(assessmentId, module.id))}
-                className={`${desktop ? 'basis-[48%] grow min-w-[250px]' : 'w-full'} min-w-0 p-4 flex flex-col gap-[9px] rounded-[18px] border text-start cursor-pointer transition-opacity hover:opacity-90 ${
+                className={`w-full min-w-0 p-4 flex flex-col gap-[9px] rounded-[18px] border text-start cursor-pointer transition-opacity hover:opacity-90 ${
                   dark
                     ? 'border-[#35445A] bg-[#172235]/80 shadow-[0_4px_11px_rgba(0,0,0,0.2)]'
                     : 'border-white/92 bg-white/78 shadow-[0_4px_11px_rgba(15,23,42,0.04)]'
@@ -164,7 +164,7 @@ export function ClinicalWorkspaceScreen() {
       </PageSection>
 
       <PageSection title="الاستبيان والنتائج" subtitle="تُراجع الإجابات والقياسات ولا تُعامل كتشخيص مستقل.">
-        <div className={`w-full min-w-0 flex ${desktop ? 'flex-row flex-wrap items-stretch' : 'flex-col'} gap-3`}>
+        <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-3 gap-3">
           <LaunchCard
             desktop={desktop}
             title="الاستبيان السريري التكيفي"
@@ -567,7 +567,7 @@ function MobileAssessmentNavigation({ assessmentId, current }: { assessmentId: s
       <span className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
         {t('أقسام التقييم · اختر قسماً للانتقال مباشرة')}
       </span>
-      <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
+      <div className="w-full min-w-0 grid grid-cols-2 sm:grid-cols-4 gap-2">
         {MODULES.map((module) => {
           const status = moduleStatuses[`${assessmentId}:${module.id}`] ?? initialStatusFor(assessmentId, module.id);
           const active = current === module.id;
@@ -577,7 +577,7 @@ function MobileAssessmentNavigation({ assessmentId, current }: { assessmentId: s
               key={module.id}
               aria-label={`${module.number} · ${t(module.title)} · ${t(statusText[status as ClinicalStatus])}`}
               onClick={() => navigate(routePaths.module(assessmentId, module.id))}
-              className={`w-[48%] min-w-0 grow min-h-[52px] flex flex-row items-center gap-2 px-[9px] py-2 rounded-[10px] border text-start cursor-pointer ${
+              className={`w-full min-w-0 min-h-[52px] flex flex-row items-center gap-2 px-[9px] py-2 rounded-[10px] border text-start cursor-pointer ${
                 active
                   ? dark
                     ? 'bg-[#1D2D45] border-[#38BDF8]'
@@ -884,13 +884,13 @@ export function AdaptiveQuestionnaireScreen() {
         title="تغطية المجالات السريرية الثمانية"
         subtitle="افتح أي مجال لإضافة ملاحظات مباشرة. عدم وجود إجابة في الاستبيان لا يعني أن المجال طبيعي."
       >
-        <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
+        <div className="w-full min-w-0 grid grid-cols-2 sm:grid-cols-4 gap-2">
           {coverage.map(({ module, documented }) => (
             <button
               type="button"
               key={module.id}
               onClick={() => navigate(routePaths.module(assessmentId, module.id))}
-              className={`basis-[23%] grow min-w-[120px] p-[11px] rounded-[12px] border flex flex-col gap-[5px] text-start cursor-pointer ${
+              className={`w-full min-w-0 p-[11px] rounded-[12px] border flex flex-col gap-[5px] text-start cursor-pointer ${
                 documented
                   ? dark
                     ? 'bg-[#1D2D45] border-[#38BDF8]'
