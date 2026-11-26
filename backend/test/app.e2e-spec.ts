@@ -4,7 +4,13 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 
-describe('AppController (e2e)', () => {
+// Boots the full app, which requires a live PostgreSQL (DATABASE_URL). Skip
+// cleanly when no database is configured so `test:e2e` does not error.
+const describeApp = process.env.DATABASE_URL
+  ? describe
+  : describe.skip;
+
+describeApp('AppController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
