@@ -126,7 +126,7 @@ export function DashboardScreen() {
             className={`w-full min-w-0 flex flex-col ${
               desktop
                 ? 'px-8 pt-7 pb-9 max-w-[1680px] mx-auto gap-8'
-                : 'px-3 pt-1 pb-28 gap-[22px]'
+                : 'px-3 pt-2 pb-[calc(96px+env(safe-area-inset-bottom))] gap-[22px]'
             }`}
           >
             <DashboardHeader
@@ -459,8 +459,8 @@ function MobileTopBar({
   return (
     <header
       dir="ltr"
-      className={`w-full min-w-0 ${compact ? 'h-[60px]' : 'h-[66px]'} px-4 flex flex-row items-center justify-between border-b backdrop-blur-md z-[5] ${
-        dark ? 'bg-[#172235]/85 border-[#35445A]' : 'bg-white/74 border-white/90'
+      className={`sticky top-0 w-full min-w-0 ${compact ? 'h-[60px]' : 'h-[66px]'} px-3 sm:px-4 flex flex-row items-center justify-between border-b backdrop-blur-md z-30 ${
+        dark ? 'bg-[#172235]/90 border-[#35445A]' : 'bg-white/90 border-white/90'
       }`}
     >
       <div dir="ltr" className="flex flex-row items-center gap-[9px] shrink-0">
@@ -1091,7 +1091,7 @@ function BottomNavigation({ selected, onSelect }: { selected: string; onSelect: 
   const mobileItems: NavItem[] = [...NAV_ITEMS.slice(0, 3), { label: 'التقارير', icon: 'file-chart-outline' }];
   return (
     <nav
-      className={`fixed bottom-0 left-0 right-0 min-h-[70px] pt-2 pb-[max(8px,env(safe-area-inset-bottom))] px-[7px] flex flex-row justify-around items-center border-t backdrop-blur-md z-10 ${
+      className={`fixed bottom-0 left-0 right-0 min-h-[70px] pt-2 pb-[max(8px,env(safe-area-inset-bottom))] px-[7px] flex flex-row justify-around items-center border-t backdrop-blur-md z-30 ${
         dark
           ? 'bg-[#172235]/95 border-[#35445A] shadow-[0_-4px_18px_rgba(0,0,0,0.3)]'
           : 'bg-white/92 border-white/98 shadow-[0_-4px_18px_rgba(15,23,42,0.08)]'

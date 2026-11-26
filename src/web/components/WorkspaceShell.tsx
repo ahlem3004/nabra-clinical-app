@@ -71,7 +71,7 @@ export function WorkspaceShell({
                 ? 'max-w-[900px] mx-auto px-3 py-[10px] gap-3 bg-white'
                 : desktop
                   ? 'px-8 pt-7 pb-10 max-w-[1680px] mx-auto gap-8'
-                  : 'px-4 pt-4 pb-28 gap-8'
+                  : 'px-4 pt-4 pb-[calc(96px+env(safe-area-inset-bottom))] gap-8'
             } ${contentClassName}`}
           >
             {!printMode && (desktop || !hideMobilePageHeader) && (
@@ -320,8 +320,8 @@ function MobileBar({
   return (
     <header
       dir="ltr"
-      className={`min-h-[60px] sm:min-h-[64px] px-3 sm:px-4 flex flex-row items-center justify-between gap-2 border-b backdrop-blur-md z-[5] ${
-        dark ? 'bg-[#172235]/85 border-[#35445A]' : 'bg-white/82 border-white/92'
+      className={`sticky top-0 min-h-[60px] sm:min-h-[64px] px-3 sm:px-4 flex flex-row items-center justify-between gap-2 border-b backdrop-blur-md z-30 ${
+        dark ? 'bg-[#172235]/90 border-[#35445A]' : 'bg-white/90 border-white/92'
       }`}
     >
       <div dir="ltr" className="flex flex-row items-center gap-2 sm:gap-[9px] shrink-0">
@@ -387,7 +387,7 @@ function MobileBottomBar({ activeKey, navigate }: { activeKey?: string; navigate
   const tabs = [primaryNav[0], primaryNav[1], primaryNav[2], primaryNav[4]];
   return (
     <nav
-      className={`fixed left-0 right-0 bottom-0 min-h-[69px] px-2 pt-[6px] pb-[max(8px,env(safe-area-inset-bottom))] flex flex-row justify-around items-center border-t backdrop-blur-md z-[8] ${
+      className={`fixed left-0 right-0 bottom-0 min-h-[69px] px-2 pt-[6px] pb-[max(8px,env(safe-area-inset-bottom))] flex flex-row justify-around items-center border-t backdrop-blur-md z-30 ${
         dark
           ? 'bg-[#172235]/95 border-[#35445A] shadow-[0_-4px_16px_rgba(0,0,0,0.3)]'
           : 'bg-white/93 border-white/95 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]'
@@ -444,7 +444,7 @@ function Drawer({
 }) {
   const { t, dark } = useTranslation();
   return (
-    <div className="fixed inset-0 z-30 flex">
+    <div className="fixed inset-0 z-50 flex">
       <div className="fixed inset-0 bg-[#0F172A]/30" onClick={onClose} aria-label={t('إغلاق القائمة')} />
       <aside
         dir={locale === 'ar' ? 'rtl' : 'ltr'}
@@ -495,7 +495,7 @@ function NoticePopover() {
   const { t, dark } = useTranslation();
   return (
     <div
-      className={`absolute top-[56px] end-3 sm:end-4 z-[15] w-[290px] max-w-[calc(100vw-24px)] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${
+      className={`absolute top-[64px] end-3 sm:end-4 z-40 w-[290px] max-w-[calc(100vw-24px)] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${
         dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[#C4C5D7]'
       }`}
     >
