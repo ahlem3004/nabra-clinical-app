@@ -108,6 +108,30 @@ enum TherapySessionStatus {
   ARCHIVED
 }
 
+enum AudioStatus {
+  UPLOADING
+  READY
+  PROCESSING
+  COMPLETED
+  FAILED
+  DELETED
+}
+
+enum DspJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum DspQualityStatus {
+  PENDING
+  QUALITY_OK
+  LOW_QUALITY
+  FAILED
+}
+
 // -------------------------
 // USER & AUTH
 // -------------------------
@@ -336,6 +360,9 @@ model Consent {
   patient    Patient          @relation(fields: [patientId, clinicId], references: [id, clinicId], onDelete: Restrict)
   recordedBy ClinicMembership @relation(fields: [recordedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
 
+  recordings AudioRecording[]
+
+  @@unique([id, clinicId])
   @@index([clinicId, patientId, consentType, status])
 }
 
@@ -348,6 +375,7 @@ model Assessment {
   clinicId              String           @db.Uuid
   patientId             String           @db.Uuid
   clinicianMembershipId String           @db.Uuid
+  templateVersionId     String?          @db.Uuid
   status                AssessmentStatus @default(DRAFT)
   assessmentDate        DateTime         @default(now()) @db.Timestamptz(3)
   completedAt           DateTime?        @db.Timestamptz(3)
@@ -358,6 +386,7 @@ model Assessment {
 
   patient   Patient          @relation(fields: [patientId, clinicId], references: [id, clinicId], onDelete: Restrict)
   clinician ClinicMembership @relation(fields: [clinicianMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  templateVersion AssessmentTemplateVersion? @relation(fields: [templateVersionId], references: [id])
 
   domains                AssessmentDomain[]
   questionnaireResponses QuestionnaireResponse[]
@@ -366,6 +395,7 @@ model Assessment {
   comparison             ClinicalComparison?
   severity               SeverityAssessment?
   reports                ClinicalReport[]
+  recordings             AudioRecording[]
 
   @@unique([id, clinicId])
   @@index([clinicId, patientId, assessmentDate])
@@ -536,6 +566,8 @@ model TherapySession {
   patient   Patient          @relation(fields: [patientId, clinicId], references: [id, clinicId], onDelete: Restrict)
   clinician ClinicMembership @relation(fields: [clinicianMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
 
+  therapyNotes TherapyNote[]
+
   @@index([clinicId, patientId, sessionDate])
 }
 
@@ -568,4 +600,123 @@ model BootstrapState {
   completedAt DateTime @default(now()) @db.Timestamptz(3)
 
   owner User @relation(fields: [ownerUserId], references: [id], onDelete: Restrict)
+}
+
+// -------------------------
+// ASSESSMENT TEMPLATES (VERSIONED)
+// -------------------------
+
+model AssessmentTemplate {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  versions AssessmentTemplateVersion[]
+}
+
+model AssessmentTemplateVersion {
+  id          String   @id @default(uuid()) @db.Uuid
+  templateId  String   @db.Uuid
+  version     Int
+  definition  Json     @default("{}")
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  template    AssessmentTemplate @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  assessments Assessment[]
+
+  @@unique([templateId, version])
+  @@index([templateId, published])
+}
+
+// -------------------------
+// AUDIO RECORDING & DSP
+// -------------------------
+
+model AudioRecording {
+  id             String      @id @default(uuid()) @db.Uuid
+  clinicId       String      @db.Uuid
+  assessmentId   String      @db.Uuid
+  taskId         String?     @db.Uuid
+  consentId      String      @db.Uuid
+  storageKey     String      @unique
+  mimeType       String      @db.VarChar(64)
+  fileSizeBytes  BigInt
+  durationMs     Int?
+  status         AudioStatus @default(UPLOADING)
+  deletedAt      DateTime?   @db.Timestamptz(3)
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime    @updatedAt @db.Timestamptz(3)
+
+  assessment Assessment      @relation(fields: [assessmentId, clinicId], references: [id, clinicId], onDelete: Cascade)
+  task       AssessmentTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  consent    Consent         @relation(fields: [consentId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  jobs       DspJob[]
+
+  @@unique([id, clinicId])
+  @@index([clinicId, assessmentId])
+  @@index([clinicId, status])
+}
+
+model DspJob {
+  id                String       @id @default(uuid()) @db.Uuid
+  clinicId          String       @db.Uuid
+  audioRecordingId  String       @db.Uuid
+  status            DspJobStatus @default(PENDING)
+  algorithmVersion  String?
+  requestedAt       DateTime     @default(now()) @db.Timestamptz(3)
+  startedAt         DateTime?    @db.Timestamptz(3)
+  completedAt       DateTime?    @db.Timestamptz(3)
+  createdAt         DateTime     @default(now()) @db.Timestamptz(3)
+
+  recording AudioRecording @relation(fields: [audioRecordingId, clinicId], references: [id, clinicId], onDelete: Cascade)
+  result    DspResult?
+
+  @@index([clinicId, status, createdAt])
+  @@index([audioRecordingId])
+}
+
+model DspResult {
+  id            String            @id @default(uuid()) @db.Uuid
+  dspJobId      String            @unique @db.Uuid
+  qualityStatus DspQualityStatus @default(PENDING)
+  resultMetadata Json             @default("{}")
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+
+  job         DspJob           @relation(fields: [dspJobId], references: [id], onDelete: Cascade)
+  measurements DspMeasurement[]
+}
+
+model DspMeasurement {
+  id          String   @id @default(uuid()) @db.Uuid
+  dspResultId String   @db.Uuid
+  metricCode  String   @db.VarChar(64)
+  value       Float
+  unit        String   @db.VarChar(32)
+  timeStartMs Int?
+  timeEndMs   Int?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  result DspResult @relation(fields: [dspResultId], references: [id], onDelete: Cascade)
+
+  @@index([dspResultId])
+}
+
+// -------------------------
+// THERAPY NOTES
+// -------------------------
+
+model TherapyNote {
+  id                String   @id @default(uuid()) @db.Uuid
+  therapySessionId  String   @db.Uuid
+  content           String
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  session TherapySession @relation(fields: [therapySessionId], references: [id], onDelete: Cascade)
+
+  @@index([therapySessionId])
 }
