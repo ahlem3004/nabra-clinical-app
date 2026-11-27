@@ -3,6 +3,9 @@ export type ObservationValue = 'observed' | 'notObserved' | 'notAssessed' | 'unk
 
 export interface PatientRecord {
   id: string;
+  /** Human-readable patient code (backend `patientCode`). Display only —
+   *  API calls MUST use `id` (the backend UUID). Demo records keep code == id. */
+  code: string;
   displayName: string;
   birthDate: string;
   sex: 'female' | 'male' | 'unspecified';
@@ -30,6 +33,8 @@ export interface AssessmentRecord {
   patientId: string;
   date: string;
   status: ClinicalStatus;
+  /** Number of reports persisted for this assessment (backend `_count.reports`; demo fixtures omit it). */
+  reportCount?: number;
 }
 
 export interface TherapySession {
@@ -64,4 +69,4 @@ export interface ProfessionalPreferences {
   notifications: boolean;
 }
 
-export interface PatientFormValues extends Omit<PatientRecord, 'id' | 'lastActivity' | 'demo' | 'active'> {}
+export interface PatientFormValues extends Omit<PatientRecord, 'id' | 'code' | 'lastActivity' | 'demo' | 'active'> {}

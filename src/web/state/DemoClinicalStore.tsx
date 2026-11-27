@@ -10,10 +10,10 @@ import {
 } from './clinicalMappings';
 
 const initialPatients: PatientRecord[] = [
-  { id: 'PAT-001', displayName: 'سارة م. (تجريبي)', birthDate: '1987-04-12', sex: 'female', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية للتقييم السريري.', medicalHistory: 'لا توجد معلومات موثقة في سجل العرض.', priorConditions: '', medications: '', neurologicalHistory: 'غير متوفر في بيانات العرض.', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: true, lastActivity: '2026-11-20', demo: true },
-  { id: 'PAT-002', displayName: 'كريم ب. (تجريبي)', birthDate: '1979-09-02', sex: 'male', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية موثقة للعرض.', medicalHistory: '', priorConditions: '', medications: '', neurologicalHistory: '', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: true, lastActivity: '2026-11-19', demo: true },
-  { id: 'PAT-003', displayName: 'نادية ح. (تجريبي)', birthDate: '1991-02-24', sex: 'female', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية موثقة للعرض.', medicalHistory: '', priorConditions: '', medications: '', neurologicalHistory: '', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: true, lastActivity: '2026-11-18', demo: true },
-  { id: 'PAT-004', displayName: 'يوسف ع. (تجريبي)', birthDate: '1968-07-10', sex: 'male', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية موثقة للعرض.', medicalHistory: '', priorConditions: '', medications: '', neurologicalHistory: '', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: false, lastActivity: '2026-11-15', demo: true },
+  { id: 'PAT-001', code: 'PAT-001', displayName: 'سارة م. (تجريبي)', birthDate: '1987-04-12', sex: 'female', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية للتقييم السريري.', medicalHistory: 'لا توجد معلومات موثقة في سجل العرض.', priorConditions: '', medications: '', neurologicalHistory: 'غير متوفر في بيانات العرض.', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: true, lastActivity: '2026-11-20', demo: true },
+  { id: 'PAT-002', code: 'PAT-002', displayName: 'كريم ب. (تجريبي)', birthDate: '1979-09-02', sex: 'male', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية موثقة للعرض.', medicalHistory: '', priorConditions: '', medications: '', neurologicalHistory: '', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: true, lastActivity: '2026-11-19', demo: true },
+  { id: 'PAT-003', code: 'PAT-003', displayName: 'نادية ح. (تجريبي)', birthDate: '1991-02-24', sex: 'female', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية موثقة للعرض.', medicalHistory: '', priorConditions: '', medications: '', neurologicalHistory: '', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: true, lastActivity: '2026-11-18', demo: true },
+  { id: 'PAT-004', code: 'PAT-004', displayName: 'يوسف ع. (تجريبي)', birthDate: '1968-07-10', sex: 'male', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية موثقة للعرض.', medicalHistory: '', priorConditions: '', medications: '', neurologicalHistory: '', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: false, lastActivity: '2026-11-15', demo: true },
 ];
 
 const initialAssessments: AssessmentRecord[] = [
@@ -57,6 +57,10 @@ export interface Store {
   setFindingsSign: (assessmentId: string, domainCode: string, signCode: string, entry: { status: SignStatusValue; notes: string }) => void;
   addFindingsObservation: (assessmentId: string, domainCode: string, observation: string) => void;
   addTherapySession: (session: Omit<TherapySession, 'id' | 'demo'>) => void;
+  /** API mode: GET /patients/:id/therapy-sessions for the chosen patient
+   *  (backend has no cross-patient list — loaded per selection, merged by id).
+   *  Demo mode: no-op (fixtures already local). */
+  loadTherapySessionsForPatient: (patientId: string) => void | Promise<void>;
   setPreference: <K extends keyof ProfessionalPreferences>(key: K, value: ProfessionalPreferences[K]) => Promise<void>;
 }
 
@@ -116,7 +120,7 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
 
   const addPatient = useCallback((values: PatientFormValues) => {
     const nextNumber = patients.reduce((max, patient) => Math.max(max, Number(patient.id.replace(/\D/g, '')) || 0), 0) + 1;
-    const patient: PatientRecord = { ...values, id: `PAT-${String(nextNumber).padStart(3, '0')}`, lastActivity: new Date().toISOString().slice(0, 10), active: true, demo: true };
+    const patient: PatientRecord = { ...values, id: `PAT-${String(nextNumber).padStart(3, '0')}`, code: `PAT-${String(nextNumber).padStart(3, '0')}`, lastActivity: new Date().toISOString().slice(0, 10), active: true, demo: true };
     setPatients((current) => [patient, ...current]);
     return patient;
   }, [patients]);
@@ -179,6 +183,9 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
     setSeverityForms((current) => ({ ...current, [assessmentId]: { ...current[assessmentId], [key]: value } }));
   }, []);
 
+  // Demo mode: session history is local fixtures; nothing to load.
+  const loadTherapySessionsForPatient = useCallback((_patientId: string) => {}, []);
+
   const addTherapySession = useCallback((session: Omit<TherapySession, 'id' | 'demo'>) => {
     setTherapySessions((current) => [{ ...session, id: `TH-${String(current.length + 1).padStart(3, '0')}`, demo: true }, ...current]);
   }, []);
@@ -220,6 +227,7 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       setFindingsSign,
       addFindingsObservation,
       addTherapySession,
+      loadTherapySessionsForPatient,
       setPreference,
     }),
     [
@@ -250,6 +258,7 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       setFindingsSign,
       addFindingsObservation,
       addTherapySession,
+      loadTherapySessionsForPatient,
       setPreference,
     ],
   );

@@ -8,6 +8,7 @@ import { InstallAppButton } from '../components/InstallAppButton';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import { APP_MODE } from '../state/appMode';
 import { therapySessionSaveFeedback } from '../state/uiFeedback';
 import { useAuthOptional } from '../state/AuthStore';
 
@@ -15,15 +16,28 @@ export function TherapyTrackingScreen() {
   const width = useWindowWidth();
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
-  const { patients, therapySessions, addTherapySession } = useDemoClinicalStore();
+  const { patients, therapySessions, addTherapySession, loadTherapySessionsForPatient } = useDemoClinicalStore();
   // Frontend-audit fix: the session save used to fire-and-forget the store
   // call and claim success even when the backend POST failed (API mode).
   // Now: in-flight guard, awaited store call, honest mode-specific feedback
   // (pure decision in therapySessionSaveFeedback — unit-tested).
-  const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  const IS_API_MODE = APP_MODE === 'api';
   const [savingSession, setSavingSession] = useState(false);
 
-  const [patientId, setPatientId] = useState(DEFAULT_PATIENT_ID);
+  // Experimental-data elimination: API mode starts with NO patient selected —
+  // the demo PAT-001 default never prefills a real-clinic form.
+  const [patientId, setPatientId] = useState(IS_API_MODE ? '' : DEFAULT_PATIENT_ID);
+  // Therapy history integration (static-data elimination): the backend has
+  // GET/POST per patient only — sessions for a patient are loaded when that
+  // patient is chosen. The list stays honestly empty until then.
+  const onSelectPatient = (id: string) => {
+    setPatientId(id);
+    if (IS_API_MODE && id && id !== DEFAULT_PATIENT_ID) {
+      Promise.resolve(loadTherapySessionsForPatient(id)).catch(() => {
+        setMessage('تعذّر تحميل جلسات المريض من الخادم. تحقق من الاتصال وأعد المحاولة.');
+      });
+    }
+  };
   const [date, setDate] = useState(() => {
     const today = new Date();
     return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -91,7 +105,11 @@ export function TherapyTrackingScreen() {
 
   return (
     <WorkspaceShell title="متابعة العلاج" subtitle="سجل منفصل للجلسات والأهداف العلاجية" activeKey="therapy">
-      <DemoNotice>سجلات العلاج ليست تشخيصاً أو نتيجة تقييم. تحفظ هذه الواجهة بيانات تجريبية في الذاكرة فقط.</DemoNotice>
+      {IS_API_MODE ? (
+        <InlineNotice tone="info" text="سجلات العلاج ليست تشخيصاً أو نتيجة تقييم. الجلسات تُحفَظ على الخادم ضمن عيادتك المصادَقة عليها." />
+      ) : (
+        <DemoNotice>سجلات العلاج ليست تشخيصاً أو نتيجة تقييم. تحفظ هذه الواجهة بيانات تجريبية في الذاكرة فقط.</DemoNotice>
+      )}
 
       <div className="w-full min-w-0 flex flex-col lg:flex-row lg:items-start gap-6">
         <div className="min-w-0 flex flex-col gap-6 w-full lg:w-auto lg:flex-[1.08]">
@@ -101,7 +119,7 @@ export function TherapyTrackingScreen() {
                 label="المريض"
                 value={patients.find((patient) => patient.id === patientId)?.displayName ?? ''}
                 options={patients.map((patient) => patient.displayName)}
-                onChange={(name) => setPatientId(patients.find((patient) => patient.displayName === name)?.id ?? DEFAULT_PATIENT_ID)}
+                onChange={(name) => onSelectPatient(patients.find((patient) => patient.displayName === name)?.id ?? DEFAULT_PATIENT_ID)}
               />
               <div className="w-full min-w-0 flex flex-col sm:flex-row gap-[15px]">
                 <FormTextField
@@ -209,7 +227,14 @@ export function TherapyTrackingScreen() {
             </Surface>
           </TherapySection>
 
-          <TherapySection title="سجل الجلسات وتطور التوثيق" description={`${therapySessions.length} جلسة أضيفت لهذه الجلسة`}>
+          <TherapySection
+            title="سجل الجلسات وتطور التوثيق"
+            description={
+              IS_API_MODE
+                ? `${therapySessions.length} جلسة محمّلة من الخادم للمرضى المحددين`
+                : `${therapySessions.length} جلسة أضيفت لهذه الجلسة`
+            }
+          >
             {therapySessions.length === 0 ? (
               <Surface contentClassName="min-h-[170px] flex flex-col items-center justify-center gap-[10px] !p-[18px]">
                 <Icon name="calendar-blank-outline" size={24} color="#0037B0" />
@@ -217,7 +242,7 @@ export function TherapyTrackingScreen() {
                   {t('لا توجد جلسات أضيفت بعد.')}
                 </span>
                 <span className={`text-[11px] leading-[18px] text-center ${dark ? 'text-[#C0CAD8]' : 'text-[#69768A]'}`}>
-                  {t('تظهر الجلسات التي تسجلها هنا فقط إلى أن تغلق التطبيق.')}
+                  {t(IS_API_MODE ? 'اختر مريضاً أعلاه لتحميل جلساته المسجلة على الخادم.' : 'تظهر الجلسات التي تسجلها هنا فقط إلى أن تغلق التطبيق.')}
                 </span>
               </Surface>
             ) : (
@@ -232,12 +257,14 @@ export function TherapyTrackingScreen() {
           </TherapySection>
 
           <div className="w-full pt-[2px]">
-            <ActionButton
-              label="فتح التقييم المرتبط"
-              icon="clipboard-text-outline"
-              variant="secondary"
-              onPress={() => navigate(routePaths.assessment(DEMO_ASSESSMENT_ID))}
-            />
+            {!IS_API_MODE && (
+              <ActionButton
+                label="فتح التقييم المرتبط"
+                icon="clipboard-text-outline"
+                variant="secondary"
+                onPress={() => navigate(routePaths.assessment(DEMO_ASSESSMENT_ID))}
+              />
+            )}
           </div>
         </div>
       </div>

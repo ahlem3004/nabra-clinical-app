@@ -4,11 +4,13 @@ import { DEFAULT_PATIENT_ID, DEMO_ASSESSMENT_ID, routePaths } from '../../naviga
 import type { PatientFormValues, PatientRecord } from '../../types/clinical';
 import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice } from '../components/ClinicalControls';
 import { patientSaveFailedFeedback } from '../state/uiFeedback';
+import { periodStartDate } from '../state/dashboardMetrics';
 import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { Icon } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import { APP_MODE } from '../state/appMode';
 
 const EMPTY_FORM: PatientFormValues = {
   displayName: '',
@@ -48,7 +50,7 @@ export function PatientDirectoryScreen() {
   const filtered = useMemo(
     () =>
       patients.filter((patient) => {
-        const haystack = `${patient.id} ${patient.displayName}`.toLocaleLowerCase();
+        const haystack = `${patient.code || ''} ${patient.id} ${patient.displayName}`.toLocaleLowerCase();
         const matchesQuery = haystack.includes(query.trim().toLocaleLowerCase());
         const matchesStatus =
           status === 'جميع الحالات' ||
@@ -57,13 +59,11 @@ export function PatientDirectoryScreen() {
             : status === 'غير نشط'
               ? !patient.active
               : assessments.some((a) => a.patientId === patient.id && a.status === 'draft'));
-        const matchesPeriod =
-          period === 'جميع التواريخ' ||
-          (period === 'هذا الأسبوع'
-            ? patient.lastActivity >= '2026-11-16'
-            : period === 'هذا الشهر'
-              ? patient.lastActivity.startsWith('2026-11')
-              : patient.lastActivity >= '2026-08-21');
+        // Static-data elimination (S10): the previous filter compared against
+        // HARDCODED absolute dates (fake logic frozen in time). Windows are
+        // now computed relative to today (pure helper, unit-tested).
+        const periodFrom = periodStartDate(new Date(), period);
+        const matchesPeriod = periodFrom === null || patient.lastActivity >= periodFrom;
         return matchesQuery && matchesStatus && matchesPeriod;
       }),
     [patients, assessments, period, query, status],
@@ -71,7 +71,7 @@ export function PatientDirectoryScreen() {
 
   return (
     <WorkspaceShell title="المرضى" subtitle="إدارة الملفات السريرية التجريبية والبحث فيها" activeKey="patients">
-      <DemoNotice>كل السجلات المعروضة بيانات تجريبية. لا تُدخل بيانات مرضى حقيقية في هذا النموذج المحلي.</DemoNotice>
+      {patients.every((p) => p.demo) && <DemoNotice>كل السجلات المعروضة بيانات تجريبية. لا تُدخل بيانات مرضى حقيقية في هذا النموذج المحلي.</DemoNotice>}
       {saved && (
         <InlineNotice
           tone="success"
@@ -98,7 +98,7 @@ export function PatientDirectoryScreen() {
           <ActionButton label="إضافة مريض جديد" icon="account-plus-outline" onPress={() => navigate(routePaths.addPatient)} />
         </Surface>
       </PageSection>
-      <PageSection title="سجل المرضى" subtitle={`${filtered.length} ملف · بيانات تجريبية`}>
+      <PageSection title="سجل المرضى" subtitle={patients.every((p) => p.demo) ? `${filtered.length} ملف · بيانات تجريبية` : `${filtered.length} ملف`}>
         {desktop ? (
           <DirectoryTable rows={filtered} onOpen={(id) => navigate(routePaths.patient(id))} />
         ) : (
@@ -146,7 +146,7 @@ function DirectoryTable({ rows, onOpen }: { rows: PatientRecord[]; onOpen: (id: 
             }`}
           >
             <span dir="ltr" className="flex-[1.1] text-[#0037B0] font-mono-code text-[11px] leading-[17px] text-left">
-              {patient.id}
+              {patient.code || patient.id}
             </span>
             <span className={`flex-[1.6] font-medium text-[12px] text-start truncate ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
               {patient.displayName}
@@ -186,7 +186,7 @@ function PatientDirectoryCard({
     <Surface className={tablet ? '!w-auto basis-[48%] grow min-w-[260px]' : ''} contentClassName="w-full min-w-0 flex flex-col gap-[11px] !p-[15px]">
       <div className="w-full min-w-0 flex flex-row flex-wrap justify-between items-center gap-2">
         <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[17px]">
-          {patient.id}
+          {patient.code || patient.id}
         </span>
         <span className={`font-medium text-[11px] ${patient.active ? 'text-[#0F766E]' : 'text-[#475569]'}`}>
           {t(patient.active ? 'نشط' : 'غير نشط')}
@@ -224,15 +224,38 @@ function PatientDirectoryCard({
 
 export function PatientProfileScreen() {
   const { patientId = DEFAULT_PATIENT_ID } = useParams<{ patientId: string }>();
-  const { patients, assessments, createAssessment } = useDemoClinicalStore();
+  const { patients, assessments, createAssessment, updatePatient } = useDemoClinicalStore();
   const width = useWindowWidth();
   const { t, dark } = useTranslation();
   const desktop = width >= 1200;
-  const patient = patients.find((item) => item.id === patientId) ?? patients[0];
+  const IS_API_MODE = APP_MODE === 'api';
   const navigate = useNavigate();
+  // Static-data elimination (S13): never silently fall back to another
+  // patient's record. In API mode a missing id is an honest loading /
+  // not-found state; demo mode keeps its local fixtures fallback.
+  const foundPatient = patients.find((item) => item.id === patientId);
+  const patient = foundPatient ?? patients[0];
   const patientAssessments = assessments.filter((item) => item.patientId === patient.id);
 
   const goEdit = () => navigate(`/patients/new?patientId=${encodeURIComponent(patient.id)}`);
+  // Archive/restore integration: the backend PATCH accepts status
+  // ACTIVE|ARCHIVED — exposed here as an honest, guarded action.
+  const [archiving, setArchiving] = useState(false);
+  const [archiveMessage, setArchiveMessage] = useState('');
+  const toggleArchive = () => {
+    if (archiving) return; // duplicate-submission guard
+    setArchiving(true);
+    void (async () => {
+      try {
+        await updatePatient(patient.id, { active: !patient.active });
+        setArchiveMessage(patient.active ? 'تم أرشفة الملف. لن يظهر ضمن المرضى النشطين.' : 'تمت استعادة الملف إلى قائمة المرضى النشطين.');
+      } catch {
+        setArchiveMessage('تعذر تحديث حالة الملف — تحقق من الاتصال وأعد المحاولة.');
+      } finally {
+        setArchiving(false);
+      }
+    })();
+  };
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState('');
   const startAssessment = () => {
@@ -256,20 +279,48 @@ export function PatientProfileScreen() {
     })();
   };
 
+  if (IS_API_MODE && !foundPatient) {
+    return (
+      <WorkspaceShell title="الملف الطبي" translateTitle={false} activeKey="patients">
+        <Surface contentClassName="flex flex-col items-center justify-center gap-[10px] !p-6">
+          <Icon name="account-multiple-outline" size={26} color="#0037B0" />
+          <span className="text-[13px] leading-[20px] text-[#161C22]">
+            {patients.length === 0
+              ? 'جارٍ تحميل بيانات المرضى من الخادم…'
+              : 'لم يتم العثور على ملف المريض المطلوب.'}
+          </span>
+          <ActionButton label="العودة إلى سجل المرضى" icon="arrow-right" variant="secondary" onPress={() => navigate(routePaths.patients)} />
+        </Surface>
+      </WorkspaceShell>
+    );
+  }
+
   return (
     <WorkspaceShell
       title={patient.displayName}
       translateTitle={false}
-      subtitle={`ملف طبي · ${patient.id} · عرض توضيحي`}
+      subtitle={
+        patient.demo
+          ? `ملف طبي · ${patient.code || patient.id} · عرض توضيحي`
+          : `ملف طبي · ${patient.code || patient.id}`
+      }
       activeKey="patients"
       backHref={routePaths.patients}
     >
-      <DemoNotice>ملف تجريبي مجهول الهوية. التشخيص وموقع الإصابة لا يُستنتجان من بيانات الصوت.</DemoNotice>
+      {patient.demo && <DemoNotice>ملف تجريبي مجهول الهوية. التشخيص وموقع الإصابة لا يُستنتجان من بيانات الصوت.</DemoNotice>}
       {startError ? <InlineNotice tone="warning" text={startError} /> : null}
       <div className="flex flex-row flex-wrap gap-[9px]">
         <ActionButton label="تعديل الملف" icon="pencil-outline" variant="secondary" onPress={goEdit} />
         <ActionButton label="بدء تقييم سريري" icon="microphone-outline" onPress={startAssessment} disabled={starting} />
+        <ActionButton
+          label={patient.active ? 'أرشفة الملف' : 'استعادة الملف'}
+          icon={patient.active ? 'folder-multiple-outline' : 'folder-search-outline'}
+          variant="secondary"
+          onPress={toggleArchive}
+          disabled={archiving}
+        />
       </div>
+      {archiveMessage ? <InlineNotice tone={archiveMessage.startsWith('تعذر') ? 'warning' : 'info'} text={archiveMessage} /> : null}
 
       <PageSection title="بيانات المريض والسيرة السريرية">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-[14px]">
@@ -277,7 +328,7 @@ export function PatientProfileScreen() {
             <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
               {t('المعلومات الشخصية')}
             </h3>
-            <Detail label="رمز المريض" value={patient.id} code />
+            <Detail label="رمز المريض" value={patient.code || patient.id} code />
             <Detail label="الاسم" value={patient.displayName} />
             <Detail label="تاريخ الميلاد" value={patient.birthDate || '—'} code />
             <Detail label="الجنس" value={sexLabel(patient.sex)} />
@@ -366,15 +417,44 @@ export function PatientProfileScreen() {
         </PageSection>
         <PageSection title="التقارير السريرية">
           <Surface contentClassName="flex flex-col items-start gap-[10px] !p-4">
-            <span className={`text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
-              {t('لا توجد تقارير معتمدة متاحة للعرض.')}
-            </span>
-            <ActionButton
-              label="فتح معاينة التقرير"
-              icon="file-document-outline"
-              variant="secondary"
-              onPress={() => navigate(routePaths.report(patientAssessments[0]?.id ?? DEMO_ASSESSMENT_ID))}
-            />
+            {(() => {
+              // Static-data elimination (S11): report info derives from the
+              // real backend counts (_count.reports) instead of a hardcoded
+              // empty claim. Demo fixtures keep the demo behaviour.
+              const assessmentsWithReports = patientAssessments.filter((a) => (a.reportCount ?? 0) > 0);
+              const totalReports = patientAssessments.reduce((sum, a) => sum + (a.reportCount ?? 0), 0);
+              if (assessmentsWithReports.length > 0) {
+                return (
+                  <>
+                    <span className={`text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
+                      {t(`${totalReports} تقرير محفوظ على الخادم لهذا المريض.`)}
+                    </span>
+                    <ActionButton
+                      label="فتح معاينة التقرير"
+                      icon="file-document-outline"
+                      variant="secondary"
+                      onPress={() => navigate(routePaths.report(assessmentsWithReports[0].id))}
+                    />
+                  </>
+                );
+              }
+              const hasAssessments = patientAssessments.length > 0;
+              return (
+                <>
+                  <span className={`text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
+                    {t(hasAssessments ? 'لا توجد تقارير محفوظة بعد لتقييمات هذا المريض.' : 'لا توجد تقارير معتمدة متاحة للعرض.')}
+                  </span>
+                  {(hasAssessments || !IS_API_MODE) && (
+                    <ActionButton
+                      label="فتح معاينة التقرير"
+                      icon="file-document-outline"
+                      variant="secondary"
+                      onPress={() => navigate(routePaths.report(patientAssessments[0]?.id ?? DEMO_ASSESSMENT_ID))}
+                    />
+                  )}
+                </>
+              );
+            })()}
           </Surface>
         </PageSection>
       </div>
@@ -427,6 +507,7 @@ export function AddPatientScreen() {
   const [searchParams] = useSearchParams();
   const patientId = searchParams.get('patientId') ?? undefined;
   const { patients, addPatient, updatePatient } = useDemoClinicalStore();
+  const IS_API_MODE = APP_MODE === 'api';
   const width = useWindowWidth();
   const { t, dark } = useTranslation();
   const desktop = width >= 1200;
@@ -515,7 +596,11 @@ export function AddPatientScreen() {
       activeKey="patients"
       backHref={routePaths.patients}
     >
-      <DemoNotice>استخدم بيانات تجريبية فقط. تسجيل الصوت اختياري ويظل معطلاً حتى توثيق الموافقة وتفعيل خدمة تسجيل فعلية.</DemoNotice>
+      {IS_API_MODE ? (
+        <InlineNotice tone="info" text="تسجيل الصوت اختياري ويظل معطلاً حتى توثيق الموافقة وتفعيل خدمة تسجيل فعلية. تُحفَظ بيانات المريض على الخادم." />
+      ) : (
+        <DemoNotice>استخدم بيانات تجريبية فقط. تسجيل الصوت اختياري ويظل معطلاً حتى توثيق الموافقة وتفعيل خدمة تسجيل فعلية.</DemoNotice>
+      )}
       <Surface contentClassName="w-full min-w-0 flex flex-col gap-5 !p-[18px]">
         <div
           className={`w-full min-w-0 flex flex-row flex-wrap justify-between gap-[9px] pb-[15px] border-b ${
@@ -566,7 +651,7 @@ export function AddPatientScreen() {
               required
               value={values.displayName}
               onChange={(v) => patch('displayName', v)}
-              placeholder="مثال: كريم بن علي (بيانات تجريبية)"
+              placeholder={IS_API_MODE ? 'مثال: كريم بن علي' : 'مثال: كريم بن علي (بيانات تجريبية)'}
             />
             <FormTextField
               label="رمز المريض (تلقائي)"
@@ -710,7 +795,11 @@ export function AddPatientScreen() {
                 {t('تأكيد استخدام بيانات عرض تجريبية *')}
               </span>
               <CheckField
-                label="أؤكد أنني سأستخدم بيانات تجريبية فقط في هذا النموذج المحلي."
+                label={
+                  IS_API_MODE
+                    ? 'أؤكد موافقة المريض على معالجة بياناته السريرية ضمن هذه العيادة.'
+                    : 'أؤكد أنني سأستخدم بيانات تجريبية فقط في هذا النموذج المحلي.'
+                }
                 value={values.clinicalDataConsent}
                 onChange={(v) => patch('clinicalDataConsent', v)}
                 helper="لا يوفر النموذج تخزيناً آمناً أو تشفيراً، ولا ينبغي إدخال بيانات مرضى حقيقية."

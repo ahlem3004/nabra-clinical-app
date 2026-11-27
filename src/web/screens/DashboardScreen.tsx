@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ar } from '../../localization/ar';
 import { DEFAULT_PATIENT_ID, routePaths } from '../../navigation/routes';
 import { newAssessmentTarget } from '../state/uiFeedback';
+import { APP_MODE } from '../state/appMode';
 import { dashboardStats, demoAssessments, demoPatients, workflowCounts } from '../../services/demoDashboardData';
 import type { DemoAssessment, DemoPatient } from '../../types/dashboard';
 import { BrandMark } from '../components/BrandMark';
@@ -14,6 +15,13 @@ import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { MetricCard } from '../components/MetricCard';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import {
+  deriveDashboardStats,
+  deriveWorkflowCounts,
+  toRecentAssessments,
+  toRecentPatients,
+  type WorkflowCount,
+} from '../state/dashboardMetrics';
 
 type NavItem = { label: string; icon: IconName };
 
@@ -51,24 +59,51 @@ export function DashboardScreen() {
   // and duplicated demo assessments on double-clicks. The routing decision
   // lives in newAssessmentTarget (unit-tested); failures surface via the
   // existing notice banner.
-  const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  const IS_API_MODE = APP_MODE === 'api';
   const creatingAssessment = useRef(false);
+  // Real store lists (API mode) — the store loads them from PostgreSQL and
+  // refreshes on mount; an empty clinic yields honest zeros and empty lists.
+  const storePatients = useDemoClinicalStore().patients;
+  const storeAssessments = useDemoClinicalStore().assessments;
+
+  // Static-data elimination (S1): in API mode EVERY dashboard value derives
+  // from the real backend lists via dashboardMetrics.ts; the demo module is
+  // rendered ONLY in demo mode (classification D).
+  const realPatients = useMemo(
+    () => (IS_API_MODE ? toRecentPatients(storePatients, storeAssessments) : demoPatients),
+    [IS_API_MODE, storePatients, storeAssessments],
+  );
+  const realAssessments = useMemo(
+    () => (IS_API_MODE ? toRecentAssessments(storeAssessments) : demoAssessments),
+    [IS_API_MODE, storeAssessments],
+  );
+  const stats = useMemo(
+    () =>
+      IS_API_MODE
+        ? deriveDashboardStats(storePatients, storeAssessments)
+        : dashboardStats,
+    [IS_API_MODE, storePatients, storeAssessments],
+  );
+  const workflow = useMemo<WorkflowCount[]>(
+    () => (IS_API_MODE ? deriveWorkflowCounts(storeAssessments) : [...workflowCounts]),
+    [IS_API_MODE, storeAssessments],
+  );
 
   const filteredPatients = useMemo(
     () =>
-      demoPatients.filter((patient) => {
+      realPatients.filter((patient) => {
         const target = `${patient.id} ${patient.displayName}`.toLowerCase();
         return target.includes(query.trim().toLowerCase());
       }),
-    [query],
+    [realPatients, query],
   );
 
   const filteredAssessments = useMemo(
     () =>
-      demoAssessments.filter((assessment) =>
+      realAssessments.filter((assessment) =>
         `${assessment.id} ${assessment.patientId}`.toLowerCase().includes(query.trim().toLowerCase()),
       ),
-    [query],
+    [realAssessments, query],
   );
 
   const announce = (message: string) => {
@@ -90,12 +125,17 @@ export function DashboardScreen() {
   const onSelectNav = (label: string) => {
     setSelectedNav(label);
     setDrawerOpen(false);
+    // Experimental-data elimination: the assessment/results/report deep links
+    // default to the DEMO_ASSESSMENT_ID — never navigable in API mode (no
+    // cross-patient lists exist yet). API mode routes to the patients
+    // directory, where every real record is reachable. Demo keeps its links.
+    const crossRecordTarget = IS_API_MODE ? routePaths.patients : null;
     const routes: Record<string, string> = {
       [ar.dashboard]: routePaths.dashboard,
       [ar.patients]: routePaths.patients,
-      [ar.assessments]: routePaths.assessment(),
-      [ar.voiceAnalysis]: routePaths.results(),
-      [ar.reports]: routePaths.report(),
+      [ar.assessments]: crossRecordTarget ?? routePaths.assessment(),
+      [ar.voiceAnalysis]: crossRecordTarget ?? routePaths.results(),
+      [ar.reports]: crossRecordTarget ?? routePaths.report(),
       [ar.therapy]: routePaths.therapy,
       [ar.settings]: routePaths.settings,
     };
@@ -161,7 +201,7 @@ export function DashboardScreen() {
             {notice ? <NoticeBanner message={notice} onDismiss={() => setNotice('')} /> : null}
 
             <div className="w-full min-w-0 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3">
-              {dashboardStats.map((stat) => (
+              {stats.map((stat) => (
                 <MetricCard key={stat.label} stat={stat} compact={compact} />
               ))}
             </div>
@@ -211,7 +251,7 @@ export function DashboardScreen() {
                 />
               </div>
               <div className={`flex flex-col gap-[18px] ${wide ? 'flex-[0.95] min-w-[280px]' : ''}`}>
-                <WorkflowOverview compact={compact} />
+                <WorkflowOverview compact={compact} counts={workflow} />
                 <PrivacyReminder compact={compact} />
               </div>
             </div>
@@ -301,8 +341,10 @@ function Sidebar({
 function SidebarFooter({ onAction }: { onAction: (message: string) => void }) {
   const { t, locale, dark } = useTranslation();
   const activeLanguage = locale.toUpperCase();
+  const IS_API_MODE = APP_MODE === 'api';
   return (
     <div className={`pt-5 border-t flex flex-col gap-[18px] ${dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.4)]'}`}>
+      {!IS_API_MODE && (
       <div
         className={`p-[14px] rounded-[14px] border flex flex-col gap-2 ${
           dark ? 'bg-[#202D42]/85 border-[#35445A]' : 'bg-[rgba(238,244,253,0.8)] border-white/95'
@@ -318,6 +360,7 @@ function SidebarFooter({ onAction }: { onAction: (message: string) => void }) {
           {t('بيانات عرض مجهولة فقط؛ لا توجد قاعدة بيانات أو تخزين آمن في هذا النموذج.')}
         </p>
       </div>
+      )}
       <div className="flex flex-row items-center justify-between px-[5px]">
         <span className={`font-medium text-[11px] ${dark ? 'text-[#C0CAD8]' : 'text-[#677388]'}`}>{t('اللغة المفعلة')}</span>
         <div className="flex flex-row gap-1">
@@ -398,6 +441,7 @@ function DashboardHeader({
   profileOpen: boolean;
 }) {
   const { t, dark } = useTranslation();
+  const IS_API_MODE = APP_MODE === 'api';
   return (
     <div
       className={`w-full min-w-0 flex justify-between gap-5 ${
@@ -420,9 +464,11 @@ function DashboardHeader({
           >
             {t(ar.today)}
           </span>
-          <span className="bg-[rgba(37,99,235,0.08)] rounded-full px-[9px] py-[5px] font-medium text-[10px] leading-[15px] text-[#0037B0]">
-            {t('بيانات تجريبية')}
-          </span>
+          {!IS_API_MODE && (
+            <span className="bg-[rgba(37,99,235,0.08)] rounded-full px-[9px] py-[5px] font-medium text-[10px] leading-[15px] text-[#0037B0]">
+              {t('بيانات تجريبية')}
+            </span>
+          )}
         </div>
         <p className={`text-[15px] leading-[23px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#5D6779]'}`}>
           {t(ar.overview)}
@@ -590,6 +636,27 @@ function Avatar({ small = false }: { small?: boolean }) {
 
 function NotificationPopover({ mobile = false }: { mobile?: boolean }) {
   const { t, dark } = useTranslation();
+  const IS_API_MODE = APP_MODE === 'api';
+  if (IS_API_MODE) {
+    // Static-data elimination (S2): the fake demo notifications (ASM-2026-104,
+    // PAT-002 reminders) never render in API mode — no notifications system
+    // exists in the backend yet (documented missing capability).
+    return (
+      <div
+        className={`absolute top-[52px] ${mobile ? '-right-[62px] w-[min(275px,calc(100vw-56px))]' : 'right-0 w-[282px]'} rounded-[16px] p-[14px] border z-30 shadow-[0_10px_22px_rgba(15,23,42,0.12)] ${
+          dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[rgba(196,197,215,0.45)]'
+        }`}
+      >
+        <div className={`flex flex-row justify-between items-center pb-[10px] border-b ${dark ? 'border-[#35445A]' : 'border-[#E8EDF4]'}`}>
+          <span className={`font-semibold text-[14px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('التنبيهات')}</span>
+          <span className="text-[#0037B0] font-medium text-[11px]">0</span>
+        </div>
+        <span className={`block pt-[11px] text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
+          {t('لا يوجد نظام تنبيهات متصلاً بالخادم بعد.')}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       className={`absolute top-[52px] ${mobile ? '-right-[62px] w-[min(275px,calc(100vw-56px))]' : 'right-0 w-[282px]'} rounded-[16px] p-[14px] border z-30 shadow-[0_10px_22px_rgba(15,23,42,0.12)] ${
@@ -659,11 +726,12 @@ function ProfilePopover({ onAction, mobile = false }: { onAction?: (message: str
 }
 
 function QuickActions({ desktop, compact, onAction }: { desktop: boolean; compact: boolean; onAction: (message: string) => void }) {
+  const IS_API_MODE = APP_MODE === 'api';
   const { t, dark } = useTranslation();
   const actions: { title: string; description: string; icon: IconName; primary: boolean; message: string }[] = [
     {
       title: 'بدء تقييم سريري',
-      description: 'فتح مساحة تقييم تجريبية وتسجيل الملاحظات السريرية',
+      description: IS_API_MODE ? 'بدء تقييم جديد يُحفَظ على الخادم' : 'فتح مساحة تقييم تجريبية وتسجيل الملاحظات السريرية',
       icon: 'microphone-outline',
       primary: true,
       message: 'NEW_ASSESSMENT',
@@ -677,10 +745,12 @@ function QuickActions({ desktop, compact, onAction }: { desktop: boolean; compac
     },
     {
       title: 'عرض التقارير',
-      description: 'مراجعة معاينة تقرير سريري تجريبية',
+      description: IS_API_MODE ? 'مراجعة تقارير المرضى المحفوظة على الخادم' : 'مراجعة معاينة تقرير سريري تجريبية',
       icon: 'file-chart-outline',
       primary: false,
-      message: routePaths.report(),
+      // API mode: no cross-patient reports list exists yet — never deep-link
+      // the demo assessment id; route to the patients directory instead.
+      message: IS_API_MODE ? routePaths.patients : routePaths.report(),
     },
   ];
 
@@ -822,6 +892,10 @@ function RecentPatients({
 
 function PatientTableRow({ patient, onAction }: { patient: DemoPatient; onAction: (message: string) => void }) {
   const { t, dark } = useTranslation();
+  const navigate = useNavigate();
+  const IS_API_MODE = APP_MODE === 'api';
+  const openProfile = () =>
+    IS_API_MODE ? navigate(routePaths.patient(patient.id)) : onAction(`ملف ${patient.id} تجريبي ولا يحتوي بيانات سريرية حقيقية.`);
   return (
     <div className={`flex flex-row items-center min-h-[57px] px-3 border-b last:border-b-0 ${dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.24)]'}`}>
       <span dir="ltr" className="flex-[1.05] text-[#0037B0] font-mono-code text-[11px] leading-[16px] text-left">
@@ -838,7 +912,7 @@ function PatientTableRow({ patient, onAction }: { patient: DemoPatient; onAction
       </div>
       <button
         type="button"
-        onClick={() => onAction(`ملف ${patient.id} تجريبي ولا يحتوي بيانات سريرية حقيقية.`)}
+        onClick={openProfile}
         className="flex-[0.8] text-start cursor-pointer"
       >
         <span className="text-[#0037B0] font-semibold text-[11px] leading-[17px]">{t('عرض الملف')}</span>
@@ -849,6 +923,10 @@ function PatientTableRow({ patient, onAction }: { patient: DemoPatient; onAction
 
 function PatientMobileCard({ patient, onAction }: { patient: DemoPatient; onAction: (message: string) => void }) {
   const { t, dark } = useTranslation();
+  const navigate = useNavigate();
+  const IS_API_MODE = APP_MODE === 'api';
+  const openProfile = () =>
+    IS_API_MODE ? navigate(routePaths.patient(patient.id)) : onAction(`ملف ${patient.id} تجريبي ولا يحتوي بيانات سريرية حقيقية.`);
   return (
     <div
       className={`w-full min-w-0 p-[13px] rounded-[13px] border flex flex-col gap-[10px] ${
@@ -875,7 +953,7 @@ function PatientMobileCard({ patient, onAction }: { patient: DemoPatient; onActi
             {patient.lastActivity}
           </span>
         </div>
-        <button type="button" onClick={() => onAction(`ملف ${patient.id} تجريبي ولا يحتوي بيانات سريرية حقيقية.`)} className="cursor-pointer">
+        <button type="button" onClick={openProfile} className="cursor-pointer">
           <span className="text-[#0037B0] font-semibold text-[11px] leading-[17px]">{t('عرض الملف')}</span>
         </button>
       </div>
@@ -939,13 +1017,19 @@ function RecentAssessments({
 
 function AssessmentTableRow({ assessment, onAction }: { assessment: DemoAssessment; onAction: (message: string) => void }) {
   const { t, dark } = useTranslation();
+  const navigate = useNavigate();
+  const IS_API_MODE = APP_MODE === 'api';
+  const openAssessment = () =>
+    IS_API_MODE ? navigate(routePaths.assessment(assessment.id)) : onAction(`التقييم ${assessment.id} تجريبي ويحتاج إلى مراجعة الأخصائي.`);
+  const { patients } = useDemoClinicalStore();
+  const patientCode = (patients.find((p) => p.id === assessment.patientId)?.code) || assessment.patientId;
   return (
     <div className={`flex flex-row items-center min-h-[57px] px-3 border-b last:border-b-0 ${dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.24)]'}`}>
       <span dir="ltr" className="flex-[1.45] text-[#0037B0] font-mono-code text-[11px] leading-[16px] text-left">
         {assessment.id}
       </span>
       <span dir="ltr" className="flex-[0.9] text-[#0037B0] font-mono-code text-[11px] leading-[16px] text-left">
-        {assessment.patientId}
+        {patientCode}
       </span>
       <span dir="ltr" className={`flex-[1.1] font-mono-code text-[10px] leading-[15px] text-left ${dark ? 'text-[#CBD5E1]' : 'text-[#657187]'}`}>
         {assessment.date}
@@ -955,7 +1039,7 @@ function AssessmentTableRow({ assessment, onAction }: { assessment: DemoAssessme
       </div>
       <button
         type="button"
-        onClick={() => onAction(`التقييم ${assessment.id} تجريبي ويحتاج إلى مراجعة الأخصائي.`)}
+        onClick={openAssessment}
         className="flex-[0.9] text-start cursor-pointer"
       >
         <span className="text-[#0037B0] font-semibold text-[11px] leading-[17px]">{t('فتح التقييم')}</span>
@@ -966,6 +1050,12 @@ function AssessmentTableRow({ assessment, onAction }: { assessment: DemoAssessme
 
 function AssessmentMobileCard({ assessment, onAction }: { assessment: DemoAssessment; onAction: (message: string) => void }) {
   const { t, dark } = useTranslation();
+  const navigate = useNavigate();
+  const IS_API_MODE = APP_MODE === 'api';
+  const openAssessment = () =>
+    IS_API_MODE ? navigate(routePaths.assessment(assessment.id)) : onAction(`التقييم ${assessment.id} تجريبي ويحتاج إلى مراجعة الأخصائي.`);
+  const { patients } = useDemoClinicalStore();
+  const patientCode = (patients.find((p) => p.id === assessment.patientId)?.code) || assessment.patientId;
   return (
     <div
       className={`w-full min-w-0 p-[13px] rounded-[13px] border flex flex-col gap-[10px] ${
@@ -982,7 +1072,7 @@ function AssessmentMobileCard({ assessment, onAction }: { assessment: DemoAssess
         <div className="flex-1 min-w-[110px] flex flex-col gap-1 items-end">
           <span className={`text-[10px] ${dark ? 'text-[#C0CAD8]' : 'text-[#6D788A]'}`}>{t('رمز المريض')}</span>
           <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[16px]">
-            {assessment.patientId}
+            {patientCode}
           </span>
         </div>
         <div className="flex-1 min-w-[110px] flex flex-col gap-1 items-end">
@@ -994,7 +1084,7 @@ function AssessmentMobileCard({ assessment, onAction }: { assessment: DemoAssess
       </div>
       <button
         type="button"
-        onClick={() => onAction(`التقييم ${assessment.id} تجريبي ويحتاج إلى مراجعة الأخصائي.`)}
+        onClick={openAssessment}
         className={`w-full flex flex-row items-center gap-1 pt-2 border-t cursor-pointer ${
           dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.35)]'
         }`}
@@ -1006,9 +1096,11 @@ function AssessmentMobileCard({ assessment, onAction }: { assessment: DemoAssess
   );
 }
 
-function WorkflowOverview({ compact }: { compact: boolean }) {
+function WorkflowOverview({ compact, counts }: { compact: boolean; counts: WorkflowCount[] }) {
   const { t, dark } = useTranslation();
-  const total = workflowCounts.reduce((sum, entry) => sum + entry.value, 0);
+  const total = counts.reduce((sum, entry) => sum + entry.value, 0);
+  const completed = counts.find((entry) => entry.label === 'مكتمل')?.value ?? 0;
+  const completedPct = total > 0 ? Math.round((completed / total) * 100) : 0;
   return (
     <GlassCard className="w-full" contentClassName={compact ? '!p-[15px] flex flex-col gap-[13px]' : '!p-[21px] flex flex-col gap-[19px]'}>
       <div className="flex flex-row items-center justify-between gap-[10px]">
@@ -1017,7 +1109,7 @@ function WorkflowOverview({ compact }: { compact: boolean }) {
             {t('سير عمل التقييمات')}
           </h2>
           <p className={`w-full text-[11px] leading-[18px] text-start m-0 ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
-            {t('توزيع الحالات الإجرائية (تجريبي)')}
+            {t('توزيع الحالات الإجرائية')}
           </p>
         </div>
         <div className={`w-[42px] h-[42px] rounded-[13px] flex items-center justify-center shrink-0 ${dark ? 'bg-[#1D2D45]' : 'bg-[#E7F2FF]'}`}>
@@ -1027,7 +1119,7 @@ function WorkflowOverview({ compact }: { compact: boolean }) {
 
       <div className="flex flex-col gap-[9px]">
         <div className={`flex flex-row h-[13px] rounded-full p-[2px] gap-[2px] overflow-hidden ${dark ? 'bg-[#253247]' : 'bg-[#E8EEF7]'}`}>
-          {workflowCounts.map((entry) => (
+          {counts.map((entry) => (
             <div key={entry.label} style={{ flex: entry.value, backgroundColor: entry.color }} className="h-full rounded-full" />
           ))}
         </div>
@@ -1035,12 +1127,12 @@ function WorkflowOverview({ compact }: { compact: boolean }) {
           <span className={`text-[11px] ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
             {t(`الإجمالي: ${total} تقييم`)}
           </span>
-          <span className={`text-[11px] ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>{t('86% مكتمل')}</span>
+          <span className={`text-[11px] ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>{t(`${completedPct}% مكتمل`)}</span>
         </div>
       </div>
 
       <div className="flex flex-col gap-[9px]">
-        {workflowCounts.map((entry) => (
+        {counts.map((entry) => (
           <div
             key={entry.label}
             className={`w-full min-w-0 flex flex-row flex-wrap items-center justify-between px-[13px] py-[11px] rounded-[12px] border ${

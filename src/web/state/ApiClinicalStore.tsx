@@ -97,6 +97,7 @@ interface BackendAssessment {
   status: string;
   patientId: string;
   patient?: { id: string; patientCode: string | null };
+  _count?: { reports: number; domains: number };
 }
 
 interface BackendTherapy {
@@ -115,7 +116,11 @@ interface BackendTherapy {
 function mapPatient(p: BackendPatient): PatientRecord {
   const consents = p.consents ?? [];
   return {
-    id: p.patientCode ?? p.id,
+    // C1 fix: the store id MUST be the backend UUID — the display patientCode
+    // is NOT accepted by the mutation endpoints (they match the UUID), so
+    // keying records by code made every patient update a guaranteed 404.
+    id: p.id,
+    code: p.patientCode ?? '',
     displayName: `${p.firstName} ${p.lastName}`.trim(),
     birthDate: p.dateOfBirth ?? '',
     sex:
@@ -160,6 +165,7 @@ function mapAssessment(a: BackendAssessment): AssessmentRecord {
     patientId: a.patientId,
     date: a.assessmentDate.slice(0, 10),
     status: statusMap[a.status] ?? 'draft',
+    reportCount: a._count?.reports ?? 0,
   };
 }
 
@@ -440,6 +446,10 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
         knownDiagnosis: values.knownDiagnosis ?? current.knownDiagnosis,
         knownLesionLocation: values.knownLesionLocation ?? current.knownLesionLocation,
         specialistNotes: values.specialistNotes ?? current.specialistNotes,
+        // Archive/restore integration: the backend PATCH accepts
+        // status ACTIVE|ARCHIVED (UpdatePatientDto) — mapped from the
+        // frontend's `active` flag. Omitted when unchanged.
+        ...(values.active === undefined ? {} : { status: values.active ? 'ACTIVE' : 'ARCHIVED' }),
       });
       setPatients((list) => list.map((p) => (p.id === id ? mapPatient(updated) : p)));
     },
@@ -568,6 +578,20 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
     [],
   );
 
+  // Therapy history integration: the backend exposes GET/POST per patient
+  // (no cross-patient list), so sessions are loaded for a chosen patient and
+  // merged by id. Until a patient is selected the list is honestly empty —
+  // never seeded with demo data (static-data elimination mission).
+  const loadTherapySessionsForPatient = useCallback(async (patientId: string) => {
+    if (!patientId) return;
+    const rows = await api.get<BackendTherapy[]>(`/patients/${patientId}/therapy-sessions`);
+    const loaded = rows.map(mapTherapy);
+    setTherapySessions((current) => {
+      const seen = new Set(current.map((session) => session.id));
+      return [...loaded.filter((session) => !seen.has(session.id)), ...current];
+    });
+  }, []);
+
   const addTherapySession = useCallback(
     async (session: Omit<TherapySession, 'id' | 'demo'>) => {
       const created = await api.post<BackendTherapy>(
@@ -635,6 +659,7 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
       setFindingsSign,
       addFindingsObservation,
       addTherapySession,
+      loadTherapySessionsForPatient,
       setPreference,
     }),
     [
@@ -662,6 +687,7 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
       setReportConfirmed,
       setSeverityValue,
       addTherapySession,
+      loadTherapySessionsForPatient,
       setPreference,
     ],
   );

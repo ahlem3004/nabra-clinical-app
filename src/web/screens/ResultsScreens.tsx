@@ -7,6 +7,9 @@ import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { api } from '../services/api';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import { APP_MODE } from '../state/appMode';
+
+const IS_API_MODE = APP_MODE === 'api';
 import {
   REPORT_FINALIZE_VALIDATION,
   ReportFinalizeController,
@@ -42,7 +45,6 @@ type ResultTab = 'dsp' | 'profiles' | 'severity';
 // G5 mode signal — same expression as App.tsx's useApi flag. API mode only:
 // in demo mode the draft/finalize section below is NOT rendered at all, so
 // demo behavior stays exactly as before (standing requirement).
-const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
 
 export function ResultsAnalysisScreen() {
   const { assessmentId = DEMO_ASSESSMENT_ID } = useParams<{ assessmentId: string }>();
@@ -529,13 +531,10 @@ export function ClinicalReportScreen() {
   // as the clinical workspace — no crash on the empty list, no silent
   // substitution of another assessment's data under the requested URL.
   // Demo mode keeps the legacy fallback untouched.
-  const IS_RESULTS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  const IS_RESULTS_API_MODE = APP_MODE === 'api';
   const assessment =
     assessments.find((item) => item.id === assessmentId) ??
     (IS_RESULTS_API_MODE ? undefined : assessments[0]);
-  const patient = patients.find(
-    (item) => item.id === (assessment as { patientId: string }).patientId,
-  ) ?? patients[0];
   const [message, setMessage] = useState('');
   const [printMode, setPrintMode] = useState(false);
 
@@ -567,6 +566,11 @@ export function ClinicalReportScreen() {
     setMessage('تم تسجيل تأكيد المراجعة في ذاكرة الجلسة؛ لا يوجد اعتماد سريري حقيقي.');
   };
 
+  // Data-elimination fix: the API-mode guards MUST run BEFORE any
+  // patient/assessment cross-reference — the previous order evaluated
+  // `(undefined).patientId` inside patients.find(...) and crashed whenever the
+  // store held at least one assessment but the requested id was unknown. No
+  // patients[0] substitution in API mode.
   if (IS_RESULTS_API_MODE && !assessment) {
     return (
       <WorkspaceShell
@@ -587,18 +591,50 @@ export function ClinicalReportScreen() {
     );
   }
 
+  if (IS_RESULTS_API_MODE && !patients.find((item) => item.id === (assessment as { patientId: string }).patientId)) {
+    // Honest state: the assessment exists but its patient record is not (yet)
+    // available — never substitute another patient's data.
+    return (
+      <WorkspaceShell
+        title="التقرير السريري"
+        subtitle={assessmentId}
+        activeKey="reports"
+        backHref={routePaths.results(assessmentId)}
+        contentClassName="w-full min-w-0 pb-[50px]"
+      >
+        <InlineNotice
+          tone="warning"
+          text="جارٍ تحميل بيانات المريض أو ملف المريض غير متاح حالياً."
+        />
+      </WorkspaceShell>
+    );
+  }
+
+  // After the guards: assessment + its real patient record are available
+  // (demo mode keeps the legacy fallbacks untouched).
+  const patient = patients.find(
+    (item) => item.id === (assessment as { patientId: string }).patientId,
+  ) ?? patients[0];
+
   return (
     <WorkspaceShell
       title="معاينة التقرير السريري"
-      subtitle="Aperçu du rapport clinique · تقرير تجريبي للمراجعة فقط"
+      subtitle={
+        IS_RESULTS_API_MODE
+          ? 'Aperçu du rapport clinique · تقرير محفوظ على الخادم للمراجعة'
+          : 'Aperçu du rapport clinique · تقرير تجريبي للمراجعة فقط'
+      }
       activeKey="reports"
       backHref={routePaths.results(assessmentId)}
       contentClassName="w-full min-w-0 pb-[50px]"
       printMode={printMode}
     >
-      {!printMode && (
-        <DemoNotice>هذه معاينة تقرير تجريبية وليست وثيقة طبية معتمدة. لا توجد قياسات صوتية أو استنتاجات تشخيصية.</DemoNotice>
-      )}
+      {!printMode &&
+        (IS_RESULTS_API_MODE ? (
+          <InlineNotice tone="info" text="هذه معاينة لتقرير محفوظ على الخادم؛ الاعتماد النهائي يتم عبر إجراء الاعتماد الموثق فقط." />
+        ) : (
+          <DemoNotice>هذه معاينة تقرير تجريبية وليست وثيقة طبية معتمدة. لا توجد قياسات صوتية أو استنتاجات تشخيصية.</DemoNotice>
+        ))}
       {!printMode && (
         <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
           <ActionButton

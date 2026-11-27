@@ -23,12 +23,16 @@ import { LoginScreen } from './screens/LoginScreen';
 import { DemoClinicalStoreProvider } from './state/DemoClinicalStore';
 import { ApiClinicalStoreProvider } from './state/ApiClinicalStore';
 import { AuthProvider, useAuth } from './state/AuthStore';
+import { APP_MODE } from './state/appMode';
 import type { PropsWithChildren } from 'react';
 
-// When VITE_USE_API=true the app reads/writes the real NestJS/Prisma backend
-// behind the P2h authentication gate; otherwise it runs against the in-memory
-// demo store exactly as before (no login required in demo mode).
-const useApi = import.meta.env?.VITE_USE_API === 'true';
+// Mode resolution is centralized in state/appMode.ts (experimental-data
+// elimination mission): VITE_USE_API=true forces the real NestJS/Prisma
+// backend behind the P2h authentication gate. The in-memory demo store is an
+// explicitly opted-in development mode (dev server or VITE_ENABLE_DEMO=true)
+// — a production build WITHOUT flags runs in API mode and shows honest
+// connection/auth errors instead of silently serving demo patients.
+const useApi = APP_MODE === 'api';
 
 function ClinicalRoutes() {
   return (
