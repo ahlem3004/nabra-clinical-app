@@ -6,6 +6,7 @@ import { Icon, type IconName } from './Icon';
 import { InstallAppButton } from './InstallAppButton';
 import { ThemeToggleButton } from './ThemeToggleButton';
 import { useTranslation, useWindowWidth } from './LocaleHelpers';
+import { useAuthOptional } from '../state/AuthStore';
 
 type Props = PropsWithChildren<{
   title: string;
@@ -270,7 +271,82 @@ function SidebarFooter({ navigate }: { navigate: (href: string) => void }) {
           })}
         </div>
       </div>
+      <SessionFooterSection />
       <InstallAppButton variant="sidebar" />
+    </div>
+  );
+}
+
+/**
+ * P2h session controls (API mode only; renders nothing in demo mode):
+ * active-clinic switcher (POST /api/users/me/active-clinic — affects only the
+ * current session) and logout. Authorization stays server-side; this UI
+ * merely requests the switch and reflects the backend-confirmed result.
+ */
+function SessionFooterSection() {
+  const auth = useAuthOptional();
+  const { t, dark } = useTranslation();
+  const [switchingId, setSwitchingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  if (!auth || auth.status !== 'authenticated' || !auth.session) return null;
+  const { session, switchClinic, logout } = auth;
+
+  const changeClinic = async (clinicId: string) => {
+    if (switchingId || clinicId === session.activeClinicId) return;
+    setError(null);
+    setSwitchingId(clinicId);
+    try {
+      await switchClinic(clinicId);
+    } catch {
+      setError(t('تعذر تغيير العيادة. حاول مجدداً.'));
+    } finally {
+      setSwitchingId(null);
+    }
+  };
+
+  const selectClass = `w-full rounded-[10px] border px-2 py-1.5 text-[11px] outline-none cursor-pointer ${
+    dark
+      ? 'bg-[#1B2A3F]/80 border-[#35445A] text-[#F1F5F9]'
+      : 'bg-white/85 border-[rgba(196,197,215,0.6)] text-[#0F172A]'
+  }`;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <span className={`font-medium text-[10px] ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
+        {t('العيادة النشطة')}
+      </span>
+      <select
+        aria-label={t('العيادة النشطة')}
+        value={session.activeClinicId ?? ''}
+        onChange={(e) => void changeClinic(e.target.value)}
+        disabled={switchingId !== null}
+        className={selectClass}
+        dir="ltr"
+      >
+        {session.activeClinicId === null && <option value="">—</option>}
+        {session.memberships.map((m) => (
+          <option key={m.id} value={m.clinicId}>
+            {m.clinic.name} · {m.role}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <span role="alert" className="text-[10px] text-[#B91C1C]">
+          {error}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => void logout()}
+        className={`flex flex-row items-center gap-2 rounded-[10px] border px-2 py-1.5 text-[11px] cursor-pointer ${
+          dark
+            ? 'border-[#35445A] text-[#C0CAD8] hover:bg-[#1B2A3F]'
+            : 'border-[rgba(196,197,215,0.6)] text-[#596579] hover:bg-black/5'
+        }`}
+      >
+        <Icon name="logout" size={14} color={dark ? '#C0CAD8' : '#596579'} />
+        <span>{t('تسجيل الخروج')}</span>
+      </button>
     </div>
   );
 }

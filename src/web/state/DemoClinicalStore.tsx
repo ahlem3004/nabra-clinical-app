@@ -1,5 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import type { AssessmentRecord, PatientFormValues, PatientRecord, ProfessionalPreferences, TherapySession } from '../../types/clinical';
+import {
+  findingsObservationKey,
+  findingsSignKey,
+  newObservationLocalId,
+  type ObservationEntry,
+  type SignEntry,
+  type SignStatusValue,
+} from './clinicalMappings';
 
 const initialPatients: PatientRecord[] = [
   { id: 'PAT-001', displayName: 'سارة م. (تجريبي)', birthDate: '1987-04-12', sex: 'female', phone: '', email: '', address: '', consultReason: 'سبب استشارة تجريبي.', referralReason: 'إحالة تجريبية للتقييم السريري.', medicalHistory: 'لا توجد معلومات موثقة في سجل العرض.', priorConditions: '', medications: '', neurologicalHistory: 'غير متوفر في بيانات العرض.', knownDiagnosis: '', knownLesionLocation: '', specialistNotes: '', audioConsent: false, clinicalDataConsent: true, active: true, lastActivity: '2026-11-20', demo: true },
@@ -25,6 +33,14 @@ export interface Store {
   reportReview: Record<string, boolean>;
   reportConfirmed: Record<string, boolean>;
   severityForms: Record<string, Record<string, string>>;
+  /** Phase 3 (API mode only): per-form-group persistence status. Demo mode
+   *  always provides {} — persistence badges render nothing. */
+  persistState: Record<string, import('./clinicalMappings').PersistStatus>;
+  /** G2 structured clinical findings (design: docs/g2-findings-persistence-design.md).
+   *  Signs are keyed per (assessment, domainCode, signCode) pair — changes
+   *  upsert the SAME row. Observations are an append-only log. */
+  findingsSigns: Record<string, SignEntry>;
+  findingsObservations: Record<string, ObservationEntry>;
   therapySessions: TherapySession[];
   preferences: ProfessionalPreferences;
   addPatient: (values: PatientFormValues) => PatientRecord | Promise<PatientRecord>;
@@ -38,6 +54,8 @@ export interface Store {
   setReportReviewed: (assessmentId: string, value: boolean) => void;
   setReportConfirmed: (assessmentId: string, value: boolean) => void;
   setSeverityValue: (assessmentId: string, key: string, value: string) => void;
+  setFindingsSign: (assessmentId: string, domainCode: string, signCode: string, entry: { status: SignStatusValue; notes: string }) => void;
+  addFindingsObservation: (assessmentId: string, domainCode: string, observation: string) => void;
   addTherapySession: (session: Omit<TherapySession, 'id' | 'demo'>) => void;
   setPreference: <K extends keyof ProfessionalPreferences>(key: K, value: ProfessionalPreferences[K]) => Promise<void>;
 }
@@ -75,6 +93,8 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
   const [patients, setPatients] = useState(initialPatients);
   const [assessments, setAssessments] = useState(initialAssessments);
   const [observations, setObservations] = useState<Record<string, string>>({});
+  const [findingsSigns, setFindingsSigns] = useState<Record<string, SignEntry>>({});
+  const [findingsObservations, setFindingsObservations] = useState<Record<string, ObservationEntry>>({});
   const [moduleStatuses, setModuleStatuses] = useState<Record<string, 'completed' | 'inProgress' | 'notStarted' | 'notAssessed'>>({});
   const [questionnaireAnswers, setQuestionnaireAnswers] = useState<Record<string, string>>({});
   const [professionalNotes, setProfessionalNotes] = useState<Record<string, string>>({});
@@ -120,6 +140,19 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
   const setObservation = useCallback((assessmentId: string, moduleId: string, fieldId: string, value: string) => {
     const key = `${assessmentId}:${moduleId}:${fieldId}`;
     setObservations((current) => ({ ...current, [key]: value }));
+  }, []);
+
+  // G2 structured findings — demo mode keeps everything in-memory (no
+  // network, no persistence claims); the API provider wires the SAME
+  // interface to the existing findings endpoints with honest persist states.
+  const setFindingsSign = useCallback((assessmentId: string, domainCode: string, signCode: string, entry: { status: SignStatusValue; notes: string }) => {
+    const key = findingsSignKey(assessmentId, domainCode, signCode);
+    setFindingsSigns((current) => ({ ...current, [key]: { status: entry.status, notes: entry.notes } }));
+  }, []);
+
+  const addFindingsObservation = useCallback((assessmentId: string, domainCode: string, observation: string) => {
+    const key = findingsObservationKey(assessmentId, newObservationLocalId());
+    setFindingsObservations((current) => ({ ...current, [key]: { id: null, domainCode, observation, observedAt: null } }));
   }, []);
 
   const setModuleStatus = useCallback((assessmentId: string, moduleId: string, value: 'completed' | 'inProgress' | 'notStarted' | 'notAssessed') => {
@@ -168,6 +201,9 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       reportReview,
       reportConfirmed,
       severityForms,
+      persistState: {},
+      findingsSigns,
+      findingsObservations,
       therapySessions,
       preferences,
       addPatient,
@@ -181,6 +217,8 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       setReportReviewed,
       setReportConfirmed,
       setSeverityValue,
+      setFindingsSign,
+      addFindingsObservation,
       addTherapySession,
       setPreference,
     }),
@@ -207,6 +245,10 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       setReportReviewed,
       setReportConfirmed,
       setSeverityValue,
+      findingsSigns,
+      findingsObservations,
+      setFindingsSign,
+      addFindingsObservation,
       addTherapySession,
       setPreference,
     ],

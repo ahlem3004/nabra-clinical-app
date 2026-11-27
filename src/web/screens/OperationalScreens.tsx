@@ -8,12 +8,20 @@ import { InstallAppButton } from '../components/InstallAppButton';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import { therapySessionSaveFeedback } from '../state/uiFeedback';
+import { useAuthOptional } from '../state/AuthStore';
 
 export function TherapyTrackingScreen() {
   const width = useWindowWidth();
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
   const { patients, therapySessions, addTherapySession } = useDemoClinicalStore();
+  // Frontend-audit fix: the session save used to fire-and-forget the store
+  // call and claim success even when the backend POST failed (API mode).
+  // Now: in-flight guard, awaited store call, honest mode-specific feedback
+  // (pure decision in therapySessionSaveFeedback — unit-tested).
+  const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  const [savingSession, setSavingSession] = useState(false);
 
   const [patientId, setPatientId] = useState(DEFAULT_PATIENT_ID);
   const [date, setDate] = useState(() => {
@@ -43,6 +51,7 @@ export function TherapyTrackingScreen() {
   const maxMonthlyCount = Math.max(1, ...monthlyTrend.map(([, count]) => count));
 
   const save = () => {
+    if (savingSession) return; // duplicate-submission guard: one POST per click
     if (!patientId || !date || !goals.trim()) {
       setMessage('اختر مريضاً وأدخل التاريخ وهدف الجلسة قبل الحفظ.');
       return;
@@ -58,15 +67,26 @@ export function TherapyTrackingScreen() {
       followUpDate,
       recordingConsent,
     };
-    addTherapySession(session);
-    setMessage('أضيفت جلسة علاج تجريبية إلى ذاكرة هذه الجلسة فقط.');
-    setDuration('');
-    setGoals('');
-    setExercise('');
-    setRepetitions('');
-    setNotes('');
-    setFollowUpDate('');
-    setRecordingConsent(false);
+    setSavingSession(true);
+    void (async () => {
+      try {
+        await addTherapySession(session);
+        setMessage(
+          therapySessionSaveFeedback(IS_API_MODE ? 'api' : 'demo', 'saved'),
+        );
+        setDuration('');
+        setGoals('');
+        setExercise('');
+        setRepetitions('');
+        setNotes('');
+        setFollowUpDate('');
+        setRecordingConsent(false);
+      } catch {
+        setMessage(therapySessionSaveFeedback(IS_API_MODE ? 'api' : 'demo', 'failed'));
+      } finally {
+        setSavingSession(false);
+      }
+    })();
   };
 
   return (
@@ -148,7 +168,12 @@ export function TherapyTrackingScreen() {
                   dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.45)]'
                 }`}
               >
-                <ActionButton label="حفظ الجلسة محلياً" icon="content-save-outline" onPress={save} />
+                <ActionButton
+                  label={IS_API_MODE ? 'حفظ الجلسة (على الخادم)' : 'حفظ الجلسة محلياً'}
+                  icon="content-save-outline"
+                  onPress={save}
+                  disabled={savingSession}
+                />
                 {message ? <InlineNotice tone={message.startsWith('اختر') ? 'warning' : 'success'} text={message} /> : null}
               </div>
             </Surface>
@@ -290,8 +315,14 @@ export function SettingsScreen() {
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
   const { preferences, setPreference } = useDemoClinicalStore();
+  const auth = useAuthOptional();
+  const session = auth?.session ?? null;
   const [message, setMessage] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
   const desktop = width >= 1200;
+  const displayName = session
+    ? [session.firstName, session.lastName].filter(Boolean).join(' ')
+    : null;
 
   const languageLabels = {
     ar: 'العربية (Arabic — RTL)',
@@ -379,13 +410,42 @@ export function SettingsScreen() {
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-1">
         <span className={`font-semibold text-[16px] leading-[24px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-          {t(desktop ? 'د. أمينة بن يوسف (حساب تجريبي)' : 'د. أمينة بن يوسف')}
+          {t(
+            desktop
+              ? displayName ?? 'د. أمينة بن يوسف (حساب تجريبي)'
+              : displayName ?? 'د. أمينة بن يوسف',
+          )}
         </span>
         <span className={`text-[12px] leading-[19px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
-          {t(desktop ? 'أخصائية تقويم النطق (Orthophoniste) • ORD-ORTHO-204' : 'Orthophoniste • حساب تجريبي')}
+          {session
+            ? session.email
+            : t(desktop ? 'أخصائية تقويم النطق (Orthophoniste) • ORD-ORTHO-204' : 'Orthophoniste • حساب تجريبي')}
         </span>
       </div>
-      {desktop && (
+      {desktop && (session ? (
+        <button
+          type="button"
+          onClick={async () => {
+            if (signingOut) return;
+            setSigningOut(true);
+            setMessage('جارٍ تسجيل الخروج...');
+            try {
+              await auth!.logout();
+            } catch {
+              setMessage('تعذر تسجيل الخروج. حاول مجدداً.');
+            } finally {
+              setSigningOut(false);
+            }
+          }}
+          disabled={signingOut}
+          className={`min-h-[40px] flex flex-row items-center justify-center gap-[6px] px-[14px] rounded-[10px] cursor-pointer disabled:opacity-60 disabled:cursor-default ${
+            dark ? 'bg-[#3A2429]' : 'bg-[#FFF3F1]'
+          }`}
+        >
+          <Icon name="logout" size={18} color="#9B353B" />
+          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+        </button>
+      ) : (
         <button
           type="button"
           onClick={() => setMessage('تسجيل الخروج غير متاح: لا يوجد حساب أو نظام مصادقة موصول.')}
@@ -396,7 +456,7 @@ export function SettingsScreen() {
           <Icon name="logout" size={18} color="#9B353B" />
           <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
         </button>
-      )}
+      ))}
     </div>
   );
 
@@ -483,7 +543,29 @@ export function SettingsScreen() {
         </div>
       )}
 
-      {!desktop && (
+      {!desktop && (session ? (
+        <button
+          type="button"
+          onClick={async () => {
+            if (signingOut) return;
+            setSigningOut(true);
+            setMessage('جارٍ تسجيل الخروج...');
+            try {
+              await auth!.logout();
+            } catch {
+              setMessage('تعذر تسجيل الخروج. حاول مجدداً.');
+            } finally {
+              setSigningOut(false);
+            }
+          }}
+          disabled={signingOut}
+          className={`w-full min-h-[44px] flex items-center justify-center px-[14px] py-[10px] rounded-[12px] cursor-pointer disabled:opacity-60 disabled:cursor-default ${
+            dark ? 'bg-[#3A2429]' : 'bg-[#FCE8E6]'
+          }`}
+        >
+          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+        </button>
+      ) : (
         <button
           type="button"
           onClick={() => setMessage('تسجيل الخروج غير متاح: لا يوجد حساب أو نظام مصادقة موصول.')}
@@ -493,7 +575,7 @@ export function SettingsScreen() {
         >
           <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
         </button>
-      )}
+      ))}
 
       {desktop && (
         <div

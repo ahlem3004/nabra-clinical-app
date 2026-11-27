@@ -1,19 +1,35 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Get,
+  Headers,
   HttpCode,
   Post,
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterInitialOwnerDto } from './dto/register-initial-owner.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-import { SessionGuard } from '../common/guards/session.guard.js';
+import { AuthenticatedUserGuard } from '../common/guards/authenticated-user.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
-import type { SessionPayload } from '../common/decorators/current-user.decorator.js';
+import type { AuthenticatedUser } from '../common/decorators/current-user.decorator.js';
+import {
+  BOOTSTRAP_TOKEN_HEADER,
+  bootstrapRejectedReason,
+  verifyBootstrapToken,
+} from './bootstrap-token.js';
+import {
+  AUTH_ACCOUNT_LIMIT,
+  AUTH_ACCOUNT_TTL_MS,
+  AUTH_IP_BOOTSTRAP_LIMIT,
+  AUTH_IP_BOOTSTRAP_TTL_MS,
+  AUTH_IP_LOGIN_LIMIT,
+  AUTH_IP_LOGIN_TTL_MS,
+} from './throttle.helpers.js';
 
 const COOKIE_NAME = 'sid';
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -27,13 +43,34 @@ export class AuthController {
     return this.auth.bootstrapStatus();
   }
 
+  /**
+   * One-time initial owner registration, gated by the deployment-time
+   * BOOTSTRAP_TOKEN (X-Bootstrap-Token header, constant-time digest
+   * comparison). A missing/empty token DISABLES the endpoint entirely. Every
+   * rejection uses the same generic 403 — the response never reveals whether
+   * a token is configured, missing, or wrong, and the token is never logged.
+   * The service additionally refuses (409) once an owner exists, so even a
+   * valid token cannot re-open bootstrap.
+   */
   @Post('bootstrap-owner')
-  async bootstrapOwner(@Body() dto: RegisterInitialOwnerDto) {
+  @Throttle({ 'auth-ip': { ttl: AUTH_IP_BOOTSTRAP_TTL_MS, limit: AUTH_IP_BOOTSTRAP_LIMIT } })
+  async bootstrapOwner(
+    @Body() dto: RegisterInitialOwnerDto,
+    @Headers(BOOTSTRAP_TOKEN_HEADER) headerToken?: string,
+  ) {
+    const expected = process.env.BOOTSTRAP_TOKEN?.trim() ?? '';
+    if (!verifyBootstrapToken(headerToken ?? '', expected)) {
+      throw new ForbiddenException(bootstrapRejectedReason());
+    }
     return this.auth.bootstrapOwner(dto);
   }
 
   @Post('login')
   @HttpCode(200)
+  @Throttle({
+    'auth-ip': { ttl: AUTH_IP_LOGIN_TTL_MS, limit: AUTH_IP_LOGIN_LIMIT },
+    'auth-account': { ttl: AUTH_ACCOUNT_TTL_MS, limit: AUTH_ACCOUNT_LIMIT },
+  })
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
@@ -56,20 +93,23 @@ export class AuthController {
     };
   }
 
+  // P2b: authentication-only routes (no clinic context required). A user
+  // whose session has no valid active clinic context can still log out and
+  // read their profile (incl. eligible clinics for switching).
   @Post('logout')
   @HttpCode(204)
-  @UseGuards(SessionGuard)
+  @UseGuards(AuthenticatedUserGuard)
   async logout(
-    @CurrentUser() session: SessionPayload,
+    @CurrentUser() user: AuthenticatedUser,
     @Res({ passthrough: true }) res: Response,
   ) {
-    await this.auth.logout(session.sessionId);
+    await this.auth.logout(user.sessionId);
     res.clearCookie(COOKIE_NAME, { path: '/' });
   }
 
   @Get('me')
-  @UseGuards(SessionGuard)
-  me(@CurrentUser() session: SessionPayload) {
-    return this.auth.me(session.userId, session.clinicId);
+  @UseGuards(AuthenticatedUserGuard)
+  me(@CurrentUser() user: AuthenticatedUser) {
+    return this.auth.me(user.userId);
   }
 }

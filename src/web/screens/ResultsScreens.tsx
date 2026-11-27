@@ -1,11 +1,23 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DEMO_ASSESSMENT_ID, routePaths } from '../../navigation/routes';
 import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice } from '../components/ClinicalControls';
 import { Icon, type IconName } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
+import { api } from '../services/api';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import {
+  REPORT_FINALIZE_VALIDATION,
+  ReportFinalizeController,
+  type ReportFinalizeSnapshot,
+} from '../state/reportFinalize';
+import {
+  browserDraftStorage,
+  clearStoredDraft,
+  loadStoredDraft,
+  storeDraft,
+} from '../state/reportDraftRecovery';
 import { MODULES } from './AssessmentScreens';
 
 const PROFILE_NAMES = [
@@ -26,6 +38,11 @@ const SCALE_OPTIONS = [
 ];
 
 type ResultTab = 'dsp' | 'profiles' | 'severity';
+
+// G5 mode signal — same expression as App.tsx's useApi flag. API mode only:
+// in demo mode the draft/finalize section below is NOT rendered at all, so
+// demo behavior stays exactly as before (standing requirement).
+const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
 
 export function ResultsAnalysisScreen() {
   const { assessmentId = DEMO_ASSESSMENT_ID } = useParams<{ assessmentId: string }>();
@@ -177,8 +194,29 @@ export function ClinicalProfileComparisonScreen() {
   );
 }
 
+/**
+ * Phase 3: explicit persistence badge (API mode only — demo mode always has
+ * an empty persistState, so this renders nothing there). States come from
+ * the API-backed store; 'error' asks the clinician to retry the change.
+ */
+function PersistBadge({ state, dark }: { state: string | undefined; dark: boolean }) {
+  if (!state || state === 'local') return null;
+  const label =
+    state === 'saving'
+      ? 'جارٍ الحفظ على الخادم...'
+      : state === 'saved'
+        ? 'محفوظ على الخادم ✓'
+        : 'فشل الحفظ — أعد إدخال التغيير';
+  const color = state === 'error' ? '#B91C1C' : state === 'saving' ? '#687488' : '#15803D';
+  return (
+    <span role="status" className="text-[10px]" style={{ color }}>
+      {label}
+    </span>
+  );
+}
+
 function ClinicalProfileComparisonContent({ assessmentId, compact }: { assessmentId: string; compact: boolean }) {
-  const { severityForms, setSeverityValue } = useDemoClinicalStore();
+  const { severityForms, setSeverityValue, persistState } = useDemoClinicalStore();
   const { t, dark } = useTranslation();
   const [openProfile, setOpenProfile] = useState(0);
   const [confirmed, setConfirmed] = useState(false);
@@ -210,6 +248,7 @@ function ClinicalProfileComparisonContent({ assessmentId, compact }: { assessmen
 
   return (
     <PageSection title="مقارنة الأنماط السريرية" subtitle="لا تُطبّق الشاشة معايير سريرية أو قواعد تصنيف. يسجل المختص قراءته ومصادرها.">
+      <PersistBadge state={persistState[`comparison:${assessmentId}`]} dark={dark} />
       {compact ? (
         <Surface contentClassName="flex flex-col gap-[13px] !p-[15px]">
           {profileChoice}
@@ -382,7 +421,8 @@ export function SeverityAssessmentScreen() {
 }
 
 function SeverityAssessmentContent({ assessmentId, compact }: { assessmentId: string; compact: boolean }) {
-  const { severityForms, setSeverityValue } = useDemoClinicalStore();
+  const { severityForms, setSeverityValue, persistState } = useDemoClinicalStore();
+  const { dark } = useTranslation();
   const [message, setMessage] = useState('');
   const values = severityForms[assessmentId] ?? {};
   const set = (key: string, value: string) => setSeverityValue(assessmentId, key, value);
@@ -392,11 +432,12 @@ function SeverityAssessmentContent({ assessmentId, compact }: { assessmentId: st
       setMessage('لم يتم اختيار مقياس سريري؛ لم تُسجل درجة.');
       return;
     }
-    setMessage('حُفظت ملاحظات تقييم الشدة محلياً. لم تُحسب أي درجة تلقائياً.');
+    setMessage('لم تُحسب أي درجة تلقائية. يظهر حالة الحفظ على الخادم أعلى النموذج؛ حقل الملاحظات العامة يبقى في هذه الجلسة فقط.');
   };
 
   return (
     <>
+      <PersistBadge state={persistState[`severity:${assessmentId}`]} dark={dark} />
       <div className="w-full min-w-0 grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="flex-1 min-w-0">
           <PageSection title={compact ? 'المقياس السريري المُعتمد' : 'حالة التقييم'}>
@@ -484,8 +525,17 @@ export function ClinicalReportScreen() {
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
 
-  const assessment = assessments.find((item) => item.id === assessmentId) ?? assessments[0];
-  const patient = patients.find((item) => item.id === assessment.patientId) ?? patients[0];
+  // Frontend-audit fix (API mode): same unknown/missing-assessment handling
+  // as the clinical workspace — no crash on the empty list, no silent
+  // substitution of another assessment's data under the requested URL.
+  // Demo mode keeps the legacy fallback untouched.
+  const IS_RESULTS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  const assessment =
+    assessments.find((item) => item.id === assessmentId) ??
+    (IS_RESULTS_API_MODE ? undefined : assessments[0]);
+  const patient = patients.find(
+    (item) => item.id === (assessment as { patientId: string }).patientId,
+  ) ?? patients[0];
   const [message, setMessage] = useState('');
   const [printMode, setPrintMode] = useState(false);
 
@@ -516,6 +566,26 @@ export function ClinicalReportScreen() {
     setReportConfirmed(assessmentId, true);
     setMessage('تم تسجيل تأكيد المراجعة في ذاكرة الجلسة؛ لا يوجد اعتماد سريري حقيقي.');
   };
+
+  if (IS_RESULTS_API_MODE && !assessment) {
+    return (
+      <WorkspaceShell
+        title="التقرير السريري"
+        subtitle={assessmentId}
+        activeKey="reports"
+        backHref={routePaths.results(assessmentId)}
+        contentClassName="w-full min-w-0 pb-[50px]"
+      >
+        <InlineNotice
+          tone="warning"
+          text="جارٍ تحميل التقييمات أو التقييم المطلوب غير موجود. عد إلى مساحة العمل واختر تقييماً من القائمة."
+        />
+        <div className="flex flex-row flex-wrap gap-2">
+          <ActionButton label="فتح مساحة العمل" icon="clipboard-text-outline" variant="secondary" onPress={() => navigate(routePaths.assessment())} />
+        </div>
+      </WorkspaceShell>
+    );
+  }
 
   return (
     <WorkspaceShell
@@ -583,10 +653,10 @@ export function ClinicalReportScreen() {
             <ReportData label="المريض" value={patient.displayName} />
             <ReportData label="رمز الملف" value={patient.id} code />
             <ReportData label="معرف التقييم" value={assessmentId} code />
-            <ReportData label="التاريخ" value={assessment.date} code />
+            <ReportData label="التاريخ" value={(assessment as { date: string }).date} code />
             <ReportData
               label="الحالة"
-              value={assessment.status === 'completed' ? 'مكتمل — عرض تجريبي' : 'قيد المراجعة — عرض تجريبي'}
+              value={(assessment as { status: string }).status === 'completed' ? 'مكتمل — عرض تجريبي' : 'قيد المراجعة — عرض تجريبي'}
             />
           </Surface>
         </PageSection>
@@ -686,6 +756,14 @@ export function ClinicalReportScreen() {
           }}
         />
         {!printMode && message ? <InlineNotice tone={message.startsWith('يرجى') ? 'warning' : 'info'} text={message} /> : null}
+        {!printMode && IS_API_MODE ? (
+          <ReportFinalizeSection
+            key={assessmentId}
+            assessmentId={assessmentId}
+            prefillConclusion={severityForms[assessmentId]?.scaleNote ?? severityForms[assessmentId]?.notes ?? ''}
+            prefillIsSessionOnly={!severityForms[assessmentId]?.scaleNote && !!severityForms[assessmentId]?.notes}
+          />
+        ) : null}
       </div>
 
       {!printMode && (
@@ -701,6 +779,226 @@ export function ClinicalReportScreen() {
         </div>
       )}
     </WorkspaceShell>
+  );
+}
+
+const REPORT_FINALIZE_IDLE: ReportFinalizeSnapshot = {
+  state: 'idle',
+  reportId: null,
+  version: null,
+  errorMessage: null,
+  validationError: null,
+  finalizedAt: null,
+};
+
+/**
+ * G5 (approved with strict scope): the explicit "Create draft & finalize"
+ * report action — API mode ONLY (see IS_API_MODE). Implementation follows
+ * docs/g5-report-finalize-proposal.md:
+ *  - distinct draft creation, then finalization behind an explicit,
+ *    irreversible-acknowledgement checkbox (the checkbox IS the backend
+ *    `confirmed` flag);
+ *  - required conclusion validated before submission and gated in the UI
+ *    (backend validation remains authoritative and is surfaced verbatim);
+ *  - draft-OK/finalize-failed preserves the real draft id + version and retry
+ *    calls finalize ONLY (never a second draft);
+ *  - duplicate submissions prevented by the controller's in-flight guard and
+ *    disabled controls;
+ *  - success is shown ONLY after the backend confirms finalization;
+ *  - known limitation (documented in the proposal §7): after a full reload an
+ *    orphaned DRAFT from a previous session is not discoverable (no
+ *    list-reports-by-assessment endpoint) — creating a new draft then yields
+ *    version N+1, which is safe by design.
+ */
+function ReportFinalizeSection({
+  assessmentId,
+  prefillConclusion,
+  prefillIsSessionOnly,
+}: {
+  assessmentId: string;
+  prefillConclusion: string;
+  prefillIsSessionOnly: boolean;
+}) {
+  const [snapshot, setSnapshot] = useState<ReportFinalizeSnapshot>(REPORT_FINALIZE_IDLE);
+  const [conclusion, setConclusion] = useState(prefillConclusion);
+  const [recommendations, setRecommendations] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  const controllerRef = useRef<ReportFinalizeController | null>(null);
+  if (!controllerRef.current) {
+    controllerRef.current = new ReportFinalizeController(
+      {
+        createDraft: (id) =>
+          api.post<{ id: string; version: number }>(`/assessments/${id}/reports/draft`, {}),
+        finalize: (reportId, payload) =>
+          api.post<{ finalizedAt?: string }>(`/reports/${reportId}/finalize`, payload),
+      },
+      assessmentId,
+      (next) => setSnapshot({ ...next }),
+    );
+  }
+  const controller = controllerRef.current;
+  const { dark } = useTranslation();
+
+  // Report-draft recovery (existing GET /api/reports/:id endpoint only): a
+  // draft created in a PREVIOUS session is re-discovered from the local ref,
+  // validated against the backend, and rehydrated as finalize-only — never
+  // re-created (re-creating would mint version N+1 duplicates). Stale refs
+  // are discarded; failures stay silent (recovery is best-effort).
+  const draftStorage = useMemo(() => browserDraftStorage(), []);
+  useEffect(() => {
+    const stored = loadStoredDraft(draftStorage, assessmentId);
+    if (!stored) return;
+    let cancelled = false;
+    void api
+      .get<{ id: string; version: number; status: string; finalizedAt?: string | null }>(
+        `/reports/${stored.reportId}`,
+      )
+      .then((report) => {
+        if (cancelled) return;
+        if (report.id !== stored.reportId) return;
+        controller.rehydrate(report);
+        if (report.status !== 'DRAFT' && report.status !== 'FINALIZED') {
+          clearStoredDraft(draftStorage, assessmentId);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) clearStoredDraft(draftStorage, assessmentId);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Runs once per mounted assessment panel (key={assessmentId} remounts).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assessmentId, controller, draftStorage]);
+
+  // Persist the server-confirmed draft ref while the draft exists; clear it
+  // once finalization is confirmed by the backend.
+  useEffect(() => {
+    if (snapshot.reportId && (snapshot.state === 'finalizing' || snapshot.state === 'draftExistsFinalizeFailed')) {
+      storeDraft(draftStorage, assessmentId, {
+        reportId: snapshot.reportId,
+        version: snapshot.version ?? 0,
+      });
+    }
+    if (snapshot.state === 'finalized') {
+      clearStoredDraft(draftStorage, assessmentId);
+    }
+  }, [snapshot.state, snapshot.reportId, snapshot.version, assessmentId, draftStorage]);
+
+  const conclusionReady = conclusion.trim().length > 0;
+  const inFlight = snapshot.state === 'creatingDraft' || snapshot.state === 'finalizing';
+  const fieldsLocked = inFlight || snapshot.state === 'finalized';
+  const helperColor = dark ? 'text-[#C0CAD8]' : 'text-[#687488]';
+
+  return (
+    <PageSection title="إنشاء مسودة واعتماد التقرير (على الخادم)">
+      <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-4">
+        <span className={`text-[11px] leading-[19px] text-start ${helperColor}`}>
+          يُنشئ هذا الإجراء مسودة تقرير على الخادم ثم يعتمدها نهائياً بعد تأكيدك الصريح. الاعتماد نهائي ولا يمكن التراجع عنه أو حذف التقرير بعده.
+        </span>
+
+        {snapshot.state === 'idle' ? (
+          <>
+            <ActionButton
+              label="إنشاء مسودة واعتماد التقرير"
+              icon="file-document-outline"
+              onPress={() => controller.begin()}
+              disabled={!conclusionReady}
+            />
+            {!conclusionReady ? (
+              <InlineNotice tone="warning" text="أضف أولاً خلاصة المختص (ملاحظة تقييم الشدة) قبل إنشاء التقرير؛ لا يمكن الاعتماد بدون خلاصة." />
+            ) : null}
+          </>
+        ) : null}
+
+        {snapshot.state === 'creatingDraft' ? (
+          <InlineNotice tone="info" text="جارٍ إنشاء المسودة على الخادم…" />
+        ) : null}
+        {snapshot.state === 'finalizing' ? (
+          <InlineNotice tone="info" text="جارٍ اعتماد التقرير…" />
+        ) : null}
+
+        {snapshot.state === 'draftFailed' ? (
+          <>
+            <InlineNotice tone="warning" text={`تعذر إنشاء المسودة: ${snapshot.errorMessage ?? 'خطأ غير معروف'} — لم يُحفظ أي شيء على الخادم.`} />
+            <ActionButton label="إعادة المحاولة" icon="file-document-outline" onPress={() => controller.begin()} disabled={inFlight} />
+          </>
+        ) : null}
+
+        {snapshot.state === 'draftExistsFinalizeFailed' ? (
+          <InlineNotice
+            tone="warning"
+            text={`تم إنشاء المسودة (الإصدار ${snapshot.version ?? '?'}) بنجاح لكن فشل الاعتماد: ${snapshot.errorMessage ?? 'خطأ غير معروف'} — إعادة المحاولة ستعتمد المسودة نفسها ولن تنشئ مسودة جديدة.`}
+          />
+        ) : null}
+
+        {snapshot.state === 'finalized' ? (
+          <>
+            <InlineNotice
+              tone="success"
+              text={`تم اعتماد التقرير — الإصدار ${snapshot.version ?? '?'} بتاريخ ${snapshot.finalizedAt ?? 'غير متوفر'}.`}
+            />
+            <span className={`text-[11px] leading-[19px] text-start ${helperColor}`}>
+              التقرير معتمد نهائياً؛ لا يمكن إنشاء مسودة أخرى من هذا الإجراء.
+            </span>
+          </>
+        ) : null}
+
+        {snapshot.state === 'draftRecovered' ? (
+          <InlineNotice
+            tone="info"
+            text={`تم استعادة مسودة سابقة (الإصدار ${snapshot.version ?? '?'}): تم التحقق منها على الخادم عبر رقمها المرجعي المحفوظ محلياً. يمكنك اعتمادها الآن — الاعتماد سيشمل هذه المسودة نفسها ولن ينشئ مسودة جديدة.`}
+          />
+        ) : null}
+
+        {/* Confirmation panel — visible in confirmStep and while a preserved
+            draft (failed finalize or recovered) awaits a finalize-only submit. */}
+        {snapshot.state === 'confirmStep' ||
+        snapshot.state === 'draftExistsFinalizeFailed' ||
+        snapshot.state === 'draftRecovered' ? (
+          <>
+            <FormTextField
+              label="خلاصة المختص (إلزامية — تُحفظ في التقرير عند الاعتماد)"
+              value={conclusion}
+              onChange={setConclusion}
+              multiline
+              editable={!fieldsLocked}
+              placeholder="اكتب الخلاصة السريرية الصادرة عنك كما هي — لا استنتاج آلي..."
+              helper={
+                prefillIsSessionOnly
+                  ? 'الملء الابتدائي مأخوذ من ملاحظات الجلسة المحلية فقط؛ المحتوى المحفوظ عند الاعتماد هو النص الموجود هنا.'
+                  : 'الملء الابتدائي مأخوذ من ملاحظة تقييم الشدة المحفوظة؛ يمكنك تعديله قبل الاعتماد.'
+              }
+            />
+            <FormTextField
+              label="التوصيات (اختيارية)"
+              value={recommendations}
+              onChange={setRecommendations}
+              multiline
+              editable={!fieldsLocked}
+              placeholder="توصيات المختص إن وجدت..."
+            />
+            <CheckField
+              label="أقرّ بأن هذه الخلاصة من إعدادي وأن التقرير سيُعتمد نهائياً دون إمكانية التراجع."
+              value={confirmed}
+              onChange={setConfirmed}
+            />
+            {snapshot.validationError ? <InlineNotice tone="warning" text={snapshot.validationError} /> : null}
+            <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
+              <ActionButton
+                label={snapshot.state === 'draftExistsFinalizeFailed' ? 'إعادة محاولة الاعتماد (المسودة نفسها)' : 'اعتماد التقرير نهائياً'}
+                icon="clipboard-check-outline"
+                onPress={() => controller.submit({ conclusion, recommendations, confirmed })}
+                disabled={!conclusionReady || !confirmed || inFlight}
+              />
+              {snapshot.state === 'confirmStep' ? (
+                <ActionButton label="إلغاء" icon="close" variant="secondary" onPress={() => controller.cancel()} disabled={inFlight} />
+              ) : null}
+            </div>
+          </>
+        ) : null}
+      </Surface>
+    </PageSection>
   );
 }
 

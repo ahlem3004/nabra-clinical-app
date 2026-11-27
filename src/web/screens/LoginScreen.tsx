@@ -1,0 +1,136 @@
+import { useState } from 'react';
+import { BrandMark } from '../components/BrandMark';
+import { Icon, type IconName } from '../components/Icon';
+import { useTranslation } from '../components/LocaleHelpers';
+import { useAuth } from '../state/AuthStore';
+import { ApiError } from '../services/api';
+
+/**
+ * P2h login screen (API mode only). Matches the existing glass/RTL design
+ * language without touching clinical screens. Error copy is deliberately
+ * GENERIC — the backend returns identical responses for unknown email,
+ * wrong password, inactive account, and no eligible clinic membership, and
+ * the UI must not invent distinctions the server does not make.
+ */
+export function LoginScreen() {
+  const { t, dark } = useTranslation();
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      await login(email.trim(), password);
+      // AuthProvider restores the session and the gate renders the app.
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 429
+          ? t('محاولات كثيرة. أعد المحاولة بعد قليل.')
+          : t('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.'),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const inputClass = `w-full rounded-[12px] border px-3 py-2.5 text-[14px] outline-none transition-colors ${
+    dark
+      ? 'bg-[#1B2A3F]/80 border-[#35445A] text-[#F1F5F9] focus:border-[#2563EB]'
+      : 'bg-white/85 border-[rgba(196,197,215,0.6)] text-[#0F172A] focus:border-[#0037B0]'
+  }`;
+
+  return (
+    <div
+      dir="rtl"
+      className={`min-h-screen w-full flex items-center justify-center p-4 ${
+        dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
+      }`}
+    >
+      <div
+        className={`w-full max-w-[400px] rounded-[24px] border backdrop-blur-md p-7 ${
+          dark
+            ? 'bg-[#1D2B3F]/95 border-[#35445A] shadow-[0_8px_18px_rgba(0,0,0,0.28)]'
+            : 'bg-white/85 border-white/90 shadow-[0_8px_18px_rgba(15,23,42,0.06)]'
+        }`}
+      >
+        <div className="flex flex-col items-center gap-3 mb-6">
+          <BrandMark />
+          <p className={`text-[12px] ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>
+            {t('مساحة العمل السريرية')}
+          </p>
+        </div>
+
+        <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
+          <label className="flex flex-col gap-1.5">
+            <span className={`text-[12px] font-medium ${dark ? 'text-[#CBD5E1]' : 'text-[#314158]'}`}>
+              {t('البريد الإلكتروني')}
+            </span>
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputClass}
+              dir="ltr"
+              disabled={submitting}
+            />
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className={`text-[12px] font-medium ${dark ? 'text-[#CBD5E1]' : 'text-[#314158]'}`}>
+              {t('كلمة المرور')}
+            </span>
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              required
+              minLength={12}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={inputClass}
+              dir="ltr"
+              disabled={submitting}
+            />
+          </label>
+
+          {error && (
+            <div
+              role="alert"
+              className={`flex items-center gap-2 rounded-[12px] border px-3 py-2.5 text-[12px] ${
+                dark
+                  ? 'bg-[#3B1D24]/80 border-[#7F1D1D] text-[#FCA5A5]'
+                  : 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+              }`}
+            >
+              <Icon name="alert-outline" size={16} color={dark ? '#FCA5A5' : '#B91C1C'} />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting || !email.trim() || !password}
+            className="mt-1 flex items-center justify-center gap-2 rounded-[12px] px-4 py-3 text-[14px] font-semibold text-white cursor-pointer transition-all active:scale-[0.985] disabled:opacity-60 disabled:cursor-not-allowed"
+            style={{ background: 'linear-gradient(225deg, #0037B0 0%, #2563EB 100%)' }}
+          >
+            <Icon name="logout" size={18} color="#FFFFFF" />
+            <span>{submitting ? t('جارٍ التحقق...') : t('تسجيل الدخول')}</span>
+          </button>
+        </form>
+
+        <p className={`mt-5 text-center text-[10px] leading-[16px] ${dark ? 'text-[#596579]' : 'text-[#687488]'}`}>
+          {t('بيانات العرض تجريبية. تتطلب القياسات والتفسيرات مراجعة المختص، ولا تصدر المنصة تشخيصاً آلياً.')}
+        </p>
+      </div>
+    </div>
+  );
+}

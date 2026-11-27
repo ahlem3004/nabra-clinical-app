@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_PATIENT_ID, DEMO_ASSESSMENT_ID, routePaths } from '../../navigation/routes';
 import type { PatientFormValues, PatientRecord } from '../../types/clinical';
 import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice } from '../components/ClinicalControls';
+import { patientSaveFailedFeedback } from '../state/uiFeedback';
 import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { Icon } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
@@ -232,15 +233,26 @@ export function PatientProfileScreen() {
   const patientAssessments = assessments.filter((item) => item.patientId === patient.id);
 
   const goEdit = () => navigate(`/patients/new?patientId=${encodeURIComponent(patient.id)}`);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState('');
   const startAssessment = () => {
+    if (starting) return; // never create two assessments on a double-click
     const existing = patientAssessments[0];
     if (existing) {
       navigate(routePaths.assessment(existing.id));
       return;
     }
+    setStarting(true);
+    setStartError('');
     void (async () => {
-      const record = await createAssessment(patient.id);
-      navigate(routePaths.assessment(record.id));
+      try {
+        const record = await createAssessment(patient.id);
+        navigate(routePaths.assessment(record.id));
+      } catch {
+        setStartError('تعذر بدء التقييم — تحقق من الاتصال وأعد المحاولة.');
+      } finally {
+        setStarting(false);
+      }
     })();
   };
 
@@ -253,9 +265,10 @@ export function PatientProfileScreen() {
       backHref={routePaths.patients}
     >
       <DemoNotice>ملف تجريبي مجهول الهوية. التشخيص وموقع الإصابة لا يُستنتجان من بيانات الصوت.</DemoNotice>
+      {startError ? <InlineNotice tone="warning" text={startError} /> : null}
       <div className="flex flex-row flex-wrap gap-[9px]">
         <ActionButton label="تعديل الملف" icon="pencil-outline" variant="secondary" onPress={goEdit} />
-        <ActionButton label="بدء تقييم سريري" icon="microphone-outline" onPress={startAssessment} />
+        <ActionButton label="بدء تقييم سريري" icon="microphone-outline" onPress={startAssessment} disabled={starting} />
       </div>
 
       <PageSection title="بيانات المريض والسيرة السريرية">
@@ -425,6 +438,7 @@ export function AddPatientScreen() {
   const [values, setValues] = useState<PatientFormValues>(() => (oldPatient ? formFromPatient(oldPatient) : EMPTY_FORM));
   const [confirmed, setConfirmed] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const patch = <K extends keyof PatientFormValues>(key: K, value: PatientFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
@@ -432,6 +446,7 @@ export function AddPatientScreen() {
   const steps = ['المعلومات الشخصية', 'المعلومات الطبية', 'المعلومات العصبية', 'الموافقة والخصوصية', 'مراجعة المعلومات'];
 
   const save = (asDraft: boolean) => {
+    if (saving) return; // duplicate-submission guard: never double-POST a patient
     if (step < 4 && !asDraft) {
       setStep(4);
       return;
@@ -450,17 +465,32 @@ export function AddPatientScreen() {
     }
     const finish = (savedPatientId: string) =>
       navigate(`${routePaths.patients}?saved=${encodeURIComponent(savedPatientId)}&draft=${asDraft ? '1' : '0'}`, { replace: true });
+    // Honest async handling: failures are surfaced (never silent), and the
+    // in-flight guard prevents duplicate patient rows on double-clicks.
+    setSaving(true);
     if (editing && patientId) {
       void (async () => {
-        await updatePatient(patientId, values);
-        finish(patientId);
+        try {
+          await updatePatient(patientId, values);
+          finish(patientId);
+        } catch {
+          setFeedback(patientSaveFailedFeedback());
+        } finally {
+          setSaving(false);
+        }
       })();
     } else {
       void (async () => {
-        const created = await addPatient(values);
-        const savedId = created.id;
-        if (asDraft) await updatePatient(savedId, { active: false });
-        finish(savedId);
+        try {
+          const created = await addPatient(values);
+          const savedId = created.id;
+          if (asDraft) await updatePatient(savedId, { active: false });
+          finish(savedId);
+        } catch {
+          setFeedback(patientSaveFailedFeedback());
+        } finally {
+          setSaving(false);
+        }
       })();
     }
   };
@@ -730,13 +760,13 @@ export function AddPatientScreen() {
             dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.3)]'
           }`}
         >
-          {step > 0 && <ActionButton label="السابق" icon="arrow-right" variant="secondary" onPress={() => setStep((current) => current - 1)} />}
+          {step > 0 && <ActionButton label="السابق" icon="arrow-right" variant="secondary" onPress={() => setStep((current) => current - 1)} disabled={saving} />}
           <div className="flex-1" />
-          <ActionButton label="حفظ كمسودة" icon="content-save-outline" variant="secondary" onPress={() => save(true)} />
+          <ActionButton label="حفظ كمسودة" icon="content-save-outline" variant="secondary" onPress={() => save(true)} disabled={saving} />
           {step < 4 ? (
-            <ActionButton label="التالي" icon="arrow-left" onPress={() => validStep() && setStep((current) => current + 1)} />
+            <ActionButton label="التالي" icon="arrow-left" onPress={() => validStep() && setStep((current) => current + 1)} disabled={saving} />
           ) : (
-            <ActionButton label={editing ? 'حفظ التعديلات' : 'حفظ الملف'} icon="check-circle-outline" onPress={() => save(false)} />
+            <ActionButton label={editing ? 'حفظ التعديلات' : 'حفظ الملف'} icon="check-circle-outline" onPress={() => save(false)} disabled={saving} />
           )}
         </div>
       </Surface>

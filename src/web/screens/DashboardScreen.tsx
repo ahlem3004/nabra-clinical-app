@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ar } from '../../localization/ar';
 import { DEFAULT_PATIENT_ID, routePaths } from '../../navigation/routes';
+import { newAssessmentTarget } from '../state/uiFeedback';
 import { dashboardStats, demoAssessments, demoPatients, workflowCounts } from '../../services/demoDashboardData';
 import type { DemoAssessment, DemoPatient } from '../../types/dashboard';
 import { BrandMark } from '../components/BrandMark';
@@ -44,6 +45,14 @@ export function DashboardScreen() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
+  // Frontend-audit fix: the dashboard "new assessment" quick action used to
+  // fire-and-forget an assessment creation for the DEMO patient id (PAT-001)
+  // — guaranteed to fail silently in API mode (not a real backend patient)
+  // and duplicated demo assessments on double-clicks. The routing decision
+  // lives in newAssessmentTarget (unit-tested); failures surface via the
+  // existing notice banner.
+  const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  const creatingAssessment = useRef(false);
 
   const filteredPatients = useMemo(
     () =>
@@ -160,14 +169,30 @@ export function DashboardScreen() {
             <QuickActions
               desktop={tablet}
               compact={compact}
-              onAction={(target) =>
-                target === 'NEW_ASSESSMENT'
-                  ? void (async () => {
-                      const record = await createAssessment(DEFAULT_PATIENT_ID);
-                      navigate(routePaths.assessment(record.id));
-                    })()
-                  : navigate(target)
-              }
+              onAction={(target) => {
+                if (target !== 'NEW_ASSESSMENT') {
+                  navigate(target);
+                  return;
+                }
+                if (newAssessmentTarget(IS_API_MODE ? 'api' : 'demo') === 'patients') {
+                  // API mode: assessments require a real patient — route to
+                  // the patients list instead of sending a demo id.
+                  navigate(routePaths.patients);
+                  return;
+                }
+                if (creatingAssessment.current) return; // duplicate-submit guard
+                creatingAssessment.current = true;
+                void (async () => {
+                  try {
+                    const record = await createAssessment(DEFAULT_PATIENT_ID);
+                    navigate(routePaths.assessment(record.id));
+                  } catch {
+                    setNotice('تعذر إنشاء التقييم — تحقق من الاتصال وأعد المحاولة.');
+                  } finally {
+                    creatingAssessment.current = false;
+                  }
+                })();
+              }}
             />
 
             <div className={`w-full min-w-0 flex ${wide ? 'flex-row items-start gap-5' : 'flex-col gap-[18px]'}`}>

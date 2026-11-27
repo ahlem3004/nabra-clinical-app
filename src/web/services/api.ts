@@ -10,6 +10,19 @@
 
 const API_BASE = (import.meta.env?.VITE_API_BASE ?? '/api').replace(/\/$/, '');
 
+/**
+ * P2h: global 401 hook. The auth store registers a handler that transitions
+ * the UI to the login screen when ANY authenticated request is rejected with
+ * 401 (session expired/revoked or user suspended). Login/bootstrap requests
+ * are excluded — their 401 is the expected credential-rejection path, not a
+ * session event.
+ */
+type UnauthorizedHandler = () => void;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -37,6 +50,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const body = text ? safeParse(text) : undefined;
 
   if (!response.ok) {
+    if (response.status === 401 && !path.startsWith('/auth/login')) {
+      unauthorizedHandler?.();
+    }
     const message = extractMessage(body) ?? `Request failed with ${response.status}`;
     throw new ApiError(message, response.status, body);
   }
