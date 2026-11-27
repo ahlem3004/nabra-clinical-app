@@ -1,0 +1,17 @@
+import { createParamDecorator, ExecutionContext } from '@nestjs/common';
+import type { Request } from 'express';
+
+export const CurrentUser = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext) => {
+    const req = ctx.switchToHttp().getRequest<Request & { session?: SessionPayload }>();
+    return req.session;
+  },
+);
+
+export interface SessionPayload {
+  userId: string;
+  membershipId: string;
+  clinicId: string;
+  role: string;
+  sessionId: string;
+}

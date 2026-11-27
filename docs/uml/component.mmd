@@ -1,0 +1,63 @@
+%% NABRA — Component Architecture Diagram
+%% Scope: Frontend SPA, NestJS backend modules, PostgreSQL, encrypted object storage, and async DSP worker.
+%% Status: Frontend SPA (React + Vite) and PostgreSQL PrismaModule are Implemented;
+%%         domain NestJS modules, object storage, job queue, and DSP worker are Proposed Design.
+
+flowchart TB
+    subgraph Client["Frontend (React + Vite + Tailwind CSS + PWA)"]
+        Router["React Router SPA"]
+        Store["Client State & API Client"]
+        AudioCap["Web Audio Capture (Consent-Gated)"]
+    end
+
+    subgraph Backend["Backend API (NestJS 12)"]
+        AuthMod["Auth & Sessions Module"]
+        ClinicMod["Clinics & Memberships Module"]
+        PatientMod["Patients, Assignments & Consent Module"]
+        AssmMod["Assessments, Tasks & Questionnaire Module"]
+        SignsMod["Clinical Signs & Observations Module"]
+        AudioMod["Audio & DSP Orchestration Module"]
+        CompMod["Clinical Comparison & Severity Module\n(Pending Validation)"]
+        ReportMod["Reports & History Module"]
+        TherapyMod["Therapy Sessions Module"]
+        AuditMod["Audit Log Module"]
+        PrismaSvc["PrismaService (Tenant & Assignment Guard)"]
+    end
+
+    subgraph Data["Data & Async Infrastructure"]
+        PG[("PostgreSQL 17\n(nabra_db)")]
+        ObjStore[("S3-Compatible Object Storage\n(Encrypted Audio)")]
+        Queue["Job Queue\n(BullMQ / Redis - TBD)"]
+        DSPWorker["DSP Extraction Worker\n(Python/Praat/Librosa - TBD)"]
+    end
+
+    Router --> Store
+    AudioCap --> AudioMod
+    Store -->|HTTPS REST JSON| AuthMod
+    Store -->|HTTPS REST JSON| ClinicMod
+    Store -->|HTTPS REST JSON| PatientMod
+    Store -->|HTTPS REST JSON| AssmMod
+    Store -->|HTTPS REST JSON| SignsMod
+    Store -->|HTTPS REST JSON| AudioMod
+    Store -->|HTTPS REST JSON| CompMod
+    Store -->|HTTPS REST JSON| ReportMod
+    Store -->|HTTPS REST JSON| TherapyMod
+
+    AuthMod --> PrismaSvc
+    ClinicMod --> PrismaSvc
+    PatientMod --> PrismaSvc
+    AssmMod --> PrismaSvc
+    SignsMod --> PrismaSvc
+    AudioMod --> PrismaSvc
+    CompMod --> PrismaSvc
+    ReportMod --> PrismaSvc
+    TherapyMod --> PrismaSvc
+    AuditMod --> PrismaSvc
+
+    PrismaSvc --> PG
+    AudioMod -->|Pre-signed URLs| ObjStore
+    AudioCap -->|Direct PUT| ObjStore
+    AudioMod --> Queue
+    Queue --> DSPWorker
+    DSPWorker --> ObjStore
+    DSPWorker --> PG

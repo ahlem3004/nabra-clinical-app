@@ -1,0 +1,30 @@
+%% NABRA — Deployment Diagram
+%% Scope: Current frontend hosting (Vercel) & local PostgreSQL Docker, plus intended backend/storage/DSP topology.
+%% Status: Vercel SPA & local Docker PostgreSQL (nabra-postgres) are Implemented; prod backend/S3/DSP are TBD.
+
+flowchart LR
+    subgraph UserDevice["Clinician Device (Desktop / Tablet / Mobile PWA)"]
+        Browser["Browser / Installed PWA\n(HTTPS)"]
+    end
+
+    subgraph Vercel["Frontend Hosting (Deployed: Vercel)"]
+        ViteStatic["Vite Static SPA + Service Worker\n(vercel.json)"]
+    end
+
+    subgraph BackendHost["Backend Hosting (Intended: Container / Cloud Host - TBD)"]
+        NestAPI["NestJS 12 API Server\n(Node.js 24, Port 3000)"]
+        DSPContainer["DSP Worker Container\n(Not Yet Deployed - TBD)"]
+    end
+
+    subgraph DataLayer["Data & Storage Layer"]
+        Postgres[("PostgreSQL 17\n(Local Dev: Docker nabra-postgres\nProd: Managed PG - TBD)")]
+        ObjectStorage[("Encrypted S3-Compatible Bucket\n(Not Yet Provisioned - TBD)")]
+    end
+
+    Browser -->|HTTPS| ViteStatic
+    Browser -->|HTTPS API Calls| NestAPI
+    Browser -->|Pre-signed HTTPS PUT| ObjectStorage
+    NestAPI -->|TCP 5432 / Prisma| Postgres
+    NestAPI -->|Job Dispatch| DSPContainer
+    DSPContainer -->|Read Audio| ObjectStorage
+    DSPContainer -->|Write DspResult| Postgres

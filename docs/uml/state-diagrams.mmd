@@ -1,0 +1,49 @@
+%% NABRA — State Lifecycle Diagrams
+%% Scope: Lifecycle transitions for Assessment, AssessmentTask (5 Spec §5 states), Consent, AudioRecording/DspJob, and ClinicalReport.
+%% Status: Proposed Design (aligned with Spec v1.0).
+
+stateDiagram-v2
+    state "Assessment Status" as AssmState {
+        [*] --> DRAFT : Create Assessment
+        DRAFT --> IN_PROGRESS : First task/question saved
+        IN_PROGRESS --> COMPLETED : Clinician marks complete
+        COMPLETED --> IN_PROGRESS : Reopen for revision (audited)
+        DRAFT --> ARCHIVED : Cancel / Archive
+    }
+
+    state "AssessmentTask Status" as TaskState {
+        [*] --> NOT_STARTED
+        NOT_STARTED --> IN_PROGRESS : Begin task
+        IN_PROGRESS --> COMPLETED : Task finished
+        NOT_STARTED --> NOT_PERFORMED : Skipped by clinician
+        IN_PROGRESS --> NOT_PERFORMED : Stopped / Not performed
+        NOT_STARTED --> IMPOSSIBLE : Patient unable to perform
+        IN_PROGRESS --> IMPOSSIBLE : Unable to complete
+    }
+
+    state "Consent Status" as ConsentState {
+        [*] --> GRANTED : Patient grants consent
+        GRANTED --> WITHDRAWN : Patient revokes consent
+        GRANTED --> EXPIRED : expiresAt reached
+        WITHDRAWN --> GRANTED : New consent record created
+    }
+
+    state "AudioRecording & DspJob Status" as AudioDspState {
+        [*] --> UPLOADING : Request upload URL
+        UPLOADING --> READY : Upload confirmed
+        UPLOADING --> FAILED : Upload timeout/error
+        READY --> DELETED : Consent withdrawn / Deletion requested
+
+        state "DspJob" as Job {
+            [*] --> PENDING : Enqueued
+            PENDING --> PROCESSING : Worker picked up
+            PROCESSING --> COMPLETED : Valid result + caveats saved
+            PROCESSING --> FAILED : Poor quality / Processing error
+            PENDING --> CANCELLED : Recording deleted
+        }
+    }
+
+    state "ClinicalReport Status" as ReportState {
+        [*] --> DRAFT : Generate draft snapshot
+        DRAFT --> FINALIZED : Clinician confirms & signs
+    }

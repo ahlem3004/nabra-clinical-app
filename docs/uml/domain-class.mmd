@@ -1,0 +1,313 @@
+%% NABRA — Domain / Class Diagram
+%% Scope: Core domain entities, key attributes, relationships, and multiplicities.
+%% Status: User, Clinic, ClinicMembership, Patient, PatientAssignment, BootstrapState are Implemented in Prisma;
+%%         all other entities are Proposed Design; ClinicalComparison & SeverityAssessment are Pending Clinical Validation.
+
+classDiagram
+    class User {
+        +UUID id
+        +String email
+        +String passwordHash
+        +String firstName
+        +String lastName
+        +UserStatus status
+        +DateTime createdAt
+        +login()
+        +logout()
+        +updateProfile()
+    }
+
+    class BootstrapState {
+        +String key
+        +UUID ownerUserId
+        +DateTime completedAt
+    }
+
+    class UserSession {
+        +UUID id
+        +String tokenHash
+        +DateTime expiresAt
+        +DateTime revokedAt
+    }
+
+    class UserPreference {
+        +UUID id
+        +String locale
+        +String appearance
+        +Boolean highContrast
+        +Boolean microphoneConsentRequired
+        +Boolean exportBackup
+        +Boolean notifications
+    }
+
+    class Clinic {
+        +UUID id
+        +String name
+        +String slug
+        +String address
+        +String phone
+        +ClinicStatus status
+    }
+
+    class ClinicSetting {
+        +UUID id
+        +JSON settings
+    }
+
+    class ClinicMembership {
+        +UUID id
+        +ClinicRole role
+        +MembershipStatus status
+        +changeRole()
+        +suspendMembership()
+    }
+
+    class Invitation {
+        +UUID id
+        +String email
+        +ClinicRole role
+        +String tokenHash
+        +InvitationStatus status
+        +DateTime expiresAt
+        +accept()
+        +revoke()
+    }
+
+    class Patient {
+        +UUID id
+        +String patientCode
+        +String firstName
+        +String lastName
+        +Date dateOfBirth
+        +SexType sex
+        +PatientStatus status
+        +String consultReason
+        +String medicalHistory
+        +String neurologicalHistory
+        +String knownDiagnosis
+        +String knownLesionLocation
+        +String knownCause
+        +String specialistNotes
+    }
+
+    class PatientContact {
+        +UUID id
+        +String contactName
+        +String relationship
+        +String phone
+        +String email
+        +String address
+    }
+
+    class PatientAssignment {
+        +UUID id
+        +AssignmentStatus status
+        +DateTime assignedAt
+        +DateTime endedAt
+        +assign()
+        +end()
+    }
+
+    class Consent {
+        +UUID id
+        +ConsentType consentType
+        +ConsentStatus status
+        +DateTime grantedAt
+        +DateTime withdrawnAt
+        +DateTime expiresAt
+        +grant()
+        +withdraw()
+    }
+
+    class AssessmentTemplate {
+        +UUID id
+        +String code
+        +String name
+    }
+
+    class AssessmentTemplateVersion {
+        +UUID id
+        +Int version
+        +JSON definition
+        +Boolean published
+    }
+
+    class Assessment {
+        +UUID id
+        +AssessmentStatus status
+        +DateTime assessmentDate
+        +DateTime completedAt
+        +String generalNotes
+        +start()
+        +complete()
+    }
+
+    class AssessmentDomain {
+        +UUID id
+        +String domainCode
+        +AssessmentStatus status
+        +String notes
+    }
+
+    class AssessmentTask {
+        +UUID id
+        +String taskCode
+        +String title
+        +String instructions
+        +TaskStatus status
+        +Int attemptCount
+        +JSON measurements
+        +String notes
+    }
+
+    class QuestionnaireResponse {
+        +UUID id
+        +String questionId
+        +String answerValue
+        +ResponseState responseState
+        +DateTime answeredAt
+    }
+
+    class ClinicalSign {
+        +UUID id
+        +String signCode
+        +String domainCode
+        +SignStatus status
+        +String notes
+    }
+
+    class ClinicalObservation {
+        +UUID id
+        +String domainCode
+        +String observation
+        +DateTime observedAt
+    }
+
+    class AudioRecording {
+        +UUID id
+        +String storageKey
+        +String mimeType
+        +BigInt fileSizeBytes
+        +Int durationMs
+        +AudioStatus status
+        +DateTime deletedAt
+    }
+
+    class DspJob {
+        +UUID id
+        +DspJobStatus status
+        +String algorithmVersion
+        +DateTime requestedAt
+        +DateTime completedAt
+    }
+
+    class DspResult {
+        +UUID id
+        +String algorithmVersion
+        +DspQualityStatus qualityStatus
+        +JSON resultMetadata
+    }
+
+    class DspMeasurement {
+        +UUID id
+        +String metricCode
+        +Float value
+        +String unit
+        +Int timeStartMs
+        +Int timeEndMs
+    }
+
+    class ClinicalReport {
+        +UUID id
+        +Int version
+        +ReportStatus status
+        +JSON snapshot
+        +String conclusion
+        +String recommendations
+        +DateTime generatedAt
+        +DateTime finalizedAt
+    }
+
+    class ClinicalComparison {
+        +UUID id
+        +String validationStatus
+        +String selectedProfile
+        +JSON evidence
+        +String clinicianNotes
+        +Boolean confirmed
+    }
+
+    class SeverityAssessment {
+        +UUID id
+        +String scaleCode
+        +String clinicianNote
+        +String intelligibilityNote
+        +String functionalImpact
+    }
+
+    class TherapySession {
+        +UUID id
+        +DateTime sessionDate
+        +Int durationMinutes
+        +String goals
+        +String exercise
+        +String repetitions
+        +Date followUpDate
+        +TherapySessionStatus status
+    }
+
+    class TherapyNote {
+        +UUID id
+        +String content
+        +DateTime createdAt
+    }
+
+    class AuditLog {
+        +UUID id
+        +String action
+        +String resourceType
+        +String resourceId
+        +JSON metadata
+        +DateTime createdAt
+    }
+
+    User "1" --> "0..1" BootstrapState : completes
+    User "1" --> "*" UserSession : opens
+    User "1" --> "0..1" UserPreference : configures
+    User "1" --> "*" ClinicMembership : holds
+
+    Clinic "1" --> "0..1" ClinicSetting : configures
+    Clinic "1" --> "*" ClinicMembership : contains
+    Clinic "1" --> "*" Invitation : sends
+    Clinic "1" --> "*" Patient : manages
+
+    ClinicMembership "1" --> "*" PatientAssignment : assignedTo
+    Patient "1" --> "*" PatientAssignment : has
+    Patient "1" --> "*" PatientContact : has
+    Patient "1" --> "*" Consent : grants
+    Patient "1" --> "*" Assessment : undergoes
+    Patient "1" --> "*" TherapySession : receives
+
+    AssessmentTemplate "1" --> "*" AssessmentTemplateVersion : versions
+    AssessmentTemplateVersion "1" --> "*" Assessment : defines
+
+    Assessment "1" --> "8" AssessmentDomain : contains
+    AssessmentDomain "1" --> "*" AssessmentTask : contains
+    Assessment "1" --> "*" QuestionnaireResponse : records
+    Assessment "1" --> "*" ClinicalObservation : records
+    Assessment "1" --> "*" ClinicalSign : identifies
+    AssessmentTask "0..1" --> "*" ClinicalObservation : sourceOf
+    AssessmentTask "0..1" --> "*" ClinicalSign : sourceOf
+
+    Consent "1" --> "*" AudioRecording : authorizes
+    Assessment "1" --> "*" AudioRecording : includes
+    AssessmentTask "0..1" --> "*" AudioRecording : attaches
+    AudioRecording "1" --> "*" DspJob : processedBy
+    DspJob "1" --> "0..1" DspResult : produces
+    DspResult "1" --> "*" DspMeasurement : contains
+
+    Assessment "1" --> "0..1" ClinicalComparison : evaluates
+    Assessment "1" --> "0..1" SeverityAssessment : documents
+    Assessment "1" --> "*" ClinicalReport : generates
+    TherapySession "1" --> "*" TherapyNote : contains
+    Clinic "1" --> "*" AuditLog : records

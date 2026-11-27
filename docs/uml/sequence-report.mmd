@@ -1,0 +1,28 @@
+%% NABRA — Sequence Diagram: Clinical Profile Comparison & Report Finalization
+%% Scope: Assembling draft report snapshot (observed/absent/not-evaluated/unknown) and clinician-confirmed finalization.
+%% Status: Proposed Design — automated profile comparison & severity scoring remain Pending Clinical Validation.
+
+sequenceDiagram
+    autonumber
+    actor Ortho as Orthophoniste
+    participant Web as React Web App
+    participant ReportSvc as ReportsService
+    participant DB as PostgreSQL (Prisma)
+
+    Ortho->>Web: Open Clinical Profile Comparison & Report Preview
+    Web->>ReportSvc: POST /api/assessments/:id/reports/draft
+    ReportSvc->>DB: Verify active ClinicMembership & ACTIVE PatientAssignment
+    ReportSvc->>DB: Load Patient, 8 AssessmentDomains, AssessmentTasks, ClinicalSigns, Observations, DspResults, Comparison
+    ReportSvc->>ReportSvc: Assemble structured report JSON (distinguishing OBSERVED, ABSENT, NOT_EVALUATED, UNKNOWN)
+    ReportSvc->>DB: Create ClinicalReport (DRAFT, version N, snapshot JSON)
+    ReportSvc-->>Web: 201 Created (Draft Report)
+
+    Ortho->>Web: Review all sections, write professional conclusion & recommendations, check confirmation
+    Web->>ReportSvc: POST /api/reports/:reportId/finalize { conclusion, recommendations, confirmed: true }
+    ReportSvc->>DB: Verify Orthophoniste role & confirmed == true
+    alt Missing conclusion or confirmation
+        ReportSvc-->>Web: 400 Bad Request
+    else Valid finalization
+        ReportSvc->>DB: Freeze snapshot JSON, set status=FINALIZED, finalizedAt, finalizedByMembershipId + AuditLog
+        ReportSvc-->>Web: 200 OK (Immutable Finalized Report)
+    end

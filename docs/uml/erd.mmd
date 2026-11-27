@@ -1,0 +1,345 @@
+%% NABRA — Entity Relationship Diagram (ERD)
+%% Scope: Relational schema with PK, FK, UK constraints, and cardinalities.
+%% Status: USER, CLINIC, CLINIC_MEMBERSHIP, PATIENT, PATIENT_ASSIGNMENT, BOOTSTRAP_STATE exist in schema.prisma;
+%%         all remaining tables are Proposed Design for future migrations.
+
+erDiagram
+    USER {
+        uuid id PK
+        string email UK
+        string passwordHash
+        string firstName
+        string lastName
+        UserStatus status
+        timestamptz createdAt
+    }
+
+    BOOTSTRAP_STATE {
+        varchar key PK
+        uuid ownerUserId UK,FK
+        timestamptz completedAt
+    }
+
+    USER_SESSION {
+        uuid id PK
+        uuid userId FK
+        string tokenHash UK
+        timestamptz expiresAt
+        timestamptz revokedAt
+    }
+
+    USER_PREFERENCE {
+        uuid id PK
+        uuid userId UK,FK
+        string locale
+        string appearance
+        boolean highContrast
+        boolean microphoneConsentRequired
+        boolean exportBackup
+        boolean notifications
+    }
+
+    CLINIC {
+        uuid id PK
+        string name
+        string slug UK
+        string address
+        string phone
+        ClinicStatus status
+    }
+
+    CLINIC_SETTING {
+        uuid id PK
+        uuid clinicId UK,FK
+        jsonb settings
+    }
+
+    CLINIC_MEMBERSHIP {
+        uuid id PK
+        uuid clinicId FK
+        uuid userId FK
+        ClinicRole role
+        MembershipStatus status
+    }
+
+    INVITATION {
+        uuid id PK
+        uuid clinicId FK
+        uuid invitedByMembershipId FK
+        string email
+        ClinicRole role
+        string tokenHash UK
+        InvitationStatus status
+        timestamptz expiresAt
+    }
+
+    PATIENT {
+        uuid id PK
+        uuid clinicId FK
+        uuid createdByMembershipId FK
+        string patientCode
+        string firstName
+        string lastName
+        date dateOfBirth
+        SexType sex
+        PatientStatus status
+        text consultReason
+        text medicalHistory
+        text neurologicalHistory
+        text knownDiagnosis
+        text knownLesionLocation
+    }
+
+    PATIENT_CONTACT {
+        uuid id PK
+        uuid clinicId FK
+        uuid patientId FK
+        string contactName
+        string relationship
+        string phone
+        string email
+    }
+
+    PATIENT_ASSIGNMENT {
+        uuid id PK
+        uuid clinicId FK
+        uuid patientId FK
+        uuid assigneeMembershipId FK
+        uuid assignedByMembershipId FK
+        AssignmentStatus status
+        timestamptz assignedAt
+        timestamptz endedAt
+    }
+
+    CONSENT {
+        uuid id PK
+        uuid clinicId FK
+        uuid patientId FK
+        uuid recordedByMembershipId FK
+        ConsentType consentType
+        ConsentStatus status
+        timestamptz grantedAt
+        timestamptz withdrawnAt
+        timestamptz expiresAt
+    }
+
+    ASSESSMENT_TEMPLATE {
+        uuid id PK
+        string code UK
+        string name
+    }
+
+    ASSESSMENT_TEMPLATE_VERSION {
+        uuid id PK
+        uuid templateId FK
+        int version
+        jsonb definition
+        boolean published
+    }
+
+    ASSESSMENT {
+        uuid id PK
+        uuid clinicId FK
+        uuid patientId FK
+        uuid clinicianMembershipId FK
+        uuid templateVersionId FK
+        AssessmentStatus status
+        timestamptz assessmentDate
+        timestamptz completedAt
+        text generalNotes
+    }
+
+    ASSESSMENT_DOMAIN {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId FK
+        string domainCode
+        AssessmentStatus status
+        text notes
+    }
+
+    ASSESSMENT_TASK {
+        uuid id PK
+        uuid clinicId FK
+        uuid domainId FK
+        string taskCode
+        string title
+        text instructions
+        TaskStatus status
+        int attemptCount
+        jsonb measurements
+        text notes
+    }
+
+    QUESTIONNAIRE_RESPONSE {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId FK
+        string questionId
+        string answerValue
+        ResponseState responseState
+        timestamptz answeredAt
+    }
+
+    CLINICAL_SIGN {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId FK
+        uuid taskId FK
+        string domainCode
+        string signCode
+        SignStatus status
+        text notes
+    }
+
+    CLINICAL_OBSERVATION {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId FK
+        uuid taskId FK
+        string domainCode
+        text observation
+        timestamptz observedAt
+    }
+
+    AUDIO_RECORDING {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId FK
+        uuid taskId FK
+        uuid consentId FK
+        string storageKey UK
+        string mimeType
+        bigint fileSizeBytes
+        int durationMs
+        AudioStatus status
+        timestamptz deletedAt
+    }
+
+    DSP_JOB {
+        uuid id PK
+        uuid clinicId FK
+        uuid audioRecordingId FK
+        DspJobStatus status
+        string algorithmVersion
+        timestamptz requestedAt
+        timestamptz completedAt
+    }
+
+    DSP_RESULT {
+        uuid id PK
+        uuid dspJobId UK,FK
+        DspQualityStatus qualityStatus
+        jsonb resultMetadata
+        timestamptz createdAt
+    }
+
+    DSP_MEASUREMENT {
+        uuid id PK
+        uuid dspResultId FK
+        string metricCode
+        float value
+        string unit
+        int timeStartMs
+        int timeEndMs
+    }
+
+    CLINICAL_REPORT {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId FK
+        uuid finalizedByMembershipId FK
+        int version
+        ReportStatus status
+        jsonb snapshot
+        text conclusion
+        timestamptz generatedAt
+        timestamptz finalizedAt
+    }
+
+    CLINICAL_COMPARISON {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId UK,FK
+        string validationStatus
+        string selectedProfile
+        jsonb evidence
+        text clinicianNotes
+        boolean confirmed
+    }
+
+    SEVERITY_ASSESSMENT {
+        uuid id PK
+        uuid clinicId FK
+        uuid assessmentId UK,FK
+        string scaleCode
+        text clinicianNote
+        text intelligibilityNote
+        text functionalImpact
+    }
+
+    THERAPY_SESSION {
+        uuid id PK
+        uuid clinicId FK
+        uuid patientId FK
+        uuid clinicianMembershipId FK
+        timestamptz sessionDate
+        int durationMinutes
+        text goals
+        text exercise
+        TherapySessionStatus status
+    }
+
+    THERAPY_NOTE {
+        uuid id PK
+        uuid therapySessionId FK
+        text content
+        timestamptz createdAt
+    }
+
+    AUDIT_LOG {
+        uuid id PK
+        uuid clinicId FK
+        uuid actorUserId FK
+        uuid actorMembershipId FK
+        string action
+        string resourceType
+        string resourceId
+        jsonb metadata
+        timestamptz createdAt
+    }
+
+    USER ||--o| BOOTSTRAP_STATE : "bootstraps"
+    USER ||--o{ USER_SESSION : "opens"
+    USER ||--o| USER_PREFERENCE : "configures"
+    USER ||--o{ CLINIC_MEMBERSHIP : "joins"
+    CLINIC ||--o| CLINIC_SETTING : "has"
+    CLINIC ||--o{ CLINIC_MEMBERSHIP : "contains"
+    CLINIC ||--o{ INVITATION : "issues"
+    CLINIC ||--o{ PATIENT : "owns"
+    PATIENT ||--o{ PATIENT_CONTACT : "has"
+    PATIENT ||--o{ PATIENT_ASSIGNMENT : "assigned_via"
+    CLINIC_MEMBERSHIP ||--o{ PATIENT_ASSIGNMENT : "assigned_to"
+    PATIENT ||--o{ CONSENT : "grants"
+    ASSESSMENT_TEMPLATE ||--o{ ASSESSMENT_TEMPLATE_VERSION : "versions"
+    ASSESSMENT_TEMPLATE_VERSION ||--o{ ASSESSMENT : "instantiates"
+    PATIENT ||--o{ ASSESSMENT : "undergoes"
+    CLINIC_MEMBERSHIP ||--o{ ASSESSMENT : "conducts"
+    ASSESSMENT ||--o{ ASSESSMENT_DOMAIN : "contains"
+    ASSESSMENT_DOMAIN ||--o{ ASSESSMENT_TASK : "contains"
+    ASSESSMENT ||--o{ QUESTIONNAIRE_RESPONSE : "saves"
+    ASSESSMENT ||--o{ CLINICAL_SIGN : "records"
+    ASSESSMENT ||--o{ CLINICAL_OBSERVATION : "records"
+    ASSESSMENT_TASK ||--o{ CLINICAL_SIGN : "links"
+    ASSESSMENT_TASK ||--o{ CLINICAL_OBSERVATION : "links"
+    CONSENT ||--o{ AUDIO_RECORDING : "authorizes"
+    ASSESSMENT ||--o{ AUDIO_RECORDING : "includes"
+    AUDIO_RECORDING ||--o{ DSP_JOB : "triggers"
+    DSP_JOB ||--o| DSP_RESULT : "produces"
+    DSP_RESULT ||--o{ DSP_MEASUREMENT : "contains"
+    ASSESSMENT ||--o| CLINICAL_COMPARISON : "evaluates"
+    ASSESSMENT ||--o| SEVERITY_ASSESSMENT : "documents"
+    ASSESSMENT ||--o{ CLINICAL_REPORT : "generates"
+    PATIENT ||--o{ THERAPY_SESSION : "attends"
+    THERAPY_SESSION ||--o{ THERAPY_NOTE : "contains"
+    CLINIC ||--o{ AUDIT_LOG : "logs"

@@ -1,0 +1,55 @@
+%% NABRA — Sequence Diagram: Bootstrap, Login & Patient Assignment
+%% Scope: One-time owner bootstrap, authenticated login, and creating a patient with active assignment.
+%% Status: Proposed Design — RegisterInitialOwnerDto & Prisma tables exist; controllers/services are not yet implemented.
+
+sequenceDiagram
+    autonumber
+    actor Owner as Initial Owner / Orthophoniste
+    participant Web as React Web App
+    participant Auth as AuthController / AuthService
+    participant PatientCtrl as PatientsController / Service
+    participant DB as PostgreSQL (Prisma)
+
+    rect rgb(235, 245, 255)
+        Note over Owner,DB: Flow A — Initial Account & Clinic Owner Bootstrap
+        Owner->>Web: Submit email, password, name, clinicName
+        Web->>Auth: POST /api/auth/bootstrap-owner (RegisterInitialOwnerDto)
+        Auth->>DB: BEGIN TRANSACTION
+        Auth->>DB: Check BootstrapState ("initial-owner")
+        alt BootstrapState already exists
+            DB-->>Auth: Record found
+            Auth-->>Web: 409 Conflict (Bootstrap already completed)
+        else First-time setup
+            Auth->>Auth: Hash password with Argon2
+            Auth->>DB: Insert User, Clinic, ClinicMembership(OWNER), BootstrapState, AuditLog
+            DB-->>Auth: Committed
+            Auth-->>Web: 201 Created + Session Cookie / Token
+        end
+    end
+
+    rect rgb(240, 253, 244)
+        Note over Owner,DB: Flow B — Login & Authenticated Access
+        Owner->>Web: Enter email & password
+        Web->>Auth: POST /api/auth/login
+        Auth->>DB: Find User by email + active ClinicMemberships
+        Auth->>Auth: Verify Argon2 passwordHash
+        alt Invalid credentials or suspended user
+            Auth-->>Web: 401 Unauthorized
+        else Valid credentials
+            Auth->>DB: Insert UserSession (tokenHash, expiresAt) + AuditLog
+            Auth-->>Web: 200 OK (Set-Cookie / Token + user & clinic context)
+        end
+    end
+
+    rect rgb(255, 247, 237)
+        Note over Owner,DB: Flow C — Create Patient & Assign Access
+        Owner->>Web: Fill patient dossier form & submit
+        Web->>PatientCtrl: POST /api/patients (authenticated)
+        PatientCtrl->>DB: Verify active ClinicMembership
+        PatientCtrl->>DB: BEGIN TRANSACTION
+        PatientCtrl->>DB: Insert Patient (clinicId, createdByMembershipId)
+        PatientCtrl->>DB: Insert PatientAssignment (assigneeMembershipId, ACTIVE)
+        PatientCtrl->>DB: Insert Consent (DATA_PROCESSING) + AuditLog
+        DB-->>PatientCtrl: Committed
+        PatientCtrl-->>Web: 201 Created (Patient + Assignment)
+    end

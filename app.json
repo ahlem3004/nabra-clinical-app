@@ -7,7 +7,9 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "scheme": "nabra",
-    "plugins": ["expo-router"],
+    "plugins": [
+      "expo-router"
+    ],
     "experiments": {
       "typedRoutes": true
     },
@@ -22,7 +24,17 @@
     "android": {
       "supportsRTL": true,
       "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#E7F2FF"
+      },
+      "package": "com.nabra.clinical",
+      "icon": "./assets/icon.png"
+    },
+    "icon": "./assets/icon.png",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "5995924f-8d86-444c-834d-cb721998b392"
       }
     }
   }

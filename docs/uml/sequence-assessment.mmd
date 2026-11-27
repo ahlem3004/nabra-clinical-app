@@ -1,0 +1,49 @@
+%% NABRA — Sequence Diagram: Assessment Lifecycle & Adaptive Questionnaire
+%% Scope: Starting/completing an 8-domain assessment with tasks, and progressive single-question adaptive branching.
+%% Status: Proposed Design — currently simulated in-memory on the frontend via DemoClinicalStore.
+
+sequenceDiagram
+    autonumber
+    actor Ortho as Orthophoniste
+    participant Web as React Web App
+    participant AssmCtrl as AssessmentsController / Service
+    participant QuestCtrl as QuestionnaireService
+    participant DB as PostgreSQL (Prisma)
+
+    rect rgb(235, 245, 255)
+        Note over Ortho,DB: Flow A — Start & Complete Assessment
+        Ortho->>Web: Click "Start Clinical Assessment" for Patient
+        Web->>AssmCtrl: POST /api/assessments { patientId }
+        AssmCtrl->>DB: Verify active ClinicMembership & ACTIVE PatientAssignment
+        alt Not assigned or inactive
+            AssmCtrl-->>Web: 403 Forbidden / 404 Not Found
+        else Authorized
+            AssmCtrl->>DB: Load published AssessmentTemplateVersion
+            AssmCtrl->>DB: Create Assessment (IN_PROGRESS) + 8 AssessmentDomains + default AssessmentTasks + AuditLog
+            AssmCtrl-->>Web: 201 Created (Assessment workspace)
+        end
+
+        Ortho->>Web: Update task status, attempts, measurements & observations
+        Web->>AssmCtrl: PATCH /api/assessments/:id/tasks/:taskId
+        AssmCtrl->>DB: Verify clinic + assignment scope, update AssessmentTask
+        AssmCtrl-->>Web: 200 OK
+
+        Ortho->>Web: Mark assessment complete
+        Web->>AssmCtrl: POST /api/assessments/:id/complete
+        AssmCtrl->>DB: Verify required clinician review & update Assessment (COMPLETED) + AuditLog
+        AssmCtrl-->>Web: 200 OK
+    end
+
+    rect rgb(240, 253, 244)
+        Note over Ortho,DB: Flow B — Adaptive Questionnaire Progression
+        Ortho->>Web: Open Adaptive Questionnaire
+        Web->>QuestCtrl: GET /api/assessments/:id/questionnaire/next
+        QuestCtrl->>DB: Read TemplateVersion branching rules + saved QuestionnaireResponses
+        QuestCtrl-->>Web: Next single question + options (incl. NOT_EVALUATED / UNKNOWN)
+
+        Ortho->>Web: Select answer (e.g. "Voix soufflée" or "UNKNOWN")
+        Web->>QuestCtrl: PUT /api/assessments/:id/questionnaire/responses
+        QuestCtrl->>DB: Upsert QuestionnaireResponse (questionId, answerValue, responseState)
+        QuestCtrl->>QuestCtrl: Evaluate branching rule (e.g. -> q3_breathy)
+        QuestCtrl-->>Web: 200 OK + Next question (or summary if end)
+    end

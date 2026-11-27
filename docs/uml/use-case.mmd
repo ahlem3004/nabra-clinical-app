@@ -1,0 +1,83 @@
+%% NABRA — Use Case Diagram
+%% Scope: Actors (Owner, Admin, Orthophoniste, Assistant, DSP Worker) and permitted system actions.
+%% Status: Proposed Design — backend endpoints & auth are not implemented yet (frontend currently uses DemoClinicalStore).
+
+flowchart LR
+    Owner(["Clinic Owner / System Owner"])
+    Admin(["Clinic Admin"])
+    Ortho(["Orthophoniste"])
+    Assist(["Assistant"])
+    DspWorker(["DSP Processing Worker"])
+
+    subgraph Auth["Authentication & Clinic Governance"]
+        UC_Bootstrap["Bootstrap Initial Owner & Clinic"]
+        UC_Login["Login / Manage Sessions"]
+        UC_Prefs["Manage User Preferences (Locale, Theme)"]
+        UC_Clinic["Configure Clinic & Settings"]
+        UC_Invite["Invite Members & Manage Roles"]
+        UC_Assign["Assign Patients to Clinicians"]
+        UC_Audit["View Clinic Audit Logs"]
+    end
+
+    subgraph Patients["Patient Dossier & Consent"]
+        UC_CreatePat["Create / Update / Archive Patient Dossier"]
+        UC_ViewPat["View Assigned Patient Dossiers"]
+        UC_Consent["Record / Withdraw Patient Consent"]
+    end
+
+    subgraph Assessment["Clinical Assessment & Observations"]
+        UC_StartAssm["Start & Manage 8-Domain Assessment"]
+        UC_Tasks["Record Task Statuses, Attempts & Measurements"]
+        UC_Quest["Complete Adaptive Questionnaire"]
+        UC_Signs["Record / Edit / Delete Clinical Signs & Observations"]
+    end
+
+    subgraph AudioDSP["Audio & DSP Analysis"]
+        UC_Record["Capture / Upload Consented Audio"]
+        UC_RunDSP["Queue & Extract DSP Measurements"]
+        UC_ReviewDSP["Review DSP Results & Technical Caveats"]
+    end
+
+    subgraph Reporting["Decision Support, Reports & Follow-up"]
+        UC_Compare["Compare Clinical Profiles (Pending Validation)"]
+        UC_Severity["Record Severity Scale (Pending Validation)"]
+        UC_Report["Generate & Finalize Clinical Report"]
+        UC_History["View Longitudinal Assessment History"]
+        UC_Therapy["Document Separate Therapy Sessions"]
+    end
+
+    Owner --> UC_Bootstrap
+    Owner --> UC_Clinic
+    Owner --> UC_Invite
+    Owner --> UC_Assign
+    Owner --> UC_Audit
+
+    Admin --> UC_Clinic
+    Admin --> UC_Invite
+    Admin --> UC_Assign
+
+    Ortho --> UC_Login
+    Ortho --> UC_Prefs
+    Ortho --> UC_CreatePat
+    Ortho --> UC_ViewPat
+    Ortho --> UC_Consent
+    Ortho --> UC_StartAssm
+    Ortho --> UC_Tasks
+    Ortho --> UC_Quest
+    Ortho --> UC_Signs
+    Ortho --> UC_Record
+    Ortho --> UC_ReviewDSP
+    Ortho --> UC_Compare
+    Ortho --> UC_Severity
+    Ortho --> UC_Report
+    Ortho --> UC_History
+    Ortho --> UC_Therapy
+
+    Assist --> UC_Login
+    Assist --> UC_Prefs
+    Assist --> UC_CreatePat
+    Assist --> UC_ViewPat
+
+    UC_Record -. "requires active AUDIO_RECORDING consent" .-> UC_Consent
+    UC_Record --> UC_RunDSP
+    DspWorker --> UC_RunDSP

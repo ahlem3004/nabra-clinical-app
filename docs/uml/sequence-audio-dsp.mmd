@@ -1,0 +1,44 @@
+%% NABRA — Sequence Diagram: Consent-Gated Audio Recording & Async DSP Pipeline
+%% Scope: Recording explicit audio consent, pre-signed object upload, and async DSP extraction with caveats.
+%% Status: Proposed Design — audio capture and DSP are currently disabled in the frontend.
+
+sequenceDiagram
+    autonumber
+    actor Ortho as Orthophoniste
+    participant Web as React Web App
+    participant ConsentSvc as ConsentService
+    participant AudioSvc as AudioService
+    participant Storage as Object Storage (S3/MinIO)
+    participant Queue as DSP Job Queue
+    participant Worker as DSP Worker
+    participant DB as PostgreSQL (Prisma)
+
+    Ortho->>Web: Record / Confirm Audio Consent
+    Web->>ConsentSvc: POST /api/patients/:patientId/consents { AUDIO_RECORDING, GRANTED }
+    ConsentSvc->>DB: Verify assignment & insert Consent (GRANTED) + AuditLog
+    ConsentSvc-->>Web: 201 Created
+
+    Ortho->>Web: Capture audio sample for Assessment / Task
+    Web->>AudioSvc: POST /api/assessments/:id/recordings/upload-url { taskId, mimeType }
+    AudioSvc->>DB: Verify ACTIVE AUDIO_RECORDING Consent for patient
+    alt Consent missing, withdrawn, or expired
+        AudioSvc-->>Web: 403 Forbidden (Consent required)
+    else Consent valid
+        AudioSvc->>DB: Create AudioRecording (UPLOADING)
+        AudioSvc-->>Web: 201 Created + Pre-signed Upload URL
+        Web->>Storage: PUT audio binary (TLS + SSE)
+        Storage-->>Web: 200 OK
+        Web->>AudioSvc: POST /api/recordings/:recordingId/confirm
+        AudioSvc->>DB: Update AudioRecording (READY) & create DspJob (PENDING)
+        AudioSvc->>Queue: Enqueue DspJob(recordingId)
+        AudioSvc-->>Web: 202 Accepted (dspJobId)
+    end
+
+    Worker->>Queue: Consume DspJob
+    Worker->>DB: Update DspJob (PROCESSING)
+    Worker->>Storage: Download audio binary
+    Worker->>Worker: Check audio quality & extract acoustic features (F0, Jitter, Shimmer, HNR, etc.)
+    Worker->>DB: Save DspResult (qualityStatus, caveats) + DspMeasurements (value + unit)
+    Worker->>DB: Update DspJob (COMPLETED)
+    Web->>AudioSvc: GET /api/assessments/:id/dsp-results
+    AudioSvc-->>Web: Measurements with units, quality status, and technical caveats

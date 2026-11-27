@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: nabra-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nabra_db
+      POSTGRES_USER: nabra_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - nabra_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nabra_user -d nabra_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  nabra_postgres_data:
