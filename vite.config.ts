@@ -13,6 +13,12 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
+    // The sandbox preview proxies the dev server through https://<port>-<id>.e2b.app,
+    // so the browser's Host header is that preview host — not localhost. Vite's
+    // dev-server host check (on by default since Vite 6) would answer such
+    // requests with 403 "Blocked request". Allow forwarded preview hosts;
+    // this affects ONLY the local dev server (never the production build).
+    allowedHosts: true,
     proxy: {
       '/api': {
         target: BACKEND_URL,

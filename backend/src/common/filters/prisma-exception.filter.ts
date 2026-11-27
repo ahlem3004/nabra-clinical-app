@@ -24,7 +24,18 @@ export class PrismaExceptionFilter implements ExceptionFilter {
 
     // Pass through NestJS HTTP exceptions
     if (err.status && typeof err.status === 'number' && err.status >= 400) {
-      res.status(err.status).json(err.response ?? { message: err.message });
+      // NestJS HttpExceptions normally carry an object response
+      // ({ statusCode, message, error }). A few — notably
+      // @nestjs/throttler's ThrottlerException — carry a plain STRING
+      // response; serializing that directly would emit a bare JSON string
+      // body with no `message` field. Normalize string responses into a
+      // consistent JSON body (the exception's own message; internals are
+      // never exposed). Object responses pass through unchanged.
+      const body =
+        typeof err.response === 'string'
+          ? { statusCode: err.status, message: err.response }
+          : err.response ?? { message: err.message };
+      res.status(err.status).json(body);
       return;
     }
 

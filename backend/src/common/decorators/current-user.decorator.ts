@@ -15,3 +15,14 @@ export interface SessionPayload {
   role: string;
   sessionId: string;
 }
+
+/**
+ * Payload produced by AuthenticatedUserGuard (P2b) for routes that do not
+ * require a clinic context (logout, GET me, active-clinic switching,
+ * invitation acceptance). Deliberately carries no membership, clinic, or
+ * role — handlers must not assume a clinic context.
+ */
+export interface AuthenticatedUser {
+  userId: string;
+  sessionId: string;
+}

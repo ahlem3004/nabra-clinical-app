@@ -43,6 +43,15 @@ enum InvitationStatus {
   EXPIRED
 }
 
+// P2d: onboarding-verification challenge lifecycle. Rows are NEVER deleted by
+// any code path — history-preserving (consumed/superseded rows are retained as
+// security provenance). Expiry is lazy (enforced in the consume predicate).
+enum OnboardingVerificationStatus {
+  PENDING
+  CONSUMED
+  SUPERSEDED
+}
+
 enum PatientStatus {
   ACTIVE
   ARCHIVED
@@ -260,8 +269,37 @@ model Invitation {
   clinic    Clinic           @relation(fields: [clinicId], references: [id], onDelete: Restrict)
   invitedBy ClinicMembership @relation(fields: [invitedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
 
+  // P2d: inverse of OnboardingVerification.invitation — history-preserving
+  // (one-to-many): superseded/consumed challenges remain attached.
+  onboardingVerifications OnboardingVerification[]
+
   @@index([clinicId, status])
   @@index([email, status])
+}
+
+// P2d: one-time email-verification challenge for invitation onboarding.
+// The "at most one PENDING row per invitation" invariant is enforced by a
+// PARTIAL unique index created in raw SQL (OnboardingVerification_invitationId_pending_key,
+// WHERE status = 'PENDING') — the Prisma schema language cannot express partial
+// indexes (prisma/prisma#6974). That index and the CHECK constraints live in
+// migration 20261127150000_p2d_onboarding_verification and are raw-SQL-OWNED:
+// never regenerate them via prisma db push / migrate dev / migrate diff
+// (see docs/migration-proposal-p2d.md §4b/§4c and risk R17).
+model OnboardingVerification {
+  id           String                       @id @default(uuid()) @db.Uuid
+  invitationId String                       @db.Uuid
+  tokenHash    String                       @unique
+  status       OnboardingVerificationStatus @default(PENDING)
+  issuedAt     DateTime                     @default(now()) @db.Timestamptz(3)
+  expiresAt    DateTime                     @db.Timestamptz(3)
+  consumedAt   DateTime?                    @db.Timestamptz(3)
+  supersededAt DateTime?                    @db.Timestamptz(3)
+
+  invitation Invitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+
+  // Re-issue throttle counting (all statuses in the rolling hour) + history.
+  @@index([invitationId, issuedAt])
+  @@index([expiresAt])
 }
 
 // -------------------------

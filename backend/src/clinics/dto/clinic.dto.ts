@@ -1,8 +1,9 @@
 import {
+  IsEmail,
+  IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsEnum,
   MaxLength,
 } from 'class-validator';
 import { ClinicRole, MembershipStatus } from '../../generated/prisma/client.js';
@@ -27,6 +28,7 @@ export class UpdateClinicDto {
 export class CreateInvitationDto {
   @IsString()
   @IsNotEmpty()
+  @IsEmail()
   @MaxLength(254)
   email!: string;
 
@@ -35,6 +37,10 @@ export class CreateInvitationDto {
 }
 
 export class UpdateMembershipDto {
+  // NOTE: an empty body (neither field present) is rejected by the service
+  // (400) — class-validator's stacked @ValidateIf conditions do not compose
+  // per-decorator (the last condition governs the whole property), so a
+  // cross-field "at least one of" constraint is enforced where it is reliable.
   @IsOptional()
   @IsEnum(ClinicRole)
   role?: ClinicRole;

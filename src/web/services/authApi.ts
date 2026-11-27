@@ -1,0 +1,88 @@
+/**
+ * P2h: authentication & clinic-context API layer.
+ *
+ * Thin wrappers over the shared cookie-based fetch client plus PURE session
+ * derivation helpers (unit-tested). No credentials ever touch browser
+ * storage: the HTTP-only `sid` cookie is the only session carrier.
+ */
+import { api, ApiError } from './api';
+
+export interface ClinicInfo {
+  id: string;
+  name: string;
+  slug: string | null;
+}
+
+export interface MembershipInfo {
+  id: string;
+  clinicId: string;
+  role: string;
+  clinic: ClinicInfo;
+}
+
+/** Shape of GET /api/users/me (authentication-only; P2b backend contract). */
+export interface MeResponse {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  status: string;
+  memberships: MembershipInfo[];
+}
+
+/**
+ * The client-side session view. `activeClinicId` is derived from the
+ * backend's clinic-context probe (GET /api/clinics/current): null means the
+ * session exists but has NO usable clinic context (never selected, stale
+ * membership, or suspended clinic) — clinical screens stay gated until the
+ * user picks a clinic.
+ */
+export interface AuthSession {
+  userId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  memberships: MembershipInfo[];
+  activeClinicId: string | null;
+}
+
+/** Pure mapping from the /users/me payload + context probe to a session. */
+export function deriveSession(me: MeResponse, activeClinicId: string | null): AuthSession {
+  return {
+    userId: me.id,
+    email: me.email,
+    firstName: me.firstName,
+    lastName: me.lastName,
+    memberships: me.memberships,
+    activeClinicId,
+  };
+}
+
+/** True when the failure is a session/context rejection (401 family). */
+export function isUnauthorizedError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    api.post<{ id: string; email: string; firstName: string; lastName: string }>(
+      '/auth/login',
+      { email, password },
+    ),
+
+  /** POST /api/auth/logout — 204 No Content (cookie cleared server-side). */
+  logout: () => api.post<void>('/auth/logout'),
+
+  /** GET /api/users/me — authentication-only; lists ALL ACTIVE memberships. */
+  me: () => api.get<MeResponse>('/users/me'),
+
+  /** GET /api/clinics/current — probes whether the clinic context is usable. */
+  currentClinic: () => api.get<{ clinic: ClinicInfo }>('/clinics/current'),
+
+  /** POST /api/users/me/active-clinic — switches THIS session's clinic only. */
+  switchClinic: (targetClinicId: string) =>
+    api.post<{ activeClinicId: string; membershipId: string }>(
+      '/users/me/active-clinic',
+      { targetClinicId },
+    ),
+};

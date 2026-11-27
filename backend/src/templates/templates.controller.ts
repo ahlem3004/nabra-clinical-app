@@ -12,6 +12,18 @@ import type { SessionPayload } from '../common/decorators/current-user.decorator
 import { TemplatesService } from './templates.service.js';
 import { CreateTemplateDto, CreateTemplateVersionDto } from './dto/template.dto.js';
 
+/**
+ * P2b: every route here requires a valid authenticated session WITH an
+ * active clinic context (SessionGuard now enforces activeClinicId + ACTIVE
+ * membership + ACTIVE clinic).
+ *
+ * DEFERRED ISOLATION LIMITATION (approved decision A): AssessmentTemplate
+ * and AssessmentTemplateVersion remain a GLOBAL SHARED LIBRARY by design —
+ * the schema has no clinic ownership columns, so templates created in one
+ * clinic are visible to every clinic and `code` uniqueness is global.
+ * Clinic-level template isolation requires a separately designed and
+ * approved schema migration; it is NOT implemented here.
+ */
 @Controller('api/templates')
 @UseGuards(SessionGuard)
 export class TemplatesController {

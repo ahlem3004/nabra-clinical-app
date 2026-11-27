@@ -8,9 +8,20 @@ import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterInitialOwnerDto } from './dto/register-initial-owner.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { DUMMY_LOGIN_HASH } from './dummy-hash.js';
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const BOOTSTRAP_KEY = 'initial-owner';
+
+/**
+ * The single generic login failure. Every failure path — unknown email,
+ * inactive account, wrong password — throws this exact exception, so the
+ * response (401, message) is byte-identical and reveals nothing about
+ * whether an account exists or is inactive.
+ */
+function invalidCredentials(): UnauthorizedException {
+  return new UnauthorizedException('Invalid credentials');
+}
 
 @Injectable()
 export class AuthService {
@@ -81,27 +92,51 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
     });
-    if (!user) throw new UnauthorizedException('Invalid credentials');
-    if (user.status !== 'ACTIVE')
-      throw new UnauthorizedException('Account is not active');
 
+    if (!user) {
+      // Timing equalization: burn one argon2 verification against the fixed
+      // dummy hash so unknown-email failures cost the same as wrong-password
+      // failures. The verification result (and any internal error) is
+      // discarded — it carries no information and must never be exposed.
+      try {
+        await argon2.verify(DUMMY_LOGIN_HASH, dto.password);
+      } catch {
+        // Internal verification errors must not leak; fall through to the
+        // identical generic response.
+      }
+      throw invalidCredentials();
+    }
+
+    // Every failure path performs exactly one verification before the generic
+    // response, including inactive accounts (no behavior distinguishes them).
     const valid = await argon2.verify(user.passwordHash, dto.password);
-    if (!valid) throw new UnauthorizedException('Invalid credentials');
+    if (!valid || user.status !== 'ACTIVE') {
+      throw invalidCredentials();
+    }
+
+    // P2b: login requires an ACTIVE membership in an ACTIVE clinic — the
+    // session's selected clinic is that membership's clinic. Without one,
+    // NO session is created and NO successful login is audited: the same
+    // byte-identical generic failure as every other login rejection (no
+    // dead sessions with a null clinic context).
+    const membership = await this.prisma.clinicMembership.findFirst({
+      where: {
+        userId: user.id,
+        status: 'ACTIVE',
+        clinic: { status: 'ACTIVE' },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!membership) throw invalidCredentials();
 
     const rawToken = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(rawToken).digest('hex');
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
-    // Resolve the user's first active clinic membership for the default scope.
-    const membership = await this.prisma.clinicMembership.findFirst({
-      where: { userId: user.id, status: 'ACTIVE' },
-      orderBy: { createdAt: 'asc' },
-    });
-
     const session = await this.prisma.userSession.create({
       data: {
         userId: user.id,
-        activeClinicId: membership?.clinicId ?? null,
+        activeClinicId: membership.clinicId,
         tokenHash,
         expiresAt,
       },
@@ -109,9 +144,9 @@ export class AuthService {
 
     await this.prisma.auditLog.create({
       data: {
-        clinicId: membership?.clinicId ?? null,
+        clinicId: membership.clinicId,
         actorUserId: user.id,
-        actorMembershipId: membership?.id ?? null,
+        actorMembershipId: membership.id,
         action: 'LOGIN',
         resourceType: 'UserSession',
         resourceId: session.id,
@@ -129,7 +164,10 @@ export class AuthService {
     });
   }
 
-  async me(userId: string, clinicId: string) {
+  /** Authentication-only profile read (P2b): works without a clinic context
+   *  and lists ALL of the user's ACTIVE memberships with their clinics, so a
+   *  client can pick a target for POST /api/users/me/active-clinic. */
+  async me(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -140,11 +178,10 @@ export class AuthService {
         status: true,
         createdAt: true,
         memberships: {
-          where: { clinicId, status: 'ACTIVE' },
+          where: { status: 'ACTIVE' },
           include: {
             clinic: { select: { id: true, name: true, slug: true } },
           },
-          take: 1,
         },
       },
     });

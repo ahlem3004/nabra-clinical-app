@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { StructuredFindingsPanel } from './FindingsPanel';
 import { DEMO_ASSESSMENT_ID, routePaths, statusText } from '../../navigation/routes';
 import type { ClinicalStatus } from '../../types/clinical';
 import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice, StatusChoices } from '../components/ClinicalControls';
@@ -112,9 +113,40 @@ export function ClinicalWorkspaceScreen() {
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
   const { patients, assessments, moduleStatuses } = useDemoClinicalStore();
-  const assessment = assessments.find((item) => item.id === assessmentId) ?? assessments[0];
-  const patient = patients.find((item) => item.id === assessment.patientId) ?? patients[0];
+  const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  // Frontend-audit fix (API mode): a deep link to an unknown/still-loading
+  // assessment used to crash on the empty list (assessment.patientId of
+  // undefined) or silently substitute the FIRST assessment's data under the
+  // requested URL. API mode now renders an honest notice instead; demo mode
+  // keeps its legacy fallback untouched.
+  const assessment =
+    assessments.find((item) => item.id === assessmentId) ??
+    (IS_API_MODE ? undefined : assessments[0]);
+  // After the API-mode not-found guard, `assessment` is defined (demo mode
+  // falls back to the legacy assessments[0], non-empty by construction).
+  const patient = patients.find(
+    (item) => item.id === (assessment as { patientId: string }).patientId,
+  ) ?? patients[0];
   const desktop = width >= 1200;
+
+  if (IS_API_MODE && !assessment) {
+    return (
+      <WorkspaceShell
+        title="التقييم السريري"
+        subtitle={assessmentId}
+        activeKey="assessments"
+        backHref={routePaths.assessment()}
+      >
+        <InlineNotice
+          tone="warning"
+          text="جارٍ تحميل التقييمات أو التقييم المطلوب غير موجود. عد إلى قائمة التقييمات واختر تقييماً من القائمة."
+        />
+        <div className="flex flex-row flex-wrap gap-2">
+          <ActionButton label="عرض قائمة التقييمات" icon="clipboard-text-outline" variant="secondary" onPress={() => navigate(routePaths.dashboard)} />
+        </div>
+      </WorkspaceShell>
+    );
+  }
 
   return (
     <WorkspaceShell
@@ -723,9 +755,14 @@ export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }
             <Surface contentClassName="w-full min-w-0 flex flex-col gap-4 !p-[18px]">
               <ChoiceField
                 label="القسم المصدر"
-                value={sourceModule}
-                options={MODULES.map((module) => module.title)}
-                onChange={setSourceModule}
+                value={t(sourceModule)}
+                options={MODULES.map((module) => t(module.title))}
+                onChange={(choice) => {
+                  // Reverse-map to the verbatim Arabic title (stable
+                  // observation keys); display-only translation.
+                  const match = MODULES.find((module) => t(module.title) === choice);
+                  if (match) setSourceModule(match.title);
+                }}
               />
               <FormTextField label="اسم المهمة أو الفحص المصدر" value={taskName} onChange={setTaskName} placeholder="اسم المهمة أو الفحص المصدر..." />
               <FormTextField
@@ -738,6 +775,10 @@ export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }
               <ActionButton label="إضافة ملاحظة بمصدرها" icon="plus-circle-outline" onPress={addObservation} />
             </Surface>
           </PageSection>
+          <StructuredFindingsPanel
+            assessmentId={assessmentId}
+            domainOptions={MODULES.map((module) => ({ code: module.id, title: module.title }))}
+          />
         </>
       ) : (
         <PageSection title="3. الخلاصة السريرية للمختص">
@@ -1132,7 +1173,12 @@ export function BreathinessFollowupScreen() {
 
   const selectBranch = (next: typeof branch) => {
     setBranch(next);
-    setQuestionnaireAnswer(assessmentId, 'q3', next === 'skip' ? 'normal' : next);
+    // R16 fix: 'skip' only skips the follow-up — it must not fabricate or
+    // overwrite the persisted q3 answer. Previously it rewrote ANY q3 value
+    // to 'normal', silently converting recorded 'unknown'/'not_assessed'
+    // answers into a definite 'normal' and persisting that. Only branch
+    // values that genuinely represent q3 answers write through.
+    if (next !== 'skip') setQuestionnaireAnswer(assessmentId, 'q3', next);
   };
 
   const advance = () => {
