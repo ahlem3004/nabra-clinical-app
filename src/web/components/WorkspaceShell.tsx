@@ -7,6 +7,7 @@ import { InstallAppButton } from './InstallAppButton';
 import { ThemeToggleButton } from './ThemeToggleButton';
 import { useTranslation, useWindowWidth } from './LocaleHelpers';
 import { useAuthOptional } from '../state/AuthStore';
+import { APP_MODE } from '../state/appMode';
 
 type Props = PropsWithChildren<{
   title: string;
@@ -572,6 +573,26 @@ function Drawer({
 
 function NoticePopover() {
   const { t, dark } = useTranslation();
+  const IS_API_MODE = APP_MODE === 'api';
+  if (IS_API_MODE) {
+    // Experimental-data elimination: the fake demo notifications (ASM-2026-104
+    // draft, PAT-002 reminder) never render in API mode. No notifications
+    // system exists in the backend yet — the popover is honestly empty.
+    return (
+      <div
+        className={`absolute top-[64px] end-3 sm:end-4 z-40 w-[290px] max-w-[calc(100vw-24px)] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${
+          dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[#C4C5D7]'
+        }`}
+      >
+        <span className={`font-semibold text-[12px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+          {t('الإشعارات')}
+        </span>
+        <span className={`text-[11px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#566276]'}`}>
+          {t('لا يوجد نظام تنبيهات متصلاً بالخادم بعد.')}
+        </span>
+      </div>
+    );
+  }
   return (
     <div
       className={`absolute top-[64px] end-3 sm:end-4 z-40 w-[290px] max-w-[calc(100vw-24px)] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${

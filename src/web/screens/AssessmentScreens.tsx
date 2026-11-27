@@ -9,6 +9,7 @@ import { Icon, type IconName } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import { APP_MODE } from '../state/appMode';
 
 export type ModuleId =
   | 'oral-motor'
@@ -113,7 +114,7 @@ export function ClinicalWorkspaceScreen() {
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
   const { patients, assessments, moduleStatuses } = useDemoClinicalStore();
-  const IS_API_MODE = import.meta.env?.VITE_USE_API === 'true';
+  const IS_API_MODE = APP_MODE === 'api';
   // Frontend-audit fix (API mode): a deep link to an unknown/still-loading
   // assessment used to crash on the empty list (assessment.patientId of
   // undefined) or silently substitute the FIRST assessment's data under the
@@ -122,13 +123,13 @@ export function ClinicalWorkspaceScreen() {
   const assessment =
     assessments.find((item) => item.id === assessmentId) ??
     (IS_API_MODE ? undefined : assessments[0]);
-  // After the API-mode not-found guard, `assessment` is defined (demo mode
-  // falls back to the legacy assessments[0], non-empty by construction).
-  const patient = patients.find(
-    (item) => item.id === (assessment as { patientId: string }).patientId,
-  ) ?? patients[0];
   const desktop = width >= 1200;
 
+  // Data-elimination fix: the API-mode not-found guard MUST run BEFORE any
+  // patient/assessment cross-reference — the previous order evaluated
+  // `(undefined).patientId` inside patients.find(...) and crashed whenever
+  // the store already held at least one assessment but the requested id was
+  // unknown (e.g. a stale deep link). No patients[0] substitution in API mode.
   if (IS_API_MODE && !assessment) {
     return (
       <WorkspaceShell
@@ -147,6 +148,28 @@ export function ClinicalWorkspaceScreen() {
       </WorkspaceShell>
     );
   }
+  if (IS_API_MODE && !patients.find((item) => item.id === (assessment as { patientId: string }).patientId)) {
+    // Honest state: the assessment exists but its patient record is not (yet)
+    // available — never substitute another patient's data.
+    return (
+      <WorkspaceShell
+        title="التقييم السريري"
+        subtitle={assessmentId}
+        activeKey="assessments"
+        backHref={routePaths.dashboard}
+      >
+        <InlineNotice
+          tone="warning"
+          text="جارٍ تحميل بيانات المريض أو ملف المريض غير متاح حالياً."
+        />
+      </WorkspaceShell>
+    );
+  }
+  // After the guards: assessment is defined, and its real patient record is
+  // loaded (demo mode keeps the legacy fallbacks untouched).
+  const patient = patients.find(
+    (item) => item.id === (assessment as { patientId: string }).patientId,
+  ) ?? patients[0];
 
   return (
     <WorkspaceShell
@@ -155,7 +178,11 @@ export function ClinicalWorkspaceScreen() {
       activeKey="assessments"
       backHref={routePaths.patient(patient.id)}
     >
-      <DemoNotice>مساحة عرض محلية. سجّل الملاحظات الوصفية، ولا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
+      {IS_API_MODE ? (
+        <InlineNotice tone="info" text="سجّل الملاحظات الوصفية؛ لا يُصدر التطبيق تشخيصاً أو شدة تلقائية. تُحفَظ الملاحظات على الخادم." />
+      ) : (
+        <DemoNotice>مساحة عرض محلية. سجّل الملاحظات الوصفية، ولا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
+      )}
       <PageSection title="أقسام التقييم" subtitle="ثمانية مجالات ضمن مسار واحد؛ التقييم المهني مسؤولية الأخصائي.">
         <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {MODULES.map((module) => {
