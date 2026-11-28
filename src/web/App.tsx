@@ -76,18 +76,29 @@ function DemoApp() {
 function ApiApp() {
   return (
     <AuthProvider>
-      <AuthGate>
-        <ApiClinicalStoreProvider>
+      {/* Provider hoisted ABOVE the auth gate (blank-page fix): the pre-auth
+        screens (SessionSplash / LoginScreen / ClinicSelectScreen /
+        NoClinicAccessScreen) render via shared components (Icon,
+        useTranslation) that read the clinical-store context. Previously they
+        mounted OUTSIDE any store provider and threw "useDemoClinicalStore
+        must be used within DemoClinicalStoreProvider" — with no error
+        boundary that unmounted the whole tree: a blank page on every
+        API-mode start (this is what production/Vercel hit once builds default
+        to API mode). The provider itself is auth-aware: it loads only for an
+        authenticated session with a usable clinic and clears clinical state
+        on logout, so no records survive a login switch. */}
+      <ApiClinicalStoreProvider>
+        <AuthGate>
           <BrowserRouter>
             <ClinicalRoutes />
           </BrowserRouter>
-        </ApiClinicalStoreProvider>
-      </AuthGate>
+        </AuthGate>
+      </ApiClinicalStoreProvider>
     </AuthProvider>
   );
 }
 
-function AuthGate({ children }: PropsWithChildren) {
+export function AuthGate({ children }: PropsWithChildren) {
   const { status, session, clinicContextValid } = useAuth();
 
   if (status === 'loading') return <SessionSplash />;

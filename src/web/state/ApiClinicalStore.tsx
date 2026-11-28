@@ -16,6 +16,7 @@ import type {
   TherapySession,
 } from '../../types/clinical';
 import { DemoClinicalStore, type Store } from './DemoClinicalStore';
+import { useAuthOptional } from './AuthStore';
 import type { PersistStatus } from './clinicalMappings';
 
 
@@ -219,6 +220,9 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
     notifications: true,
   });
   const [loaded, setLoaded] = useState(false);
+  const auth = useAuthOptional();
+  const authStatus = auth?.status ?? 'anonymous';
+  const clinicContextValid = auth?.clinicContextValid ?? null;
   const [loadError, setLoadError] = useState<string | null>(null);
   /** Phase 3: explicit persistence tracking, keyed per form group
    *  (severity:<id>, comparison:<id>, questionnaire:<id>:<qid>). Empty in
@@ -230,6 +234,10 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
   // pieces: persistState rendering state, the latest-form flush mechanism
   // (read-only state updater), the seeding sinks, and unmount cleanup.
   const activeRef = useRef(true);
+  // Blank-page/hoisting fix: the provider now mounts above the auth gate, so
+  // loading must be tied to the REAL session — never fetch while anonymous,
+  // and never keep one account's clinical records after logout (they must not
+  // leak into a following login of a different user/clinic).
   const persistenceRef = useRef<ClinicalPersistenceController | null>(null);
   if (!persistenceRef.current) {
     const persistenceApi: ClinicalPersistenceApi = {
@@ -351,12 +359,38 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
   }, []);
 
   useEffect(() => {
+    // Auth-aware loading. Pre-auth (loading/anonymous) or no usable clinic
+    // context: NO clinical fetches fire (the session cookie would 401), the
+    // clinical state is cleared so records from a previous login can never
+    // leak into another one, and `loaded` is set so screens render honest
+    // empty states instead of hanging on a spinner.
+    if (authStatus !== 'authenticated' || clinicContextValid === false) {
+      setPatients([]);
+      setAssessments([]);
+      setObservations({});
+      setFindingsSigns({});
+      setFindingsObservations({});
+      setModuleStatuses({});
+      setQuestionnaireAnswers({});
+      setProfessionalNotes({});
+      setReportReview({});
+      updateReportConfirmed({});
+      setSeverityForms({});
+      setTherapySessions([]);
+      setPersistState({});
+      setLoadError(null);
+      setLoaded(true);
+      persistenceRef.current?.dispose();
+      persistenceRef.current = null;
+      return;
+    }
     let active = true;
+    activeRef.current = true;
     (async () => {
       try {
         await Promise.all([refreshPatients(), refreshAssessments()]);
         const stored = window.localStorage.getItem('nabra.global-preferences.v1');
-        if (stored) setPreferences({ ...preferences, ...JSON.parse(stored) });
+        if (stored) setPreferences((current) => ({ ...current, ...JSON.parse(stored) }));
         if (active) setLoaded(true);
         // Phase 3 reload seeding: pull persisted severity/comparison forms and
         // questionnaire responses for the clinic's assessments so nothing the
@@ -387,9 +421,12 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
       active = false;
       activeRef.current = false;
       persistenceRef.current?.dispose();
+      // Recreate on the next effect run (re-login / clinic switch): the
+      // disposed controller must never be reused.
+      persistenceRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authStatus, clinicContextValid]);
 
   const addPatient = useCallback(
     async (values: PatientFormValues) => {
