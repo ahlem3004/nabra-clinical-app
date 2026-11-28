@@ -290,6 +290,7 @@ export type TherapySessionWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"TherapySession"> | Date | string
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   clinician?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
+  therapyNotes?: Prisma.TherapyNoteListRelationFilter
 }
 
 export type TherapySessionOrderByWithRelationInput = {
@@ -309,6 +310,7 @@ export type TherapySessionOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   patient?: Prisma.PatientOrderByWithRelationInput
   clinician?: Prisma.ClinicMembershipOrderByWithRelationInput
+  therapyNotes?: Prisma.TherapyNoteOrderByRelationAggregateInput
 }
 
 export type TherapySessionWhereUniqueInput = Prisma.AtLeast<{
@@ -331,6 +333,7 @@ export type TherapySessionWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"TherapySession"> | Date | string
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   clinician?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
+  therapyNotes?: Prisma.TherapyNoteListRelationFilter
 }, "id">
 
 export type TherapySessionOrderByWithAggregationInput = {
@@ -389,6 +392,7 @@ export type TherapySessionCreateInput = {
   createdAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutTherapySessionsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutTherapySessionsInput
+  therapyNotes?: Prisma.TherapyNoteCreateNestedManyWithoutSessionInput
 }
 
 export type TherapySessionUncheckedCreateInput = {
@@ -406,6 +410,7 @@ export type TherapySessionUncheckedCreateInput = {
   recordingConsent?: boolean
   status?: $Enums.TherapySessionStatus
   createdAt?: Date | string
+  therapyNotes?: Prisma.TherapyNoteUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type TherapySessionUpdateInput = {
@@ -422,6 +427,7 @@ export type TherapySessionUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutTherapySessionsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutTherapySessionsNestedInput
+  therapyNotes?: Prisma.TherapyNoteUpdateManyWithoutSessionNestedInput
 }
 
 export type TherapySessionUncheckedUpdateInput = {
@@ -439,6 +445,7 @@ export type TherapySessionUncheckedUpdateInput = {
   recordingConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTherapySessionStatusFieldUpdateOperationsInput | $Enums.TherapySessionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  therapyNotes?: Prisma.TherapyNoteUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type TherapySessionCreateManyInput = {
@@ -558,6 +565,11 @@ export type TherapySessionSumOrderByAggregateInput = {
   durationMinutes?: Prisma.SortOrder
 }
 
+export type TherapySessionScalarRelationFilter = {
+  is?: Prisma.TherapySessionWhereInput
+  isNot?: Prisma.TherapySessionWhereInput
+}
+
 export type TherapySessionCreateNestedManyWithoutClinicianInput = {
   create?: Prisma.XOR<Prisma.TherapySessionCreateWithoutClinicianInput, Prisma.TherapySessionUncheckedCreateWithoutClinicianInput> | Prisma.TherapySessionCreateWithoutClinicianInput[] | Prisma.TherapySessionUncheckedCreateWithoutClinicianInput[]
   connectOrCreate?: Prisma.TherapySessionCreateOrConnectWithoutClinicianInput | Prisma.TherapySessionCreateOrConnectWithoutClinicianInput[]
@@ -654,6 +666,20 @@ export type EnumTherapySessionStatusFieldUpdateOperationsInput = {
   set?: $Enums.TherapySessionStatus
 }
 
+export type TherapySessionCreateNestedOneWithoutTherapyNotesInput = {
+  create?: Prisma.XOR<Prisma.TherapySessionCreateWithoutTherapyNotesInput, Prisma.TherapySessionUncheckedCreateWithoutTherapyNotesInput>
+  connectOrCreate?: Prisma.TherapySessionCreateOrConnectWithoutTherapyNotesInput
+  connect?: Prisma.TherapySessionWhereUniqueInput
+}
+
+export type TherapySessionUpdateOneRequiredWithoutTherapyNotesNestedInput = {
+  create?: Prisma.XOR<Prisma.TherapySessionCreateWithoutTherapyNotesInput, Prisma.TherapySessionUncheckedCreateWithoutTherapyNotesInput>
+  connectOrCreate?: Prisma.TherapySessionCreateOrConnectWithoutTherapyNotesInput
+  upsert?: Prisma.TherapySessionUpsertWithoutTherapyNotesInput
+  connect?: Prisma.TherapySessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TherapySessionUpdateToOneWithWhereWithoutTherapyNotesInput, Prisma.TherapySessionUpdateWithoutTherapyNotesInput>, Prisma.TherapySessionUncheckedUpdateWithoutTherapyNotesInput>
+}
+
 export type TherapySessionCreateWithoutClinicianInput = {
   id?: string
   sessionDate: Date | string
@@ -667,6 +693,7 @@ export type TherapySessionCreateWithoutClinicianInput = {
   status?: $Enums.TherapySessionStatus
   createdAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutTherapySessionsInput
+  therapyNotes?: Prisma.TherapyNoteCreateNestedManyWithoutSessionInput
 }
 
 export type TherapySessionUncheckedCreateWithoutClinicianInput = {
@@ -682,6 +709,7 @@ export type TherapySessionUncheckedCreateWithoutClinicianInput = {
   recordingConsent?: boolean
   status?: $Enums.TherapySessionStatus
   createdAt?: Date | string
+  therapyNotes?: Prisma.TherapyNoteUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type TherapySessionCreateOrConnectWithoutClinicianInput = {
@@ -743,6 +771,7 @@ export type TherapySessionCreateWithoutPatientInput = {
   status?: $Enums.TherapySessionStatus
   createdAt?: Date | string
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutTherapySessionsInput
+  therapyNotes?: Prisma.TherapyNoteCreateNestedManyWithoutSessionInput
 }
 
 export type TherapySessionUncheckedCreateWithoutPatientInput = {
@@ -758,6 +787,7 @@ export type TherapySessionUncheckedCreateWithoutPatientInput = {
   recordingConsent?: boolean
   status?: $Enums.TherapySessionStatus
   createdAt?: Date | string
+  therapyNotes?: Prisma.TherapyNoteUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type TherapySessionCreateOrConnectWithoutPatientInput = {
@@ -784,6 +814,88 @@ export type TherapySessionUpdateWithWhereUniqueWithoutPatientInput = {
 export type TherapySessionUpdateManyWithWhereWithoutPatientInput = {
   where: Prisma.TherapySessionScalarWhereInput
   data: Prisma.XOR<Prisma.TherapySessionUpdateManyMutationInput, Prisma.TherapySessionUncheckedUpdateManyWithoutPatientInput>
+}
+
+export type TherapySessionCreateWithoutTherapyNotesInput = {
+  id?: string
+  sessionDate: Date | string
+  durationMinutes?: number | null
+  goals: string
+  exercise?: string | null
+  repetitions?: string | null
+  notes?: string | null
+  followUpDate?: Date | string | null
+  recordingConsent?: boolean
+  status?: $Enums.TherapySessionStatus
+  createdAt?: Date | string
+  patient: Prisma.PatientCreateNestedOneWithoutTherapySessionsInput
+  clinician: Prisma.ClinicMembershipCreateNestedOneWithoutTherapySessionsInput
+}
+
+export type TherapySessionUncheckedCreateWithoutTherapyNotesInput = {
+  id?: string
+  clinicId: string
+  patientId: string
+  clinicianMembershipId: string
+  sessionDate: Date | string
+  durationMinutes?: number | null
+  goals: string
+  exercise?: string | null
+  repetitions?: string | null
+  notes?: string | null
+  followUpDate?: Date | string | null
+  recordingConsent?: boolean
+  status?: $Enums.TherapySessionStatus
+  createdAt?: Date | string
+}
+
+export type TherapySessionCreateOrConnectWithoutTherapyNotesInput = {
+  where: Prisma.TherapySessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.TherapySessionCreateWithoutTherapyNotesInput, Prisma.TherapySessionUncheckedCreateWithoutTherapyNotesInput>
+}
+
+export type TherapySessionUpsertWithoutTherapyNotesInput = {
+  update: Prisma.XOR<Prisma.TherapySessionUpdateWithoutTherapyNotesInput, Prisma.TherapySessionUncheckedUpdateWithoutTherapyNotesInput>
+  create: Prisma.XOR<Prisma.TherapySessionCreateWithoutTherapyNotesInput, Prisma.TherapySessionUncheckedCreateWithoutTherapyNotesInput>
+  where?: Prisma.TherapySessionWhereInput
+}
+
+export type TherapySessionUpdateToOneWithWhereWithoutTherapyNotesInput = {
+  where?: Prisma.TherapySessionWhereInput
+  data: Prisma.XOR<Prisma.TherapySessionUpdateWithoutTherapyNotesInput, Prisma.TherapySessionUncheckedUpdateWithoutTherapyNotesInput>
+}
+
+export type TherapySessionUpdateWithoutTherapyNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  goals?: Prisma.StringFieldUpdateOperationsInput | string
+  exercise?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repetitions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recordingConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTherapySessionStatusFieldUpdateOperationsInput | $Enums.TherapySessionStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patient?: Prisma.PatientUpdateOneRequiredWithoutTherapySessionsNestedInput
+  clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutTherapySessionsNestedInput
+}
+
+export type TherapySessionUncheckedUpdateWithoutTherapyNotesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  sessionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  goals?: Prisma.StringFieldUpdateOperationsInput | string
+  exercise?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  repetitions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recordingConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTherapySessionStatusFieldUpdateOperationsInput | $Enums.TherapySessionStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type TherapySessionCreateManyClinicianInput = {
@@ -814,6 +926,7 @@ export type TherapySessionUpdateWithoutClinicianInput = {
   status?: Prisma.EnumTherapySessionStatusFieldUpdateOperationsInput | $Enums.TherapySessionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutTherapySessionsNestedInput
+  therapyNotes?: Prisma.TherapyNoteUpdateManyWithoutSessionNestedInput
 }
 
 export type TherapySessionUncheckedUpdateWithoutClinicianInput = {
@@ -829,6 +942,7 @@ export type TherapySessionUncheckedUpdateWithoutClinicianInput = {
   recordingConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTherapySessionStatusFieldUpdateOperationsInput | $Enums.TherapySessionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  therapyNotes?: Prisma.TherapyNoteUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type TherapySessionUncheckedUpdateManyWithoutClinicianInput = {
@@ -874,6 +988,7 @@ export type TherapySessionUpdateWithoutPatientInput = {
   status?: Prisma.EnumTherapySessionStatusFieldUpdateOperationsInput | $Enums.TherapySessionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutTherapySessionsNestedInput
+  therapyNotes?: Prisma.TherapyNoteUpdateManyWithoutSessionNestedInput
 }
 
 export type TherapySessionUncheckedUpdateWithoutPatientInput = {
@@ -889,6 +1004,7 @@ export type TherapySessionUncheckedUpdateWithoutPatientInput = {
   recordingConsent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   status?: Prisma.EnumTherapySessionStatusFieldUpdateOperationsInput | $Enums.TherapySessionStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  therapyNotes?: Prisma.TherapyNoteUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type TherapySessionUncheckedUpdateManyWithoutPatientInput = {
@@ -906,6 +1022,35 @@ export type TherapySessionUncheckedUpdateManyWithoutPatientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type TherapySessionCountOutputType
+ */
+
+export type TherapySessionCountOutputType = {
+  therapyNotes: number
+}
+
+export type TherapySessionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  therapyNotes?: boolean | TherapySessionCountOutputTypeCountTherapyNotesArgs
+}
+
+/**
+ * TherapySessionCountOutputType without action
+ */
+export type TherapySessionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TherapySessionCountOutputType
+   */
+  select?: Prisma.TherapySessionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * TherapySessionCountOutputType without action
+ */
+export type TherapySessionCountOutputTypeCountTherapyNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.TherapyNoteWhereInput
+}
 
 
 export type TherapySessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -925,6 +1070,8 @@ export type TherapySessionSelect<ExtArgs extends runtime.Types.Extensions.Intern
   createdAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  therapyNotes?: boolean | Prisma.TherapySession$therapyNotesArgs<ExtArgs>
+  _count?: boolean | Prisma.TherapySessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["therapySession"]>
 
 export type TherapySessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -986,6 +1133,8 @@ export type TherapySessionOmit<ExtArgs extends runtime.Types.Extensions.Internal
 export type TherapySessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  therapyNotes?: boolean | Prisma.TherapySession$therapyNotesArgs<ExtArgs>
+  _count?: boolean | Prisma.TherapySessionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TherapySessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
@@ -1001,6 +1150,7 @@ export type $TherapySessionPayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     patient: Prisma.$PatientPayload<ExtArgs>
     clinician: Prisma.$ClinicMembershipPayload<ExtArgs>
+    therapyNotes: Prisma.$TherapyNotePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1413,6 +1563,7 @@ export interface Prisma__TherapySessionClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   clinician<T extends Prisma.ClinicMembershipDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembershipDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicMembershipClient<runtime.Types.Result.GetResult<Prisma.$ClinicMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  therapyNotes<T extends Prisma.TherapySession$therapyNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TherapySession$therapyNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TherapyNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1854,6 +2005,30 @@ export type TherapySessionDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many TherapySessions to delete.
    */
   limit?: number
+}
+
+/**
+ * TherapySession.therapyNotes
+ */
+export type TherapySession$therapyNotesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TherapyNote
+   */
+  select?: Prisma.TherapyNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the TherapyNote
+   */
+  omit?: Prisma.TherapyNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TherapyNoteInclude<ExtArgs> | null
+  where?: Prisma.TherapyNoteWhereInput
+  orderBy?: Prisma.TherapyNoteOrderByWithRelationInput | Prisma.TherapyNoteOrderByWithRelationInput[]
+  cursor?: Prisma.TherapyNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.TherapyNoteScalarFieldEnum | Prisma.TherapyNoteScalarFieldEnum[]
 }
 
 /**

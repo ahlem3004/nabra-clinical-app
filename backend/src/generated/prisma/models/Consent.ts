@@ -216,6 +216,7 @@ export type ConsentWhereInput = {
   expiresAt?: Prisma.DateTimeNullableFilter<"Consent"> | Date | string | null
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   recordedBy?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
+  recordings?: Prisma.AudioRecordingListRelationFilter
 }
 
 export type ConsentOrderByWithRelationInput = {
@@ -230,10 +231,12 @@ export type ConsentOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   patient?: Prisma.PatientOrderByWithRelationInput
   recordedBy?: Prisma.ClinicMembershipOrderByWithRelationInput
+  recordings?: Prisma.AudioRecordingOrderByRelationAggregateInput
 }
 
 export type ConsentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  id_clinicId?: Prisma.ConsentIdClinicIdCompoundUniqueInput
   AND?: Prisma.ConsentWhereInput | Prisma.ConsentWhereInput[]
   OR?: Prisma.ConsentWhereInput[]
   NOT?: Prisma.ConsentWhereInput | Prisma.ConsentWhereInput[]
@@ -247,7 +250,8 @@ export type ConsentWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeNullableFilter<"Consent"> | Date | string | null
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   recordedBy?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
-}, "id">
+  recordings?: Prisma.AudioRecordingListRelationFilter
+}, "id" | "id_clinicId">
 
 export type ConsentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -288,6 +292,7 @@ export type ConsentCreateInput = {
   expiresAt?: Date | string | null
   patient: Prisma.PatientCreateNestedOneWithoutConsentsInput
   recordedBy: Prisma.ClinicMembershipCreateNestedOneWithoutConsentsRecordedInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutConsentInput
 }
 
 export type ConsentUncheckedCreateInput = {
@@ -300,6 +305,7 @@ export type ConsentUncheckedCreateInput = {
   grantedAt?: Date | string
   withdrawnAt?: Date | string | null
   expiresAt?: Date | string | null
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutConsentInput
 }
 
 export type ConsentUpdateInput = {
@@ -311,6 +317,7 @@ export type ConsentUpdateInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   patient?: Prisma.PatientUpdateOneRequiredWithoutConsentsNestedInput
   recordedBy?: Prisma.ClinicMembershipUpdateOneRequiredWithoutConsentsRecordedNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutConsentNestedInput
 }
 
 export type ConsentUncheckedUpdateInput = {
@@ -323,6 +330,7 @@ export type ConsentUncheckedUpdateInput = {
   grantedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutConsentNestedInput
 }
 
 export type ConsentCreateManyInput = {
@@ -368,6 +376,11 @@ export type ConsentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type ConsentIdClinicIdCompoundUniqueInput = {
+  id: string
+  clinicId: string
+}
+
 export type ConsentCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clinicId?: Prisma.SortOrder
@@ -402,6 +415,11 @@ export type ConsentMinOrderByAggregateInput = {
   grantedAt?: Prisma.SortOrder
   withdrawnAt?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
+}
+
+export type ConsentScalarRelationFilter = {
+  is?: Prisma.ConsentWhereInput
+  isNot?: Prisma.ConsentWhereInput
 }
 
 export type ConsentCreateNestedManyWithoutRecordedByInput = {
@@ -496,6 +514,20 @@ export type EnumConsentStatusFieldUpdateOperationsInput = {
   set?: $Enums.ConsentStatus
 }
 
+export type ConsentCreateNestedOneWithoutRecordingsInput = {
+  create?: Prisma.XOR<Prisma.ConsentCreateWithoutRecordingsInput, Prisma.ConsentUncheckedCreateWithoutRecordingsInput>
+  connectOrCreate?: Prisma.ConsentCreateOrConnectWithoutRecordingsInput
+  connect?: Prisma.ConsentWhereUniqueInput
+}
+
+export type ConsentUpdateOneRequiredWithoutRecordingsNestedInput = {
+  create?: Prisma.XOR<Prisma.ConsentCreateWithoutRecordingsInput, Prisma.ConsentUncheckedCreateWithoutRecordingsInput>
+  connectOrCreate?: Prisma.ConsentCreateOrConnectWithoutRecordingsInput
+  upsert?: Prisma.ConsentUpsertWithoutRecordingsInput
+  connect?: Prisma.ConsentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ConsentUpdateToOneWithWhereWithoutRecordingsInput, Prisma.ConsentUpdateWithoutRecordingsInput>, Prisma.ConsentUncheckedUpdateWithoutRecordingsInput>
+}
+
 export type ConsentCreateWithoutRecordedByInput = {
   id?: string
   consentType: $Enums.ConsentType
@@ -504,6 +536,7 @@ export type ConsentCreateWithoutRecordedByInput = {
   withdrawnAt?: Date | string | null
   expiresAt?: Date | string | null
   patient: Prisma.PatientCreateNestedOneWithoutConsentsInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutConsentInput
 }
 
 export type ConsentUncheckedCreateWithoutRecordedByInput = {
@@ -514,6 +547,7 @@ export type ConsentUncheckedCreateWithoutRecordedByInput = {
   grantedAt?: Date | string
   withdrawnAt?: Date | string | null
   expiresAt?: Date | string | null
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutConsentInput
 }
 
 export type ConsentCreateOrConnectWithoutRecordedByInput = {
@@ -565,6 +599,7 @@ export type ConsentCreateWithoutPatientInput = {
   withdrawnAt?: Date | string | null
   expiresAt?: Date | string | null
   recordedBy: Prisma.ClinicMembershipCreateNestedOneWithoutConsentsRecordedInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutConsentInput
 }
 
 export type ConsentUncheckedCreateWithoutPatientInput = {
@@ -575,6 +610,7 @@ export type ConsentUncheckedCreateWithoutPatientInput = {
   grantedAt?: Date | string
   withdrawnAt?: Date | string | null
   expiresAt?: Date | string | null
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutConsentInput
 }
 
 export type ConsentCreateOrConnectWithoutPatientInput = {
@@ -603,6 +639,68 @@ export type ConsentUpdateManyWithWhereWithoutPatientInput = {
   data: Prisma.XOR<Prisma.ConsentUpdateManyMutationInput, Prisma.ConsentUncheckedUpdateManyWithoutPatientInput>
 }
 
+export type ConsentCreateWithoutRecordingsInput = {
+  id?: string
+  consentType: $Enums.ConsentType
+  status?: $Enums.ConsentStatus
+  grantedAt?: Date | string
+  withdrawnAt?: Date | string | null
+  expiresAt?: Date | string | null
+  patient: Prisma.PatientCreateNestedOneWithoutConsentsInput
+  recordedBy: Prisma.ClinicMembershipCreateNestedOneWithoutConsentsRecordedInput
+}
+
+export type ConsentUncheckedCreateWithoutRecordingsInput = {
+  id?: string
+  clinicId: string
+  patientId: string
+  recordedByMembershipId: string
+  consentType: $Enums.ConsentType
+  status?: $Enums.ConsentStatus
+  grantedAt?: Date | string
+  withdrawnAt?: Date | string | null
+  expiresAt?: Date | string | null
+}
+
+export type ConsentCreateOrConnectWithoutRecordingsInput = {
+  where: Prisma.ConsentWhereUniqueInput
+  create: Prisma.XOR<Prisma.ConsentCreateWithoutRecordingsInput, Prisma.ConsentUncheckedCreateWithoutRecordingsInput>
+}
+
+export type ConsentUpsertWithoutRecordingsInput = {
+  update: Prisma.XOR<Prisma.ConsentUpdateWithoutRecordingsInput, Prisma.ConsentUncheckedUpdateWithoutRecordingsInput>
+  create: Prisma.XOR<Prisma.ConsentCreateWithoutRecordingsInput, Prisma.ConsentUncheckedCreateWithoutRecordingsInput>
+  where?: Prisma.ConsentWhereInput
+}
+
+export type ConsentUpdateToOneWithWhereWithoutRecordingsInput = {
+  where?: Prisma.ConsentWhereInput
+  data: Prisma.XOR<Prisma.ConsentUpdateWithoutRecordingsInput, Prisma.ConsentUncheckedUpdateWithoutRecordingsInput>
+}
+
+export type ConsentUpdateWithoutRecordingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  consentType?: Prisma.EnumConsentTypeFieldUpdateOperationsInput | $Enums.ConsentType
+  status?: Prisma.EnumConsentStatusFieldUpdateOperationsInput | $Enums.ConsentStatus
+  grantedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  patient?: Prisma.PatientUpdateOneRequiredWithoutConsentsNestedInput
+  recordedBy?: Prisma.ClinicMembershipUpdateOneRequiredWithoutConsentsRecordedNestedInput
+}
+
+export type ConsentUncheckedUpdateWithoutRecordingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  recordedByMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  consentType?: Prisma.EnumConsentTypeFieldUpdateOperationsInput | $Enums.ConsentType
+  status?: Prisma.EnumConsentStatusFieldUpdateOperationsInput | $Enums.ConsentStatus
+  grantedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type ConsentCreateManyRecordedByInput = {
   id?: string
   patientId: string
@@ -621,6 +719,7 @@ export type ConsentUpdateWithoutRecordedByInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   patient?: Prisma.PatientUpdateOneRequiredWithoutConsentsNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutConsentNestedInput
 }
 
 export type ConsentUncheckedUpdateWithoutRecordedByInput = {
@@ -631,6 +730,7 @@ export type ConsentUncheckedUpdateWithoutRecordedByInput = {
   grantedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutConsentNestedInput
 }
 
 export type ConsentUncheckedUpdateManyWithoutRecordedByInput = {
@@ -661,6 +761,7 @@ export type ConsentUpdateWithoutPatientInput = {
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   recordedBy?: Prisma.ClinicMembershipUpdateOneRequiredWithoutConsentsRecordedNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutConsentNestedInput
 }
 
 export type ConsentUncheckedUpdateWithoutPatientInput = {
@@ -671,6 +772,7 @@ export type ConsentUncheckedUpdateWithoutPatientInput = {
   grantedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   withdrawnAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutConsentNestedInput
 }
 
 export type ConsentUncheckedUpdateManyWithoutPatientInput = {
@@ -683,6 +785,35 @@ export type ConsentUncheckedUpdateManyWithoutPatientInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type ConsentCountOutputType
+ */
+
+export type ConsentCountOutputType = {
+  recordings: number
+}
+
+export type ConsentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  recordings?: boolean | ConsentCountOutputTypeCountRecordingsArgs
+}
+
+/**
+ * ConsentCountOutputType without action
+ */
+export type ConsentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConsentCountOutputType
+   */
+  select?: Prisma.ConsentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ConsentCountOutputType without action
+ */
+export type ConsentCountOutputTypeCountRecordingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AudioRecordingWhereInput
+}
 
 
 export type ConsentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -697,6 +828,8 @@ export type ConsentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   expiresAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  recordings?: boolean | Prisma.Consent$recordingsArgs<ExtArgs>
+  _count?: boolean | Prisma.ConsentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["consent"]>
 
 export type ConsentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -743,6 +876,8 @@ export type ConsentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type ConsentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   recordedBy?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  recordings?: boolean | Prisma.Consent$recordingsArgs<ExtArgs>
+  _count?: boolean | Prisma.ConsentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ConsentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
@@ -758,6 +893,7 @@ export type $ConsentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     patient: Prisma.$PatientPayload<ExtArgs>
     recordedBy: Prisma.$ClinicMembershipPayload<ExtArgs>
+    recordings: Prisma.$AudioRecordingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1165,6 +1301,7 @@ export interface Prisma__ConsentClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   recordedBy<T extends Prisma.ClinicMembershipDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembershipDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicMembershipClient<runtime.Types.Result.GetResult<Prisma.$ClinicMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  recordings<T extends Prisma.Consent$recordingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Consent$recordingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudioRecordingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1601,6 +1738,30 @@ export type ConsentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Consents to delete.
    */
   limit?: number
+}
+
+/**
+ * Consent.recordings
+ */
+export type Consent$recordingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AudioRecording
+   */
+  select?: Prisma.AudioRecordingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AudioRecording
+   */
+  omit?: Prisma.AudioRecordingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AudioRecordingInclude<ExtArgs> | null
+  where?: Prisma.AudioRecordingWhereInput
+  orderBy?: Prisma.AudioRecordingOrderByWithRelationInput | Prisma.AudioRecordingOrderByWithRelationInput[]
+  cursor?: Prisma.AudioRecordingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AudioRecordingScalarFieldEnum | Prisma.AudioRecordingScalarFieldEnum[]
 }
 
 /**

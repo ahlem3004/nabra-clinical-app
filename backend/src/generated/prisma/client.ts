@@ -77,6 +77,11 @@ export type ClinicMembership = Prisma.ClinicMembershipModel
  */
 export type Invitation = Prisma.InvitationModel
 /**
+ * Model OnboardingVerification
+ * 
+ */
+export type OnboardingVerification = Prisma.OnboardingVerificationModel
+/**
  * Model Patient
  * 
  */
@@ -156,3 +161,38 @@ export type AuditLog = Prisma.AuditLogModel
  * 
  */
 export type BootstrapState = Prisma.BootstrapStateModel
+/**
+ * Model AssessmentTemplate
+ * 
+ */
+export type AssessmentTemplate = Prisma.AssessmentTemplateModel
+/**
+ * Model AssessmentTemplateVersion
+ * 
+ */
+export type AssessmentTemplateVersion = Prisma.AssessmentTemplateVersionModel
+/**
+ * Model AudioRecording
+ * 
+ */
+export type AudioRecording = Prisma.AudioRecordingModel
+/**
+ * Model DspJob
+ * 
+ */
+export type DspJob = Prisma.DspJobModel
+/**
+ * Model DspResult
+ * 
+ */
+export type DspResult = Prisma.DspResultModel
+/**
+ * Model DspMeasurement
+ * 
+ */
+export type DspMeasurement = Prisma.DspMeasurementModel
+/**
+ * Model TherapyNote
+ * 
+ */
+export type TherapyNote = Prisma.TherapyNoteModel

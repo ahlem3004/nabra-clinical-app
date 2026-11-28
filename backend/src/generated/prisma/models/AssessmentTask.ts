@@ -271,6 +271,7 @@ export type AssessmentTaskWhereInput = {
   domain?: Prisma.XOR<Prisma.AssessmentDomainScalarRelationFilter, Prisma.AssessmentDomainWhereInput>
   signs?: Prisma.ClinicalSignListRelationFilter
   observations?: Prisma.ClinicalObservationListRelationFilter
+  audioRecordings?: Prisma.AudioRecordingListRelationFilter
 }
 
 export type AssessmentTaskOrderByWithRelationInput = {
@@ -289,6 +290,7 @@ export type AssessmentTaskOrderByWithRelationInput = {
   domain?: Prisma.AssessmentDomainOrderByWithRelationInput
   signs?: Prisma.ClinicalSignOrderByRelationAggregateInput
   observations?: Prisma.ClinicalObservationOrderByRelationAggregateInput
+  audioRecordings?: Prisma.AudioRecordingOrderByRelationAggregateInput
 }
 
 export type AssessmentTaskWhereUniqueInput = Prisma.AtLeast<{
@@ -311,6 +313,7 @@ export type AssessmentTaskWhereUniqueInput = Prisma.AtLeast<{
   domain?: Prisma.XOR<Prisma.AssessmentDomainScalarRelationFilter, Prisma.AssessmentDomainWhereInput>
   signs?: Prisma.ClinicalSignListRelationFilter
   observations?: Prisma.ClinicalObservationListRelationFilter
+  audioRecordings?: Prisma.AudioRecordingListRelationFilter
 }, "id" | "domainId_taskCode">
 
 export type AssessmentTaskOrderByWithAggregationInput = {
@@ -366,6 +369,7 @@ export type AssessmentTaskCreateInput = {
   domain: Prisma.AssessmentDomainCreateNestedOneWithoutTasksInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutTaskInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskUncheckedCreateInput = {
@@ -383,6 +387,7 @@ export type AssessmentTaskUncheckedCreateInput = {
   updatedAt?: Date | string
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutTaskInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskUpdateInput = {
@@ -400,6 +405,7 @@ export type AssessmentTaskUpdateInput = {
   domain?: Prisma.AssessmentDomainUpdateOneRequiredWithoutTasksNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutTaskNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskUncheckedUpdateInput = {
@@ -417,6 +423,7 @@ export type AssessmentTaskUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutTaskNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskCreateManyInput = {
@@ -620,6 +627,22 @@ export type AssessmentTaskUpdateOneWithoutObservationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentTaskUpdateToOneWithWhereWithoutObservationsInput, Prisma.AssessmentTaskUpdateWithoutObservationsInput>, Prisma.AssessmentTaskUncheckedUpdateWithoutObservationsInput>
 }
 
+export type AssessmentTaskCreateNestedOneWithoutAudioRecordingsInput = {
+  create?: Prisma.XOR<Prisma.AssessmentTaskCreateWithoutAudioRecordingsInput, Prisma.AssessmentTaskUncheckedCreateWithoutAudioRecordingsInput>
+  connectOrCreate?: Prisma.AssessmentTaskCreateOrConnectWithoutAudioRecordingsInput
+  connect?: Prisma.AssessmentTaskWhereUniqueInput
+}
+
+export type AssessmentTaskUpdateOneWithoutAudioRecordingsNestedInput = {
+  create?: Prisma.XOR<Prisma.AssessmentTaskCreateWithoutAudioRecordingsInput, Prisma.AssessmentTaskUncheckedCreateWithoutAudioRecordingsInput>
+  connectOrCreate?: Prisma.AssessmentTaskCreateOrConnectWithoutAudioRecordingsInput
+  upsert?: Prisma.AssessmentTaskUpsertWithoutAudioRecordingsInput
+  disconnect?: Prisma.AssessmentTaskWhereInput | boolean
+  delete?: Prisma.AssessmentTaskWhereInput | boolean
+  connect?: Prisma.AssessmentTaskWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentTaskUpdateToOneWithWhereWithoutAudioRecordingsInput, Prisma.AssessmentTaskUpdateWithoutAudioRecordingsInput>, Prisma.AssessmentTaskUncheckedUpdateWithoutAudioRecordingsInput>
+}
+
 export type AssessmentTaskCreateWithoutDomainInput = {
   id?: string
   clinicId: string
@@ -634,6 +657,7 @@ export type AssessmentTaskCreateWithoutDomainInput = {
   updatedAt?: Date | string
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutTaskInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskUncheckedCreateWithoutDomainInput = {
@@ -650,6 +674,7 @@ export type AssessmentTaskUncheckedCreateWithoutDomainInput = {
   updatedAt?: Date | string
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutTaskInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskCreateOrConnectWithoutDomainInput = {
@@ -710,6 +735,7 @@ export type AssessmentTaskCreateWithoutSignsInput = {
   updatedAt?: Date | string
   domain: Prisma.AssessmentDomainCreateNestedOneWithoutTasksInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskUncheckedCreateWithoutSignsInput = {
@@ -726,6 +752,7 @@ export type AssessmentTaskUncheckedCreateWithoutSignsInput = {
   performedAt?: Date | string | null
   updatedAt?: Date | string
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskCreateOrConnectWithoutSignsInput = {
@@ -758,6 +785,7 @@ export type AssessmentTaskUpdateWithoutSignsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domain?: Prisma.AssessmentDomainUpdateOneRequiredWithoutTasksNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskUncheckedUpdateWithoutSignsInput = {
@@ -774,6 +802,7 @@ export type AssessmentTaskUncheckedUpdateWithoutSignsInput = {
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskCreateWithoutObservationsInput = {
@@ -790,6 +819,7 @@ export type AssessmentTaskCreateWithoutObservationsInput = {
   updatedAt?: Date | string
   domain: Prisma.AssessmentDomainCreateNestedOneWithoutTasksInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskUncheckedCreateWithoutObservationsInput = {
@@ -806,6 +836,7 @@ export type AssessmentTaskUncheckedCreateWithoutObservationsInput = {
   performedAt?: Date | string | null
   updatedAt?: Date | string
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutTaskInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutTaskInput
 }
 
 export type AssessmentTaskCreateOrConnectWithoutObservationsInput = {
@@ -838,6 +869,7 @@ export type AssessmentTaskUpdateWithoutObservationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domain?: Prisma.AssessmentDomainUpdateOneRequiredWithoutTasksNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskUncheckedUpdateWithoutObservationsInput = {
@@ -854,6 +886,91 @@ export type AssessmentTaskUncheckedUpdateWithoutObservationsInput = {
   performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutTaskNestedInput
+}
+
+export type AssessmentTaskCreateWithoutAudioRecordingsInput = {
+  id?: string
+  clinicId: string
+  taskCode: string
+  title: string
+  instructions?: string | null
+  status?: $Enums.TaskStatus
+  attemptCount?: number
+  measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  notes?: string | null
+  performedAt?: Date | string | null
+  updatedAt?: Date | string
+  domain: Prisma.AssessmentDomainCreateNestedOneWithoutTasksInput
+  signs?: Prisma.ClinicalSignCreateNestedManyWithoutTaskInput
+  observations?: Prisma.ClinicalObservationCreateNestedManyWithoutTaskInput
+}
+
+export type AssessmentTaskUncheckedCreateWithoutAudioRecordingsInput = {
+  id?: string
+  clinicId: string
+  domainId: string
+  taskCode: string
+  title: string
+  instructions?: string | null
+  status?: $Enums.TaskStatus
+  attemptCount?: number
+  measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  notes?: string | null
+  performedAt?: Date | string | null
+  updatedAt?: Date | string
+  signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutTaskInput
+  observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutTaskInput
+}
+
+export type AssessmentTaskCreateOrConnectWithoutAudioRecordingsInput = {
+  where: Prisma.AssessmentTaskWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssessmentTaskCreateWithoutAudioRecordingsInput, Prisma.AssessmentTaskUncheckedCreateWithoutAudioRecordingsInput>
+}
+
+export type AssessmentTaskUpsertWithoutAudioRecordingsInput = {
+  update: Prisma.XOR<Prisma.AssessmentTaskUpdateWithoutAudioRecordingsInput, Prisma.AssessmentTaskUncheckedUpdateWithoutAudioRecordingsInput>
+  create: Prisma.XOR<Prisma.AssessmentTaskCreateWithoutAudioRecordingsInput, Prisma.AssessmentTaskUncheckedCreateWithoutAudioRecordingsInput>
+  where?: Prisma.AssessmentTaskWhereInput
+}
+
+export type AssessmentTaskUpdateToOneWithWhereWithoutAudioRecordingsInput = {
+  where?: Prisma.AssessmentTaskWhereInput
+  data: Prisma.XOR<Prisma.AssessmentTaskUpdateWithoutAudioRecordingsInput, Prisma.AssessmentTaskUncheckedUpdateWithoutAudioRecordingsInput>
+}
+
+export type AssessmentTaskUpdateWithoutAudioRecordingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  taskCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  domain?: Prisma.AssessmentDomainUpdateOneRequiredWithoutTasksNestedInput
+  signs?: Prisma.ClinicalSignUpdateManyWithoutTaskNestedInput
+  observations?: Prisma.ClinicalObservationUpdateManyWithoutTaskNestedInput
+}
+
+export type AssessmentTaskUncheckedUpdateWithoutAudioRecordingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  domainId?: Prisma.StringFieldUpdateOperationsInput | string
+  taskCode?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  instructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumTaskStatusFieldUpdateOperationsInput | $Enums.TaskStatus
+  attemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  measurements?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  performedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutTaskNestedInput
+  observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskCreateManyDomainInput = {
@@ -884,6 +1001,7 @@ export type AssessmentTaskUpdateWithoutDomainInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   signs?: Prisma.ClinicalSignUpdateManyWithoutTaskNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskUncheckedUpdateWithoutDomainInput = {
@@ -900,6 +1018,7 @@ export type AssessmentTaskUncheckedUpdateWithoutDomainInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutTaskNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutTaskNestedInput
+  audioRecordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutTaskNestedInput
 }
 
 export type AssessmentTaskUncheckedUpdateManyWithoutDomainInput = {
@@ -924,11 +1043,13 @@ export type AssessmentTaskUncheckedUpdateManyWithoutDomainInput = {
 export type AssessmentTaskCountOutputType = {
   signs: number
   observations: number
+  audioRecordings: number
 }
 
 export type AssessmentTaskCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   signs?: boolean | AssessmentTaskCountOutputTypeCountSignsArgs
   observations?: boolean | AssessmentTaskCountOutputTypeCountObservationsArgs
+  audioRecordings?: boolean | AssessmentTaskCountOutputTypeCountAudioRecordingsArgs
 }
 
 /**
@@ -955,6 +1076,13 @@ export type AssessmentTaskCountOutputTypeCountObservationsArgs<ExtArgs extends r
   where?: Prisma.ClinicalObservationWhereInput
 }
 
+/**
+ * AssessmentTaskCountOutputType without action
+ */
+export type AssessmentTaskCountOutputTypeCountAudioRecordingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AudioRecordingWhereInput
+}
+
 
 export type AssessmentTaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -972,6 +1100,7 @@ export type AssessmentTaskSelect<ExtArgs extends runtime.Types.Extensions.Intern
   domain?: boolean | Prisma.AssessmentDomainDefaultArgs<ExtArgs>
   signs?: boolean | Prisma.AssessmentTask$signsArgs<ExtArgs>
   observations?: boolean | Prisma.AssessmentTask$observationsArgs<ExtArgs>
+  audioRecordings?: boolean | Prisma.AssessmentTask$audioRecordingsArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentTaskCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["assessmentTask"]>
 
@@ -1027,6 +1156,7 @@ export type AssessmentTaskInclude<ExtArgs extends runtime.Types.Extensions.Inter
   domain?: boolean | Prisma.AssessmentDomainDefaultArgs<ExtArgs>
   signs?: boolean | Prisma.AssessmentTask$signsArgs<ExtArgs>
   observations?: boolean | Prisma.AssessmentTask$observationsArgs<ExtArgs>
+  audioRecordings?: boolean | Prisma.AssessmentTask$audioRecordingsArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentTaskCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AssessmentTaskIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1042,6 +1172,7 @@ export type $AssessmentTaskPayload<ExtArgs extends runtime.Types.Extensions.Inte
     domain: Prisma.$AssessmentDomainPayload<ExtArgs>
     signs: Prisma.$ClinicalSignPayload<ExtArgs>[]
     observations: Prisma.$ClinicalObservationPayload<ExtArgs>[]
+    audioRecordings: Prisma.$AudioRecordingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1453,6 +1584,7 @@ export interface Prisma__AssessmentTaskClient<T, Null = never, ExtArgs extends r
   domain<T extends Prisma.AssessmentDomainDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentDomainDefaultArgs<ExtArgs>>): Prisma.Prisma__AssessmentDomainClient<runtime.Types.Result.GetResult<Prisma.$AssessmentDomainPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   signs<T extends Prisma.AssessmentTask$signsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentTask$signsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalSignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   observations<T extends Prisma.AssessmentTask$observationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentTask$observationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalObservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  audioRecordings<T extends Prisma.AssessmentTask$audioRecordingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AssessmentTask$audioRecordingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudioRecordingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1940,6 +2072,30 @@ export type AssessmentTask$observationsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.ClinicalObservationScalarFieldEnum | Prisma.ClinicalObservationScalarFieldEnum[]
+}
+
+/**
+ * AssessmentTask.audioRecordings
+ */
+export type AssessmentTask$audioRecordingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AudioRecording
+   */
+  select?: Prisma.AudioRecordingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AudioRecording
+   */
+  omit?: Prisma.AudioRecordingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AudioRecordingInclude<ExtArgs> | null
+  where?: Prisma.AudioRecordingWhereInput
+  orderBy?: Prisma.AudioRecordingOrderByWithRelationInput | Prisma.AudioRecordingOrderByWithRelationInput[]
+  cursor?: Prisma.AudioRecordingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AudioRecordingScalarFieldEnum | Prisma.AudioRecordingScalarFieldEnum[]
 }
 
 /**
