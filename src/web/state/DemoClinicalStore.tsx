@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react';
-import type { AssessmentRecord, PatientFormValues, PatientRecord, ProfessionalPreferences, TherapySession } from '../../types/clinical';
+import type { AssessmentRecord, ConsentRecord, ConsentType, PatientFormValues, PatientRecord, ProfessionalPreferences, TherapySession } from '../../types/clinical';
 import {
   findingsObservationKey,
   findingsSignKey,
@@ -45,6 +45,12 @@ export interface Store {
   preferences: ProfessionalPreferences;
   addPatient: (values: PatientFormValues) => PatientRecord | Promise<PatientRecord>;
   updatePatient: (id: string, values: Partial<PatientRecord>) => void;
+  /** Consent records per patient id. Demo mode: IN-MEMORY ONLY — nothing is
+   *  persisted or audited; the UI must label this as demo behaviour. */
+  consentsByPatient: Record<string, ConsentRecord[]>;
+  loadConsentsForPatient: (patientId: string) => void | Promise<void>;
+  grantPatientConsent: (patientId: string, consentType: ConsentType, expiresAt?: string | null) => Promise<void>;
+  withdrawPatientConsent: (patientId: string, consentId: string) => Promise<void>;
   saveAssessment: (record: AssessmentRecord) => void;
   createAssessment: (patientId: string) => AssessmentRecord | Promise<AssessmentRecord>;
   setObservation: (assessmentId: string, moduleId: string, fieldId: string, value: string) => void;
@@ -128,6 +134,89 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
   const updatePatient = useCallback((id: string, values: Partial<PatientRecord>) => {
     setPatients((current) => current.map((patient) => (patient.id === id ? { ...patient, ...values } : patient)));
   }, []);
+
+  // ---- Consents (demo): in-memory records seeded from the fixture flags.
+  // Clearly demo behaviour — no persistence, no audit trail, no legal claim.
+  const [consentsByPatient, setConsentsByPatient] = useState<Record<string, ConsentRecord[]>>({});
+
+  const seedDemoConsents = useCallback(
+    (patientId: string, current: Record<string, ConsentRecord[]>): Record<string, ConsentRecord[]> => {
+      if (current[patientId]) return current;
+      const patient = patients.find((p) => p.id === patientId);
+      const now = new Date().toISOString();
+      const records: ConsentRecord[] = [];
+      if (patient?.clinicalDataConsent) {
+        records.push({ id: `demo-dp-${patientId}`, consentType: 'DATA_PROCESSING', status: 'GRANTED', grantedAt: now, withdrawnAt: null, expiresAt: null, demo: true });
+      }
+      if (patient?.audioConsent) {
+        records.push({ id: `demo-audio-${patientId}`, consentType: 'AUDIO_RECORDING', status: 'GRANTED', grantedAt: now, withdrawnAt: null, expiresAt: null, demo: true });
+      }
+      return { ...current, [patientId]: records };
+    },
+    [patients],
+  );
+
+  const loadConsentsForPatient = useCallback((patientId: string) => {
+    setConsentsByPatient((current) => seedDemoConsents(patientId, current));
+  }, [seedDemoConsents]);
+
+  const grantPatientConsent = useCallback(
+    (patientId: string, consentType: ConsentType, expiresAt?: string | null) => {
+      setConsentsByPatient((current) => {
+        const seeded = seedDemoConsents(patientId, current);
+        const existing = seeded[patientId] ?? [];
+        // Duplicate-active guard mirrors the backend contract.
+        if (existing.some((c) => c.consentType === consentType && c.status === 'GRANTED' && (!c.expiresAt || new Date(c.expiresAt).getTime() > Date.now()))) {
+          return seeded;
+        }
+        const record: ConsentRecord = {
+          id: `demo-${consentType.toLowerCase()}-${Date.now()}`,
+          consentType,
+          status: 'GRANTED',
+          grantedAt: new Date().toISOString(),
+          withdrawnAt: null,
+          expiresAt: expiresAt ?? null,
+          demo: true,
+        };
+        return { ...seeded, [patientId]: [record, ...existing] };
+      });
+      setPatients((current) =>
+        current.map((patient) =>
+          patient.id === patientId
+            ? consentType === 'AUDIO_RECORDING'
+              ? { ...patient, audioConsent: true }
+              : { ...patient, clinicalDataConsent: true }
+            : patient,
+        ),
+      );
+      return Promise.resolve();
+    },
+    [seedDemoConsents],
+  );
+
+  const withdrawPatientConsent = useCallback(
+    (patientId: string, consentId: string) => {
+      // Derive the flag update from the CURRENT records (pure updaters only —
+      // never call setState inside another setState updater).
+      const list = consentsByPatient[patientId] ?? [];
+      const withdrawnType = list.find((c) => c.id === consentId)?.consentType;
+      setConsentsByPatient((current) => ({
+        ...current,
+        [patientId]: (current[patientId] ?? list).map((c) =>
+          c.id === consentId && c.status === 'GRANTED'
+            ? { ...c, status: 'WITHDRAWN', withdrawnAt: new Date().toISOString() }
+            : c,
+        ),
+      }));
+      if (withdrawnType === 'AUDIO_RECORDING') {
+        setPatients((pcs) => pcs.map((patient) => (patient.id === patientId ? { ...patient, audioConsent: false } : patient)));
+      } else if (withdrawnType === 'DATA_PROCESSING') {
+        setPatients((pcs) => pcs.map((patient) => (patient.id === patientId ? { ...patient, clinicalDataConsent: false } : patient)));
+      }
+      return Promise.resolve();
+    },
+    [consentsByPatient],
+  );
 
   const saveAssessment = useCallback((record: AssessmentRecord) => {
     setAssessments((current) => [record, ...current.filter((item) => item.id !== record.id)]);
@@ -215,6 +304,10 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       preferences,
       addPatient,
       updatePatient,
+      consentsByPatient,
+      loadConsentsForPatient,
+      grantPatientConsent,
+      withdrawPatientConsent,
       saveAssessment,
       createAssessment,
       setObservation,
@@ -244,6 +337,10 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       preferences,
       addPatient,
       updatePatient,
+      consentsByPatient,
+      loadConsentsForPatient,
+      grantPatientConsent,
+      withdrawPatientConsent,
       saveAssessment,
       createAssessment,
       setObservation,

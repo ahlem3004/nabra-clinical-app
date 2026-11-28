@@ -10,6 +10,8 @@ import { api, ApiError } from '../services/api';
 import type {
   AssessmentRecord,
   ClinicalStatus,
+  ConsentRecord,
+  ConsentType,
   PatientFormValues,
   PatientRecord,
   ProfessionalPreferences,
@@ -90,6 +92,16 @@ interface BackendPatient {
   status: string;
   updatedAt: string;
   consents?: { consentType: string; status: string }[];
+}
+
+/** Full consent row as returned by GET /patients/:id/consents. */
+interface BackendConsent {
+  id: string;
+  consentType: 'DATA_PROCESSING' | 'AUDIO_RECORDING';
+  status: 'GRANTED' | 'WITHDRAWN';
+  grantedAt: string;
+  withdrawnAt: string | null;
+  expiresAt: string | null;
 }
 
 interface BackendAssessment {
@@ -493,6 +505,73 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
     [patients],
   );
 
+  // ---- Consents (API mode): real persisted records from
+  // GET/POST /patients/:id/consents (+ /:consentId/withdraw). After every
+  // mutation the consents list AND the patient's derived flags
+  // (audioConsent / clinicalDataConsent) are refreshed so the UI reflects
+  // the server state immediately. No optimistic-only display: the flags are
+  // recomputed from the reloaded server records.
+  const [consentsByPatient, setConsentsByPatient] = useState<Record<string, ConsentRecord[]>>({});
+
+  const mapConsent = (c: BackendConsent): ConsentRecord => ({
+    id: c.id,
+    consentType: c.consentType,
+    status: c.status,
+    grantedAt: c.grantedAt,
+    withdrawnAt: c.withdrawnAt,
+    expiresAt: c.expiresAt,
+    demo: false,
+  });
+
+  const applyConsentsToPatient = useCallback(
+    (patientId: string, records: ConsentRecord[]) => {
+      setPatients((list) =>
+        list.map((p) =>
+          p.id === patientId
+            ? {
+                ...p,
+                audioConsent: records.some(
+                  (c) => c.consentType === 'AUDIO_RECORDING' && c.status === 'GRANTED' && (!c.expiresAt || new Date(c.expiresAt).getTime() > Date.now()),
+                ),
+                clinicalDataConsent: records.some(
+                  (c) => c.consentType === 'DATA_PROCESSING' && c.status === 'GRANTED' && (!c.expiresAt || new Date(c.expiresAt).getTime() > Date.now()),
+                ),
+              }
+            : p,
+        ),
+      );
+    },
+    [],
+  );
+
+  const loadConsentsForPatient = useCallback(async (patientId: string) => {
+    const rows = await api.get<BackendConsent[]>(`/patients/${patientId}/consents`);
+    const records = rows.map(mapConsent);
+    setConsentsByPatient((current) => ({ ...current, [patientId]: records }));
+    applyConsentsToPatient(patientId, records);
+  }, [applyConsentsToPatient]);
+
+  const grantPatientConsent = useCallback(
+    async (patientId: string, consentType: ConsentType, expiresAt?: string | null) => {
+      // The backend re-validates clinic isolation + duplicate-active and
+      // writes the CONSENT_GRANT audit event; failures surface to the caller.
+      await api.post(`/patients/${patientId}/consents`, {
+        consentType,
+        ...(expiresAt ? { expiresAt } : {}),
+      });
+      await loadConsentsForPatient(patientId);
+    },
+    [loadConsentsForPatient],
+  );
+
+  const withdrawPatientConsent = useCallback(
+    async (patientId: string, consentId: string) => {
+      await api.post(`/patients/${patientId}/consents/${consentId}/withdraw`, {});
+      await loadConsentsForPatient(patientId);
+    },
+    [loadConsentsForPatient],
+  );
+
   const createAssessment = useCallback(
     async (patientId: string) => {
       const created = await api.post<BackendAssessment>('/assessments', {
@@ -684,6 +763,10 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
       findingsObservations,
       addPatient,
       updatePatient,
+      consentsByPatient,
+      loadConsentsForPatient,
+      grantPatientConsent,
+      withdrawPatientConsent,
       saveAssessment,
       createAssessment,
       setObservation,

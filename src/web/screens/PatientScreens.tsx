@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_PATIENT_ID, DEMO_ASSESSMENT_ID, routePaths } from '../../navigation/routes';
-import type { PatientFormValues, PatientRecord } from '../../types/clinical';
+import type { ConsentRecord, ConsentType, PatientFormValues, PatientRecord } from '../../types/clinical';
 import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice } from '../components/ClinicalControls';
 import { patientSaveFailedFeedback } from '../state/uiFeedback';
 import { periodStartDate } from '../state/dashboardMetrics';
@@ -10,6 +10,7 @@ import { Icon } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
+import { consentDateLabel, resolveConsentStatus } from '../state/consentState';
 import { APP_MODE } from '../state/appMode';
 
 const EMPTY_FORM: PatientFormValues = {
@@ -224,7 +225,7 @@ function PatientDirectoryCard({
 
 export function PatientProfileScreen() {
   const { patientId = DEFAULT_PATIENT_ID } = useParams<{ patientId: string }>();
-  const { patients, assessments, createAssessment, updatePatient } = useDemoClinicalStore();
+  const { patients, assessments, createAssessment, updatePatient, consentsByPatient, loadConsentsForPatient } = useDemoClinicalStore();
   const width = useWindowWidth();
   const { t, dark } = useTranslation();
   const desktop = width >= 1200;
@@ -377,6 +378,8 @@ export function PatientProfileScreen() {
         </div>
       </PageSection>
 
+      <ConsentManagementSection patientId={patient.id} demo={patient.demo} />
+
       <PageSection title="سجل التقييمات السريرية">
         {patientAssessments.length ? (
           patientAssessments.map((assessment) => (
@@ -411,7 +414,7 @@ export function PatientProfileScreen() {
               {t('لا توجد تسجيلات صوتية مرتبطة بهذا الملف.')}
             </span>
             <span className={`text-[10px] leading-[16px] ${dark ? 'text-[#AAB8CB]' : 'text-[#738098]'}`}>
-              {t('يتطلب التسجيل موافقة موثقة وخدمة تسجيل مفعلة.')}
+              {t('التسجيل الصوتي الفعلي متاح في شاشة التسجيل داخل التقييم، بعد توثيق موافقة صوتية سارية من قسم الموافقات أعلاه.')}
             </span>
           </Surface>
         </PageSection>
@@ -476,6 +479,214 @@ export function PatientProfileScreen() {
   );
 }
 
+/** UI labels for one consent type. */
+const CONSENT_TYPES: { type: ConsentType; title: string; description: string }[] = [
+  {
+    type: 'DATA_PROCESSING',
+    title: 'الموافقة على معالجة البيانات السريرية',
+    description: 'تسمح بمعالجة بيانات المريض السريرية ضمن هذه العيادة لأغراض التقييم والمتابعة.',
+  },
+  {
+    type: 'AUDIO_RECORDING',
+    title: 'الموافقة على التسجيل الصوتي',
+    description: 'تسمح بتسجيل عينات صوتية أثناء جلسات تقييم النطق فقط، وهي شرط إلزامي لتفعيل شاشة التسجيل.',
+  },
+];
+
+/**
+ * Patient-profile consent management (API + demo).
+ *
+ * API mode: real persisted records from GET/POST /patients/:id/consents —
+ * status + dates come from the server, granting requires an explicit
+ * clinician confirmation checkbox (the patient or authorized representative
+ * actually gave consent), withdrawal is confirmed too, and the backend gate
+ * for audio recording consumes exactly these records. The app captures NO
+ * signature and keeps NO consent-document version — these records are an
+ * internal documentation trail, not legal proof.
+ *
+ * Demo mode: in-memory records seeded from demo fixtures; the panel says so
+ * explicitly.
+ */
+function ConsentManagementSection({ patientId, demo }: { patientId: string; demo: boolean }) {
+  const { t, dark } = useTranslation();
+  const { consentsByPatient, loadConsentsForPatient, grantPatientConsent, withdrawPatientConsent } = useDemoClinicalStore();
+  const records = consentsByPatient[patientId] ?? [];
+
+  const [loaded, setLoaded] = useState(false);
+  const [grantType, setGrantType] = useState<ConsentType | null>(null);
+  const [grantConfirmed, setGrantConfirmed] = useState(false);
+  const [grantExpiry, setGrantExpiry] = useState('');
+  const [withdrawId, setWithdrawId] = useState<string | null>(null);
+  const [withdrawConfirmed, setWithdrawConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (loaded) return;
+    setLoaded(true);
+    void loadConsentsForPatient(patientId);
+  }, [loaded, loadConsentsForPatient, patientId]);
+
+  const resetFlows = () => {
+    setGrantType(null);
+    setGrantConfirmed(false);
+    setGrantExpiry('');
+    setWithdrawId(null);
+    setWithdrawConfirmed(false);
+  };
+
+  const submitGrant = (type: ConsentType) => {
+    if (busy || !grantConfirmed) return;
+    setBusy(true);
+    setError('');
+    void (async () => {
+      try {
+        await grantPatientConsent(patientId, type, grantExpiry ? new Date(`${grantExpiry}T23:59:59.999Z`).toISOString() : null);
+        setMessage(demo ? 'تم توثيق الموافقة محلياً (عرض تجريبي فقط).' : 'تم توثيق الموافقة على الخادم وربطها بسجل التدقيق.');
+        resetFlows();
+      } catch {
+        setError('تعذر توثيق الموافقة على الخادم — تحقق من الاتصال وأعد المحاولة.');
+      } finally {
+        setBusy(false);
+      }
+    })();
+  };
+
+  const submitWithdraw = (consentId: string) => {
+    if (busy || !withdrawConfirmed) return;
+    setBusy(true);
+    setError('');
+    void (async () => {
+      try {
+        await withdrawPatientConsent(patientId, consentId);
+        setMessage(demo ? 'تم سحب الموافقة محلياً (عرض تجريبي فقط).' : 'تم سحب الموافقة على الخادم وربطها بسجل التدقيق.');
+        resetFlows();
+      } catch {
+        setError('تعذر سحب الموافقة على الخادم — تحقق من الاتصال وأعد المحاولة.');
+      } finally {
+        setBusy(false);
+      }
+    })();
+  };
+
+  const stateBadge = (state: 'active' | 'expired' | 'withdrawn' | 'none') => {
+    const map: Record<string, { label: string; cls: string }> = {
+      active: { label: 'سارية', cls: 'bg-emerald-600 text-white' },
+      expired: { label: 'منتهية الصلاحية', cls: 'bg-amber-500 text-white' },
+      withdrawn: { label: 'مسحوبة', cls: 'bg-red-600 text-white' },
+      none: { label: 'غير موثقة', cls: dark ? 'bg-[#233047] text-[#9FB0C8]' : 'bg-[#E7EAF2] text-[#5A6B85]' },
+    };
+    return map[state];
+  };
+
+  return (
+    <PageSection
+      title="الموافقات"
+      subtitle={
+        demo
+          ? 'وضع عرض تجريبي — سجلات موافقات في الذاكرة المحلية فقط، لا تُحفَظ ولا تُسجَّل في التدقيق.'
+          : 'الحالة والمواعيد من سجل الموافقات على الخادم؛ منح أو سحب الموافقة يُسجَّل في سجل التدقيق. لا يلتقط النظام توقيع المريض ولا يقدم إثباتاً قانونياً.'
+      }
+    >
+      {!demo ? (
+        records.length === 0 && loaded ? (
+          <InlineNotice tone="info" text="لا توجد موافقات موثقة لهذا الملف بعد. المنح يتم فقط بتأكيد صريح من المختص." />
+        ) : null
+      ) : null}
+      {message ? <InlineNotice tone="success" text={message} /> : null}
+      {error ? <InlineNotice tone="warning" text={error} /> : null}
+
+      <div className="flex flex-col gap-3">
+        {CONSENT_TYPES.map(({ type, title, description }) => {
+          const { state, activeRecord, latestRecord } = resolveConsentStatus(records, type);
+          const badge = stateBadge(state);
+          return (
+            <Surface key={type} contentClassName="!p-4 flex flex-col gap-2">
+              <div className="flex flex-row items-center justify-between gap-2 flex-wrap">
+                <span className={`font-semibold text-[13px] leading-[21px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t(title)}
+                </span>
+                <span className={`text-[10px] px-2 py-0.5 rounded-full ${badge.cls}`}>{t(badge.label)}</span>
+              </div>
+              <p className={`text-[11px] leading-[18px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>{t(description)}</p>
+              <div className={`text-[10px] leading-[16px] text-start flex flex-row gap-3 flex-wrap ${dark ? 'text-[#AAB8CB]' : 'text-[#738098]'}`}>
+                <span>
+                  {t('تاريخ المنح')}: {latestRecord ? consentDateLabel(latestRecord.grantedAt) || '—' : '—'}
+                </span>
+                {latestRecord?.withdrawnAt ? (
+                  <span>
+                    {t('تاريخ السحب')}: {consentDateLabel(latestRecord.withdrawnAt) || '—'}
+                  </span>
+                ) : null}
+                {latestRecord?.expiresAt ? (
+                  <span>
+                    {t('تنتهي في')}: {consentDateLabel(latestRecord.expiresAt) || '—'}
+                  </span>
+                ) : null}
+                {latestRecord ? (
+                  <span className={latestRecord.demo ? 'text-amber-500' : ''}>
+                    {latestRecord.demo ? 'سجل تجريبي محلي' : 'سجل محفوظ على الخادم'}
+                  </span>
+                ) : null}
+              </div>
+
+              {/* Grant flow — explicit two-step confirmation, never silent */}
+              {state !== 'active' && grantType !== type ? (
+                <div>
+                  <ActionButton label="منح الموافقة" icon="check-circle-outline" variant="secondary" onPress={() => { resetFlows(); setGrantType(type); }} disabled={busy} />
+                </div>
+              ) : null}
+              {grantType === type ? (
+                <div className={`flex flex-col gap-2 p-3 rounded-[10px] border ${dark ? 'border-[#35445A] bg-[#172235]/70' : 'border-white/90 bg-white/70'}`}>
+                  <CheckField
+                    label="أؤكد أن المريض أو ممثله الشرعي منح هذه الموافقة فعلياً. لن تُوثَّق الموافقة دون هذا التأكيد الصريح."
+                    value={grantConfirmed}
+                    onChange={setGrantConfirmed}
+                  />
+                  <label className={`text-[11px] leading-[18px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'}`}>
+                    {t('تاريخ انتهاء اختياري (بعد هذا التاريخ تعتبر الموافقة منتهية ويُغلق مسار التسجيل تلقائياً)')}
+                    <input
+                      type="date"
+                      value={grantExpiry}
+                      onChange={(e) => setGrantExpiry(e.target.value)}
+                      className={`mt-1 w-full px-2 py-1.5 rounded border text-[12px] ${dark ? 'bg-[#0F1A2A] border-[#35445A] text-[#E2E8F0]' : 'bg-white border-[rgba(196,197,215,0.6)] text-[#161C22]'}`}
+                    />
+                  </label>
+                  <div className="flex flex-row gap-2 flex-wrap">
+                    <ActionButton label="توثيق الموافقة" icon="shield-check-outline" onPress={() => submitGrant(type)} disabled={busy || !grantConfirmed} />
+                    <ActionButton label="إلغاء" icon="close" variant="quiet" onPress={resetFlows} disabled={busy} />
+                  </div>
+                </div>
+              ) : null}
+
+              {/* Withdraw flow — confirmed, targets the active record */}
+              {activeRecord && withdrawId !== activeRecord.id ? (
+                <div>
+                  <ActionButton label="سحب الموافقة" icon="close-circle" variant="danger" onPress={() => { resetFlows(); setWithdrawId(activeRecord.id); }} disabled={busy} />
+                </div>
+              ) : null}
+              {activeRecord && withdrawId === activeRecord.id ? (
+                <div className={`flex flex-col gap-2 p-3 rounded-[10px] border ${dark ? 'border-[#35445A] bg-[#172235]/70' : 'border-white/90 bg-white/70'}`}>
+                  <CheckField
+                    label="أؤكد سحب موافقة المريض. سيُغلق المسار المرتبط بها فوراً (منح جديد يتطلب توثيقاً صريحاً لاحقاً)."
+                    value={withdrawConfirmed}
+                    onChange={setWithdrawConfirmed}
+                  />
+                  <div className="flex flex-row gap-2 flex-wrap">
+                    <ActionButton label="تأكيد السحب" icon="close-circle" variant="danger" onPress={() => submitWithdraw(activeRecord.id)} disabled={busy || !withdrawConfirmed} />
+                    <ActionButton label="إلغاء" icon="close" variant="quiet" onPress={resetFlows} disabled={busy} />
+                  </div>
+                </div>
+              ) : null}
+            </Surface>
+          );
+        })}
+      </div>
+    </PageSection>
+  );
+}
+
 function Detail({ label, value, code = false }: { label: string; value: string; code?: boolean }) {
   const { t, dark } = useTranslation();
   return (
@@ -506,7 +717,7 @@ function sexLabel(sex: PatientRecord['sex']) {
 export function AddPatientScreen() {
   const [searchParams] = useSearchParams();
   const patientId = searchParams.get('patientId') ?? undefined;
-  const { patients, addPatient, updatePatient } = useDemoClinicalStore();
+  const { patients, addPatient, updatePatient, grantPatientConsent } = useDemoClinicalStore();
   const IS_API_MODE = APP_MODE === 'api';
   const width = useWindowWidth();
   const { t, dark } = useTranslation();
@@ -566,6 +777,33 @@ export function AddPatientScreen() {
           const created = await addPatient(values);
           const savedId = created.id;
           if (asDraft) await updatePatient(savedId, { active: false });
+          // API mode: the step-3 consent checkboxes become REAL, audited
+          // consent records (explicit clinician confirmation captured in the
+          // form). A failed grant never loses the patient — the clinician is
+          // pointed at the profile consent section, which shows the true
+          // persisted state.
+          if (IS_API_MODE) {
+            let consentFailure = false;
+            if (values.clinicalDataConsent) {
+              try {
+                await grantPatientConsent(savedId, 'DATA_PROCESSING');
+              } catch {
+                consentFailure = true;
+              }
+            }
+            if (values.audioConsent) {
+              try {
+                await grantPatientConsent(savedId, 'AUDIO_RECORDING');
+              } catch {
+                consentFailure = true;
+              }
+            }
+            if (consentFailure) {
+              setSaving(false);
+              setFeedback('تم إنشاء الملف، لكن تعذر توثيق الموافقة على الخادم. افتح الملف ووثّق الموافقة من قسم الموافقات.');
+              return;
+            }
+          }
           finish(savedId);
         } catch {
           setFeedback(patientSaveFailedFeedback());
@@ -597,9 +835,9 @@ export function AddPatientScreen() {
       backHref={routePaths.patients}
     >
       {IS_API_MODE ? (
-        <InlineNotice tone="info" text="تسجيل الصوت اختياري ويظل معطلاً حتى توثيق الموافقة وتفعيل خدمة تسجيل فعلية. تُحفَظ بيانات المريض على الخادم." />
+        <InlineNotice tone="info" text="تُحفَظ بيانات المريض على الخادم. التسجيل الصوتي الفعلي متاح بعد توثيق موافقة صوتية سارية (من الخطوة التالية أو من قسم الموافقات في الملف)." />
       ) : (
-        <DemoNotice>استخدم بيانات تجريبية فقط. تسجيل الصوت اختياري ويظل معطلاً حتى توثيق الموافقة وتفعيل خدمة تسجيل فعلية.</DemoNotice>
+        <DemoNotice>استخدم بيانات تجريبية فقط. كل شيء هنا محلي في الذاكرة — لا حفظ ولا تسجيل صوتي فعلي في وضع العرض.</DemoNotice>
       )}
       <Surface contentClassName="w-full min-w-0 flex flex-col gap-5 !p-[18px]">
         <div
@@ -780,10 +1018,18 @@ export function AddPatientScreen() {
                 {t('الموافقة على التسجيل الصوتي')}
               </span>
               <CheckField
-                label="الموافقة على التسجيل الصوتي تسمح بتسجيل عينات صوتية أثناء جلسات تقييم النطق فقط."
+                label={
+                  IS_API_MODE
+                    ? 'أؤكد أن المريض وافق على تسجيل عينات صوتية أثناء جلسات تقييم النطق فقط. عند الحفظ ستُوثَّق هذه الموافقة فعلياً على الخادم (AUDIO_RECORDING).'
+                    : 'الموافقة على التسجيل الصوتي تسمح بتسجيل عينات صوتية أثناء جلسات تقييم النطق فقط. (عرض تجريبي — تُحفَظ محلياً فقط.)'
+                }
                 value={values.audioConsent}
                 onChange={(v) => patch('audioConsent', v)}
-                helper="حقل توثيقي فقط؛ التسجيل الصوتي غير مفعّل في هذا الإصدار."
+                helper={
+                  IS_API_MODE
+                    ? 'تُسجَّل الموافقة عبر نقطة الموافقات المُدفونة بعد إنشاء الملف؛ يمكن سحبها لاحقاً من الملف. التسجيل يبقى معطلاً حتى توجد موافقة سارية.'
+                    : 'بيانات عرض تجريبية فقط — لا تُرسل إلى أي خادم.'
+                }
               />
             </div>
             <div
@@ -797,12 +1043,16 @@ export function AddPatientScreen() {
               <CheckField
                 label={
                   IS_API_MODE
-                    ? 'أؤكد موافقة المريض على معالجة بياناته السريرية ضمن هذه العيادة.'
+                    ? 'أؤكد موافقة المريض على معالجة بياناته السريرية ضمن هذه العيادة. عند الحفظ ستُوثَّق هذه الموافقة فعلياً على الخادم (DATA_PROCESSING).'
                     : 'أؤكد أنني سأستخدم بيانات تجريبية فقط في هذا النموذج المحلي.'
                 }
                 value={values.clinicalDataConsent}
                 onChange={(v) => patch('clinicalDataConsent', v)}
-                helper="لا يوفر النموذج تخزيناً آمناً أو تشفيراً، ولا ينبغي إدخال بيانات مرضى حقيقية."
+                helper={
+                  IS_API_MODE
+                    ? 'تُسجَّل الموافقة عبر نقطة الموافقات المُدفونة بعد إنشاء الملف؛ يمكن سحبها لاحقاً من الملف. لا يُنشَأ الملف دون هذا التأكيد.'
+                    : 'لا يوفر النموذج المحلي تخزيناً آمناً أو تشفيراً، ولا ينبغي إدخال بيانات مرضى حقيقية.'
+                }
               />
             </div>
           </div>

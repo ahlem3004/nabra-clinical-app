@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../common/audit.service.js';
@@ -86,16 +82,11 @@ export class PatientsService {
         },
       });
 
-      await tx.consent.create({
-        data: {
-          clinicId: session.clinicId,
-          patientId: created.id,
-          recordedByMembershipId: session.membershipId,
-          consentType: 'DATA_PROCESSING',
-          status: 'GRANTED',
-        },
-      });
-
+      // Consent is NEVER granted silently: a DATA_PROCESSING consent must be
+      // recorded through the explicit, audited grant endpoint (POST
+      // /patients/:id/consents) after the clinician confirms the patient or
+      // their authorized representative actually gave it. New patients start
+      // with NO consent records.
       return created;
     });
 
@@ -277,6 +268,24 @@ export class PatientsService {
     dto: CreateConsentDto,
   ) {
     await this.assertPatient(session, patientId);
+    // Duplicate guard: an unexpired GRANTED consent of the same type must not
+    // be duplicated (withdraw the existing one first). Expired or withdrawn
+    // records do NOT block a new grant — that is the renewal path.
+    const activeSameType = await this.prisma.consent.findFirst({
+      where: {
+        clinicId: session.clinicId,
+        patientId,
+        consentType: dto.consentType,
+        status: 'GRANTED',
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      select: { id: true },
+    });
+    if (activeSameType) {
+      throw new ConflictException(
+        `An active ${dto.consentType} consent already exists for this patient — withdraw it before granting again`,
+      );
+    }
     const consent = await this.prisma.consent.create({
       data: {
         clinicId: session.clinicId,
