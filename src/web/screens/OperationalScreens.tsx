@@ -563,7 +563,7 @@ export function SettingsScreen() {
           }`}
         >
           {language(true)}
-          {preferenceRow('أذونات الميكروفون والتسجيل', false, 'microphoneConsentRequired', 'غير متاح في هذا الإصدار؛ لا يوجد تسجيل صوتي.', true)}
+          {preferenceRow('أذونات الميكروفون والتسجيل', false, 'microphoneConsentRequired', 'الميكروفون يُستخدم فقط داخل شاشة التسجيل الصوتي بعد توثيق موافقة سارية.', true)}
           {preferenceRow('خصوصية البيانات وموافقة المريض', preferences.microphoneConsentRequired, 'microphoneConsentRequired')}
           {preferenceRow('النسخ الاحتياطي والتصدير', preferences.exportBackup, 'exportBackup', 'غير متاح؛ يُحفظ هذا التفضيل فقط.')}
           {preferenceRow('تفضيلات الإشعارات', preferences.notifications, 'notifications', 'لا توجد خدمة إشعارات موصولة.')}

@@ -28,6 +28,29 @@ export interface PatientRecord {
   demo: boolean;
 }
 
+/** Consent types mirrored from the backend CreateConsentDto enum. */
+export type ConsentType = 'DATA_PROCESSING' | 'AUDIO_RECORDING';
+
+/** Consent status values mirrored from the backend Consent model. */
+export type ConsentStatusValue = 'GRANTED' | 'WITHDRAWN';
+
+/**
+ * One consent record for a patient. Field set mirrors the backend Consent
+ * model exactly (id, consentType, status, grantedAt, withdrawnAt, expiresAt,
+ * recordedByMembershipId) — the app does NOT capture signatures or consent
+ * document versions, and records here are not legal proof of consent.
+ * `demo` distinguishes in-memory demo records from persisted API records.
+ */
+export interface ConsentRecord {
+  id: string;
+  consentType: ConsentType;
+  status: ConsentStatusValue;
+  grantedAt: string;
+  withdrawnAt: string | null;
+  expiresAt: string | null;
+  demo: boolean;
+}
+
 export interface AssessmentRecord {
   id: string;
   patientId: string;
