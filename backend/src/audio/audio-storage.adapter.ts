@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { createReadStream } from 'fs';
 import type { Readable } from 'stream';
-import { mkdir, readFile, rm, stat, writeFile } from 'fs/promises';
+import { chmod, mkdir, readFile, rm, stat, writeFile } from 'fs/promises';
 import { dirname, join, resolve } from 'path';
 
 /**
@@ -57,7 +57,22 @@ export class LocalAudioStorageAdapter implements AudioStoragePort {
 
   async save(storageKey: string, bytes: Uint8Array): Promise<void> {
     const path = this.pathFor(storageKey);
-    await mkdir(dirname(path), { recursive: true });
+    const parent = dirname(path);
+    // 0700 for every created directory level: audio storage must be private —
+    // a world-readable directory leaks which clinic/assessment UUIDs exist,
+    // and may expose file names on systems where directory read access
+    // substitutes for file access.
+    await mkdir(parent, { recursive: true, mode: 0o700 });
+    // Defense in depth: directories may pre-exist from another source (repo
+    // checkout, manual mkdir) with looser modes; enforce privacy on the FULL
+    // chain (root → nabra → clinic → assessment) before the bytes are
+    // written, regardless of creation history.
+    let current = this.root;
+    await chmod(current, 0o700);
+    for (const part of parent.slice(this.root.length).split(/[\\/]+/).filter(Boolean)) {
+      current = join(current, part);
+      await chmod(current, 0o700);
+    }
     // 0600: file readable only by the service account — recordings are
     // clinical data and must never be world-readable on the host.
     await writeFile(path, bytes, { mode: 0o600 });

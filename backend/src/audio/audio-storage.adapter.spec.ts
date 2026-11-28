@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat } from 'fs/promises';
+import { chmod, mkdtemp, readFile, rm, stat } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -53,6 +53,36 @@ describe('LocalAudioStorageAdapter', () => {
     await expect(adapter.read('nabra/../../etc/passwd')).rejects.toThrow('Invalid storage key');
     await expect(adapter.read('/etc/passwd')).rejects.toThrow('Invalid storage key');
     await expect(adapter.exists('other/secret')).rejects.toThrow('Invalid storage key');
+  });
+
+  it('keeps the storage root AND parent directories private (0700)', async () => {
+    const { adapter, root } = await makeAdapter();
+    // Simulate a repo-checkout directory that was created world-readable.
+    const clinic = '33333333-3333-3333-3333-333333333333';
+    const assessment = '44444444-4444-4444-4444-444444444444';
+    const { mkdir } = await import('fs/promises');
+    await mkdir(join(root, 'nabra', clinic, assessment), { recursive: true, mode: 0o755 });
+    await chmod(root, 0o755);
+    const key = buildStorageKey(clinic, assessment);
+    await adapter.save(key, Buffer.from([9, 8, 7]));
+    // Root, nabra dir, clinic dir, and assessment dir must ALL be 0700.
+    const rootMode = (await stat(root)).mode & 0o777;
+    const nabraMode = (await stat(join(root, 'nabra'))).mode & 0o777;
+    const clinicMode = (await stat(join(root, 'nabra', clinic))).mode & 0o777;
+    const assessmentMode = (await stat(join(root, 'nabra', clinic, assessment))).mode & 0o777;
+    expect(rootMode).toBe(0o700);
+    expect(nabraMode).toBe(0o700);
+    expect(clinicMode).toBe(0o700);
+    expect(assessmentMode).toBe(0o700);
+  });
+
+  it('creates new directory levels directly as 0700', async () => {
+    const { adapter, root } = await makeAdapter();
+    const key = buildStorageKey('55555555-5555-5555-5555-555555555555', '66666666-6666-6666-6666-666666666666');
+    await adapter.save(key, Buffer.from([1]));
+    const dir = join(root, 'nabra', '55555555-5555-5555-5555-555555555555');
+    expect((await stat(dir)).mode & 0o777).toBe(0o700);
+    expect((await stat(join(dir, '66666666-6666-6666-6666-666666666666'))).mode & 0o777).toBe(0o700);
   });
 
   it('deletes files and reports existence', async () => {
