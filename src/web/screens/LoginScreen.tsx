@@ -17,6 +17,7 @@ export function LoginScreen() {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -88,18 +89,29 @@ export function LoginScreen() {
             <span className={`text-[12px] font-medium ${dark ? 'text-[#CBD5E1]' : 'text-[#314158]'}`}>
               {t('كلمة المرور')}
             </span>
-            <input
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              required
-              minLength={12}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={inputClass}
-              dir="ltr"
-              disabled={submitting}
-            />
+            <span className="relative block">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                autoComplete="current-password"
+                required
+                minLength={12}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className={`${inputClass} pe-[86px]`}
+                dir="ltr"
+                disabled={submitting}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute end-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-[11px] font-medium cursor-pointer"
+                style={{ color: dark ? '#93C5FD' : '#0037B0' }}
+                tabIndex={-1}
+              >
+                {t(showPassword ? 'إخفاء' : 'إظهار')}
+              </button>
+            </span>
           </label>
 
           {error && (

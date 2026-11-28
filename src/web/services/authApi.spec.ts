@@ -45,6 +45,66 @@ describe('deriveSession (pure)', () => {
   });
 });
 
+describe('authApi.status / authApi.bootstrapOwner (auth-gate completion)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('status() GETs /auth/status and reports the one-shot bootstrap state', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(200, { bootstrapped: false }));
+    await expect(authApi.status()).resolves.toEqual({ bootstrapped: false });
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toContain('/auth/status');
+    expect((init as RequestInit).method).toBeUndefined(); // GET default
+  });
+
+  it('bootstrapOwner() POSTs the DTO-shaped payload with the X-Bootstrap-Token header', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(201, { id: 'user-1', email: 'dr@nabra.test' }));
+    await expect(
+      authApi.bootstrapOwner(
+        { email: 'dr@nabra.test', password: 'p'.repeat(12), firstName: 'A', lastName: 'B', clinicName: 'Clinic' },
+        'bootstrap-token-value',
+      ),
+    ).resolves.toEqual({ id: 'user-1', email: 'dr@nabra.test' });
+    const [url, init] = vi.mocked(fetch).mock.calls[0];
+    expect(String(url)).toContain('/auth/bootstrap-owner');
+    expect((init as RequestInit).method).toBe('POST');
+    const headers = (init as RequestInit).headers as Record<string, string>;
+    expect(headers['X-Bootstrap-Token']).toBe('bootstrap-token-value');
+    const body = JSON.parse(String((init as RequestInit).body));
+    expect(body).toEqual({
+      email: 'dr@nabra.test',
+      password: 'p'.repeat(12),
+      firstName: 'A',
+      lastName: 'B',
+      clinicName: 'Clinic',
+    });
+  });
+
+  it('bootstrapOwner() surfaces the backend 403 without inventing distinctions', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(403, { message: 'Bootstrap is not available' }));
+    await expect(
+      authApi.bootstrapOwner(
+        { email: 'dr@nabra.test', password: 'p'.repeat(12), firstName: 'A', lastName: 'B', clinicName: 'Clinic' },
+        'wrong-token',
+      ),
+    ).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('bootstrapOwner() surfaces the permanent 409 once an owner exists', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(409, { message: 'Owner already exists' }));
+    await expect(
+      authApi.bootstrapOwner(
+        { email: 'dr@nabra.test', password: 'p'.repeat(12), firstName: 'A', lastName: 'B', clinicName: 'Clinic' },
+        'bootstrap-token-value',
+      ),
+    ).rejects.toMatchObject({ status: 409 });
+  });
+});
+
 describe('isUnauthorizedError (pure)', () => {
   it('classifies 401 ApiErrors only', () => {
     expect(isUnauthorizedError(new ApiError('x', 401))).toBe(true);
