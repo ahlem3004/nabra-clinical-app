@@ -680,6 +680,9 @@ model AudioRecording {
   id             String      @id @default(uuid()) @db.Uuid
   clinicId       String      @db.Uuid
   assessmentId   String      @db.Uuid
+  /// Clinician-selected speech sample type (SUSTAINED_VOWEL | AMR | SMR |
+  /// READING | CONNECTED_SPEECH | OTHER). Nullable: legacy rows predate it.
+  speechSampleType String? 
   taskId         String?     @db.Uuid
   consentId      String      @db.Uuid
   storageKey     String      @unique

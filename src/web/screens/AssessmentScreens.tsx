@@ -51,10 +51,10 @@ export const MODULES: ModuleDef[] = [
     { title: '05 — المقاطع / الكلمات في النفس', fields: [{ id: 'syllables', label: 'عدد المقاطع في النفس', kind: 'number', placeholder: 'مثال: 12' }, { id: 'words', label: 'عدد الكلمات في النفس', kind: 'number', placeholder: 'مثال: 7' }] },
     { title: '06 — الانقطاعات وعدم الاستقرار', fields: [{ id: 'interruptions', label: 'الانقطاعات وعدم الاستقرار', kind: 'status' }, { id: 'notes', label: 'الملاحظة السريرية والنتيجة', kind: 'note', placeholder: 'صف الانقطاعات الملاحظة أثناء التنفس والكلام...' }, { id: 'additional', label: 'ملاحظات إضافية (اختياري)', kind: 'note', placeholder: 'ظروف الفحص أو ملاحظات المختص...' }] },
   ] },
-  { id: 'phonation', number: '03', title: 'التصويت والصوت', french: 'Phonation / Voix', description: 'افصل الملاحظة الإدراكية عن أي قياس صوتي. لا تتوفر هنا خدمة تسجيل أو DSP فعلية.', audio: true, tabs: ['الملاحظات السريرية', 'التسجيل الصوتي', 'التحليل الصوتي (DSP)'], groups: [
+  { id: 'phonation', number: '03', title: 'التصويت والصوت', french: 'Phonation / Voix', description: 'افصل الملاحظة الإدراكية عن أي قياس صوتي. التسجيل الفعلي والتحليل في شاشة التسجيل الصوتي المخصصة.', audio: true, tabs: ['الملاحظات السريرية', 'التسجيل الصوتي', 'التحليل الصوتي (DSP)'], groups: [
     { title: 'الملاحظات السريرية', fields: [{ id: 'quality', label: 'جودة الصوت (Qualité vocale)', kind: 'status' }, { id: 'volume-pitch', label: 'شدة الصوت / طبقة الصوت / الاستمرارية', kind: 'status' }, { id: 'hoarse-tremor', label: 'البحة / الرجفان / الإجهاد الصوتي', kind: 'status' }, { id: 'duration', label: 'مدة التصويت المستمر وتغيرات الكلام', kind: 'status' }, { id: 'observation', label: 'النتيجة أو الملاحظة السريرية', kind: 'note', placeholder: 'النتيجة أو الملاحظة السريرية...' }, { id: 'continuous-notes', label: 'ملاحظات حول تغيرات الصوت أثناء الحديث المتواصل', kind: 'note', placeholder: 'ملاحظات سريرية اختيارية حول تغيرات الصوت أثناء الحديث المتواصل...' }] },
     { title: 'التسجيل الصوتي الاختياري', fields: [{ id: 'recording-consent', label: 'موافقة التسجيل الصوتي موثقة', kind: 'check' }, { id: 'recording-condition', label: 'مدة التسجيل / وصف العينة', kind: 'text', placeholder: 'المدة بالثواني (عند القياس) أو ملاحظة...' }] },
-    { title: 'التحليل الصوتي (DSP)', fields: [{ id: 'dsp-note', label: 'حالة التحليل الصوتي', kind: 'text', placeholder: 'لا توجد قياسات DSP فعلية مرتبطة بهذا النموذج.' }] },
+    { title: 'التحليل الصوتي (DSP)', fields: [{ id: 'dsp-note', label: 'حالة التحليل الصوتي', kind: 'text', placeholder: 'القياسات الفعلية مرتبطة بالتسجيل — راجع شاشة التسجيل الصوتي المخصصة.' }] },
   ] },
   { id: 'resonance', number: '04', title: 'الرنين الصوتي', french: 'Résonance', description: 'تسجيل إدراكي للأخصائي وقياسات آلية اختيارية عند توفر جهاز متخصص.', groups: [
     { title: 'عناصر التقييم السريري للرنين', fields: [{ id: 'hypernasality', label: 'فرط الأنفية (Hypernasalité)', kind: 'status' }, { id: 'hyper-note', label: 'ملاحظة فرط الأنفية', kind: 'note', placeholder: 'الملاحظة السريرية المباشرة لفرط الأنفية...' }, { id: 'hyponasality', label: 'نقص الأنفية (Hyponasalité)', kind: 'status' }, { id: 'hypo-note', label: 'ملاحظة نقص الأنفية', kind: 'note', placeholder: 'الملاحظة السريرية المباشرة لنقص الأنفية...' }, { id: 'nasal-emission', label: 'تسرب الهواء من الأنف (Échappement)', kind: 'status' }, { id: 'emission-note', label: 'ملاحظة تسرب الهواء الأنفي', kind: 'note', placeholder: 'الملاحظة السريرية لتسرب الهواء الأنفي أثناء الفحص...' }, { id: 'coordination', label: 'التنسيق بين الرنين والكلام', kind: 'status' }, { id: 'coordination-note', label: 'وصف التنسيق', kind: 'note', placeholder: 'توصيف التنسيق بين الرنين وإنتاج الكلام...' }, { id: 'professional-notes', label: 'ملاحظات مهنية إضافية للأخصائي', kind: 'note', placeholder: 'أدخل أي ملاحظات سريرية إضافية حول سلوك الرنين...' }] },
@@ -513,8 +513,10 @@ export function AssessmentModuleScreen({
           </PageSection>
 
           {module.audio && (!module.tabs || activeTab === module.tabs.length - 1 || (module.id === 'phonation' && activeTab === 1)) && (
-            <PageSection title="التسجيل الصوتي المرتبط" subtitle="التسجيل غير مفعّل في هذا الإصدار؛ لا يتم التقاط أو حفظ صوت.">
-              <InlineNotice tone="warning" text="لا توجد خدمة تسجيل أو DSP موصولة. لا تُظهر الواجهة تسجيلاً وهمياً." />
+            <PageSection
+              title="التسجيل الصوتي المرتبط"
+              subtitle="التسجيل الحقيقي متاح في شاشة التسجيل المخصصة — مرتبطة بالموافقة الموثقة ونوع العينة الكلامية."
+            >
               {module.id !== 'phonation' && (
                 <CheckField
                   label="موافقة المريض على التسجيل موثقة"
@@ -523,8 +525,17 @@ export function AssessmentModuleScreen({
                 />
               )}
               <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
-                <ActionButton label="بدء التسجيل" icon="microphone-outline" variant="secondary" disabled onPress={() => undefined} />
-                <ActionButton label="عرض التسجيلات" icon="playlist-play" variant="quiet" disabled onPress={() => undefined} />
+                <ActionButton
+                  label="التسجيل الصوتي الحقيقي"
+                  icon="microphone-outline"
+                  onPress={() => navigate(`/assessments/${assessmentId}/voice`)}
+                />
+                <ActionButton
+                  label="عرض التسجيلات"
+                  icon="playlist-play"
+                  variant="quiet"
+                  onPress={() => navigate(`/assessments/${assessmentId}/voice`)}
+                />
               </div>
             </PageSection>
           )}

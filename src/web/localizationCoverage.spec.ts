@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { translate } from '../localization/messages';
 import { frCompletion, enCompletion } from '../localization/completionMessages';
+import { frVoice, enVoice } from '../localization/voiceMessages';
 
 const CRITICAL_UI_STRINGS = [
   // P2h authentication surface
@@ -33,6 +34,12 @@ const CRITICAL_UI_STRINGS = [
 ] as const;
 
 describe('localization dictionaries (fr/en) — integrity', () => {
+  it('voice recording batch (Phase 1) is in exact key parity', () => {
+    const frKeys = Object.keys(frVoice).sort();
+    const enKeys = Object.keys(enVoice).sort();
+    expect(enKeys).toEqual(frKeys);
+  });
+
   it('fr and en completion batches are in exact key parity', () => {
     const frKeys = Object.keys(frCompletion).sort();
     const enKeys = Object.keys(enCompletion).sort();

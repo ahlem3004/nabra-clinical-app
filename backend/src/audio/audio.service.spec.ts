@@ -1,6 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AudioService } from './audio.service.js';
+import type { AudioStoragePort } from './audio-storage.adapter.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+
+/** In-memory storage stub: satisfies the port without touching the disk. */
+function makeStorage(): AudioStoragePort {
+  const files = new Map<string, Buffer>();
+  return {
+    save: async (k, b) => void files.set(k, Buffer.from(b)),
+    read: async (k) => {
+      const b = files.get(k);
+      if (!b) throw new Error('file missing');
+      return b;
+    },
+    stream: (k) => {
+      throw new Error('not used in unit tests');
+    },
+    exists: async (k) => files.has(k),
+    size: async (k) => files.get(k)?.length ?? 0,
+    delete: async (k) => void files.delete(k),
+  };
+}
 
 const session = {
   userId: 'user-1',
@@ -27,7 +47,7 @@ const audit = { recordFor: vi.fn().mockResolvedValue(undefined) };
 describe('AudioService.requestUploadUrl (consent-gated)', () => {
   it('throws ForbiddenException when no active AUDIO_RECORDING consent exists', async () => {
     const { prisma, assessment, consent, queryRaw } = mockPrisma();
-    const service = new AudioService(prisma, audit as never);
+    const service = new AudioService(prisma, audit as never, makeStorage());
     assessment.findFirst.mockResolvedValue({
       id: 'assessment-1',
       clinicId: 'clinic-1',
@@ -48,7 +68,7 @@ describe('AudioService.requestUploadUrl (consent-gated)', () => {
 
   it('creates a recording (with explicit id + updatedAt) when consent is granted', async () => {
     const { prisma, assessment, consent, queryRaw } = mockPrisma();
-    const service = new AudioService(prisma, audit as never);
+    const service = new AudioService(prisma, audit as never, makeStorage());
     assessment.findFirst.mockResolvedValue({
       id: 'assessment-1',
       clinicId: 'clinic-1',
@@ -80,19 +100,50 @@ describe('AudioService.requestUploadUrl (consent-gated)', () => {
     );
 
     expect(result.recordingId).toBe('rec-1');
-    expect(result.uploadUrl).toBeNull();
+    // Real storage contract (Phase 1): an authorized, relative upload URL and
+    // a concrete storage provider — never a null URL.
+    expect(result.uploadUrl).toBe('/api/recordings/rec-1/binary');
+    expect(result.storageProvider).toBe('local-dev-filesystem');
     // The INSERT must supply id and updatedAt (no DB defaults for these).
     const sql = (queryRaw.mock.calls[0][0] as { text: string }).text;
     expect(sql).toContain('"id"');
     expect(sql).toContain('NOW()');
     expect(sql).toContain('"updatedAt"');
   });
+
+  it('rejects non-audio MIME types and oversized uploads before creating rows', async () => {
+    const { prisma, assessment, consent, queryRaw } = mockPrisma();
+    const service = new AudioService(prisma, audit as never, makeStorage());
+    assessment.findFirst.mockResolvedValue({
+      id: 'assessment-1',
+      clinicId: 'clinic-1',
+      patientId: 'patient-1',
+    });
+    consent.findFirst.mockResolvedValue({ id: 'consent-1' });
+
+    await expect(
+      service.requestUploadUrl(session, 'assessment-1', {
+        mimeType: 'text/html',
+        fileSizeBytes: 1024,
+      } as never),
+    ).rejects.toThrow('Unsupported media type');
+
+    await expect(
+      service.requestUploadUrl(session, 'assessment-1', {
+        mimeType: 'audio/wav',
+        fileSizeBytes: 100 * 1024 * 1024,
+      } as never),
+    ).rejects.toThrow('upload limit');
+
+    // No recording row may be created for invalid uploads.
+    expect(queryRaw).not.toHaveBeenCalled();
+  });
 });
 
 describe('AudioService.confirm (access-gated)', () => {
   it('throws NotFound when the recording is not in the clinic', async () => {
     const { prisma, queryRaw } = mockPrisma();
-    const service = new AudioService(prisma, audit as never);
+    const service = new AudioService(prisma, audit as never, makeStorage());
     // assertRecordingAccess loads the recording first; none found -> NotFound.
     queryRaw.mockResolvedValue([]);
 

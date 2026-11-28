@@ -5,8 +5,11 @@ import {
   Get,
   Param,
   Post,
+  Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
+import type { Request, Response } from 'express';
 import { SessionGuard } from '../common/guards/session.guard.js';
 import { ClinicRoleGuard } from '../common/guards/clinic-role.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -41,6 +44,30 @@ export class AudioAssessmentController {
 @UseGuards(SessionGuard, ClinicRoleGuard)
 export class AudioRecordingsController {
   constructor(private readonly audio: AudioService) {}
+
+  /**
+   * Binary upload for a previously-created recording (octet-stream body,
+   * parsed by the raw-body middleware registered in AudioModule).
+   */
+  @Post(':recordingId/binary')
+  uploadBinary(
+    @CurrentUser() session: SessionPayload,
+    @Param('recordingId') recordingId: string,
+    @Req() req: Request,
+  ) {
+    const bytes = req.body as Buffer;
+    return this.audio.storeBinary(session, recordingId, bytes);
+  }
+
+  /** Authorized audio download (clinician playback / waveform rendering). */
+  @Get(':recordingId/binary')
+  async downloadBinary(
+    @CurrentUser() session: SessionPayload,
+    @Param('recordingId') recordingId: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return await this.audio.getBinary(session, recordingId, res);
+  }
 
   @Post(':recordingId/confirm')
   confirm(
