@@ -58,6 +58,20 @@ export function deriveSession(me: MeResponse, activeClinicId: string | null): Au
   };
 }
 
+/** Shape of POST /api/auth/bootstrap-owner (mirrors RegisterInitialOwnerDto). */
+export interface RegisterInitialOwnerPayload {
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  clinicName: string;
+}
+
+/** Shape of GET /api/auth/status (one-shot bootstrap state). */
+export interface AuthStatusResponse {
+  bootstrapped: boolean;
+}
+
 /** True when the failure is a session/context rejection (401 family). */
 export function isUnauthorizedError(error: unknown): boolean {
   return error instanceof ApiError && error.status === 401;
@@ -72,6 +86,20 @@ export const authApi = {
 
   /** POST /api/auth/logout — 204 No Content (cookie cleared server-side). */
   logout: () => api.post<void>('/auth/logout'),
+
+  /** GET /api/auth/status — reports whether initial owner bootstrap is still open. */
+  status: () => api.get<AuthStatusResponse>('/auth/status'),
+
+  /**
+   * POST /api/auth/bootstrap-owner — one-time initial owner creation. The
+   * deployment-time BOOTSTRAP_TOKEN travels in the X-Bootstrap-Token header;
+   * the backend refuses (403) without/with a wrong token and (409) once an
+   * owner exists. The token is NEVER stored or logged by the client.
+   */
+  bootstrapOwner: (payload: RegisterInitialOwnerPayload, bootstrapToken: string) =>
+    api.post<{ id: string; email: string }>('/auth/bootstrap-owner', payload, {
+      'X-Bootstrap-Token': bootstrapToken,
+    }),
 
   /** GET /api/users/me — authentication-only; lists ALL ACTIVE memberships. */
   me: () => api.get<MeResponse>('/users/me'),

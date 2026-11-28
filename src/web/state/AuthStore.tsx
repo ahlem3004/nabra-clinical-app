@@ -23,6 +23,10 @@ interface AuthContextValue {
   session: AuthSession | null;
   /** null = unknown yet; false = session valid but clinic context unusable. */
   clinicContextValid: boolean | null;
+  /** True when GET /auth/status reports the initial owner bootstrap is still
+   *  open (no owner exists yet) — the auth gate shows the bootstrap screen
+   *  instead of the login form. Stays false when the status probe fails. */
+  bootstrapRequired: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   switchClinic: (clinicId: string) => Promise<void>;
@@ -41,6 +45,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [status, setStatus] = useState<AuthStatus>('loading');
   const [session, setSession] = useState<AuthSession | null>(null);
   const [clinicContextValid, setClinicContextValid] = useState<boolean | null>(null);
+  const [bootstrapRequired, setBootstrapRequired] = useState(false);
   const mounted = useRef(true);
 
   useEffect(() => {
@@ -55,6 +60,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
       mounted.current = false;
       setUnauthorizedHandler(null);
     };
+  }, []);
+
+  // One-shot bootstrap probe (initial owner setup): consulted when the
+  // session restore lands anonymous. Tolerant — a failed status probe keeps
+  // the normal login screen (fail closed to login, never to setup).
+  const checkBootstrap = useCallback(async () => {
+    try {
+      const statusResponse = await authApi.status();
+      if (mounted.current) setBootstrapRequired(!statusResponse.bootstrapped);
+    } catch {
+      if (mounted.current) setBootstrapRequired(false);
+    }
   }, []);
 
   const loadSession = useCallback(async () => {
@@ -84,8 +101,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSession(null);
       setClinicContextValid(null);
       setStatus('anonymous');
+      void checkBootstrap();
     }
-  }, []);
+  }, [checkBootstrap]);
 
   useEffect(() => {
     void loadSession();
@@ -106,8 +124,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSession(null);
       setClinicContextValid(null);
       setStatus('anonymous');
+      void checkBootstrap();
     }
-  }, []);
+  }, [checkBootstrap]);
 
   const switchClinic = useCallback(async (clinicId: string) => {
     await authApi.switchClinic(clinicId);
@@ -118,8 +137,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, session, clinicContextValid, login, logout, switchClinic, refresh: loadSession }),
-    [status, session, clinicContextValid, login, logout, switchClinic, loadSession],
+    () => ({ status, session, clinicContextValid, bootstrapRequired, login, logout, switchClinic, refresh: loadSession }),
+    [status, session, clinicContextValid, bootstrapRequired, login, logout, switchClinic, loadSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

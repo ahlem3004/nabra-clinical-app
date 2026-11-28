@@ -20,6 +20,7 @@ import {
   SessionSplash,
 } from './screens/SessionGateScreens';
 import { LoginScreen } from './screens/LoginScreen';
+import { BootstrapOwnerScreen } from './screens/BootstrapOwnerScreen';
 import { DemoClinicalStoreProvider } from './state/DemoClinicalStore';
 import { ApiClinicalStoreProvider } from './state/ApiClinicalStore';
 import { AuthProvider, useAuth } from './state/AuthStore';
@@ -99,14 +100,43 @@ function ApiApp() {
 }
 
 export function AuthGate({ children }: PropsWithChildren) {
-  const { status, session, clinicContextValid } = useAuth();
+  const { status, session, clinicContextValid, bootstrapRequired } = useAuth();
+  const screen = preAuthScreenFor(status, session, clinicContextValid, bootstrapRequired);
+  switch (screen) {
+    case 'splash':
+      return <SessionSplash />;
+    case 'bootstrap':
+      return <BootstrapOwnerScreen />;
+    case 'login':
+      return <LoginScreen />;
+    case 'no-clinic':
+      return <NoClinicAccessScreen />;
+    case 'clinic-select':
+      return <ClinicSelectScreen />;
+    case 'app':
+      return <>{children}</>;
+  }
+}
 
-  if (status === 'loading') return <SessionSplash />;
-  if (status === 'anonymous') return <LoginScreen />;
-  if (!session) return <SessionSplash />;
-  if (session.memberships.length === 0) return <NoClinicAccessScreen />;
-  if (clinicContextValid === false) return <ClinicSelectScreen />;
-  return <>{children}</>;
+/**
+ * Pure pre-auth gate decision (unit-tested): which screen the auth gate
+ * renders for the given auth state. The initial-owner bootstrap screen
+ * appears ONLY when the backend's /auth/status reports the one-shot
+ * bootstrap is still open (no owner exists) — never after setup, and never
+ * on a status-probe failure (fail closed to login).
+ */
+export function preAuthScreenFor(
+  status: 'loading' | 'authenticated' | 'anonymous',
+  session: { memberships: unknown[] } | null,
+  clinicContextValid: boolean | null,
+  bootstrapRequired: boolean,
+): 'splash' | 'bootstrap' | 'login' | 'no-clinic' | 'clinic-select' | 'app' {
+  if (status === 'loading') return 'splash';
+  if (status === 'anonymous') return bootstrapRequired ? 'bootstrap' : 'login';
+  if (!session) return 'splash';
+  if (session.memberships.length === 0) return 'no-clinic';
+  if (clinicContextValid === false) return 'clinic-select';
+  return 'app';
 }
 
 export function App() {

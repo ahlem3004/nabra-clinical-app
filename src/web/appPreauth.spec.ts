@@ -20,9 +20,10 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { AuthProvider } from './state/AuthStore';
 import { ApiClinicalStoreProvider } from './state/ApiClinicalStore';
-import { AuthGate } from './App';
+import { AuthGate, preAuthScreenFor } from './App';
 import { LoginScreen } from './screens/LoginScreen';
 import { SessionSplash } from './screens/SessionGateScreens';
+import { BootstrapOwnerScreen } from './screens/BootstrapOwnerScreen';
 
 function chain(children: ReturnType<typeof createElement>) {
   return createElement(
@@ -54,5 +55,46 @@ describe('API-mode pre-auth rendering (blank-page regression)', () => {
     expect(() =>
       renderToString(createElement(LoginScreen)),
     ).toThrow(/must be used within DemoClinicalStoreProvider/);
+  });
+});
+
+describe('preAuthScreenFor (pure gate decision, all branches)', () => {
+  const sessionWithMemberships = { memberships: [{}] };
+  it('loading state renders the splash (no dashboard flash before the session check)', () => {
+    expect(preAuthScreenFor('loading', null, null, false)).toBe('splash');
+    expect(preAuthScreenFor('loading', sessionWithMemberships, true, false)).toBe('splash');
+  });
+
+  it('unauthenticated users get the LOGIN screen (never protected pages)', () => {
+    expect(preAuthScreenFor('anonymous', null, null, false)).toBe('login');
+  });
+
+  it('initial owner setup renders ONLY when the backend reports bootstrap still open', () => {
+    expect(preAuthScreenFor('anonymous', null, null, true)).toBe('bootstrap');
+    // After bootstrap (or a failed status probe) the normal login returns:
+    expect(preAuthScreenFor('anonymous', null, null, false)).toBe('login');
+  });
+
+  it('authenticated states: no memberships → no-clinic; unusable context → clinic select; else app', () => {
+    expect(preAuthScreenFor('authenticated', null, null, false)).toBe('splash');
+    expect(preAuthScreenFor('authenticated', { memberships: [] }, null, false)).toBe('no-clinic');
+    expect(preAuthScreenFor('authenticated', sessionWithMemberships, false, false)).toBe('clinic-select');
+    expect(preAuthScreenFor('authenticated', sessionWithMemberships, true, false)).toBe('app');
+    // Faithful to the legacy gate: an UNKNOWN context (null) renders the app
+    // (in practice loadSession always resolves true/false before
+    // 'authenticated', so this is a transient-only branch).
+    expect(preAuthScreenFor('authenticated', sessionWithMemberships, null, false)).toBe('app');
+  });
+});
+
+describe('BootstrapOwnerScreen render (initial owner setup UI)', () => {
+  it('renders the one-shot setup form with the bootstrap-token field inside the provider chain', () => {
+    const html = renderToString(chain(createElement(BootstrapOwnerScreen)));
+    expect(html).toContain('التهيئة الأولى للعيادة');
+    expect(html).toContain('رمز التهيئة');
+    expect(html).toContain('اسم العيادة');
+    expect(html).toContain('إنشاء حساب المالك');
+    // The token input is a secret field by default:
+    expect(html).toContain('type="password"');
   });
 });
