@@ -20,8 +20,39 @@ import { AuthService } from '../src/auth/auth.service.js';
 import { PatientsService } from '../src/patients/patients.service.js';
 import { ClinicsService } from '../src/clinics/clinics.service.js';
 import { AudioService } from '../src/audio/audio.service.js';
+import { LocalAudioStorageAdapter } from '../src/audio/audio-storage.adapter.js';
 import { TemplatesService } from '../src/templates/templates.service.js';
 import type { SessionPayload } from '../src/common/decorators/current-user.decorator.js';
+
+/** Isolated temp dir for audio binaries during this e2e file (never nabra_db data). */
+function e2eAudioDir(): string {
+  return `/tmp/nabra-e2e-audio/${process.pid}-${Date.now()}`;
+}
+
+/** Builds a minimal but valid 16-bit PCM WAV buffer (sine wave) for upload tests. */
+function makeWavBytes(durationSec: number, sampleRate = 16000): Buffer {
+  const frames = Math.round(durationSec * sampleRate);
+  const dataSize = frames * 2;
+  const buf = Buffer.alloc(44 + dataSize);
+  buf.write('RIFF', 0);
+  buf.writeUInt32LE(36 + dataSize, 4);
+  buf.write('WAVE', 8);
+  buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(sampleRate, 24);
+  buf.writeUInt32LE(sampleRate * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write('data', 36);
+  buf.writeUInt32LE(dataSize, 40);
+  for (let i = 0; i < frames; i++) {
+    const v = 0.5 * Math.sin((2 * Math.PI * 200 * i) / sampleRate);
+    buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
+  }
+  return buf;
+}
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const describeDb = DATABASE_URL ? describe : describe.skip;
@@ -52,7 +83,7 @@ describeDb('clinical workflows (integration, real PostgreSQL)', () => {
     auth = new AuthService(prisma);
     patients = new PatientsService(prisma, audit);
     clinics = new ClinicsService(prisma, audit);
-    audio = new AudioService(prisma, audit);
+    audio = new AudioService(prisma, audit, new LocalAudioStorageAdapter(e2eAudioDir()));
     templates = new TemplatesService(prisma, audit);
 
     // Bootstrap the initial owner once. If the DB is already bootstrapped,
@@ -213,11 +244,21 @@ describeDb('clinical workflows (integration, real PostgreSQL)', () => {
     );
     expect(result.recordingId).toBeTruthy();
 
-    // Confirming creates a DspJob.
+    // Integrity gate: confirming WITHOUT stored bytes must fail (the upload
+    // never happened) and the recording must honestly stay UPLOADING.
+    await expect(
+      audio.confirm(ownerSession, result.recordingId, { durationMs: 1500 }),
+    ).rejects.toThrow();
+
+    // Upload real WAV bytes (octet-stream path is exercised via storeBinary),
+    // then confirm — now the job is created.
+    const wav = makeWavBytes(0.5);
+    await audio.storeBinary(ownerSession, result.recordingId, wav);
     const confirmed = await audio.confirm(ownerSession, result.recordingId, {
-      durationMs: 1500,
+      durationMs: 500,
     });
     expect(confirmed.dspJobId).toBeTruthy();
+    expect(confirmed.durationMs).toBe(500);
 
     // dspResults returns the recording + job with the safety caveat.
     const dsp = await audio.dspResults(ownerSession, assessment.id);

@@ -1,4 +1,15 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  Optional,
+  PayloadTooLargeException,
+  StreamableFile,
+  UnprocessableEntityException,
+  Inject,
+} from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -6,12 +17,20 @@ import { AuditService } from '../common/audit.service.js';
 import { assessmentAccessWhere, assessmentWriteWhere } from '../common/access.js';
 import type { SessionPayload } from '../common/decorators/current-user.decorator.js';
 import { ConfirmRecordingDto, RequestUploadUrlDto } from './dto/audio.dto.js';
+import { AUDIO_STORAGE } from './audio-tokens.js';
+import { AUDIO_MAX_UPLOAD_BYTES } from './audio-limits.js';
+import type { AudioStoragePort } from './audio-storage.adapter.js';
+import { buildStorageKey } from './audio-storage.adapter.js';
+import { AUDIO_MAX_DURATION_MS, AUDIO_MIN_DURATION_MS } from './audio-limits.js';
+import { DspWorkerService } from './dsp-worker.service.js';
+import { parseWav, WavParseError } from './wav.js';
 
 export interface AudioRecordingRow {
   id: string;
   clinicId: string;
   assessmentId: string;
   taskId: string | null;
+  speechSampleType: string | null;
   consentId: string;
   storageKey: string;
   mimeType: string;
@@ -28,6 +47,9 @@ export class AudioService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    @Inject(AUDIO_STORAGE) private readonly storage: AudioStoragePort,
+    // Optional: unit tests construct the service without the worker.
+    @Optional() private readonly dspWorker?: DspWorkerService,
   ) {}
 
   async requestUploadUrl(
@@ -56,7 +78,18 @@ export class AudioService {
       throw new ForbiddenException('AUDIO_RECORDING consent required');
     }
 
-    const storageKey = `nabra/${assessment.clinicId}/${assessment.id}/${randomUUID()}.webm`;
+    // Upload contract validation (fail fast, before creating any rows).
+    if (!dto.mimeType.startsWith('audio/')) {
+      throw new BadRequestException(`Unsupported media type "${dto.mimeType}"; expected an audio/* recording`);
+    }
+    if (dto.fileSizeBytes > AUDIO_MAX_UPLOAD_BYTES) {
+      throw new PayloadTooLargeException(
+        `Recording exceeds the ${Math.round(AUDIO_MAX_UPLOAD_BYTES / (1024 * 1024))} MiB upload limit`,
+      );
+    }
+    // Path-traversal-proof key: UUID-validated segments, .wav extension (the
+    // client uploads 16 kHz mono WAV after browser-side encoding).
+    const storageKey = buildStorageKey(assessment.clinicId, assessment.id);
 
     // id uses @default(uuid()) and updatedAt uses @updatedAt — both are
     // Prisma-client-only defaults with NO database default, so raw INSERTs
@@ -65,11 +98,11 @@ export class AudioService {
     const row = await this.prisma.$queryRaw<AudioRecordingRow[]>(
       Prisma.sql`
         INSERT INTO "AudioRecording"
-          ("id", "clinicId", "assessmentId", "taskId", "consentId", "storageKey",
-           "mimeType", "fileSizeBytes", "status", "updatedAt")
+          ("id", "clinicId", "assessmentId", "taskId", "speechSampleType", "consentId",
+           "storageKey", "mimeType", "fileSizeBytes", "status", "updatedAt")
         VALUES (${recordingId}, ${assessment.clinicId}, ${assessment.id}, ${dto.taskId ?? null},
-                ${consent.id}, ${storageKey}, ${dto.mimeType}, ${BigInt(dto.fileSizeBytes)},
-                'UPLOADING', NOW())
+                ${dto.speechSampleType ?? null}, ${consent.id}, ${storageKey}, ${dto.mimeType},
+                ${BigInt(dto.fileSizeBytes)}, 'UPLOADING', NOW())
         RETURNING *
       `,
     );
@@ -85,10 +118,17 @@ export class AudioService {
 
     return {
       recordingId: recording.id,
-      uploadUrl: null,
-      storageProvider: 'none',
-      caveat:
-        'Object storage is not provisioned. No audio binary is stored by this build; uploadUrl is null.',
+      // Real, authorized upload endpoint (SessionGuard + clinic isolation).
+      // Relative path: the web client resolves it against its API base, which
+      // stays correct behind dev proxies and preview hosts.
+      uploadUrl: `/api/recordings/${recording.id}/binary`,
+      storageProvider: 'local-dev-filesystem',
+      limits: {
+        maxUploadBytes: AUDIO_MAX_UPLOAD_BYTES,
+        acceptedMimeTypes: ['audio/wav', 'audio/x-wav'],
+        // Client-side contract: 16-bit PCM WAV (see src/web/audio/wavEncoder.ts).
+        requiredEncoding: 'RIFF/WAVE 16-bit PCM',
+      },
     };
   }
 
@@ -109,6 +149,42 @@ export class AudioService {
     const recording = rows[0];
     if (!recording) throw new NotFoundException('Recording not found');
 
+    // Integrity gate: a recording may NEVER reach READY (or enqueue DSP)
+    // unless its bytes exist and parse as a valid WAV. This is what makes
+    // "uploaded" a truthful claim.
+    let serverDurationMs: number | null = null;
+    try {
+      const bytes = await this.storage.read(recording.storageKey);
+      const wav = parseWav(bytes);
+      if (wav.durationMs < AUDIO_MIN_DURATION_MS || wav.durationMs > AUDIO_MAX_DURATION_MS) {
+        throw new UnprocessableEntityException(
+          `Recording duration ${wav.durationMs} ms is outside the accepted range`,
+        );
+      }
+      serverDurationMs = wav.durationMs;
+    } catch (error) {
+      // Roll the status back: the recording stays UPLOADING, honestly.
+      await this.prisma.$executeRaw(
+        Prisma.sql`UPDATE "AudioRecording" SET "status" = 'UPLOADING'
+                   WHERE "id" = ${recordingId}`,
+      );
+      if (error instanceof UnprocessableEntityException) throw error;
+      if (error instanceof WavParseError) {
+        throw new UnprocessableEntityException(`Recording failed integrity check: ${error.message}`);
+      }
+      throw new UnprocessableEntityException(
+        'Recording file not found in storage — upload was not completed. Retry the upload.',
+      );
+    }
+    // Prefer the server-measured duration over any client-asserted value.
+    if (serverDurationMs !== null && serverDurationMs !== dto.durationMs) {
+      await this.prisma.$executeRaw(
+        Prisma.sql`UPDATE "AudioRecording" SET "durationMs" = ${serverDurationMs}
+                   WHERE "id" = ${recordingId}`,
+      );
+      recording.durationMs = serverDurationMs;
+    }
+
     const jobId = randomUUID();
     const job = await this.prisma.$queryRaw<{ id: string }[]>(
       Prisma.sql`
@@ -124,10 +200,120 @@ export class AudioService {
       'AUDIO_RECORDING_CONFIRM',
       'AudioRecording',
       recording.id,
-      { dspJobId: job[0].id },
+      { dspJobId: job[0].id, durationMs: recording.durationMs },
     );
 
-    return { recordingId: recording.id, dspJobId: job[0].id };
+    // Kick the in-process worker immediately (it also polls as a fallback).
+    this.dspWorker?.enqueue(job[0].id);
+
+    return { recordingId: recording.id, dspJobId: job[0].id, durationMs: recording.durationMs };
+  }
+
+  /**
+   * Stores the uploaded audio bytes for a recording created via
+   * requestUploadUrl. Enforces: write access, UPLOADING state, size cap,
+   * RIFF/WAVE magic + parse integrity, plausible duration. The recording is
+   * never claimed "uploaded" unless the bytes are actually persisted.
+   */
+  async storeBinary(
+    session: SessionPayload,
+    recordingId: string,
+    bytes: Buffer,
+  ): Promise<{ ok: true; sizeBytes: number; durationMs: number }> {
+    await this.assertRecordingAccess(session, recordingId, true);
+    const rows = await this.prisma.$queryRaw<AudioRecordingRow[]>(
+      Prisma.sql`
+        SELECT * FROM "AudioRecording"
+        WHERE "id" = ${recordingId} AND "clinicId" = ${session.clinicId}
+          AND "deletedAt" IS NULL
+      `,
+    );
+    const recording = rows[0];
+    if (!recording) throw new NotFoundException('Recording not found');
+    if (recording.status !== 'UPLOADING') {
+      throw new ConflictException(
+        `Recording is ${recording.status}; binary upload is only allowed while UPLOADING`,
+      );
+    }
+    if (bytes.length === 0) {
+      throw new UnprocessableEntityException('Empty upload — no audio bytes received');
+    }
+    if (bytes.length > AUDIO_MAX_UPLOAD_BYTES) {
+      throw new PayloadTooLargeException(
+        `Recording exceeds the ${Math.round(AUDIO_MAX_UPLOAD_BYTES / (1024 * 1024))} MiB upload limit`,
+      );
+    }
+    // Magic-number check first (cheap), full parse second (precise error).
+    const isRiff =
+      bytes.length >= 12 &&
+      bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && // RIFF
+      bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45; // WAVE
+    if (!isRiff) {
+      throw new UnprocessableEntityException('Invalid audio file: expected RIFF/WAVE 16-bit PCM');
+    }
+    let wav;
+    try {
+      wav = parseWav(bytes);
+    } catch (error) {
+      if (error instanceof WavParseError) {
+        throw new UnprocessableEntityException(`Invalid audio file: ${error.message}`);
+      }
+      throw error;
+    }
+    if (wav.durationMs < AUDIO_MIN_DURATION_MS || wav.durationMs > AUDIO_MAX_DURATION_MS) {
+      throw new UnprocessableEntityException(
+        `Recording duration ${wav.durationMs} ms is outside the accepted range (${AUDIO_MIN_DURATION_MS}–${AUDIO_MAX_DURATION_MS} ms)`,
+      );
+    }
+
+    await this.storage.save(recording.storageKey, bytes);
+    await this.prisma.$executeRaw(
+      Prisma.sql`
+        UPDATE "AudioRecording"
+        SET "fileSizeBytes" = ${BigInt(bytes.length)}, "updatedAt" = NOW()
+        WHERE "id" = ${recordingId} AND "clinicId" = ${session.clinicId}
+      `,
+    );
+    await this.audit.recordFor(session, 'AUDIO_RECORDING_UPLOAD', 'AudioRecording', recordingId, {
+      sizeBytes: bytes.length,
+      durationMs: wav.durationMs,
+    });
+    return { ok: true, sizeBytes: bytes.length, durationMs: wav.durationMs };
+  }
+
+  /**
+   * Authorized binary download for clinician review (playback, waveform).
+   * Read access (not write) is required; every download is audited. The
+   * stream is served inline with a strict audio content type — there is no
+   * unauthenticated or cross-clinic path to these bytes.
+   */
+  async getBinary(
+    session: SessionPayload,
+    recordingId: string,
+    res: { setHeader: (name: string, value: string) => void },
+  ): Promise<StreamableFile> {
+    await this.assertRecordingAccess(session, recordingId, false);
+    const rows = await this.prisma.$queryRaw<AudioRecordingRow[]>(
+      Prisma.sql`
+        SELECT * FROM "AudioRecording"
+        WHERE "id" = ${recordingId} AND "clinicId" = ${session.clinicId}
+          AND "deletedAt" IS NULL
+      `,
+    );
+    const recording = rows[0];
+    if (!recording) throw new NotFoundException('Recording not found');
+    if (recording.status === 'UPLOADING') {
+      throw new ConflictException('Recording has not been uploaded/confirmed yet');
+    }
+    if (!(await this.storage.exists(recording.storageKey))) {
+      throw new NotFoundException('Recording file missing from storage');
+    }
+    await this.audit.recordFor(session, 'AUDIO_RECORDING_DOWNLOAD', 'AudioRecording', recordingId);
+    res.setHeader('Content-Type', recording.mimeType || 'audio/wav');
+    res.setHeader('Content-Disposition', `inline; filename="recording-${recording.id}.wav"`);
+    const size = await this.storage.size(recording.storageKey);
+    res.setHeader('Content-Length', String(size));
+    return new StreamableFile(this.storage.stream(recording.storageKey));
   }
 
   async deleteRecording(session: SessionPayload, recordingId: string) {
@@ -197,10 +383,78 @@ export class AudioService {
       ? allJobs.filter((j) => recordingIds.includes(j.audioRecordingId))
       : [];
 
-    const caveat =
-      'No DSP worker is provisioned in this build, so jobs remain PENDING and no measurements are produced. A standard microphone cannot measure airflow or nasalance without a validated measurement system.';
+    // Real DSP results: one block per completed analysis, each carrying its
+    // own algorithm version, quality verdict, limitations, and measurements
+    // with units. No values are fabricated here — a FAILED/LOW_QUALITY result
+    // surfaces its issues verbatim.
+    const results: {
+      dspResultId: string;
+      audioRecordingId: string;
+      qualityStatus: string;
+      algorithmVersion: string | null;
+      limitations: string[];
+      quality: unknown;
+      spectrogram: unknown;
+      waveformPeaks: number[];
+      measurements: { metricCode: string; value: number; unit: string; timeStartMs: number | null; timeEndMs: number | null }[];
+    }[] = [];
+    if (recordingIds.length > 0) {
+      const resultRows = await this.prisma.$queryRaw<
+        {
+          id: string;
+          dspJobId: string;
+          qualityStatus: string;
+          resultMetadata: {
+            algorithmVersion?: string;
+            limitations?: string[];
+            quality?: unknown;
+            spectrogram?: unknown;
+            waveformPeaks?: number[];
+          } | null;
+        }[]>(
+          Prisma.sql`
+            SELECT "id", "dspJobId", "qualityStatus", "resultMetadata"
+            FROM "DspResult"
+            WHERE "dspJobId" IN (
+              SELECT "id" FROM "DspJob"
+              WHERE "clinicId" = ${assessment.clinicId}
+                AND "audioRecordingId" IN (${Prisma.join(recordingIds)})
+            )
+            ORDER BY "createdAt" ASC
+          `,
+        );
+      const jobIdToRecording = new Map(jobs.map((j) => [j.id, j.audioRecordingId]));
+      for (const r of resultRows) {
+        const audioRecordingId = jobIdToRecording.get(r.dspJobId);
+        if (!audioRecordingId) continue;
+        const meta = r.resultMetadata ?? {};
+        const measurements = await this.prisma.$queryRaw<
+          { metricCode: string; value: number; unit: string; timeStartMs: number | null; timeEndMs: number | null }[]>(
+            Prisma.sql`
+              SELECT "metricCode", "value", "unit", "timeStartMs", "timeEndMs"
+              FROM "DspMeasurement"
+              WHERE "dspResultId" = ${r.id}
+              ORDER BY "metricCode" ASC
+            `,
+          );
+        results.push({
+          dspResultId: r.id,
+          audioRecordingId,
+          qualityStatus: r.qualityStatus,
+          algorithmVersion: meta.algorithmVersion ?? null,
+          limitations: meta.limitations ?? [],
+          quality: meta.quality ?? null,
+          spectrogram: meta.spectrogram ?? null,
+          waveformPeaks: meta.waveformPeaks ?? [],
+          measurements,
+        });
+      }
+    }
 
-    return { recordings, jobs, caveat };
+    const caveat =
+      'Measurements are acoustic (dBFS, uncalibrated) and decision-support only — they are not a diagnosis. A standard microphone cannot measure airflow or nasalance without a validated measurement system.';
+
+    return { recordings, jobs, results, caveat };
   }
 
   private async assertRecordingAccess(
