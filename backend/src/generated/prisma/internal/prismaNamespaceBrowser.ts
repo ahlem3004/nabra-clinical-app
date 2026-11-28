@@ -58,6 +58,7 @@ export const ModelName = {
   ClinicSetting: 'ClinicSetting',
   ClinicMembership: 'ClinicMembership',
   Invitation: 'Invitation',
+  OnboardingVerification: 'OnboardingVerification',
   Patient: 'Patient',
   PatientContact: 'PatientContact',
   PatientAssignment: 'PatientAssignment',
@@ -73,7 +74,14 @@ export const ModelName = {
   ClinicalReport: 'ClinicalReport',
   TherapySession: 'TherapySession',
   AuditLog: 'AuditLog',
-  BootstrapState: 'BootstrapState'
+  BootstrapState: 'BootstrapState',
+  AssessmentTemplate: 'AssessmentTemplate',
+  AssessmentTemplateVersion: 'AssessmentTemplateVersion',
+  AudioRecording: 'AudioRecording',
+  DspJob: 'DspJob',
+  DspResult: 'DspResult',
+  DspMeasurement: 'DspMeasurement',
+  TherapyNote: 'TherapyNote'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -187,6 +195,20 @@ export const InvitationScalarFieldEnum = {
 export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
 
 
+export const OnboardingVerificationScalarFieldEnum = {
+  id: 'id',
+  invitationId: 'invitationId',
+  tokenHash: 'tokenHash',
+  status: 'status',
+  issuedAt: 'issuedAt',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  supersededAt: 'supersededAt'
+} as const
+
+export type OnboardingVerificationScalarFieldEnum = (typeof OnboardingVerificationScalarFieldEnum)[keyof typeof OnboardingVerificationScalarFieldEnum]
+
+
 export const PatientScalarFieldEnum = {
   id: 'id',
   clinicId: 'clinicId',
@@ -265,6 +287,7 @@ export const AssessmentScalarFieldEnum = {
   clinicId: 'clinicId',
   patientId: 'patientId',
   clinicianMembershipId: 'clinicianMembershipId',
+  templateVersionId: 'templateVersionId',
   status: 'status',
   assessmentDate: 'assessmentDate',
   completedAt: 'completedAt',
@@ -438,6 +461,100 @@ export const BootstrapStateScalarFieldEnum = {
 } as const
 
 export type BootstrapStateScalarFieldEnum = (typeof BootstrapStateScalarFieldEnum)[keyof typeof BootstrapStateScalarFieldEnum]
+
+
+export const AssessmentTemplateScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  name: 'name',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentTemplateScalarFieldEnum = (typeof AssessmentTemplateScalarFieldEnum)[keyof typeof AssessmentTemplateScalarFieldEnum]
+
+
+export const AssessmentTemplateVersionScalarFieldEnum = {
+  id: 'id',
+  templateId: 'templateId',
+  version: 'version',
+  definition: 'definition',
+  published: 'published',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AssessmentTemplateVersionScalarFieldEnum = (typeof AssessmentTemplateVersionScalarFieldEnum)[keyof typeof AssessmentTemplateVersionScalarFieldEnum]
+
+
+export const AudioRecordingScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  assessmentId: 'assessmentId',
+  taskId: 'taskId',
+  consentId: 'consentId',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  fileSizeBytes: 'fileSizeBytes',
+  durationMs: 'durationMs',
+  status: 'status',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AudioRecordingScalarFieldEnum = (typeof AudioRecordingScalarFieldEnum)[keyof typeof AudioRecordingScalarFieldEnum]
+
+
+export const DspJobScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  audioRecordingId: 'audioRecordingId',
+  status: 'status',
+  algorithmVersion: 'algorithmVersion',
+  requestedAt: 'requestedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type DspJobScalarFieldEnum = (typeof DspJobScalarFieldEnum)[keyof typeof DspJobScalarFieldEnum]
+
+
+export const DspResultScalarFieldEnum = {
+  id: 'id',
+  dspJobId: 'dspJobId',
+  qualityStatus: 'qualityStatus',
+  resultMetadata: 'resultMetadata',
+  createdAt: 'createdAt'
+} as const
+
+export type DspResultScalarFieldEnum = (typeof DspResultScalarFieldEnum)[keyof typeof DspResultScalarFieldEnum]
+
+
+export const DspMeasurementScalarFieldEnum = {
+  id: 'id',
+  dspResultId: 'dspResultId',
+  metricCode: 'metricCode',
+  value: 'value',
+  unit: 'unit',
+  timeStartMs: 'timeStartMs',
+  timeEndMs: 'timeEndMs',
+  createdAt: 'createdAt'
+} as const
+
+export type DspMeasurementScalarFieldEnum = (typeof DspMeasurementScalarFieldEnum)[keyof typeof DspMeasurementScalarFieldEnum]
+
+
+export const TherapyNoteScalarFieldEnum = {
+  id: 'id',
+  therapySessionId: 'therapySessionId',
+  content: 'content',
+  createdAt: 'createdAt'
+} as const
+
+export type TherapyNoteScalarFieldEnum = (typeof TherapyNoteScalarFieldEnum)[keyof typeof TherapyNoteScalarFieldEnum]
 
 
 export const SortOrder = {

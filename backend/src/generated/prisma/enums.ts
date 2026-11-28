@@ -54,6 +54,15 @@ export const InvitationStatus = {
 export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
 
 
+export const OnboardingVerificationStatus = {
+  PENDING: 'PENDING',
+  CONSUMED: 'CONSUMED',
+  SUPERSEDED: 'SUPERSEDED'
+} as const
+
+export type OnboardingVerificationStatus = (typeof OnboardingVerificationStatus)[keyof typeof OnboardingVerificationStatus]
+
+
 export const PatientStatus = {
   ACTIVE: 'ACTIVE',
   ARCHIVED: 'ARCHIVED'
@@ -150,3 +159,36 @@ export const TherapySessionStatus = {
 } as const
 
 export type TherapySessionStatus = (typeof TherapySessionStatus)[keyof typeof TherapySessionStatus]
+
+
+export const AudioStatus = {
+  UPLOADING: 'UPLOADING',
+  READY: 'READY',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  DELETED: 'DELETED'
+} as const
+
+export type AudioStatus = (typeof AudioStatus)[keyof typeof AudioStatus]
+
+
+export const DspJobStatus = {
+  PENDING: 'PENDING',
+  PROCESSING: 'PROCESSING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type DspJobStatus = (typeof DspJobStatus)[keyof typeof DspJobStatus]
+
+
+export const DspQualityStatus = {
+  PENDING: 'PENDING',
+  QUALITY_OK: 'QUALITY_OK',
+  LOW_QUALITY: 'LOW_QUALITY',
+  FAILED: 'FAILED'
+} as const
+
+export type DspQualityStatus = (typeof DspQualityStatus)[keyof typeof DspQualityStatus]

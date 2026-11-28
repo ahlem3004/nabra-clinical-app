@@ -29,6 +29,7 @@ export type AssessmentMinAggregateOutputType = {
   clinicId: string | null
   patientId: string | null
   clinicianMembershipId: string | null
+  templateVersionId: string | null
   status: $Enums.AssessmentStatus | null
   assessmentDate: Date | null
   completedAt: Date | null
@@ -43,6 +44,7 @@ export type AssessmentMaxAggregateOutputType = {
   clinicId: string | null
   patientId: string | null
   clinicianMembershipId: string | null
+  templateVersionId: string | null
   status: $Enums.AssessmentStatus | null
   assessmentDate: Date | null
   completedAt: Date | null
@@ -57,6 +59,7 @@ export type AssessmentCountAggregateOutputType = {
   clinicId: number
   patientId: number
   clinicianMembershipId: number
+  templateVersionId: number
   status: number
   assessmentDate: number
   completedAt: number
@@ -73,6 +76,7 @@ export type AssessmentMinAggregateInputType = {
   clinicId?: true
   patientId?: true
   clinicianMembershipId?: true
+  templateVersionId?: true
   status?: true
   assessmentDate?: true
   completedAt?: true
@@ -87,6 +91,7 @@ export type AssessmentMaxAggregateInputType = {
   clinicId?: true
   patientId?: true
   clinicianMembershipId?: true
+  templateVersionId?: true
   status?: true
   assessmentDate?: true
   completedAt?: true
@@ -101,6 +106,7 @@ export type AssessmentCountAggregateInputType = {
   clinicId?: true
   patientId?: true
   clinicianMembershipId?: true
+  templateVersionId?: true
   status?: true
   assessmentDate?: true
   completedAt?: true
@@ -188,6 +194,7 @@ export type AssessmentGroupByOutputType = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId: string | null
   status: $Enums.AssessmentStatus
   assessmentDate: Date
   completedAt: Date | null
@@ -223,6 +230,7 @@ export type AssessmentWhereInput = {
   clinicId?: Prisma.UuidFilter<"Assessment"> | string
   patientId?: Prisma.UuidFilter<"Assessment"> | string
   clinicianMembershipId?: Prisma.UuidFilter<"Assessment"> | string
+  templateVersionId?: Prisma.UuidNullableFilter<"Assessment"> | string | null
   status?: Prisma.EnumAssessmentStatusFilter<"Assessment"> | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFilter<"Assessment"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"Assessment"> | Date | string | null
@@ -232,6 +240,7 @@ export type AssessmentWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Assessment"> | Date | string
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   clinician?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
+  templateVersion?: Prisma.XOR<Prisma.AssessmentTemplateVersionNullableScalarRelationFilter, Prisma.AssessmentTemplateVersionWhereInput> | null
   domains?: Prisma.AssessmentDomainListRelationFilter
   questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
   signs?: Prisma.ClinicalSignListRelationFilter
@@ -239,6 +248,7 @@ export type AssessmentWhereInput = {
   comparison?: Prisma.XOR<Prisma.ClinicalComparisonNullableScalarRelationFilter, Prisma.ClinicalComparisonWhereInput> | null
   severity?: Prisma.XOR<Prisma.SeverityAssessmentNullableScalarRelationFilter, Prisma.SeverityAssessmentWhereInput> | null
   reports?: Prisma.ClinicalReportListRelationFilter
+  recordings?: Prisma.AudioRecordingListRelationFilter
 }
 
 export type AssessmentOrderByWithRelationInput = {
@@ -246,6 +256,7 @@ export type AssessmentOrderByWithRelationInput = {
   clinicId?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   clinicianMembershipId?: Prisma.SortOrder
+  templateVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   assessmentDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -255,6 +266,7 @@ export type AssessmentOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   patient?: Prisma.PatientOrderByWithRelationInput
   clinician?: Prisma.ClinicMembershipOrderByWithRelationInput
+  templateVersion?: Prisma.AssessmentTemplateVersionOrderByWithRelationInput
   domains?: Prisma.AssessmentDomainOrderByRelationAggregateInput
   questionnaireResponses?: Prisma.QuestionnaireResponseOrderByRelationAggregateInput
   signs?: Prisma.ClinicalSignOrderByRelationAggregateInput
@@ -262,6 +274,7 @@ export type AssessmentOrderByWithRelationInput = {
   comparison?: Prisma.ClinicalComparisonOrderByWithRelationInput
   severity?: Prisma.SeverityAssessmentOrderByWithRelationInput
   reports?: Prisma.ClinicalReportOrderByRelationAggregateInput
+  recordings?: Prisma.AudioRecordingOrderByRelationAggregateInput
 }
 
 export type AssessmentWhereUniqueInput = Prisma.AtLeast<{
@@ -273,6 +286,7 @@ export type AssessmentWhereUniqueInput = Prisma.AtLeast<{
   clinicId?: Prisma.UuidFilter<"Assessment"> | string
   patientId?: Prisma.UuidFilter<"Assessment"> | string
   clinicianMembershipId?: Prisma.UuidFilter<"Assessment"> | string
+  templateVersionId?: Prisma.UuidNullableFilter<"Assessment"> | string | null
   status?: Prisma.EnumAssessmentStatusFilter<"Assessment"> | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFilter<"Assessment"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"Assessment"> | Date | string | null
@@ -282,6 +296,7 @@ export type AssessmentWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Assessment"> | Date | string
   patient?: Prisma.XOR<Prisma.PatientScalarRelationFilter, Prisma.PatientWhereInput>
   clinician?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
+  templateVersion?: Prisma.XOR<Prisma.AssessmentTemplateVersionNullableScalarRelationFilter, Prisma.AssessmentTemplateVersionWhereInput> | null
   domains?: Prisma.AssessmentDomainListRelationFilter
   questionnaireResponses?: Prisma.QuestionnaireResponseListRelationFilter
   signs?: Prisma.ClinicalSignListRelationFilter
@@ -289,6 +304,7 @@ export type AssessmentWhereUniqueInput = Prisma.AtLeast<{
   comparison?: Prisma.XOR<Prisma.ClinicalComparisonNullableScalarRelationFilter, Prisma.ClinicalComparisonWhereInput> | null
   severity?: Prisma.XOR<Prisma.SeverityAssessmentNullableScalarRelationFilter, Prisma.SeverityAssessmentWhereInput> | null
   reports?: Prisma.ClinicalReportListRelationFilter
+  recordings?: Prisma.AudioRecordingListRelationFilter
 }, "id" | "id_clinicId">
 
 export type AssessmentOrderByWithAggregationInput = {
@@ -296,6 +312,7 @@ export type AssessmentOrderByWithAggregationInput = {
   clinicId?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   clinicianMembershipId?: Prisma.SortOrder
+  templateVersionId?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   assessmentDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,6 +333,7 @@ export type AssessmentScalarWhereWithAggregatesInput = {
   clinicId?: Prisma.UuidWithAggregatesFilter<"Assessment"> | string
   patientId?: Prisma.UuidWithAggregatesFilter<"Assessment"> | string
   clinicianMembershipId?: Prisma.UuidWithAggregatesFilter<"Assessment"> | string
+  templateVersionId?: Prisma.UuidNullableWithAggregatesFilter<"Assessment"> | string | null
   status?: Prisma.EnumAssessmentStatusWithAggregatesFilter<"Assessment"> | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeWithAggregatesFilter<"Assessment"> | Date | string
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Assessment"> | Date | string | null
@@ -336,6 +354,7 @@ export type AssessmentCreateInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
@@ -343,6 +362,7 @@ export type AssessmentCreateInput = {
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateInput = {
@@ -350,6 +370,7 @@ export type AssessmentUncheckedCreateInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -364,6 +385,7 @@ export type AssessmentUncheckedCreateInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUpdateInput = {
@@ -377,6 +399,7 @@ export type AssessmentUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
@@ -384,6 +407,7 @@ export type AssessmentUpdateInput = {
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateInput = {
@@ -391,6 +415,7 @@ export type AssessmentUncheckedUpdateInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -405,6 +430,7 @@ export type AssessmentUncheckedUpdateInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateManyInput = {
@@ -412,6 +438,7 @@ export type AssessmentCreateManyInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -437,6 +464,7 @@ export type AssessmentUncheckedUpdateManyInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -466,6 +494,7 @@ export type AssessmentCountOrderByAggregateInput = {
   clinicId?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   clinicianMembershipId?: Prisma.SortOrder
+  templateVersionId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   assessmentDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -480,6 +509,7 @@ export type AssessmentMaxOrderByAggregateInput = {
   clinicId?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   clinicianMembershipId?: Prisma.SortOrder
+  templateVersionId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   assessmentDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -494,6 +524,7 @@ export type AssessmentMinOrderByAggregateInput = {
   clinicId?: Prisma.SortOrder
   patientId?: Prisma.SortOrder
   clinicianMembershipId?: Prisma.SortOrder
+  templateVersionId?: Prisma.SortOrder
   status?: Prisma.SortOrder
   assessmentDate?: Prisma.SortOrder
   completedAt?: Prisma.SortOrder
@@ -694,6 +725,62 @@ export type AssessmentUpdateOneRequiredWithoutReportsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentUpdateToOneWithWhereWithoutReportsInput, Prisma.AssessmentUpdateWithoutReportsInput>, Prisma.AssessmentUncheckedUpdateWithoutReportsInput>
 }
 
+export type AssessmentCreateNestedManyWithoutTemplateVersionInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput> | Prisma.AssessmentCreateWithoutTemplateVersionInput[] | Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput[]
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput | Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput[]
+  createMany?: Prisma.AssessmentCreateManyTemplateVersionInputEnvelope
+  connect?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+}
+
+export type AssessmentUncheckedCreateNestedManyWithoutTemplateVersionInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput> | Prisma.AssessmentCreateWithoutTemplateVersionInput[] | Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput[]
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput | Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput[]
+  createMany?: Prisma.AssessmentCreateManyTemplateVersionInputEnvelope
+  connect?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+}
+
+export type AssessmentUpdateManyWithoutTemplateVersionNestedInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput> | Prisma.AssessmentCreateWithoutTemplateVersionInput[] | Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput[]
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput | Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput[]
+  upsert?: Prisma.AssessmentUpsertWithWhereUniqueWithoutTemplateVersionInput | Prisma.AssessmentUpsertWithWhereUniqueWithoutTemplateVersionInput[]
+  createMany?: Prisma.AssessmentCreateManyTemplateVersionInputEnvelope
+  set?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  disconnect?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  delete?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  connect?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  update?: Prisma.AssessmentUpdateWithWhereUniqueWithoutTemplateVersionInput | Prisma.AssessmentUpdateWithWhereUniqueWithoutTemplateVersionInput[]
+  updateMany?: Prisma.AssessmentUpdateManyWithWhereWithoutTemplateVersionInput | Prisma.AssessmentUpdateManyWithWhereWithoutTemplateVersionInput[]
+  deleteMany?: Prisma.AssessmentScalarWhereInput | Prisma.AssessmentScalarWhereInput[]
+}
+
+export type AssessmentUncheckedUpdateManyWithoutTemplateVersionNestedInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput> | Prisma.AssessmentCreateWithoutTemplateVersionInput[] | Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput[]
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput | Prisma.AssessmentCreateOrConnectWithoutTemplateVersionInput[]
+  upsert?: Prisma.AssessmentUpsertWithWhereUniqueWithoutTemplateVersionInput | Prisma.AssessmentUpsertWithWhereUniqueWithoutTemplateVersionInput[]
+  createMany?: Prisma.AssessmentCreateManyTemplateVersionInputEnvelope
+  set?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  disconnect?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  delete?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  connect?: Prisma.AssessmentWhereUniqueInput | Prisma.AssessmentWhereUniqueInput[]
+  update?: Prisma.AssessmentUpdateWithWhereUniqueWithoutTemplateVersionInput | Prisma.AssessmentUpdateWithWhereUniqueWithoutTemplateVersionInput[]
+  updateMany?: Prisma.AssessmentUpdateManyWithWhereWithoutTemplateVersionInput | Prisma.AssessmentUpdateManyWithWhereWithoutTemplateVersionInput[]
+  deleteMany?: Prisma.AssessmentScalarWhereInput | Prisma.AssessmentScalarWhereInput[]
+}
+
+export type AssessmentCreateNestedOneWithoutRecordingsInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutRecordingsInput, Prisma.AssessmentUncheckedCreateWithoutRecordingsInput>
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutRecordingsInput
+  connect?: Prisma.AssessmentWhereUniqueInput
+}
+
+export type AssessmentUpdateOneRequiredWithoutRecordingsNestedInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutRecordingsInput, Prisma.AssessmentUncheckedCreateWithoutRecordingsInput>
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutRecordingsInput
+  upsert?: Prisma.AssessmentUpsertWithoutRecordingsInput
+  connect?: Prisma.AssessmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentUpdateToOneWithWhereWithoutRecordingsInput, Prisma.AssessmentUpdateWithoutRecordingsInput>, Prisma.AssessmentUncheckedUpdateWithoutRecordingsInput>
+}
+
 export type AssessmentCreateWithoutClinicianInput = {
   id?: string
   status?: $Enums.AssessmentStatus
@@ -704,6 +791,7 @@ export type AssessmentCreateWithoutClinicianInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
@@ -711,11 +799,13 @@ export type AssessmentCreateWithoutClinicianInput = {
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutClinicianInput = {
   id?: string
   patientId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -730,6 +820,7 @@ export type AssessmentUncheckedCreateWithoutClinicianInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutClinicianInput = {
@@ -766,6 +857,7 @@ export type AssessmentScalarWhereInput = {
   clinicId?: Prisma.UuidFilter<"Assessment"> | string
   patientId?: Prisma.UuidFilter<"Assessment"> | string
   clinicianMembershipId?: Prisma.UuidFilter<"Assessment"> | string
+  templateVersionId?: Prisma.UuidNullableFilter<"Assessment"> | string | null
   status?: Prisma.EnumAssessmentStatusFilter<"Assessment"> | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFilter<"Assessment"> | Date | string
   completedAt?: Prisma.DateTimeNullableFilter<"Assessment"> | Date | string | null
@@ -785,6 +877,7 @@ export type AssessmentCreateWithoutPatientInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
@@ -792,11 +885,13 @@ export type AssessmentCreateWithoutPatientInput = {
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutPatientInput = {
   id?: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -811,6 +906,7 @@ export type AssessmentUncheckedCreateWithoutPatientInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutPatientInput = {
@@ -850,12 +946,14 @@ export type AssessmentCreateWithoutDomainsInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutDomainsInput = {
@@ -863,6 +961,7 @@ export type AssessmentUncheckedCreateWithoutDomainsInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -876,6 +975,7 @@ export type AssessmentUncheckedCreateWithoutDomainsInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutDomainsInput = {
@@ -905,12 +1005,14 @@ export type AssessmentUpdateWithoutDomainsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutDomainsInput = {
@@ -918,6 +1020,7 @@ export type AssessmentUncheckedUpdateWithoutDomainsInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -931,6 +1034,7 @@ export type AssessmentUncheckedUpdateWithoutDomainsInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateWithoutQuestionnaireResponsesInput = {
@@ -944,12 +1048,14 @@ export type AssessmentCreateWithoutQuestionnaireResponsesInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutQuestionnaireResponsesInput = {
@@ -957,6 +1063,7 @@ export type AssessmentUncheckedCreateWithoutQuestionnaireResponsesInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -970,6 +1077,7 @@ export type AssessmentUncheckedCreateWithoutQuestionnaireResponsesInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutQuestionnaireResponsesInput = {
@@ -999,12 +1107,14 @@ export type AssessmentUpdateWithoutQuestionnaireResponsesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutQuestionnaireResponsesInput = {
@@ -1012,6 +1122,7 @@ export type AssessmentUncheckedUpdateWithoutQuestionnaireResponsesInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1025,6 +1136,7 @@ export type AssessmentUncheckedUpdateWithoutQuestionnaireResponsesInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateWithoutSignsInput = {
@@ -1038,12 +1150,14 @@ export type AssessmentCreateWithoutSignsInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutSignsInput = {
@@ -1051,6 +1165,7 @@ export type AssessmentUncheckedCreateWithoutSignsInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -1064,6 +1179,7 @@ export type AssessmentUncheckedCreateWithoutSignsInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutSignsInput = {
@@ -1093,12 +1209,14 @@ export type AssessmentUpdateWithoutSignsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutSignsInput = {
@@ -1106,6 +1224,7 @@ export type AssessmentUncheckedUpdateWithoutSignsInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1119,6 +1238,7 @@ export type AssessmentUncheckedUpdateWithoutSignsInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateWithoutObservationsInput = {
@@ -1132,12 +1252,14 @@ export type AssessmentCreateWithoutObservationsInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutObservationsInput = {
@@ -1145,6 +1267,7 @@ export type AssessmentUncheckedCreateWithoutObservationsInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -1158,6 +1281,7 @@ export type AssessmentUncheckedCreateWithoutObservationsInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutObservationsInput = {
@@ -1187,12 +1311,14 @@ export type AssessmentUpdateWithoutObservationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutObservationsInput = {
@@ -1200,6 +1326,7 @@ export type AssessmentUncheckedUpdateWithoutObservationsInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1213,6 +1340,7 @@ export type AssessmentUncheckedUpdateWithoutObservationsInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateWithoutComparisonInput = {
@@ -1226,12 +1354,14 @@ export type AssessmentCreateWithoutComparisonInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutComparisonInput = {
@@ -1239,6 +1369,7 @@ export type AssessmentUncheckedCreateWithoutComparisonInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -1252,6 +1383,7 @@ export type AssessmentUncheckedCreateWithoutComparisonInput = {
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutComparisonInput = {
@@ -1281,12 +1413,14 @@ export type AssessmentUpdateWithoutComparisonInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutComparisonInput = {
@@ -1294,6 +1428,7 @@ export type AssessmentUncheckedUpdateWithoutComparisonInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1307,6 +1442,7 @@ export type AssessmentUncheckedUpdateWithoutComparisonInput = {
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateWithoutSeverityInput = {
@@ -1320,12 +1456,14 @@ export type AssessmentCreateWithoutSeverityInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutSeverityInput = {
@@ -1333,6 +1471,7 @@ export type AssessmentUncheckedCreateWithoutSeverityInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -1346,6 +1485,7 @@ export type AssessmentUncheckedCreateWithoutSeverityInput = {
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutSeverityInput = {
@@ -1375,12 +1515,14 @@ export type AssessmentUpdateWithoutSeverityInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutSeverityInput = {
@@ -1388,6 +1530,7 @@ export type AssessmentUncheckedUpdateWithoutSeverityInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1401,6 +1544,7 @@ export type AssessmentUncheckedUpdateWithoutSeverityInput = {
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateWithoutReportsInput = {
@@ -1414,12 +1558,14 @@ export type AssessmentCreateWithoutReportsInput = {
   updatedAt?: Date | string
   patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
   clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
   domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentUncheckedCreateWithoutReportsInput = {
@@ -1427,6 +1573,7 @@ export type AssessmentUncheckedCreateWithoutReportsInput = {
   clinicId: string
   patientId: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -1440,6 +1587,7 @@ export type AssessmentUncheckedCreateWithoutReportsInput = {
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
 
 export type AssessmentCreateOrConnectWithoutReportsInput = {
@@ -1469,12 +1617,14 @@ export type AssessmentUpdateWithoutReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutReportsInput = {
@@ -1482,6 +1632,7 @@ export type AssessmentUncheckedUpdateWithoutReportsInput = {
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1495,11 +1646,184 @@ export type AssessmentUncheckedUpdateWithoutReportsInput = {
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
+}
+
+export type AssessmentCreateWithoutTemplateVersionInput = {
+  id?: string
+  status?: $Enums.AssessmentStatus
+  assessmentDate?: Date | string
+  completedAt?: Date | string | null
+  generalNotes?: string | null
+  conclusion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
+  clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
+  signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
+  observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
+  comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
+  reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
+}
+
+export type AssessmentUncheckedCreateWithoutTemplateVersionInput = {
+  id?: string
+  clinicId: string
+  patientId: string
+  clinicianMembershipId: string
+  status?: $Enums.AssessmentStatus
+  assessmentDate?: Date | string
+  completedAt?: Date | string | null
+  generalNotes?: string | null
+  conclusion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  domains?: Prisma.AssessmentDomainUncheckedCreateNestedManyWithoutAssessmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutAssessmentInput
+  signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
+  observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
+  comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
+  reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
+}
+
+export type AssessmentCreateOrConnectWithoutTemplateVersionInput = {
+  where: Prisma.AssessmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssessmentCreateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput>
+}
+
+export type AssessmentCreateManyTemplateVersionInputEnvelope = {
+  data: Prisma.AssessmentCreateManyTemplateVersionInput | Prisma.AssessmentCreateManyTemplateVersionInput[]
+  skipDuplicates?: boolean
+}
+
+export type AssessmentUpsertWithWhereUniqueWithoutTemplateVersionInput = {
+  where: Prisma.AssessmentWhereUniqueInput
+  update: Prisma.XOR<Prisma.AssessmentUpdateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedUpdateWithoutTemplateVersionInput>
+  create: Prisma.XOR<Prisma.AssessmentCreateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedCreateWithoutTemplateVersionInput>
+}
+
+export type AssessmentUpdateWithWhereUniqueWithoutTemplateVersionInput = {
+  where: Prisma.AssessmentWhereUniqueInput
+  data: Prisma.XOR<Prisma.AssessmentUpdateWithoutTemplateVersionInput, Prisma.AssessmentUncheckedUpdateWithoutTemplateVersionInput>
+}
+
+export type AssessmentUpdateManyWithWhereWithoutTemplateVersionInput = {
+  where: Prisma.AssessmentScalarWhereInput
+  data: Prisma.XOR<Prisma.AssessmentUpdateManyMutationInput, Prisma.AssessmentUncheckedUpdateManyWithoutTemplateVersionInput>
+}
+
+export type AssessmentCreateWithoutRecordingsInput = {
+  id?: string
+  status?: $Enums.AssessmentStatus
+  assessmentDate?: Date | string
+  completedAt?: Date | string | null
+  generalNotes?: string | null
+  conclusion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
+  clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
+  domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
+  signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
+  observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
+  comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
+  reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+}
+
+export type AssessmentUncheckedCreateWithoutRecordingsInput = {
+  id?: string
+  clinicId: string
+  patientId: string
+  clinicianMembershipId: string
+  templateVersionId?: string | null
+  status?: $Enums.AssessmentStatus
+  assessmentDate?: Date | string
+  completedAt?: Date | string | null
+  generalNotes?: string | null
+  conclusion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  domains?: Prisma.AssessmentDomainUncheckedCreateNestedManyWithoutAssessmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutAssessmentInput
+  signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
+  observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
+  comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
+  reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+}
+
+export type AssessmentCreateOrConnectWithoutRecordingsInput = {
+  where: Prisma.AssessmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssessmentCreateWithoutRecordingsInput, Prisma.AssessmentUncheckedCreateWithoutRecordingsInput>
+}
+
+export type AssessmentUpsertWithoutRecordingsInput = {
+  update: Prisma.XOR<Prisma.AssessmentUpdateWithoutRecordingsInput, Prisma.AssessmentUncheckedUpdateWithoutRecordingsInput>
+  create: Prisma.XOR<Prisma.AssessmentCreateWithoutRecordingsInput, Prisma.AssessmentUncheckedCreateWithoutRecordingsInput>
+  where?: Prisma.AssessmentWhereInput
+}
+
+export type AssessmentUpdateToOneWithWhereWithoutRecordingsInput = {
+  where?: Prisma.AssessmentWhereInput
+  data: Prisma.XOR<Prisma.AssessmentUpdateWithoutRecordingsInput, Prisma.AssessmentUncheckedUpdateWithoutRecordingsInput>
+}
+
+export type AssessmentUpdateWithoutRecordingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
+  clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
+  domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
+  signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
+  observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
+  comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
+  reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+}
+
+export type AssessmentUncheckedUpdateWithoutRecordingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  domains?: Prisma.AssessmentDomainUncheckedUpdateManyWithoutAssessmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutAssessmentNestedInput
+  signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
+  observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
+  comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
+  reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentCreateManyClinicianInput = {
   id?: string
   patientId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -1519,6 +1843,7 @@ export type AssessmentUpdateWithoutClinicianInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
@@ -1526,11 +1851,13 @@ export type AssessmentUpdateWithoutClinicianInput = {
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutClinicianInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1545,11 +1872,13 @@ export type AssessmentUncheckedUpdateWithoutClinicianInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateManyWithoutClinicianInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1562,6 +1891,7 @@ export type AssessmentUncheckedUpdateManyWithoutClinicianInput = {
 export type AssessmentCreateManyPatientInput = {
   id?: string
   clinicianMembershipId: string
+  templateVersionId?: string | null
   status?: $Enums.AssessmentStatus
   assessmentDate?: Date | string
   completedAt?: Date | string | null
@@ -1581,6 +1911,7 @@ export type AssessmentUpdateWithoutPatientInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
   domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
@@ -1588,10 +1919,82 @@ export type AssessmentUpdateWithoutPatientInput = {
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
 
 export type AssessmentUncheckedUpdateWithoutPatientInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  domains?: Prisma.AssessmentDomainUncheckedUpdateManyWithoutAssessmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutAssessmentNestedInput
+  signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
+  observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
+  comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
+  reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
+}
+
+export type AssessmentUncheckedUpdateManyWithoutPatientInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AssessmentCreateManyTemplateVersionInput = {
+  id?: string
+  clinicId: string
+  patientId: string
+  clinicianMembershipId: string
+  status?: $Enums.AssessmentStatus
+  assessmentDate?: Date | string
+  completedAt?: Date | string | null
+  generalNotes?: string | null
+  conclusion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AssessmentUpdateWithoutTemplateVersionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
+  clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
+  signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
+  observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
+  comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
+  reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
+}
+
+export type AssessmentUncheckedUpdateWithoutTemplateVersionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1607,10 +2010,13 @@ export type AssessmentUncheckedUpdateWithoutPatientInput = {
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
 
-export type AssessmentUncheckedUpdateManyWithoutPatientInput = {
+export type AssessmentUncheckedUpdateManyWithoutTemplateVersionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
   clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
   assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1632,6 +2038,7 @@ export type AssessmentCountOutputType = {
   signs: number
   observations: number
   reports: number
+  recordings: number
 }
 
 export type AssessmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1640,6 +2047,7 @@ export type AssessmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   signs?: boolean | AssessmentCountOutputTypeCountSignsArgs
   observations?: boolean | AssessmentCountOutputTypeCountObservationsArgs
   reports?: boolean | AssessmentCountOutputTypeCountReportsArgs
+  recordings?: boolean | AssessmentCountOutputTypeCountRecordingsArgs
 }
 
 /**
@@ -1687,12 +2095,20 @@ export type AssessmentCountOutputTypeCountReportsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.ClinicalReportWhereInput
 }
 
+/**
+ * AssessmentCountOutputType without action
+ */
+export type AssessmentCountOutputTypeCountRecordingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AudioRecordingWhereInput
+}
+
 
 export type AssessmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   clinicId?: boolean
   patientId?: boolean
   clinicianMembershipId?: boolean
+  templateVersionId?: boolean
   status?: boolean
   assessmentDate?: boolean
   completedAt?: boolean
@@ -1702,6 +2118,7 @@ export type AssessmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   updatedAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  templateVersion?: boolean | Prisma.Assessment$templateVersionArgs<ExtArgs>
   domains?: boolean | Prisma.Assessment$domainsArgs<ExtArgs>
   questionnaireResponses?: boolean | Prisma.Assessment$questionnaireResponsesArgs<ExtArgs>
   signs?: boolean | Prisma.Assessment$signsArgs<ExtArgs>
@@ -1709,6 +2126,7 @@ export type AssessmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   comparison?: boolean | Prisma.Assessment$comparisonArgs<ExtArgs>
   severity?: boolean | Prisma.Assessment$severityArgs<ExtArgs>
   reports?: boolean | Prisma.Assessment$reportsArgs<ExtArgs>
+  recordings?: boolean | Prisma.Assessment$recordingsArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["assessment"]>
 
@@ -1717,6 +2135,7 @@ export type AssessmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   clinicId?: boolean
   patientId?: boolean
   clinicianMembershipId?: boolean
+  templateVersionId?: boolean
   status?: boolean
   assessmentDate?: boolean
   completedAt?: boolean
@@ -1726,6 +2145,7 @@ export type AssessmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   updatedAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  templateVersion?: boolean | Prisma.Assessment$templateVersionArgs<ExtArgs>
 }, ExtArgs["result"]["assessment"]>
 
 export type AssessmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1733,6 +2153,7 @@ export type AssessmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   clinicId?: boolean
   patientId?: boolean
   clinicianMembershipId?: boolean
+  templateVersionId?: boolean
   status?: boolean
   assessmentDate?: boolean
   completedAt?: boolean
@@ -1742,6 +2163,7 @@ export type AssessmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   updatedAt?: boolean
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  templateVersion?: boolean | Prisma.Assessment$templateVersionArgs<ExtArgs>
 }, ExtArgs["result"]["assessment"]>
 
 export type AssessmentSelectScalar = {
@@ -1749,6 +2171,7 @@ export type AssessmentSelectScalar = {
   clinicId?: boolean
   patientId?: boolean
   clinicianMembershipId?: boolean
+  templateVersionId?: boolean
   status?: boolean
   assessmentDate?: boolean
   completedAt?: boolean
@@ -1758,10 +2181,11 @@ export type AssessmentSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AssessmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "patientId" | "clinicianMembershipId" | "status" | "assessmentDate" | "completedAt" | "generalNotes" | "conclusion" | "createdAt" | "updatedAt", ExtArgs["result"]["assessment"]>
+export type AssessmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "patientId" | "clinicianMembershipId" | "templateVersionId" | "status" | "assessmentDate" | "completedAt" | "generalNotes" | "conclusion" | "createdAt" | "updatedAt", ExtArgs["result"]["assessment"]>
 export type AssessmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  templateVersion?: boolean | Prisma.Assessment$templateVersionArgs<ExtArgs>
   domains?: boolean | Prisma.Assessment$domainsArgs<ExtArgs>
   questionnaireResponses?: boolean | Prisma.Assessment$questionnaireResponsesArgs<ExtArgs>
   signs?: boolean | Prisma.Assessment$signsArgs<ExtArgs>
@@ -1769,15 +2193,18 @@ export type AssessmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   comparison?: boolean | Prisma.Assessment$comparisonArgs<ExtArgs>
   severity?: boolean | Prisma.Assessment$severityArgs<ExtArgs>
   reports?: boolean | Prisma.Assessment$reportsArgs<ExtArgs>
+  recordings?: boolean | Prisma.Assessment$recordingsArgs<ExtArgs>
   _count?: boolean | Prisma.AssessmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AssessmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  templateVersion?: boolean | Prisma.Assessment$templateVersionArgs<ExtArgs>
 }
 export type AssessmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   patient?: boolean | Prisma.PatientDefaultArgs<ExtArgs>
   clinician?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  templateVersion?: boolean | Prisma.Assessment$templateVersionArgs<ExtArgs>
 }
 
 export type $AssessmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1785,6 +2212,7 @@ export type $AssessmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     patient: Prisma.$PatientPayload<ExtArgs>
     clinician: Prisma.$ClinicMembershipPayload<ExtArgs>
+    templateVersion: Prisma.$AssessmentTemplateVersionPayload<ExtArgs> | null
     domains: Prisma.$AssessmentDomainPayload<ExtArgs>[]
     questionnaireResponses: Prisma.$QuestionnaireResponsePayload<ExtArgs>[]
     signs: Prisma.$ClinicalSignPayload<ExtArgs>[]
@@ -1792,12 +2220,14 @@ export type $AssessmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     comparison: Prisma.$ClinicalComparisonPayload<ExtArgs> | null
     severity: Prisma.$SeverityAssessmentPayload<ExtArgs> | null
     reports: Prisma.$ClinicalReportPayload<ExtArgs>[]
+    recordings: Prisma.$AudioRecordingPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     clinicId: string
     patientId: string
     clinicianMembershipId: string
+    templateVersionId: string | null
     status: $Enums.AssessmentStatus
     assessmentDate: Date
     completedAt: Date | null
@@ -2201,6 +2631,7 @@ export interface Prisma__AssessmentClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   patient<T extends Prisma.PatientDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PatientDefaultArgs<ExtArgs>>): Prisma.Prisma__PatientClient<runtime.Types.Result.GetResult<Prisma.$PatientPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   clinician<T extends Prisma.ClinicMembershipDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembershipDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicMembershipClient<runtime.Types.Result.GetResult<Prisma.$ClinicMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  templateVersion<T extends Prisma.Assessment$templateVersionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$templateVersionArgs<ExtArgs>>): Prisma.Prisma__AssessmentTemplateVersionClient<runtime.Types.Result.GetResult<Prisma.$AssessmentTemplateVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   domains<T extends Prisma.Assessment$domainsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$domainsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssessmentDomainPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   questionnaireResponses<T extends Prisma.Assessment$questionnaireResponsesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$questionnaireResponsesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuestionnaireResponsePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   signs<T extends Prisma.Assessment$signsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$signsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalSignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2208,6 +2639,7 @@ export interface Prisma__AssessmentClient<T, Null = never, ExtArgs extends runti
   comparison<T extends Prisma.Assessment$comparisonArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$comparisonArgs<ExtArgs>>): Prisma.Prisma__ClinicalComparisonClient<runtime.Types.Result.GetResult<Prisma.$ClinicalComparisonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   severity<T extends Prisma.Assessment$severityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$severityArgs<ExtArgs>>): Prisma.Prisma__SeverityAssessmentClient<runtime.Types.Result.GetResult<Prisma.$SeverityAssessmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reports<T extends Prisma.Assessment$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  recordings<T extends Prisma.Assessment$recordingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$recordingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudioRecordingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2241,6 +2673,7 @@ export interface AssessmentFieldRefs {
   readonly clinicId: Prisma.FieldRef<"Assessment", 'String'>
   readonly patientId: Prisma.FieldRef<"Assessment", 'String'>
   readonly clinicianMembershipId: Prisma.FieldRef<"Assessment", 'String'>
+  readonly templateVersionId: Prisma.FieldRef<"Assessment", 'String'>
   readonly status: Prisma.FieldRef<"Assessment", 'AssessmentStatus'>
   readonly assessmentDate: Prisma.FieldRef<"Assessment", 'DateTime'>
   readonly completedAt: Prisma.FieldRef<"Assessment", 'DateTime'>
@@ -2649,6 +3082,25 @@ export type AssessmentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * Assessment.templateVersion
+ */
+export type Assessment$templateVersionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AssessmentTemplateVersion
+   */
+  select?: Prisma.AssessmentTemplateVersionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AssessmentTemplateVersion
+   */
+  omit?: Prisma.AssessmentTemplateVersionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AssessmentTemplateVersionInclude<ExtArgs> | null
+  where?: Prisma.AssessmentTemplateVersionWhereInput
+}
+
+/**
  * Assessment.domains
  */
 export type Assessment$domainsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2804,6 +3256,30 @@ export type Assessment$reportsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ClinicalReportScalarFieldEnum | Prisma.ClinicalReportScalarFieldEnum[]
+}
+
+/**
+ * Assessment.recordings
+ */
+export type Assessment$recordingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AudioRecording
+   */
+  select?: Prisma.AudioRecordingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AudioRecording
+   */
+  omit?: Prisma.AudioRecordingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AudioRecordingInclude<ExtArgs> | null
+  where?: Prisma.AudioRecordingWhereInput
+  orderBy?: Prisma.AudioRecordingOrderByWithRelationInput | Prisma.AudioRecordingOrderByWithRelationInput[]
+  cursor?: Prisma.AudioRecordingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AudioRecordingScalarFieldEnum | Prisma.AudioRecordingScalarFieldEnum[]
 }
 
 /**

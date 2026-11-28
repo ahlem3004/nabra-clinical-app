@@ -224,6 +224,7 @@ export type InvitationWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Invitation"> | Date | string
   clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
   invitedBy?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
+  onboardingVerifications?: Prisma.OnboardingVerificationListRelationFilter
 }
 
 export type InvitationOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type InvitationOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   clinic?: Prisma.ClinicOrderByWithRelationInput
   invitedBy?: Prisma.ClinicMembershipOrderByWithRelationInput
+  onboardingVerifications?: Prisma.OnboardingVerificationOrderByRelationAggregateInput
 }
 
 export type InvitationWhereUniqueInput = Prisma.AtLeast<{
@@ -257,6 +259,7 @@ export type InvitationWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Invitation"> | Date | string
   clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
   invitedBy?: Prisma.XOR<Prisma.ClinicMembershipScalarRelationFilter, Prisma.ClinicMembershipWhereInput>
+  onboardingVerifications?: Prisma.OnboardingVerificationListRelationFilter
 }, "id" | "tokenHash">
 
 export type InvitationOrderByWithAggregationInput = {
@@ -302,6 +305,7 @@ export type InvitationCreateInput = {
   createdAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutInvitationsInput
   invitedBy: Prisma.ClinicMembershipCreateNestedOneWithoutInvitationsSentInput
+  onboardingVerifications?: Prisma.OnboardingVerificationCreateNestedManyWithoutInvitationInput
 }
 
 export type InvitationUncheckedCreateInput = {
@@ -315,6 +319,7 @@ export type InvitationUncheckedCreateInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   createdAt?: Date | string
+  onboardingVerifications?: Prisma.OnboardingVerificationUncheckedCreateNestedManyWithoutInvitationInput
 }
 
 export type InvitationUpdateInput = {
@@ -328,6 +333,7 @@ export type InvitationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutInvitationsNestedInput
   invitedBy?: Prisma.ClinicMembershipUpdateOneRequiredWithoutInvitationsSentNestedInput
+  onboardingVerifications?: Prisma.OnboardingVerificationUpdateManyWithoutInvitationNestedInput
 }
 
 export type InvitationUncheckedUpdateInput = {
@@ -341,6 +347,7 @@ export type InvitationUncheckedUpdateInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onboardingVerifications?: Prisma.OnboardingVerificationUncheckedUpdateManyWithoutInvitationNestedInput
 }
 
 export type InvitationCreateManyInput = {
@@ -427,6 +434,11 @@ export type InvitationMinOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   acceptedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type InvitationScalarRelationFilter = {
+  is?: Prisma.InvitationWhereInput
+  isNot?: Prisma.InvitationWhereInput
 }
 
 export type InvitationCreateNestedManyWithoutClinicInput = {
@@ -517,6 +529,20 @@ export type EnumInvitationStatusFieldUpdateOperationsInput = {
   set?: $Enums.InvitationStatus
 }
 
+export type InvitationCreateNestedOneWithoutOnboardingVerificationsInput = {
+  create?: Prisma.XOR<Prisma.InvitationCreateWithoutOnboardingVerificationsInput, Prisma.InvitationUncheckedCreateWithoutOnboardingVerificationsInput>
+  connectOrCreate?: Prisma.InvitationCreateOrConnectWithoutOnboardingVerificationsInput
+  connect?: Prisma.InvitationWhereUniqueInput
+}
+
+export type InvitationUpdateOneRequiredWithoutOnboardingVerificationsNestedInput = {
+  create?: Prisma.XOR<Prisma.InvitationCreateWithoutOnboardingVerificationsInput, Prisma.InvitationUncheckedCreateWithoutOnboardingVerificationsInput>
+  connectOrCreate?: Prisma.InvitationCreateOrConnectWithoutOnboardingVerificationsInput
+  upsert?: Prisma.InvitationUpsertWithoutOnboardingVerificationsInput
+  connect?: Prisma.InvitationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InvitationUpdateToOneWithWhereWithoutOnboardingVerificationsInput, Prisma.InvitationUpdateWithoutOnboardingVerificationsInput>, Prisma.InvitationUncheckedUpdateWithoutOnboardingVerificationsInput>
+}
+
 export type InvitationCreateWithoutClinicInput = {
   id?: string
   email: string
@@ -527,6 +553,7 @@ export type InvitationCreateWithoutClinicInput = {
   acceptedAt?: Date | string | null
   createdAt?: Date | string
   invitedBy: Prisma.ClinicMembershipCreateNestedOneWithoutInvitationsSentInput
+  onboardingVerifications?: Prisma.OnboardingVerificationCreateNestedManyWithoutInvitationInput
 }
 
 export type InvitationUncheckedCreateWithoutClinicInput = {
@@ -539,6 +566,7 @@ export type InvitationUncheckedCreateWithoutClinicInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   createdAt?: Date | string
+  onboardingVerifications?: Prisma.OnboardingVerificationUncheckedCreateNestedManyWithoutInvitationInput
 }
 
 export type InvitationCreateOrConnectWithoutClinicInput = {
@@ -593,6 +621,7 @@ export type InvitationCreateWithoutInvitedByInput = {
   acceptedAt?: Date | string | null
   createdAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutInvitationsInput
+  onboardingVerifications?: Prisma.OnboardingVerificationCreateNestedManyWithoutInvitationInput
 }
 
 export type InvitationUncheckedCreateWithoutInvitedByInput = {
@@ -604,6 +633,7 @@ export type InvitationUncheckedCreateWithoutInvitedByInput = {
   expiresAt: Date | string
   acceptedAt?: Date | string | null
   createdAt?: Date | string
+  onboardingVerifications?: Prisma.OnboardingVerificationUncheckedCreateNestedManyWithoutInvitationInput
 }
 
 export type InvitationCreateOrConnectWithoutInvitedByInput = {
@@ -632,6 +662,74 @@ export type InvitationUpdateManyWithWhereWithoutInvitedByInput = {
   data: Prisma.XOR<Prisma.InvitationUpdateManyMutationInput, Prisma.InvitationUncheckedUpdateManyWithoutInvitedByInput>
 }
 
+export type InvitationCreateWithoutOnboardingVerificationsInput = {
+  id?: string
+  email: string
+  role: $Enums.ClinicRole
+  tokenHash: string
+  status?: $Enums.InvitationStatus
+  expiresAt: Date | string
+  acceptedAt?: Date | string | null
+  createdAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutInvitationsInput
+  invitedBy: Prisma.ClinicMembershipCreateNestedOneWithoutInvitationsSentInput
+}
+
+export type InvitationUncheckedCreateWithoutOnboardingVerificationsInput = {
+  id?: string
+  clinicId: string
+  invitedByMembershipId: string
+  email: string
+  role: $Enums.ClinicRole
+  tokenHash: string
+  status?: $Enums.InvitationStatus
+  expiresAt: Date | string
+  acceptedAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type InvitationCreateOrConnectWithoutOnboardingVerificationsInput = {
+  where: Prisma.InvitationWhereUniqueInput
+  create: Prisma.XOR<Prisma.InvitationCreateWithoutOnboardingVerificationsInput, Prisma.InvitationUncheckedCreateWithoutOnboardingVerificationsInput>
+}
+
+export type InvitationUpsertWithoutOnboardingVerificationsInput = {
+  update: Prisma.XOR<Prisma.InvitationUpdateWithoutOnboardingVerificationsInput, Prisma.InvitationUncheckedUpdateWithoutOnboardingVerificationsInput>
+  create: Prisma.XOR<Prisma.InvitationCreateWithoutOnboardingVerificationsInput, Prisma.InvitationUncheckedCreateWithoutOnboardingVerificationsInput>
+  where?: Prisma.InvitationWhereInput
+}
+
+export type InvitationUpdateToOneWithWhereWithoutOnboardingVerificationsInput = {
+  where?: Prisma.InvitationWhereInput
+  data: Prisma.XOR<Prisma.InvitationUpdateWithoutOnboardingVerificationsInput, Prisma.InvitationUncheckedUpdateWithoutOnboardingVerificationsInput>
+}
+
+export type InvitationUpdateWithoutOnboardingVerificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumClinicRoleFieldUpdateOperationsInput | $Enums.ClinicRole
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutInvitationsNestedInput
+  invitedBy?: Prisma.ClinicMembershipUpdateOneRequiredWithoutInvitationsSentNestedInput
+}
+
+export type InvitationUncheckedUpdateWithoutOnboardingVerificationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  invitedByMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumClinicRoleFieldUpdateOperationsInput | $Enums.ClinicRole
+  tokenHash?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumInvitationStatusFieldUpdateOperationsInput | $Enums.InvitationStatus
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type InvitationCreateManyClinicInput = {
   id?: string
   invitedByMembershipId: string
@@ -654,6 +752,7 @@ export type InvitationUpdateWithoutClinicInput = {
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invitedBy?: Prisma.ClinicMembershipUpdateOneRequiredWithoutInvitationsSentNestedInput
+  onboardingVerifications?: Prisma.OnboardingVerificationUpdateManyWithoutInvitationNestedInput
 }
 
 export type InvitationUncheckedUpdateWithoutClinicInput = {
@@ -666,6 +765,7 @@ export type InvitationUncheckedUpdateWithoutClinicInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onboardingVerifications?: Prisma.OnboardingVerificationUncheckedUpdateManyWithoutInvitationNestedInput
 }
 
 export type InvitationUncheckedUpdateManyWithoutClinicInput = {
@@ -701,6 +801,7 @@ export type InvitationUpdateWithoutInvitedByInput = {
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutInvitationsNestedInput
+  onboardingVerifications?: Prisma.OnboardingVerificationUpdateManyWithoutInvitationNestedInput
 }
 
 export type InvitationUncheckedUpdateWithoutInvitedByInput = {
@@ -712,6 +813,7 @@ export type InvitationUncheckedUpdateWithoutInvitedByInput = {
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   acceptedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onboardingVerifications?: Prisma.OnboardingVerificationUncheckedUpdateManyWithoutInvitationNestedInput
 }
 
 export type InvitationUncheckedUpdateManyWithoutInvitedByInput = {
@@ -725,6 +827,35 @@ export type InvitationUncheckedUpdateManyWithoutInvitedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type InvitationCountOutputType
+ */
+
+export type InvitationCountOutputType = {
+  onboardingVerifications: number
+}
+
+export type InvitationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  onboardingVerifications?: boolean | InvitationCountOutputTypeCountOnboardingVerificationsArgs
+}
+
+/**
+ * InvitationCountOutputType without action
+ */
+export type InvitationCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InvitationCountOutputType
+   */
+  select?: Prisma.InvitationCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InvitationCountOutputType without action
+ */
+export type InvitationCountOutputTypeCountOnboardingVerificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OnboardingVerificationWhereInput
+}
 
 
 export type InvitationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -740,6 +871,8 @@ export type InvitationSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
   invitedBy?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  onboardingVerifications?: boolean | Prisma.Invitation$onboardingVerificationsArgs<ExtArgs>
+  _count?: boolean | Prisma.InvitationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["invitation"]>
 
 export type InvitationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -789,6 +922,8 @@ export type InvitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type InvitationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
   invitedBy?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
+  onboardingVerifications?: boolean | Prisma.Invitation$onboardingVerificationsArgs<ExtArgs>
+  _count?: boolean | Prisma.InvitationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InvitationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
@@ -804,6 +939,7 @@ export type $InvitationPayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     clinic: Prisma.$ClinicPayload<ExtArgs>
     invitedBy: Prisma.$ClinicMembershipPayload<ExtArgs>
+    onboardingVerifications: Prisma.$OnboardingVerificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1212,6 +1348,7 @@ export interface Prisma__InvitationClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   clinic<T extends Prisma.ClinicDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicClient<runtime.Types.Result.GetResult<Prisma.$ClinicPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   invitedBy<T extends Prisma.ClinicMembershipDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembershipDefaultArgs<ExtArgs>>): Prisma.Prisma__ClinicMembershipClient<runtime.Types.Result.GetResult<Prisma.$ClinicMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  onboardingVerifications<T extends Prisma.Invitation$onboardingVerificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Invitation$onboardingVerificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OnboardingVerificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1649,6 +1786,30 @@ export type InvitationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Invitations to delete.
    */
   limit?: number
+}
+
+/**
+ * Invitation.onboardingVerifications
+ */
+export type Invitation$onboardingVerificationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OnboardingVerification
+   */
+  select?: Prisma.OnboardingVerificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OnboardingVerification
+   */
+  omit?: Prisma.OnboardingVerificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OnboardingVerificationInclude<ExtArgs> | null
+  where?: Prisma.OnboardingVerificationWhereInput
+  orderBy?: Prisma.OnboardingVerificationOrderByWithRelationInput | Prisma.OnboardingVerificationOrderByWithRelationInput[]
+  cursor?: Prisma.OnboardingVerificationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OnboardingVerificationScalarFieldEnum | Prisma.OnboardingVerificationScalarFieldEnum[]
 }
 
 /**

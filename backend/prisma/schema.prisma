@@ -473,6 +473,7 @@ model AssessmentTask {
   domain       AssessmentDomain      @relation(fields: [domainId], references: [id], onDelete: Cascade)
   signs        ClinicalSign[]
   observations ClinicalObservation[]
+  audioRecordings AudioRecording[]
 
   @@unique([domainId, taskCode])
   @@index([clinicId, domainId])
