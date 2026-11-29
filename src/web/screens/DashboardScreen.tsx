@@ -12,8 +12,9 @@ import { GlassCard } from '../components/GlassCard';
 import { Icon, type IconName } from '../components/Icon';
 import { InstallAppButton } from '../components/InstallAppButton';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
-import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
+import { formatLongDate, useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { MetricCard } from '../components/MetricCard';
+import { useAuthOptional } from '../state/AuthStore';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import {
   deriveDashboardStats,
@@ -129,12 +130,16 @@ export function DashboardScreen() {
     // default to the DEMO_ASSESSMENT_ID — never navigable in API mode (no
     // cross-patient lists exist yet). API mode routes to the patients
     // directory, where every real record is reachable. Demo keeps its links.
-    const crossRecordTarget = IS_API_MODE ? routePaths.patients : null;
+    // Navigation targets are REAL pages in both modes: the assessments list
+    // and the audio-analysis landing exist as routes; reports live inside
+    // each assessment's workspace/results. No more /patients workaround and
+    // no more demo-id deep links (ASM-2026-104) from the API-mode chrome.
+    const crossRecordTarget = IS_API_MODE ? routePaths.assessmentsList : null;
     const routes: Record<string, string> = {
       [ar.dashboard]: routePaths.dashboard,
       [ar.patients]: routePaths.patients,
-      [ar.assessments]: crossRecordTarget ?? routePaths.assessment(),
-      [ar.voiceAnalysis]: crossRecordTarget ?? routePaths.results(),
+      [ar.assessments]: routePaths.assessmentsList,
+      [ar.voiceAnalysis]: routePaths.audioAnalysis,
       [ar.reports]: crossRecordTarget ?? routePaths.report(),
       [ar.therapy]: routePaths.therapy,
       [ar.settings]: routePaths.settings,
@@ -256,9 +261,11 @@ export function DashboardScreen() {
               </div>
             </div>
 
-            <p className={`text-center text-[10px] -mt-3 m-0 ${dark ? 'text-[#AAB8CB]' : 'text-[#778297]'}`}>
-              {t('بيانات العرض فقط · لا تمثل سجلات مرضى حقيقية')}
-            </p>
+            {!IS_API_MODE && (
+              <p className={`text-center text-[10px] -mt-3 m-0 ${dark ? 'text-[#AAB8CB]' : 'text-[#778297]'}`}>
+                {t('بيانات العرض فقط · لا تمثل سجلات مرضى حقيقية')}
+              </p>
+            )}
           </main>
         </div>
       </div>
@@ -440,8 +447,13 @@ function DashboardHeader({
   notificationsOpen: boolean;
   profileOpen: boolean;
 }) {
-  const { t, dark } = useTranslation();
+  const { t, locale, dark } = useTranslation();
   const IS_API_MODE = APP_MODE === 'api';
+  const auth = useAuthOptional();
+  const session = auth?.session ?? null;
+  const sessionDisplayName = session
+    ? [session.firstName, session.lastName].filter(Boolean).join(' ') || session.email
+    : null;
   return (
     <div
       className={`w-full min-w-0 flex justify-between gap-5 ${
@@ -458,11 +470,12 @@ function DashboardHeader({
             {t(ar.welcome)}
           </h1>
           <span
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
             className={`rounded-full px-3 py-[6px] border font-medium text-[11px] leading-[16px] ${
               dark ? 'bg-[#1D2D45] border-[#35445A] text-[#93C5FD]' : 'bg-white/75 border-white/95 text-[#0037B0]'
             }`}
           >
-            {t(ar.today)}
+            {formatLongDate(new Date(), locale)}
           </span>
           {!IS_API_MODE && (
             <span className="bg-[rgba(37,99,235,0.08)] rounded-full px-[9px] py-[5px] font-medium text-[10px] leading-[15px] text-[#0037B0]">
@@ -481,7 +494,7 @@ function DashboardHeader({
           <ThemeToggleButton />
           <SearchBox value={query} onChange={onQuery} compact={false} />
           <div className="relative z-20">
-            <IconButton label={t('الإشعارات')} icon="bell-outline" onPress={onNotifications} badge="3" />
+            <IconButton label={t('الإشعارات')} icon="bell-outline" onPress={onNotifications} />
             {notificationsOpen && <NotificationPopover />}
           </div>
           <div className="relative z-20">
@@ -495,10 +508,10 @@ function DashboardHeader({
               <Avatar />
               <div className="flex flex-col items-end gap-[1px]">
                 <span className={`font-semibold text-[12px] leading-[17px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-                  {t('مستخدم العرض')}
+                  {sessionDisplayName ?? t('مستخدم العرض')}
                 </span>
                 <span className={`text-[10px] leading-[15px] ${dark ? 'text-[#C0CAD8]' : 'text-[#6C778B]'}`}>
-                  {t('أخصائية تقويم النطق')}
+                  {sessionDisplayName ? t('حساب الأخصائي') : t('وضع العرض التجريبي')}
                 </span>
               </div>
               <Icon name="chevron-down" size={18} color="#657084" />
@@ -652,7 +665,7 @@ function NotificationPopover({ mobile = false }: { mobile?: boolean }) {
           <span className="text-[#0037B0] font-medium text-[11px]">0</span>
         </div>
         <span className={`block pt-[11px] text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
-          {t('لا يوجد نظام تنبيهات متصلاً بالخادم بعد.')}
+          {t('التنبيهات غير متوفرة حالياً في هذا الإصدار. ستظهر هنا متابعة المهام والتذكيرات عند توفرها.')}
         </span>
       </div>
     );
@@ -703,12 +716,12 @@ function ProfilePopover({ onAction, mobile = false }: { onAction?: (message: str
     >
       <button
         type="button"
-        onClick={() => onAction?.('الملف المهني غير متاح في هذه النسخة الأولية.')}
+        onClick={() => onAction?.(routePaths.settings)}
         className="w-full flex flex-row items-center gap-[9px] px-[9px] py-[10px] cursor-pointer hover:bg-black/5 rounded-lg"
       >
         <Icon name="account-outline" size={18} color="#0037B0" />
         <span className={`font-medium text-[12px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-          {t('الملف المهني — غير مفعّل')}
+          {t('حسابي والإعدادات')}
         </span>
       </button>
       <button
@@ -979,7 +992,7 @@ function RecentAssessments({
         title="التقييمات الأخيرة"
         subtitle="حالة جلسات التقييم السريري دون تشخيص آلي"
         action="سجل التقييمات"
-        onAction={() => onAction(routePaths.assessment())}
+        onAction={() => onAction(routePaths.assessmentsList)}
       />
       {desktop ? (
         <div

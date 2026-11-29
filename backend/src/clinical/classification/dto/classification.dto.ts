@@ -64,20 +64,21 @@ export class RecordDecisionDto {
   @IsEnum(['ENGINE_CONFIRMED', 'ALTERNATE', 'UNDETERMINED', 'REJECTED'])
   kind!: 'ENGINE_CONFIRMED' | 'ALTERNATE' | 'UNDETERMINED' | 'REJECTED';
 
-  // Required only for ALTERNATE (ValidateIf skips validation — including
-  // requiredness — for every other kind).
-  @ValidateIf((o: RecordDecisionDto) => o.kind !== 'ALTERNATE')
+  // Required (and validated) ONLY for ALTERNATE. ValidateIf skips the whole
+  // chain — including requiredness — for every other decision kind, so
+  // confirming the engine suggestion never needs a subtypes array.
+  @ValidateIf((o: RecordDecisionDto) => o.kind === 'ALTERNATE')
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(6)
   @IsString({ each: true })
   subtypes?: string[];
 
-  // Required for ALTERNATE / UNDETERMINED / REJECTED; optional for
-  // ENGINE_CONFIRMED.
-  @ValidateIf((o: RecordDecisionDto) => o.kind === 'ENGINE_CONFIRMED')
+  // Optional at the DTO level (validated when present); the service REQUIRES
+  // a non-empty justification for every kind except ENGINE_CONFIRMED, so the
+  // business rule cannot be bypassed by omitting the field.
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(4000)
   justification?: string;
 }

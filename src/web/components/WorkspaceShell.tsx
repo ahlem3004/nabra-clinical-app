@@ -237,8 +237,24 @@ function DesktopSidebar({ activeKey, navigate }: { activeKey?: string; navigate:
 function SidebarFooter({ navigate }: { navigate: (href: string) => void }) {
   const { t, locale, dark } = useTranslation();
   const activeLang = locale.toUpperCase();
+  const IS_API_MODE = APP_MODE === 'api';
   return (
     <div className={`pt-[19px] border-t flex flex-col gap-4 ${dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.4)]'}`}>
+      {IS_API_MODE ? (
+        <div
+          className={`p-[13px] rounded-[15px] border flex flex-col gap-2 ${
+            dark ? 'bg-[#202D42]/85 border-[#35445A]' : 'bg-[rgba(238,244,253,0.8)] border-white/95'
+          }`}
+        >
+          <div className="flex flex-row items-center gap-[7px]">
+            <Icon name="shield-check-outline" size={18} color="#0037B0" />
+            <span className={`font-semibold text-[12px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('بيانات سريرية محمية')}</span>
+          </div>
+          <p className={`text-[10px] leading-[17px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>
+            {t('بيانات المرضى محفوظة على خادم العيادة. التحليلات داعمة للقرار ولا تُعد تشخيصاً — القرار النهائي للأخصائي.')}
+          </p>
+        </div>
+      ) : (
       <div
         className={`p-[13px] rounded-[15px] border flex flex-col gap-2 ${
           dark ? 'bg-[#202D42]/85 border-[#35445A]' : 'bg-[rgba(238,244,253,0.8)] border-white/95'
@@ -252,6 +268,7 @@ function SidebarFooter({ navigate }: { navigate: (href: string) => void }) {
           {t('بيانات العرض تجريبية. تتطلب القياسات والتفسيرات مراجعة المختص، ولا تصدر المنصة تشخيصاً آلياً.')}
         </p>
       </div>
+      )}
       <div className="flex flex-row justify-between items-center">
         <span className={`font-medium text-[10px] ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>{t('اللغة المفعلة')}</span>
         <div className="flex flex-row gap-2 items-center">
@@ -588,7 +605,7 @@ function NoticePopover() {
           {t('الإشعارات')}
         </span>
         <span className={`text-[11px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#566276]'}`}>
-          {t('لا يوجد نظام تنبيهات متصلاً بالخادم بعد.')}
+          {t('التنبيهات غير متوفرة حالياً في هذا الإصدار.')}
         </span>
       </div>
     );
