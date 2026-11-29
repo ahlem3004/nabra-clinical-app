@@ -136,14 +136,14 @@ export function ClinicalWorkspaceScreen() {
         title="التقييم السريري"
         subtitle={assessmentId}
         activeKey="assessments"
-        backHref={routePaths.assessment()}
+        backHref={routePaths.assessmentsList}
       >
         <InlineNotice
           tone="warning"
-          text="جارٍ تحميل التقييمات أو التقييم المطلوب غير موجود. عد إلى قائمة التقييمات واختر تقييماً من القائمة."
+          text="التقييم المطلوب غير موجود في هذه العيادة. اختر تقييماً من القائمة أو عد إلى ملف المريض."
         />
         <div className="flex flex-row flex-wrap gap-2">
-          <ActionButton label="عرض قائمة التقييمات" icon="clipboard-text-outline" variant="secondary" onPress={() => navigate(routePaths.dashboard)} />
+          <ActionButton label="عرض قائمة التقييمات" icon="clipboard-text-outline" variant="secondary" onPress={() => navigate(routePaths.assessmentsList)} />
         </div>
       </WorkspaceShell>
     );
@@ -174,7 +174,11 @@ export function ClinicalWorkspaceScreen() {
   return (
     <WorkspaceShell
       title="التقييم السريري"
-      subtitle={`${patient.displayName} · ${assessmentId} · بيانات تجريبية`}
+      subtitle={
+        IS_API_MODE
+          ? `${patient.displayName} · ${assessmentId}`
+          : `${patient.displayName} · ${assessmentId} · بيانات تجريبية`
+      }
       activeKey="assessments"
       backHref={routePaths.patient(patient.id)}
     >

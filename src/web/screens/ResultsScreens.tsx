@@ -6,6 +6,13 @@ import { Icon, type IconName } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { api } from '../services/api';
+import {
+  fetchDspResults,
+  VoiceApiError,
+  type DspJobDto,
+  type DspResultDto,
+  type DspResultsResponse,
+} from '../services/voiceApi';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import { APP_MODE } from '../state/appMode';
 
@@ -40,20 +47,292 @@ const SCALE_OPTIONS = [
   'FDA-2 — Frenchay Dysarthria Assessment',
 ];
 
+/** Structured severity choices (minimal typing): stored verbatim on the
+ *  backend via scaleCode/intelligibilityNote/functionalImpact. */
+export const INTELLIGIBILITY_OPTIONS = [
+  'غير مقيَّم بعد',
+  'واضح في كل السياقات',
+  'واضح جزئياً — يحتاج تكراراً أحياناً',
+  'مفهوم جزء محدود من الكلام',
+  'غير مفهوم دون سياق',
+];
+
+export const FUNCTIONAL_IMPACT_OPTIONS = [
+  'غير مقيَّم بعد',
+  'أثر محدود على التواصل اليومي',
+  'أثر واضح على التواصل اليومي',
+  'اعتماد كبير على وسائل داعمة',
+];
+
 type ResultTab = 'dsp' | 'profiles' | 'severity';
 
 // G5 mode signal — same expression as App.tsx's useApi flag. API mode only:
 // in demo mode the draft/finalize section below is NOT rendered at all, so
 // demo behavior stays exactly as before (standing requirement).
 
+
+// ---------------------------------------------------------------------------
+// Phase-UX: REAL DSP pipeline for the results screen (API mode).
+//
+// The screen previously rendered static "no recordings / no measurements"
+// placeholders without ever calling GET /assessments/:id/dsp-results — the
+// endpoint (and the Phase-1 voice screen that feeds it) already existed, so
+// real results were simply never fetched. The panel below loads the backend
+// response and maps it to truthful, distinct states (pure helper, unit-tested):
+//   loading → no-recordings → processing → failed → results (+ fetch error).
+// Nothing is fabricated: every number shown comes from the backend DSP run.
+// ---------------------------------------------------------------------------
+
+export type DspPanelState = 'loading' | 'error' | 'no-recordings' | 'processing' | 'failed' | 'results';
+
+/** Metric codes (nabra-dsp-1.0.0) → readable Arabic labels. */
+export const DSP_METRIC_LABELS: Record<string, string> = {
+  f0_mean: 'متوسط تردد الصوت (F0)',
+  f0_median: 'وسيط تردد الصوت (F0)',
+  f0_min: 'أدنى تردد (F0)',
+  f0_max: 'أقصى تردد (F0)',
+  f0_range: 'مدى التردد',
+  f0_std: 'تقلب التردد (انحراف معياري)',
+  f0_sdtone: 'تقلب التردد (صوت متواصل)',
+  hnr_mean: 'نسبة الصوت إلى الضجيج (HNR)',
+  cpp_mean: 'CPP — فحص الصوتية الدوري',
+  jitter_local: 'الرجفان (Jitter)',
+  jitter_local_abs: 'الرجفان (قيمة مطلقة)',
+  shimmer_local: 'التلاشن (Shimmer)',
+  intensity_mean: 'متوسط الشدة',
+  intensity_min: 'أدنى شدة',
+  intensity_max: 'أقصى شدة',
+  voiced_fraction: 'نسبة الزمن المصوت',
+  voiced_duration: 'زمن التصويت',
+  total_duration: 'المدة الكلية',
+  pause_count: 'عدد الوقفات',
+  pause_total: 'زمن الوقفات الكلي',
+  amr_rate: 'معدل AMR (تكرارات/ثانية)',
+  amr_mean_period: 'متوسط زمن التكرار AMR',
+  amr_period_cv: 'تقلب دورة AMR',
+  amr_rep_count: 'عدد تكرارات AMR',
+};
+
+const SAMPLE_TYPE_LABELS: Record<string, string> = {
+  SUSTAINED_VOWEL: 'صوت متواصل',
+  AMR: 'تكرار متسارع (AMR)',
+  SMR: 'تكرار متسارع متغاير (SMR)',
+  READING: 'قراءة نص',
+  CONNECTED_SPEECH: 'كلام متواصل',
+  OTHER: 'مهمة أخرى',
+};
+
+/**
+ * Maps the backend dsp-results payload to the panel state (pure, tested).
+ * Processing = recordings/jobs exist but no completed result yet.
+ * Failed = every job FAILED (or the recordings all FAILED).
+ */
+export function deriveDspPanelState(
+  recordings: { id: string; status: string }[],
+  jobs: Pick<DspJobDto, 'status'>[],
+  results: Pick<DspResultDto, 'qualityStatus'>[],
+): DspPanelState {
+  if (recordings.length === 0) return 'no-recordings';
+  if (results.some((r) => r.qualityStatus === 'QUALITY_OK' || r.qualityStatus === 'LOW_QUALITY')) return 'results';
+  if (jobs.length > 0 && jobs.every((j) => j.status === 'FAILED')) return 'failed';
+  if (jobs.length > 0 && jobs.every((j) => j.status === 'CANCELLED')) return 'failed';
+  return 'processing';
+}
+
+function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string; patientHref: string | null }) {
+  const { t, dark } = useTranslation();
+  const [state, setState] = useState<DspPanelState>('loading');
+  const [data, setData] = useState<DspResultsResponse | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setState('loading');
+    fetchDspResults(assessmentId)
+      .then((response) => {
+        if (!active) return;
+        setData(response);
+        setState(deriveDspPanelState(response.recordings, response.jobs, response.results));
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setErrorStatus(err instanceof VoiceApiError ? err.status : null);
+        setState('error');
+      });
+    return () => {
+      active = false;
+    };
+  }, [assessmentId]);
+
+  if (state === 'loading') {
+    return (
+      <PageSection title="التسجيلات والقياسات الصوتية">
+        <Surface contentClassName="flex flex-col items-center gap-2 !p-[18px]">
+          <Icon name="progress-clock" size={22} color="#0037B0" />
+          <span className="text-[12px]">{t('جارٍ تحميل التسجيلات والقياسات من الخادم...')}</span>
+        </Surface>
+      </PageSection>
+    );
+  }
+
+  if (state === 'error') {
+    return (
+      <PageSection title="التسجيلات والقياسات الصوتية">
+        <Surface contentClassName="flex flex-col gap-2 !p-[18px]">
+          <InlineNotice
+            tone="warning"
+            text={
+              errorStatus === 404
+                ? t('خدمة التحليل الصوتي غير متوفرة على الخادم. تحقق من تشغيل نسخة حديثة من الخادم ثم أعد المحاولة.')
+                : t('تعذر تحميل التسجيلات والقياسات. تحقق من الاتصال ثم أعد تحميل الصفحة — لا توجد بيانات بديلة معروضة.')
+            }
+          />
+          <ActionButton
+            label={t('إعادة المحاولة')}
+            icon="refresh"
+            variant="secondary"
+            onPress={() => {
+              setState('loading');
+              fetchDspResults(assessmentId)
+                .then((response) => {
+                  setData(response);
+                  setState(deriveDspPanelState(response.recordings, response.jobs, response.results));
+                })
+                .catch((err: unknown) => {
+                  setErrorStatus(err instanceof VoiceApiError ? err.status : null);
+                  setState('error');
+                });
+            }}
+          />
+        </Surface>
+      </PageSection>
+    );
+  }
+
+  if (state === 'no-recordings') {
+    return (
+      <PageSection title="التسجيلات الصوتية" subtitle="لا يوجد تسجيل لهذا التقييم بعد.">
+        <Surface contentClassName="flex flex-col gap-2 !p-[18px]">
+          <Icon name="microphone-off" size={24} color="#0037B0" />
+          <span className="text-[12px] leading-[20px]">
+            {t('لا توجد تسجيلات مرتبطة بهذا التقييم. القياسات الصوتية تظهر فقط بعد تسجيل فعلي.') }
+          </span>
+          <span className="text-[11px] leading-[18px] opacity-80">
+            {t('الخطوة التالية: تأكد من توثيق موافقة التسجيل في ملف المريض، ثم افتح شاشة التسجيل من مساحة عمل التقييم وسجّل العينة المناسبة.')}
+          </span>
+          {patientHref && (
+            <ActionButton
+              label={t('فتح ملف المريض لتوثيق الموافقة')}
+              icon="shield-check-outline"
+              variant="secondary"
+              onPress={() => window.location.assign(patientHref)}
+            />
+          )}
+        </Surface>
+      </PageSection>
+    );
+  }
+
+  if (state === 'processing') {
+    return (
+      <PageSection title="التحليل الصوتي (DSP)">
+        <Surface contentClassName="flex flex-col items-center gap-2 !p-[18px]">
+          <Icon name="progress-clock" size={24} color="#0037B0" />
+          <span className="text-[12px]">{t('التسجيل مرفوع والتحليل جارٍ أو في الانتظار على الخادم.')}</span>
+          <span className="text-[11px] opacity-80">{t('أعد تحميل الصفحة بعد قليل لعرض القياسات عند اكتمال المعالجة.')}</span>
+        </Surface>
+      </PageSection>
+    );
+  }
+
+  if (state === 'failed') {
+    return (
+      <PageSection title="التحليل الصوتي (DSP)">
+        <Surface contentClassName="flex flex-col gap-2 !p-[18px]">
+          <InlineNotice tone="warning" text={t('فشل التحليل الصوتي لهذا التسجيل. سجّل العينة من جديد من شاشة التسجيل ثم أعد المحاولة — لا توجد قياسات لعرضها.')} />
+          <ActionButton
+            label={t('فتح شاشة التسجيل')}
+            icon="microphone-outline"
+            onPress={() => window.history.back()}
+          />
+        </Surface>
+      </PageSection>
+    );
+  }
+
+  // state === 'results' — REAL backend measurements only.
+  const results = (data?.results ?? []).filter((r) => r.qualityStatus === 'QUALITY_OK' || r.qualityStatus === 'LOW_QUALITY');
+  return (
+    <>
+      <PageSection title="التسجيلات الصوتية" subtitle={t('تسجيلات فعلية مرتبطة بهذا التقييم')}>
+        <Surface contentClassName="flex flex-col gap-2 !p-[18px]">
+          {(data?.recordings ?? []).map((recording) => (
+            <div key={recording.id} className="flex flex-row items-center justify-between gap-2 flex-wrap">
+              <span className="text-[12px] font-semibold">
+                {SAMPLE_TYPE_LABELS[recording.speechSampleType ?? 'OTHER'] ?? t('مهمة أخرى')}
+              </span>
+              <span className="text-[10px] opacity-70" dir="ltr">
+                {recording.durationMs != null ? `${Math.round(recording.durationMs / 1000)} s` : '—'} · {recording.status}
+              </span>
+            </div>
+          ))}
+        </Surface>
+      </PageSection>
+      <PageSection title="القياسات الصوتية المستخرجة (DSP)" subtitle={t('قياسات من إنتاج المعالجة الفعلية على الخادم — دعم قرار وليست تشخيصاً')}>
+        {results.map((result) => (
+          <Surface key={result.dspResultId} contentClassName="flex flex-col gap-3 !p-[18px]">
+            <div className="flex flex-row items-center gap-2 flex-wrap">
+              <span
+                className="px-[9px] py-[3px] rounded-full border text-[10px] font-semibold"
+                style={{
+                  borderColor: result.qualityStatus === 'QUALITY_OK' ? '#0F766E55' : '#B4530955',
+                  color: result.qualityStatus === 'QUALITY_OK' ? '#0F766E' : '#B45309',
+                }}
+              >
+                {result.qualityStatus === 'QUALITY_OK' ? t('جودة صوتية مقبولة') : t('جودة منخفضة — تُقرأ بحذر')}
+              </span>
+              <span dir="ltr" className="text-[10px] opacity-60 font-mono-code">{result.algorithmVersion ?? ''}</span>
+            </div>
+            <div className="w-full min-w-0 grid grid-cols-2 md:grid-cols-3 gap-2">
+              {result.measurements.map((m) => (
+                <div key={m.metricCode} className="px-3 py-[8px] rounded-[10px] border" style={{ borderColor: dark ? '#35445A' : '#E2E8F0' }}>
+                  <p className="text-[11px] font-semibold leading-[16px]">{DSP_METRIC_LABELS[m.metricCode] ?? m.metricCode}</p>
+                  <p className="text-[13px] font-bold" dir="ltr">{m.value} <span className="text-[10px] font-medium opacity-70">{m.unit}</span></p>
+                </div>
+              ))}
+            </div>
+            {result.limitations.length > 0 && (
+              <div className="flex flex-col gap-1 pt-2 border-t" style={{ borderColor: dark ? '#35445A' : '#E8EDF4' }}>
+                {result.limitations.map((limitation) => (
+                  <span key={limitation} className="text-[10px] leading-[16px] opacity-75">⚠ {limitation}</span>
+                ))}
+              </div>
+            )}
+          </Surface>
+        ))}
+      </PageSection>
+    </>
+  );
+}
+
 export function ResultsAnalysisScreen() {
   const { assessmentId = DEMO_ASSESSMENT_ID } = useParams<{ assessmentId: string }>();
   const width = useWindowWidth();
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
-  const { professionalNotes, setProfessionalNote, questionnaireAnswers } = useDemoClinicalStore();
+  const { patients, assessments, professionalNotes, setProfessionalNote, questionnaireAnswers } = useDemoClinicalStore();
   const [tab, setTab] = useState<ResultTab>('dsp');
   const [message, setMessage] = useState('');
+
+  // API-mode unknown-assessment guard (same semantics as the report screen):
+  // a deep link to an unknown id renders an honest not-found state instead of
+  // content under the wrong assessment. Demo keeps its legacy fallback.
+  const assessment =
+    assessments.find((item) => item.id === assessmentId) ??
+    (IS_API_MODE ? undefined : assessments[0]);
+  const patient = assessment
+    ? patients.find((item) => item.id === assessment.patientId) ?? null
+    : null;
 
   const tabs: { id: ResultTab; title: string; icon: IconName }[] = [
     { id: 'dsp', title: '1. Analyse vocale — DSP', icon: 'waveform' },
@@ -65,6 +344,25 @@ export function ResultsAnalysisScreen() {
   const desktop = width >= 1200;
   const save = () => setMessage('حُفظت قراءة المختص في ذاكرة الجلسة فقط.');
 
+  if (IS_API_MODE && !assessment) {
+    return (
+      <WorkspaceShell
+        title="تحليل النتائج"
+        subtitle={assessmentId}
+        activeKey="voice"
+        backHref={routePaths.assessmentsList}
+      >
+        <InlineNotice
+          tone="warning"
+          text="التقييم المطلوب غير موجود في هذه العيادة. اختر تقييماً من القائمة."
+        />
+        <div className="flex flex-row flex-wrap gap-2">
+          <ActionButton label="عرض قائمة التقييمات" icon="clipboard-text-outline" variant="secondary" onPress={() => navigate(routePaths.assessmentsList)} />
+        </div>
+      </WorkspaceShell>
+    );
+  }
+
   return (
     <WorkspaceShell
       title="تحليل النتائج"
@@ -72,7 +370,9 @@ export function ResultsAnalysisScreen() {
       activeKey="voice"
       backHref={routePaths.assessment(assessmentId)}
     >
-      <DemoNotice>لا توجد تسجيلات صوتية أو قياسات DSP فعلية. لا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
+      {!IS_API_MODE && (
+        <DemoNotice>لا توجد تسجيلات صوتية أو قياسات DSP فعلية. لا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
+      )}
 
       <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-3 gap-2">
         {tabs.map((item) => {
@@ -103,32 +403,27 @@ export function ResultsAnalysisScreen() {
         })}
       </div>
 
-      {tab === 'dsp' && (
+      {tab === 'dsp' && !IS_API_MODE && (
         <>
           <PageSection title="التسجيلات الصوتية الموافق عليها">
             <Surface contentClassName="w-full min-w-0 flex flex-col items-center gap-[10px] !p-[18px]">
               <Icon name="microphone-off" size={24} color="#0037B0" />
               <span className={`max-w-full min-w-0 text-[12px] leading-[21px] text-center ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
-                {t('لا توجد تسجيلات مرفقة بهذا التقييم.')}
-              </span>
-              <span className={`max-w-full min-w-0 text-[11px] leading-[19px] text-center ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
-                {t('التقاط الصوت وتشغيله غير مفعّلين؛ لا توجد ملفات أو تكاملات وهمية.')}
+                {t('وضع العرض التجريبي: لا يوجد تسجيل صوتي فعلي. تسجيل العينة يتم من شاشة التسجيل في وضع الاتصال بالخادم.')}
               </span>
             </Surface>
           </PageSection>
+        </>
+      )}
 
-          <PageSection title="القياسات الصوتية المستخرجة (DSP)">
-            <Surface contentClassName="w-full min-w-0 flex flex-col items-center gap-[10px] !p-[18px]">
-              <Icon name="chart-line-variant" size={24} color="#0037B0" />
-              <span className={`max-w-full min-w-0 text-[12px] leading-[21px] text-center ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
-                {t('لا توجد قياسات DSP متاحة.')}
-              </span>
-              <span className={`max-w-full min-w-0 text-[11px] leading-[19px] text-center ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
-                {t('يجب إضافة ملف صوتي ومحلل صالح قبل عرض أي قيم. لا تُستخدم هذه الشاشة للتشخيص.')}
-              </span>
-            </Surface>
-          </PageSection>
+      {tab === 'dsp' && IS_API_MODE && (
+        <DspAnalysisPanel
+          assessmentId={assessmentId}
+          patientHref={patient ? routePaths.patient(patient.id) : null}
+        />
+      )}
 
+      {tab === 'dsp' && (
           <PageSection title="ملخص التوثيق الوصفي">
             <Surface contentClassName="w-full min-w-0 flex flex-col gap-[10px] !p-4">
               <span className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
@@ -148,7 +443,6 @@ export function ResultsAnalysisScreen() {
               />
             </Surface>
           </PageSection>
-        </>
       )}
 
       {tab === 'profiles' && <ClinicalProfileComparisonContent assessmentId={assessmentId} compact={!desktop} />}
@@ -375,28 +669,28 @@ function ProfileEvidenceEditor({
         {t('توثيق المختص لهذه القراءة فقط')}
       </span>
       <FormTextField
-        label="ملاحظات يراها المختص داعمة (ليست معايير نظامية)"
+        label="ملاحظات داعمة (اختياري — ليست معايير نظامية)"
         value={values.supporting}
         onChange={(value) => onChange(profile, 'supporting', value)}
         multiline
         placeholder="أدخل المشاهدات التي اختار المختص توثيقها ومصدرها..."
       />
       <FormTextField
-        label="ملاحظات متعارضة أو بديلة"
+        label="ملاحظات متعارضة أو بديلة (اختياري)"
         value={values.conflicting}
         onChange={(value) => onChange(profile, 'conflicting', value)}
         multiline
         placeholder="دوّن الملاحظات المتعارضة أو البدائل التي يجب مراجعتها..."
       />
       <FormTextField
-        label="معلومات ناقصة / تحتاج استكمالاً"
+        label="معلومات ناقصة / تحتاج استكمالاً (اختياري)"
         value={values.missing}
         onChange={(value) => onChange(profile, 'missing', value)}
         multiline
         placeholder="ما البيانات أو الفحوص التي لم تتوفر بعد؟"
       />
       <FormTextField
-        label="مصدر الملاحظات"
+        label="مصدر الملاحظات (اختياري)"
         value={values.source}
         onChange={(value) => onChange(profile, 'source', value)}
         placeholder="رقم التقييم أو المهمة أو الملاحظة المصدر..."
@@ -431,10 +725,8 @@ function SeverityAssessmentContent({ assessmentId, compact }: { assessmentId: st
 
   const save = () => {
     if (!values.scale || values.scale === SCALE_OPTIONS[0]) {
-      setMessage('لم يتم اختيار مقياس سريري؛ لم تُسجل درجة.');
-      return;
+      setMessage('لم يتم اختيار مقياس سريري بعد — اختر مقياساً من القائمة أولاً.');
     }
-    setMessage('لم تُحسب أي درجة تلقائية. يظهر حالة الحفظ على الخادم أعلى النموذج؛ حقل الملاحظات العامة يبقى في هذه الجلسة فقط.');
   };
 
   return (
@@ -465,12 +757,11 @@ function SeverityAssessmentContent({ assessmentId, compact }: { assessmentId: st
                 helper="اختر مقياساً مناسباً؛ لا يتم احتساب الدرجات في NABRA."
               />
               <FormTextField
-                label="تقييم المختص وفق المقياس المختار"
+                label="الدرجة المسجلة وفق المقياس المختار (اختياري)"
                 value={values.scaleNote ?? ''}
                 onChange={(value) => set('scaleNote', value)}
-                multiline
-                placeholder="أدخل ما دوّنه المختص وفق المقياس، دون استنتاج آلي..."
-                helper="لا تُحتسب عتبة أو درجة تلقائياً."
+                placeholder="مثال: المستوى 3 من 5 — دون استنتاج آلي..."
+                helper="قيمة قصيرة يدوّنها المختص؛ لا تُحتسب أي عتبة تلقائياً."
               />
             </Surface>
           </PageSection>
@@ -479,34 +770,34 @@ function SeverityAssessmentContent({ assessmentId, compact }: { assessmentId: st
         <div className="flex-1 min-w-0">
           <PageSection title={compact ? 'وضوح الكلام والأثر الوظيفي وملاحظات المختص' : 'المراجعة الوظيفية والملاحظات'}>
             <Surface contentClassName="w-full min-w-0 flex flex-col gap-4 !p-4">
-              <FormTextField
-                label="تقييم وضوح الكلام (Intelligibilité)"
-                value={values.intelligibility ?? ''}
+              <ChoiceField
+                label="وضوح الكلام (Intelligibilité)"
+                value={values.intelligibility ?? INTELLIGIBILITY_OPTIONS[0]}
+                options={INTELLIGIBILITY_OPTIONS}
                 onChange={(value) => set('intelligibility', value)}
-                multiline
-                placeholder="وصف وضوح الكلام في السياق..."
+                helper="اختيار من قائمة — يُحفظ على الخادم تلقائياً."
               />
-              <FormTextField
-                label="الأثر الوظيفي على التواصل اليومي"
-                value={values.functionalImpact ?? ''}
+              <ChoiceField
+                label="الأثر على التواصل اليومي"
+                value={values.functionalImpact ?? FUNCTIONAL_IMPACT_OPTIONS[0]}
+                options={FUNCTIONAL_IMPACT_OPTIONS}
                 onChange={(value) => set('functionalImpact', value)}
-                multiline
-                placeholder="تأثير الاضطراب على التواصل اليومي..."
+                helper="اختيار من قائمة — يُحفظ على الخادم تلقائياً."
               />
               <FormTextField
-                label="ملاحظات وتفسير المختص النهائي"
+                label="ملاحظات المختص (اختياري)"
                 value={values.notes ?? ''}
                 onChange={(value) => set('notes', value)}
                 multiline
-                placeholder="الخلاصة السريرية للمختص..."
+                placeholder="خلاصة قصيرة إن لزم — تبقى في هذه الجلسة فقط..."
               />
             </Surface>
           </PageSection>
         </div>
       </div>
 
-      {message ? <InlineNotice text={message} tone={message.startsWith('لم') ? 'warning' : 'success'} /> : null}
-      <ActionButton label={compact ? 'حفظ تقييم الشدة' : 'حفظ التقييم يدوياً'} icon="content-save-outline" onPress={save} />
+      {message ? <InlineNotice text={message} tone="warning" /> : null}
+      <InlineNotice text={compact ? 'حفظ تلقائي على الخادم — شارة الحالة أعلى النموذج' : 'الحفظ تلقائي على الخادم بعد كل اختيار؛ شارة الحالة أعلى النموذج تؤكد التخزين.'} />
     </>
   );
 }
@@ -585,7 +876,7 @@ export function ClinicalReportScreen() {
           text="جارٍ تحميل التقييمات أو التقييم المطلوب غير موجود. عد إلى مساحة العمل واختر تقييماً من القائمة."
         />
         <div className="flex flex-row flex-wrap gap-2">
-          <ActionButton label="فتح مساحة العمل" icon="clipboard-text-outline" variant="secondary" onPress={() => navigate(routePaths.assessment())} />
+          <ActionButton label="عرض قائمة التقييمات" icon="clipboard-text-outline" variant="secondary" onPress={() => navigate(routePaths.assessmentsList)} />
         </div>
       </WorkspaceShell>
     );
