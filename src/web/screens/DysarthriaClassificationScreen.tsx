@@ -155,6 +155,28 @@ const DEMO_SUGGESTION: EngineSuggestionDto = {
 
 // --------------------------------------------------------------------------------
 
+
+/**
+ * Status-aware, truthful analyze-failure messaging (pure, unit-tested).
+ * The findings live in component state and are NEVER cleared on failure, so
+ * the orthophoniste can simply retry after fixing the cause.
+ */
+export function analyzeErrorMessage(
+  status: number | null,
+  translate: (text: string) => string,
+): string {
+  if (status === 400) {
+    return translate('تعذر توليد التحليل: التقييم مقفول بعد تسجيل القرار أو البيانات غير صالحة.');
+  }
+  if (status === 404) {
+    return translate('خدمة التصنيف غير متاحة على الخادم (قد تكون النسخة قديمة). حدّث الخادم ثم أعد المحاولة — ملاحظاتك محفوظة في هذه الشاشة.');
+  }
+  if (status != null && status >= 500) {
+    return translate('خطأ في الخادم أثناء توليد التحليل. لم تُفقد ملاحظاتك — تحقق من إعداد الخادم (ترحيل قاعدة البيانات) ثم أعد المحاولة.');
+  }
+  return translate('تعذر توليد التحليل. تحقق من الاتصال وأعد المحاولة — ملاحظاتك محفوظة في هذه الشاشة.');
+}
+
 export function DysarthriaClassificationScreen() {
   const { assessmentId = '' } = useParams<{ assessmentId: string }>();
   const navigate = useNavigate();
@@ -236,16 +258,30 @@ export function DysarthriaClassificationScreen() {
     }
     try {
       await classificationApi.saveFindings(assessmentId, findingsPayload(findings));
+    } catch (error) {
+      setNotice({
+        tone: 'warning',
+        text: analyzeErrorMessage(
+          error instanceof ClassificationApiError ? error.status : null,
+          t,
+        ),
+      });
+      setBusy(null);
+      return;
+    }
+    try {
       const analyzed = await classificationApi.analyze(assessmentId);
       setState(analyzed);
       setStep('analysis');
       setNotice({ tone: 'info', text: t('ولّد المحرك اقتراحاً داعماً للقرار. راجع الأدلة ثم سجّل قرارك النهائي.') });
     } catch (error) {
-      const message =
-        error instanceof ClassificationApiError && error.status === 400
-          ? t('تعذر توليد التحليل: التقييم مقفول بعد تسجيل القرار أو البيانات غير صالحة.')
-          : t('تعذر توليد التحليل. تحقق من الاتصال وأعد المحاولة.');
-      setNotice({ tone: 'warning', text: message });
+      setNotice({
+        tone: 'warning',
+        text: analyzeErrorMessage(
+          error instanceof ClassificationApiError ? error.status : null,
+          t,
+        ),
+      });
     } finally {
       setBusy(null);
     }

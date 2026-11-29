@@ -12,6 +12,95 @@ import { APP_MODE } from '../state/appMode';
 import { therapySessionSaveFeedback } from '../state/uiFeedback';
 import { useAuthOptional } from '../state/AuthStore';
 
+// ---------------------------------------------------------------------------
+// Real microphone permission state (Settings): the browser's Permissions API
+// reports the CURRENT permission without requesting it. The microphone is
+// requested ONLY inside the recording screen when the clinician starts
+// recording — never from Settings.
+// ---------------------------------------------------------------------------
+export type MicPermissionState = 'granted' | 'denied' | 'prompt' | 'unsupported';
+
+export function micPermissionLabelKey(state: MicPermissionState): string {
+  switch (state) {
+    case 'granted':
+      return 'الإذن ممنوح — الميكروفون جاهز لشاشة التسجيل';
+    case 'denied':
+      return 'الإذن مرفوض — فعّله من إعدادات المتصفح عند الحاجة';
+    case 'prompt':
+      return 'سيُطلب الإذن عند بدء التسجيل فقط';
+    default:
+      return 'المتصفح لا يوفر فحص الإذن — سيُطلب عند بدء التسجيل فقط';
+  }
+}
+
+async function queryMicPermission(): Promise<MicPermissionState> {
+  if (typeof navigator === 'undefined' || !navigator.permissions?.query) return 'unsupported';
+  try {
+    const status = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+    return status.state === 'granted' || status.state === 'denied' || status.state === 'prompt'
+      ? status.state
+      : 'unsupported';
+  } catch {
+    // Some browsers throw for 'microphone' — treat as unsupported honestly.
+    return 'unsupported';
+  }
+}
+
+function MicPermissionRow({ desktop }: { desktop: boolean }) {
+  const { t, dark } = useTranslation();
+  const [state, setState] = useState<MicPermissionState | null>(null);
+  const [checking, setChecking] = useState(false);
+  const check = () => {
+    setChecking(true);
+    void queryMicPermission().then((result) => {
+      setState(result);
+      setChecking(false);
+    });
+  };
+  return (
+    <div className={desktop ? 'basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]' : 'w-full flex flex-col gap-[5px]'}>
+      <span className={`font-medium text-[12px] leading-[19px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+        {t('المايكروفون والتسجيل الصوتي')}
+      </span>
+      <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
+        {t('يُستخدم الميكروفون فقط داخل شاشة التسجيل، وبعد توثيق موافقة المريض. التسجيل يبدأ فقط بعد موافقتك الصريحة على طلب الإذن.')}
+      </span>
+      {state && (
+        <span
+          className={`self-start px-[9px] py-[3px] rounded-full border text-[10px] font-semibold ${
+            state === 'granted' ? 'text-[#0F766E]' : state === 'denied' ? 'text-[#B45309]' : dark ? 'text-[#CBD5E1]' : 'text-[#64748B]'
+          }`}
+          style={{ borderColor: `${state === 'granted' ? '#0F766E' : state === 'denied' ? '#B45309' : '#64748B'}55` }}
+        >
+          {t(micPermissionLabelKey(state))}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={check}
+        disabled={checking}
+        className="self-start text-[11px] font-semibold text-[#0037B0] cursor-pointer disabled:opacity-60"
+      >
+        {checking ? t('جارٍ الفحص...') : t('فحص حالة إذن الميكروفون الآن')}
+      </button>
+    </div>
+  );
+}
+
+/** Honest static row for capabilities that do not exist yet — clearly NOT a
+ *  toggle (no checkbox, no click target). */
+function UnavailableCapabilityRow({ label, description, desktop }: { label: string; description: string; desktop: boolean }) {
+  const { t, dark } = useTranslation();
+  return (
+    <div className={desktop ? 'basis-[48%] grow min-w-[230px] min-h-[58px] p-3 rounded-[10px] flex flex-col gap-[3px]' : 'w-full flex flex-col gap-[3px] py-[7px]'}>
+      <span className={`font-medium text-[12px] leading-[19px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+        {t(label)}
+      </span>
+      <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>{t(description)}</span>
+    </div>
+  );
+}
+
 export function TherapyTrackingScreen() {
   const width = useWindowWidth();
   const navigate = useNavigate();
@@ -369,41 +458,6 @@ export function SettingsScreen() {
     }
   };
 
-  const preferenceRow = (
-    label: string,
-    value: boolean,
-    key: 'highContrast' | 'microphoneConsentRequired' | 'exportBackup' | 'notifications',
-    description?: string,
-    unavailable = false,
-  ) => (
-    <button
-      type="button"
-      disabled={unavailable}
-      onClick={() => void savePreference(key, !value)}
-      className={`flex flex-row items-center justify-between gap-3 text-start ${
-        desktop
-          ? `basis-[48%] grow min-w-[230px] min-h-[58px] p-3 rounded-[10px] ${dark ? 'bg-[#202D42]/80' : 'bg-[rgba(238,244,253,0.7)]'}`
-          : 'w-full min-w-0 min-h-[42px] py-[7px] bg-transparent'
-      } ${unavailable ? 'cursor-not-allowed' : 'cursor-pointer'}`}
-    >
-      <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
-        <span className={`font-medium text-[12px] leading-[19px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-          {t(label)}
-        </span>
-        {description ? (
-          <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>{t(description)}</span>
-        ) : null}
-      </div>
-      <span
-        className={`w-[19px] h-[19px] shrink-0 flex items-center justify-center rounded-[4px] border-[1.3px] ${
-          value ? 'bg-[#0037B0] border-[#0037B0]' : 'border-[#9AA6B7] bg-transparent'
-        } ${unavailable ? 'opacity-55' : ''}`}
-      >
-        {value && <Icon name="check" size={14} color="#FFFFFF" />}
-      </span>
-    </button>
-  );
-
   const language = (mobile = false) => (
     <div className="basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]">
       <ChoiceField
@@ -500,9 +554,6 @@ export function SettingsScreen() {
         <Icon name="arrow-right" size={19} color={dark ? '#F1F5F9' : '#0F172A'} />
       </button>
       <span className={`flex-1 font-semibold text-[16px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('الإعدادات')}</span>
-      <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px]">
-        v1.0.0
-      </span>
     </div>
   );
 
@@ -535,26 +586,22 @@ export function SettingsScreen() {
               }}
             />
           </div>
-          {preferenceRow(
-            'أذونات الميكروفون والتسجيل الصوتي',
-            false,
-            'microphoneConsentRequired',
-            'غير متاح في هذا الإصدار؛ لا يطلب أذونات ولا يسجل الصوت.',
-            true,
-          )}
-          {preferenceRow('إلزامية توثيق موافقة المريض قبل التسجيل', preferences.microphoneConsentRequired, 'microphoneConsentRequired')}
-          {preferenceRow(
-            'تفعيل النسخ الاحتياطي وتصدير التقارير',
-            preferences.exportBackup,
-            'exportBackup',
-            'تفضيل محفوظ فقط؛ وظيفة النسخ الاحتياطي والتصدير غير متاحة.',
-          )}
-          {preferenceRow(
-            'إشعارات المواعيد والتقارير المعلقة',
-            preferences.notifications,
-            'notifications',
-            'تفضيل محفوظ فقط؛ لا توجد خدمة إشعارات موصولة.',
-          )}
+          <MicPermissionRow desktop />
+          <UnavailableCapabilityRow
+            label="موافقة المريض على التسجيل"
+            description="تُوثَّق موافقة التسجيل من ملف المريض قبل أي تسجيل — إلزامية ولا يمكن تجاوزها."
+            desktop
+          />
+          <UnavailableCapabilityRow
+            label="النسخ الاحتياطي وتصدير التقارير"
+            description="غير متاح حالياً في هذا الإصدار."
+            desktop
+          />
+          <UnavailableCapabilityRow
+            label="التنبيهات والتذكيرات"
+            description="غير متاحة حالياً في هذا الإصدار."
+            desktop
+          />
         </div>
       ) : (
         <div
@@ -563,10 +610,22 @@ export function SettingsScreen() {
           }`}
         >
           {language(true)}
-          {preferenceRow('أذونات الميكروفون والتسجيل', false, 'microphoneConsentRequired', 'الميكروفون يُستخدم فقط داخل شاشة التسجيل الصوتي بعد توثيق موافقة سارية.', true)}
-          {preferenceRow('خصوصية البيانات وموافقة المريض', preferences.microphoneConsentRequired, 'microphoneConsentRequired')}
-          {preferenceRow('النسخ الاحتياطي والتصدير', preferences.exportBackup, 'exportBackup', 'غير متاح؛ يُحفظ هذا التفضيل فقط.')}
-          {preferenceRow('تفضيلات الإشعارات', preferences.notifications, 'notifications', 'لا توجد خدمة إشعارات موصولة.')}
+          <MicPermissionRow desktop={false} />
+          <UnavailableCapabilityRow
+            label="موافقة المريض على التسجيل"
+            description="تُوثَّق من ملف المريض قبل أي تسجيل — إلزامية."
+            desktop={false}
+          />
+          <UnavailableCapabilityRow
+            label="النسخ الاحتياطي والتصدير"
+            description="غير متاح حالياً في هذا الإصدار."
+            desktop={false}
+          />
+          <UnavailableCapabilityRow
+            label="التنبيهات والتذكيرات"
+            description="غير متاحة حالياً في هذا الإصدار."
+            desktop={false}
+          />
         </div>
       )}
 
@@ -620,14 +679,6 @@ export function SettingsScreen() {
           </div>
           <div className="flex flex-row items-center gap-2">
             <InstallAppButton variant="button" />
-            <span
-              dir="ltr"
-              className={`px-3 py-[6px] rounded-full font-mono-code text-[11px] ${
-                dark ? 'bg-[#1D2D45] text-[#93C5FD]' : 'bg-[#E7F2FF] text-[#0037B0]'
-              }`}
-            >
-              NABRA v1.0.0
-            </span>
           </div>
         </div>
       )}
