@@ -26,6 +26,12 @@ const initialAssessments: AssessmentRecord[] = [
 export interface Store {
   patients: PatientRecord[];
   assessments: AssessmentRecord[];
+  /** Truthful data-loading state for list screens: 'loading' while the
+   *  initial fetches are in flight (API mode), 'ready' once resolved (even
+   *  when empty), 'error' when the initial load failed. Demo mode is always
+   *  'ready' (local fixtures). Screens must show DISTINCT states, never an
+   *  indefinite spinner or a permanent "loading" text. */
+  dataLoadState: 'loading' | 'ready' | 'error';
   observations: Record<string, string>;
   moduleStatuses: Record<string, 'completed' | 'inProgress' | 'notStarted' | 'notAssessed'>;
   questionnaireAnswers: Record<string, string>;
@@ -316,6 +322,7 @@ export function DemoClinicalStoreProvider({ children }: PropsWithChildren) {
       setProfessionalNote,
       setReportReviewed,
       setReportConfirmed,
+      dataLoadState: 'ready' as const,
       setSeverityValue,
       setFindingsSign,
       addFindingsObservation,

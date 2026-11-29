@@ -745,6 +745,11 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
     [preferences],
   );
 
+  // Truthful list-loading state for the landing screens (assessments/audio).
+  // 'error' only reflects the INITIAL load failure; refreshes surface their
+  // own notices on the screens that triggered them.
+  const dataLoadState: 'loading' | 'ready' | 'error' = loadError && loaded ? 'error' : loaded ? 'ready' : 'loading';
+
   const value = useMemo<Store>(
     () => ({
       patients,
@@ -775,6 +780,7 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
       setProfessionalNote,
       setReportReviewed,
       setReportConfirmed,
+      dataLoadState,
       setSeverityValue,
       setFindingsSign,
       addFindingsObservation,
@@ -809,6 +815,8 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
       addTherapySession,
       loadTherapySessionsForPatient,
       setPreference,
+      loadError,
+      loaded,
     ],
   );
 
