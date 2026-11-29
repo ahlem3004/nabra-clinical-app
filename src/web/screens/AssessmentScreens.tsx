@@ -245,6 +245,13 @@ export function ClinicalWorkspaceScreen() {
             description="القياسات متاحة فقط عند وجود تحليل فعلي."
             onPress={() => navigate(routePaths.results(assessmentId))}
           />
+          <LaunchCard
+            desktop={desktop}
+            title="تصنيف عسر النطق (دعم القرار)"
+            icon="ear-hearing"
+            description="وثّق الملاحظات، ولّد تصنيفاً داعماً للقرار وفق قواعد معلنة، ثم سجّل قرارك."
+            onPress={() => navigate(routePaths.dysarthriaClassification(assessmentId))}
+          />
         </div>
       </PageSection>
 
