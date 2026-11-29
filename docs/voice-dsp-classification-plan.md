@@ -133,3 +133,34 @@ web vitest, `typecheck:web`, `vite build`. Exact results reported per PR.
 - Frontend: `src/web/audio/wavEncoder.ts` (decode→16 kHz mono→16-bit PCM WAV), `recorderController.ts` (pure FSM; mic active ONLY in recording/paused), `voiceApi.ts` (XHR upload progress, authorized fetch), `VoiceRecordingScreen.tsx` at `/assessments/:assessmentId/voice` (consent gate from backend consents, 6 sample types w/ task instructions, record/pause/resume/stop/cancel, playback before submit, progress, results panel: playback, waveform/spectrogram canvases, measurements table with units + time windows, quality warnings, limitations, algorithm version); workspace link wired; AR/FR/EN strings (`voiceMessages.ts`, parity-tested).
 
 **Verification**: backend unit 271/271 · backend e2e 94/94 (14 files incl. new `voice-dsp.e2e-spec.ts` 8/8, embedded-PG harness :54331, fresh DB per file) · web vitest 135/135 · typecheck:web ✓ · vite build ✓ · nest build ✓.
+
+
+## §3a. Phase 2 amendment (2026-11-28, stakeholder requirement): ONE specific type
+
+The final screen MUST prominently display ONE most-compatible dysarthria type
+whenever evidence suffices — not only a ranked list. The engine's decision
+procedure (explicit, versioned, no percentages):
+
+1. **Per-candidate evidence** — for each of the 6 specific types + mixed:
+   presentSupport = matching observed criteria; contraFindings = observed
+   findings that argue AGAINST the type; coverage = assessed criteria /
+   total criteria for that type (NOT_ASSESSED/UNKNOWN never counted as
+   absent — missing ≠ absent).
+2. **Specific-type threshold** — a type may be declared MOST COMPATIBLE only
+   when ALL hold (named constants in the engine, documented rationale):
+   - presentSupport >= MIN_PRESENT_SUPPORT (core characteristic signs),
+   - support spans >= MIN_DOMAINS domains of the 5-subsystem model,
+   - contraFindings <= MAX_CONTRA for that type,
+   - coverage >= MIN_COVERAGE (enough of the type's criteria actually assessed),
+   - no rival type ties it within TIE_EPSILON on both support and coverage.
+3. **Mixed** — declared ONLY when 2+ distinct etiology groups EACH
+   independently satisfies rule 2 and their combined criteria are not better
+   explained by a single type. The result names the component types.
+4. **UNDETERMINED** — when no candidate reaches rule 2, leader/rival tie,
+   contradictions dominate, or overall coverage is insufficient. The result
+   then lists EXACTLY which additional assessments/findings would resolve it
+   (per unassessed domain: the concrete signs to evaluate).
+5. **Ranking** — alternatives beneath the primary are ordered by support,
+   then coverage; each shows its own supporting/missing/contradicting lists.
+6. The clinician confirms / overrides / rejects with justification; the
+   engine suggestion is never overwritten and every change is audited.
