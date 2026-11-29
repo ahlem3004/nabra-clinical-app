@@ -107,6 +107,13 @@ enum SignStatus {
   UNKNOWN
 }
 
+/// Lifecycle of the orthophoniste's decision about the engine's
+/// decision-support suggestion. DRAFT until a clinician explicitly confirms.
+enum DecisionStatus {
+  DRAFT
+  CONFIRMED
+}
+
 enum ReportStatus {
   DRAFT
   FINALIZED
@@ -431,6 +438,7 @@ model Assessment {
   signs                  ClinicalSign[]
   observations           ClinicalObservation[]
   comparison             ClinicalComparison?
+  classification         DysarthriaClassification?
   severity               SeverityAssessment?
   reports                ClinicalReport[]
   recordings             AudioRecording[]
@@ -510,6 +518,31 @@ model ClinicalSign {
   task       AssessmentTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
 
   @@index([clinicId, assessmentId, domainCode])
+}
+
+/// Phase 2 — dysarthria classification (decision support, clinician-in-the-loop).
+/// One row per assessment. `findings` snapshots exactly what the engine saw
+/// (ClinicalSign rows + DSP acoustic observations); `engineSuggestion` freezes
+/// the engine output including its algorithm version; `clinicianDecision` is
+/// the orthophoniste's final word and is never overwritten by the engine.
+model DysarthriaClassification {
+  id                      String         @id @default(uuid()) @db.Uuid
+  clinicId                String         @db.Uuid
+  assessmentId            String         @db.Uuid
+  findings                Json
+  engineSuggestion        Json?
+  engineAlgorithmVersion  String?
+  clinicianDecision       Json?
+  decisionStatus          DecisionStatus @default(DRAFT)
+  confirmedByMembershipId String?        @db.Uuid
+  confirmedAt             DateTime?      @db.Timestamptz(3)
+  createdAt               DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime       @updatedAt @db.Timestamptz(3)
+
+  assessment Assessment @relation(fields: [assessmentId, clinicId], references: [id, clinicId], onDelete: Cascade)
+
+  @@unique([assessmentId])
+  @@index([clinicId, decisionStatus])
 }
 
 model ClinicalObservation {
