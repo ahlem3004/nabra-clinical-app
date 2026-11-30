@@ -396,6 +396,7 @@ export class AudioService {
       quality: unknown;
       spectrogram: unknown;
       waveformPeaks: number[];
+      praat: unknown;
       measurements: { metricCode: string; value: number; unit: string; timeStartMs: number | null; timeEndMs: number | null }[];
     }[] = [];
     if (recordingIds.length > 0) {
@@ -410,6 +411,7 @@ export class AudioService {
             quality?: unknown;
             spectrogram?: unknown;
             waveformPeaks?: number[];
+            praat?: unknown;
           } | null;
         }[]>(
           Prisma.sql`
@@ -446,6 +448,10 @@ export class AudioService {
           quality: meta.quality ?? null,
           spectrogram: meta.spectrogram ?? null,
           waveformPeaks: meta.waveformPeaks ?? [],
+          // M2: Praat/Parselmouth provenance block (versions, params,
+          // contours, unavailable-metric notes). Absent when the sidecar
+          // integration is disabled (default) or the job predates it.
+          praat: meta.praat ?? null,
           measurements,
         });
       }

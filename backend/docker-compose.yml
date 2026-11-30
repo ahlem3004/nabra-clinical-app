@@ -11,11 +11,61 @@ services:
       - "127.0.0.1:5432:5432"
     volumes:
       - nabra_postgres_data:/var/lib/postgresql/data
+    networks:
+      - nabra-internal
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nabra_user -d nabra_db"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # M4/M4.1: Praat/Parselmouth analysis sidecar (services/praat-analysis).
+  # OPT-IN via the "praat" compose profile: the default stack (`docker compose
+  # up -d`) starts postgres only — the sidecar container is not even created
+  # unless the deployment explicitly opts in with `--profile praat` (or
+  # COMPOSE_PROFILES=praat). This keeps existing NABRA services starting with
+  # Praat disabled and NO token configured.
+  # INTERNAL-ONLY by design:
+  #   - NO `ports:` entry — the HTTP port is published NOWHERE (not to the
+  #     host, not to the internet). The only intended caller is a backend
+  #     CONTAINER on the `nabra-internal` compose network, and every
+  #     /v1/analyze request must carry the shared bearer token
+  #     (PRAAT_ANALYSIS_TOKEN from the deployment secret store — NEVER
+  #     hardcoded here, never committed).
+  #   - FAIL-CLOSED on an empty token: `${PRAAT_ANALYSIS_TOKEN:-}` (default
+  #     EMPTY — this form can never block startup) hands the sidecar no
+  #     token, and the sidecar then REFUSES every /v1/analyze call with 503
+  #     service_unconfigured (verified by its API tests). An empty/missing
+  #     token never permits analysis. The backend independently requires a
+  #     >=32-char token before its Praat feature can ever be enabled.
+  #   - A HOST-process backend CANNOT resolve the Docker service DNS name
+  #     `praat-analysis`; see docs/praat-sidecar-deployment-runbook.md §1 for
+  #     the per-mode connectivity matrix (a loopback-only local override,
+  #     gitignored and never committed, is the documented dev option).
+  #   - STATELESS: no volumes — audio bytes live only in request memory.
+  praat-analysis:
+    build:
+      context: ../services/praat-analysis
+      dockerfile: Dockerfile
+    image: nabra-praat-analysis:local
+    container_name: nabra-praat-analysis
+    restart: unless-stopped
+    profiles:
+      - praat
+    environment:
+      PRAAT_ANALYSIS_TOKEN: ${PRAAT_ANALYSIS_TOKEN:-}
+    networks:
+      - nabra-internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  nabra-internal:
+    driver: bridge
 
 volumes:
   nabra_postgres_data:

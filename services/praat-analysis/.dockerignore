@@ -1,0 +1,8 @@
+services/praat-analysis/.venv-praat
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+tests/
+README.md
+LICENSE-NOTICE.md

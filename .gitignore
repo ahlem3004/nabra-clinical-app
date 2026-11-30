@@ -16,3 +16,15 @@ expo-env.d.ts
 .env
 .env.*
 !.env.example
+
+# M4.1: local-only loopback override for the host-process backend dev shape
+# (praat sidecar on 127.0.0.1 only) — NEVER commit per-deployment connectivity.
+docker-compose.praat-loopback.yml
+docker-compose.override.yml
+
+# Python sidecar (M1/M5): local virtualenv and caches are NEVER committed.
+# Recreate with: cd services && python3 -m venv .venv-praat && pip install -r praat-analysis/requirements*.txt
+services/.venv-praat/
+__pycache__/
+*.py[cod]
+.pytest_cache/

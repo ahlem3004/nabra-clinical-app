@@ -1,0 +1,4 @@
+# Test-only dependencies (not installed in the service image).
+-r requirements.txt
+httpx==0.29.0
+pytest==9.2.0

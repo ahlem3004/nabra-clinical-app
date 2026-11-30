@@ -33,6 +33,10 @@ export interface EnvSummary {
   /** P2d: true ONLY when onboarding verification is enabled with a valid
    *  delivery-adapter configuration (fail-closed — see below). */
   onboardingVerificationEnabled: boolean;
+  /** Praat/Parselmouth sidecar integration (M2): true ONLY when explicitly
+   *  enabled AND the sidecar configuration is complete (fail-closed). The
+   *  URL/token values are NEVER surfaced here — only the boolean. */
+  praatAnalysisEnabled: boolean;
 }
 
 const DEFAULT_PORT = 3000;
@@ -120,6 +124,81 @@ export function readThrottleGlobalPerMin(env: NodeJS.ProcessEnv = process.env): 
   return parsed;
 }
 
+const MIN_PRAAT_TOKEN_LENGTH = 32;
+const DEFAULT_PRAAT_TIMEOUT_MS = 15000;
+
+export interface PraatAnalysisConfig {
+  enabled: boolean;
+  /** Sidecar base URL (internal network only, e.g. http://praat-analysis:8000). */
+  url: string | null;
+  /** Service token shared with the sidecar (never logged, never echoed). */
+  token: string | null;
+  timeoutMs: number;
+}
+
+/**
+ * Praat-analysis sidecar configuration (M2, fail closed).
+ *
+ * DISABLED BY DEFAULT: PRAAT_ANALYSIS_ENABLED must be the exact literal
+ * 'true'. Enabling requires the COMPLETE configuration — base URL (http/https)
+ * and a ≥32-char service token — otherwise validation reports problems and
+ * boot is refused, so a half-configured deployment can never silently
+ * half-enable the feature. TOKEN/PRAAT_ANALYSIS_URL values are never echoed;
+ * problems describe the rule, not the value. A set-but-short token is a
+ * problem even when the feature is disabled (same precedent as BOOTSTRAP_TOKEN).
+ */
+export function readPraatAnalysisConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  reportProblem: (message: string) => void = () => undefined,
+): PraatAnalysisConfig {
+  const flag = env.PRAAT_ANALYSIS_ENABLED?.trim();
+  const rawUrl: string | null = env.PRAAT_ANALYSIS_URL?.trim() || null;
+  const rawToken: string | null = env.PRAAT_ANALYSIS_TOKEN?.trim() || null;
+
+  let timeoutMs = DEFAULT_PRAAT_TIMEOUT_MS;
+  const timeoutRaw = env.PRAAT_ANALYSIS_TIMEOUT_MS?.trim();
+  if (timeoutRaw) {
+    const parsed = Number(timeoutRaw);
+    if (!Number.isInteger(parsed) || parsed < 1000 || parsed > 60_000) {
+      reportProblem('PRAAT_ANALYSIS_TIMEOUT_MS must be an integer between 1000 and 60000.');
+    } else {
+      timeoutMs = parsed;
+    }
+  }
+
+  if (rawToken && rawToken.length < MIN_PRAAT_TOKEN_LENGTH) {
+    reportProblem(
+      `PRAAT_ANALYSIS_TOKEN must be at least ${MIN_PRAAT_TOKEN_LENGTH} characters (generate one with: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))").`,
+    );
+  }
+
+  if (flag !== 'true') {
+    // Disabled: URL/token are intentionally ignored (never surfaced).
+    return { enabled: false, url: null, token: null, timeoutMs };
+  }
+
+  let url: string | null = null;
+  if (!rawUrl) {
+    reportProblem('PRAAT_ANALYSIS_ENABLED=true requires PRAAT_ANALYSIS_URL (internal base URL of the Praat sidecar, e.g. http://praat-analysis:8000).');
+  } else {
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new Error('bad scheme');
+      url = rawUrl.replace(/\/+$/, '');
+    } catch {
+      reportProblem('PRAAT_ANALYSIS_URL must be a valid http(s) URL (internal base URL of the Praat sidecar).');
+    }
+  }
+
+  if (!rawToken) {
+    reportProblem('PRAAT_ANALYSIS_ENABLED=true requires PRAAT_ANALYSIS_TOKEN (>= 32 characters, shared with the sidecar).');
+  }
+
+  const complete = url !== null && rawToken !== null && rawToken.length >= MIN_PRAAT_TOKEN_LENGTH;
+  if (!complete) return { enabled: false, url: null, token: null, timeoutMs };
+  return { enabled: true, url, token: rawToken, timeoutMs };
+}
+
 /**
  * Validates required backend configuration and returns a non-secret summary.
  * Throws a single aggregated Error when validation fails; the message lists
@@ -201,6 +280,10 @@ export function validateEnv(env: NodeJS.ProcessEnv = process.env): EnvSummary {
     problems.push(message),
   );
 
+  // M2: Praat/Parselmouth sidecar (DISABLED by default; fail closed — see
+  // readPraatAnalysisConfig). Incomplete configuration refuses boot.
+  const praatConfig = readPraatAnalysisConfig(env, (message) => problems.push(message));
+
   if (problems.length > 0) {
     throw new Error(
       `Environment validation failed:\n  - ${problems.join('\n  - ')}`,
@@ -216,6 +299,7 @@ export function validateEnv(env: NodeJS.ProcessEnv = process.env): EnvSummary {
     trustProxy,
     throttleGlobalPerMin,
     onboardingVerificationEnabled,
+    praatAnalysisEnabled: praatConfig.enabled,
   });
 }
 

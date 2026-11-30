@@ -1,0 +1,9 @@
+# NABRA Praat analysis service — runtime dependencies (pinned).
+# Python 3.12 (deployment image); runs on 3.11+ (verified on 3.11.2 in dev).
+# praat-parselmouth bundles Praat and is GPL-3.0-or-later — see LICENSE-NOTICE.md.
+praat-parselmouth==0.4.7
+numpy==2.4.6
+fastapi==0.165.0
+pydantic==2.14.4
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
