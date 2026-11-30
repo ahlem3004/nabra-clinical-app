@@ -34,10 +34,22 @@ M5.1 REVISION (validation integrity corrections, 2026-11-30):
     the evidence JSON (verdictAccounting); totals are derived, never hardcoded.
   - Original M5.0 evidence preserved verbatim at
     docs/praat-validation-evidence-m5.0.json.
+
+M6.1 ADDITION (deterministic WAV export, 2026-11-30):
+  - Opt-in `--dump-wavs DIR` writes every analyzed WAV to DIR (named by stable
+    case id) plus DIR/manifest.json, so standalone Praat can later be run over
+    the EXACT files that produced the recorded metrics (deploy-host
+    cross-validation; no Praat version is assumed — see the manifest note).
+  - Each case's WAV bytes are created exactly once (validation/wav_export.py
+    run_case) and are the same bytes passed to analysis.analyze_wav_bytes.
+  - Default mode (no flag) is unchanged M5.1 behavior: no files or directories
+    are created, evidence output identical. The in-memory API-vs-script
+    consistency Sound is NOT exported (not part of the production WAV
+    pipeline).
 """
 from __future__ import annotations
 
-import io
+import argparse
 import json
 import math
 import sys
@@ -51,8 +63,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analysis  # noqa: E402  (the production code path under validation)
 import verdicts  # noqa: E402  (M5.1: the only counting definition)
+from wav_export import (  # noqa: E402  (M6.1: encoding/export/single-encode case pipeline)
+    SR,
+    ValidationWavExporter,
+    decode_wav_pcm16,
+    run_case,
+    wav_bytes,
+)
 
-SR = 16000
 SEED = 20261130
 TOL = {
     "f0_hz": 2.0,           # absolute Hz tolerance for pure-tone F0 (max with 1%)
@@ -71,39 +89,20 @@ TOL = {
 
 rng = np.random.default_rng(SEED)
 
-
-def wav_bytes(samples: np.ndarray, sr: int = SR) -> bytes:
-    import io
-    import wave
-
-    # M5.1: fail loudly if a fixture exceeds the PCM16 range — silently
-    # clipping the signal invalidates the declared construct (this is exactly
-    # the defect class the M5.1 review found in the M5.0 shimmer fixtures).
-    peak = float(np.max(np.abs(samples)))
-    if peak > 1.0:
-        raise ValueError(f"fixture exceeds PCM16 range (max |sample| = {peak}); fix the fixture, do not rely on clipping")
-    pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(sr)
-        w.writeframes(pcm.tobytes())
-    return bytes(buf.getvalue())
-
-
-def decode_wav_pcm16(data: bytes) -> np.ndarray:
-    """Decode a PCM16 WAV produced by wav_bytes back to float samples in [-1, 1]
-    (exact inverse of the encode scaling), for fixture verification on the
-    ACTUAL encoded signal."""
-    import io  # M5.1 review: self-contained on purpose (wav_bytes pattern)
-    import wave
-
-    with wave.open(io.BytesIO(data), "rb") as w:
-        if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != SR:
-            raise ValueError("unexpected WAV layout in fixture verification")
-        raw = w.readframes(w.getnframes())
-    return np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32767.0
+# ------------------------------------------- M6.1 CLI (opt-in deterministic WAV export)
+_arg_parser = argparse.ArgumentParser(description="M5/M6 validation battery — see module docstring")
+_arg_parser.add_argument(
+    "--dump-wavs",
+    metavar="DIR",
+    default=None,
+    help="opt-in: export every analyzed WAV to DIR (+ manifest.json) for standalone-Praat cross-validation",
+)
+_args = _arg_parser.parse_args()
+try:
+    exporter = ValidationWavExporter(_args.dump_wavs)
+except RuntimeError as _exc:
+    print(f"ERROR: {_exc}", file=sys.stderr)
+    sys.exit(2)
 
 
 def sine(freq: float, dur_s: float, amp: float = 0.5) -> np.ndarray:
@@ -168,8 +167,15 @@ def multi_formant_vowel(f0: float, formants: list[tuple[float, float]], gains: l
     return y / peak * 0.5 if peak > 0 else y
 
 
-def analyze(samples: np.ndarray, **overrides) -> dict:
-    return analysis.analyze_wav_bytes(wav_bytes(samples), analysis.AnalysisParams(**overrides) if overrides else None)
+def analyze_case(case_id: str, samples: np.ndarray, description: str = "", on_bytes=None, **overrides) -> dict:
+    """M6.1 case pipeline: encode ONCE, export the same bytes (iff --dump-wavs),
+    analyze those exact bytes. on_bytes(wav_data) lets a fixture verify the
+    ACTUAL encoded bytes (shimmer) without a second encode."""
+
+    def _analyze_encoded(wav_data: bytes, **ov) -> dict:
+        return analysis.analyze_wav_bytes(wav_data, analysis.AnalysisParams(**ov) if ov else None)
+
+    return run_case(exporter, _analyze_encoded, wav_bytes, case_id, samples, description=description, on_bytes=on_bytes, **overrides)
 
 
 def verdict(measured: float, expected: float, tol_kind: str, tol_value: float) -> dict:
@@ -194,10 +200,11 @@ def section(name: str) -> list:
 
 
 # ---------------------------------------------------------------- F0 statistics
-for freq in (100.0, 150.0, 220.0, 300.0):
-    result = analyze(sine(freq, 2.0))
+for freq, case_id in ((100.0, "f0_100hz"), (150.0, "f0_150hz"), (220.0, "f0_220hz"), (300.0, "f0_300hz")):
+    f0_signal_desc = f"pure sine {freq:.0f} Hz, 2 s, amp 0.5"
+    result = analyze_case(case_id, sine(freq, 2.0), description=f0_signal_desc)
     f0 = result["f0"]
-    row: dict = {"signal": f"pure sine {freq:.0f} Hz, 2 s, amp 0.5", "expectedHz": freq}
+    row: dict = {"signal": f0_signal_desc, "expectedHz": freq}
     for key, label in (("meanHz", "mean"), ("minHz", "min"), ("maxHz", "max")):
         measured = f0[key]["value"]
         row[label] = measured
@@ -209,7 +216,7 @@ for freq in (100.0, 150.0, 220.0, 300.0):
 
 # ---------------------------------------------------------------- pitch contour
 composite = np.concatenate([sine(150.0, 1.0), np.zeros(int(SR * 0.3)), sine(200.0, 1.0)])
-result = analyze(composite)
+result = analyze_case("pitch_contour_150_200_gap", composite, description="150 Hz 1 s + 300 ms silence (at 1000-1300 ms) + 200 Hz 1 s")
 contour = result["pitchContour"]
 points = contour["points"]
 seg1 = [p for p in points if p["tMs"] < 990 and p["f0Hz"] is not None]
@@ -240,9 +247,9 @@ section("pitch_contour").append(row)
 # Absolute Praat intensity dB is uncalibrated for unit-scaled PCM; the
 # mathematically valid check is the RELATIVE difference for known amplitude ratios.
 base = sine(150.0, 2.0, amp=0.5)
-i_base = analyze(base)["intensity"]["meanDb"]["value"]
-i_dbl = analyze(base * 2.0)["intensity"]["meanDb"]["value"]
-i_half = analyze(base * 0.5)["intensity"]["meanDb"]["value"]
+i_base = analyze_case("intensity_base", base, description="pure sine 150 Hz, 2 s, amp 0.5 (reference)")["intensity"]["meanDb"]["value"]
+i_dbl = analyze_case("intensity_double", base * 2.0, description="pure sine 150 Hz, amplitude x2")["intensity"]["meanDb"]["value"]
+i_half = analyze_case("intensity_half", base * 0.5, description="pure sine 150 Hz, amplitude x0.5")["intensity"]["meanDb"]["value"]
 expected_delta = 20.0 * math.log10(2.0)  # 6.0206 dB
 for label, delta in (("amp x2 (expected +6.0206 dB)", i_dbl - i_base), ("amp x0.5 (expected -6.0206 dB)", i_half - i_base)):
     row = {"signal": f"pure sine 150 Hz, {label}", "expectedMagnitudeDb": round(expected_delta, 4), "measuredDeltaDb": round(delta, 4)}
@@ -252,9 +259,9 @@ for label, delta in (("amp x2 (expected +6.0206 dB)", i_dbl - i_base), ("amp x0.
     section("intensity_relative").append(row)
 
 # ---------------------------------------------------------------- jitter
-for k in (0.01, 0.02, 0.05):
+for k, case_id in ((0.01, "jitter_1pct"), (0.02, "jitter_2pct"), (0.05, "jitter_5pct")):
     sig, _, _ = click_train(1 / 150.0, 3.0, jitter_fn=alternator(k), tail_margin_s=0.1)
-    result = analyze(sig)
+    result = analyze_case(case_id, sig, description=f"click train 150 Hz, alternating period perturbation ±{k * 100:.0f}% (index-parity)")
     measured = result["jitter"]["localPct"]["value"]
     expected_pct = 2 * k * 100
     row = {"signal": f"click train 150 Hz, alternating period perturbation ±{k * 100:.0f}% (index-parity)", "expectedLocalPct": expected_pct, "measuredLocalPct": round(measured, 4)}
@@ -267,7 +274,7 @@ for k in (0.01, 0.02, 0.05):
     section("jitter").append(row)
 
 steady, pulse_count_expected, _ = click_train(1 / 150.0, 3.0, tail_margin_s=0.1)
-result = analyze(steady)
+result = analyze_case("jitter_steady", steady, description="click train 150 Hz, NO perturbation")
 row = {"signal": "click train 150 Hz, NO perturbation", "expectedLocalPct": 0.0, "measuredLocalPct": round(result["jitter"]["localPct"]["value"], 5),
        "note": "quantization floor of the cross-correlation tracker; must be far below the perturbed values"}
 row["verdict"] = "PASS" if result["jitter"]["localPct"]["value"] < 1.0 else "FAIL"
@@ -291,14 +298,12 @@ section("jitter").append(row)
 # mean|A − 3-point smooth|/meanA over interior periods).
 SHIM_BASE_AMP = 0.5
 PULSE_SAMPLES = max(2, int(0.001 * SR))  # 16 samples at 16 kHz — keep in sync with click_train pulse_ms
-for k in (0.05, 0.10, 0.15):
+for k, case_id in ((0.05, "shimmer_5pct"), (0.10, "shimmer_10pct"), (0.15, "shimmer_15pct")):
     sig, _, starts = click_train(
         1 / 150.0, 3.0,
         amp_fn=lambda index, k=k, b=SHIM_BASE_AMP: b * (1 + k) if index % 2 == 0 else b * (1 - k),
         tail_margin_s=0.1, base_amplitude=SHIM_BASE_AMP,
     )
-    decoded = decode_wav_pcm16(wav_bytes(sig))
-    peaks = np.array([decoded[s:s + PULSE_SAMPLES].max() for s in starts])
     intended = np.array([SHIM_BASE_AMP * (1 + k) if i % 2 == 0 else SHIM_BASE_AMP * (1 - k) for i in range(len(starts))])
 
     pre_max = float(np.max(np.abs(sig)))
@@ -307,6 +312,19 @@ for k in (0.05, 0.10, 0.15):
         "headroomToClipDb": round(20 * math.log10(1.0 / pre_max), 2),
         "verdict": "PASS" if pre_max < 1.0 else "FAIL",
     }
+    captured = {}
+
+    def _capture_encoded(wav_data):
+        # M6.1: fixture verification runs on the SAME bytes that feed the analysis
+        decoded = decode_wav_pcm16(wav_data)
+        captured["peaks"] = np.array([decoded[s:s + PULSE_SAMPLES].max() for s in starts])
+
+    result = analyze_case(
+        case_id, sig,
+        description=f"click train 150 Hz, alternating amplitude ±{k * 100:.0f}% (index-parity, base amp {SHIM_BASE_AMP}, M5.1 fixture)",
+        on_bytes=_capture_encoded,
+    )
+    peaks = captured["peaks"]
     max_dev_lsb = float(np.max(np.abs(peaks - intended)) * 32767.0)
     fidelity = {"maxDeviationLsb": round(max_dev_lsb, 4), "thresholdLsb": 1.0, "verdict": "PASS" if max_dev_lsb < 1.0 else "FAIL"}
 
@@ -320,7 +338,6 @@ for k in (0.05, 0.10, 0.15):
     modulation = {"intendedLocalPct": round(intended_local_pct, 4), "encodedDerivedLocalPct": round(encoded_local_pct, 4),
                   "relativeErrorPct": round(modulation_rel_err * 100, 4), "verdict": "PASS" if modulation_rel_err <= 0.005 else "FAIL"}
 
-    result = analyze(sig)
     measured_local = result["shimmer"]["localPct"]["value"]
     apq3 = result["shimmer"]["apq3Pct"]["value"]
     row = {"signal": f"click train 150 Hz, alternating amplitude ±{k * 100:.0f}% (index-parity, base amp {SHIM_BASE_AMP}, M5.1 fixture)",
@@ -342,12 +359,12 @@ for k in (0.05, 0.10, 0.15):
     section("shimmer").append(row)
 
 # ---------------------------------------------------------------- HNR (constructed SNR)
-for target_snr_db in (10.0, 20.0, 30.0):
+for target_snr_db, case_id in ((10.0, "hnr_snr_10db"), (20.0, "hnr_snr_20db"), (30.0, "hnr_snr_30db")):
     tone = sine(150.0, 2.0, amp=0.5)
     signal_rms = float(np.sqrt(np.mean(tone ** 2)))
     noise_rms = signal_rms * (10 ** (-target_snr_db / 20))
     noisy = tone + rng.normal(0.0, noise_rms, tone.shape)
-    result = analyze(noisy)
+    result = analyze_case(case_id, noisy, description=f"150 Hz sine + Gaussian white noise @ {target_snr_db:.0f} dB SNR (seeded rng)")
     measured = result["hnr"]["meanDb"]["value"]
     row = {"signal": f"150 Hz sine + Gaussian white noise @ {target_snr_db:.0f} dB SNR (seeded rng)", "expectedHnrDb": target_snr_db, "measuredHnrDb": round(measured, 4)}
     row.update(verdict(measured, target_snr_db, "abs", TOL["hnr_db"]))
@@ -359,9 +376,9 @@ FORMANT_SETS = [
     {"f0": 150.0, "formants": [(700.0, 90.0), (1200.0, 110.0), (2600.0, 280.0)], "gains": [1.0, 0.6, 0.3], "label": "parallel synth F1=700 F2=1200 F3=2600, f0=150"},
     {"f0": 100.0, "formants": [(300.0, 70.0), (2300.0, 200.0), (3000.0, 320.0)], "gains": [1.0, 0.45, 0.22], "label": "parallel synth F1=300 F2=2300 F3=3000, f0=100"},
 ]
-for spec in FORMANT_SETS:
+for case_id, spec in zip(("formants_set_1", "formants_set_2", "formants_set_3"), FORMANT_SETS):
     sig = multi_formant_vowel(spec["f0"], spec["formants"], spec["gains"])
-    result = analyze(sig)
+    result = analyze_case(case_id, sig, description=spec["label"])
     formants = result["formants"]
     row = {"signal": spec["label"], "expected": {f"F{i + 1}": spec["formants"][i][0] for i in range(3)}}
     for idx, key in ((0, "f1Hz"), (1, "f2Hz"), (2, "f3Hz")):
@@ -380,7 +397,7 @@ for spec in FORMANT_SETS:
 
 # ---------------------------------------------------------------- timing
 sig, expected_count, _ = click_train(1 / 150.0, 3.0, tail_margin_s=0.1)
-result = analyze(sig)
+result = analyze_case("timing_steady_150hz", sig, description="click train 150 Hz, 3 s (exact pulse count by construction)")
 timing = result["timing"]
 row = {"signal": "click train 150 Hz, 3 s (exact pulse count by construction)", "expectedPulseCount": expected_count, "measuredPulseCount": timing["pulseCount"]["value"]}
 count_error = abs(timing["pulseCount"]["value"] - expected_count)
@@ -393,14 +410,14 @@ section("timing").append(row)
 
 # ------------------------------------------------- unavailable paths (honesty)
 silence = np.zeros(SR)
-result = analyze(silence)
+result = analyze_case("silence_1s", silence, description="digital silence 1 s")
 row = {"signal": "digital silence 1 s", "allUnavailable": all(not result[s]["available"] for s in ("f0", "pitchContour", "intensity", "jitter", "shimmer", "hnr", "formants", "timing")),
        "notesPresent": bool(result["notes"])}
 row["verdict"] = "PASS" if row["allUnavailable"] else "FAIL"
 section("unavailable_paths").append(row)
 
 noise_only = rng.normal(0.0, 0.2, SR)  # aperiodic — no pitch, no pulses
-result = analyze(noise_only)
+result = analyze_case("white_noise_1s", noise_only, description="Gaussian white noise 1 s (aperiodic, seeded rng)")
 hnr_metric = result["hnr"].get("meanDb", {})
 row = {
     "signal": "Gaussian white noise 1 s (aperiodic, seeded rng)",
@@ -476,3 +493,15 @@ print("\n=== VERDICT SUMMARY (M5.1 unified accounting) ===")
 print(f"total={accounting['total']} pass={accounting['pass']} fail={accounting['fail']} checkManual={accounting['checkManual']}")
 for item in accounting["nonPass"]:
     print(f"{item['verdict']}: {item['location']}")
+
+# M6.1: opt-in export — the manifest is written from the ACTUAL exported files.
+if exporter.enabled:
+    _manifest = exporter.write_manifest(
+        analysis.engine_versions(),
+        generator="services/praat-analysis/validation/validate_metrics.py --dump-wavs",
+        seed=SEED,
+    )
+    print("\n=== WAV EXPORT (M6.1) ===")
+    print(f"directory: {exporter.export_dir.resolve()}")
+    print(f"cases: {_manifest['caseCount']}")
+    print(f"manifest: {(exporter.export_dir / 'manifest.json').resolve()}")
