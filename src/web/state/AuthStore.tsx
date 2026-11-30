@@ -28,6 +28,16 @@ interface AuthContextValue {
    *  instead of the login form. Stays false when the status probe fails. */
   bootstrapRequired: boolean;
   login: (email: string, password: string) => Promise<void>;
+  /** Public owner self-registration: POST /auth/register-owner (the backend
+   *  sets the same session cookie as login) followed by a session reload, so
+   *  the gate renders the authenticated app inside the NEW clinic. */
+  registerOwner: (payload: {
+    email: string;
+    password: string;
+    firstName: string;
+    lastName: string;
+    clinicName: string;
+  }) => Promise<void>;
   logout: () => Promise<void>;
   switchClinic: (clinicId: string) => Promise<void>;
   refresh: () => Promise<void>;
@@ -117,6 +127,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [loadSession],
   );
 
+  const registerOwner = useCallback(
+    async (payload: {
+      email: string;
+      password: string;
+      firstName: string;
+      lastName: string;
+      clinicName: string;
+    }) => {
+      await authApi.registerOwner(payload);
+      // The backend logged the new owner in (session cookie); reload the
+      // session so the gate renders the app inside the new clinic.
+      await loadSession();
+    },
+    [loadSession],
+  );
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -137,8 +163,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, session, clinicContextValid, bootstrapRequired, login, logout, switchClinic, refresh: loadSession }),
-    [status, session, clinicContextValid, bootstrapRequired, login, logout, switchClinic, loadSession],
+    () => ({ status, session, clinicContextValid, bootstrapRequired, login, registerOwner, logout, switchClinic, refresh: loadSession }),
+    [status, session, clinicContextValid, bootstrapRequired, login, registerOwner, logout, switchClinic, loadSession],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

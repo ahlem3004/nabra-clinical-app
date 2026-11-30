@@ -24,6 +24,7 @@ import { AuthGate, preAuthScreenFor } from './App';
 import { LoginScreen } from './screens/LoginScreen';
 import { SessionSplash } from './screens/SessionGateScreens';
 import { BootstrapOwnerScreen } from './screens/BootstrapOwnerScreen';
+import { OwnerRegisterScreen } from './screens/OwnerRegisterScreen';
 
 function chain(children: ReturnType<typeof createElement>) {
   return createElement(
@@ -49,6 +50,26 @@ describe('API-mode pre-auth rendering (blank-page regression)', () => {
     const html = renderToString(chain(createElement(LoginScreen)));
     expect(html).toContain('تسجيل الدخول');
     expect(html).toContain('البريد الإلكتروني');
+  });
+
+  it('LoginScreen offers "Create Owner Account" (public self-registration, any time)', () => {
+    const html = renderToString(chain(createElement(LoginScreen)));
+    expect(html).toContain('إنشاء حساب مالك عيادة جديد');
+  });
+
+  it('OwnerRegisterScreen renders the full registration form inside the provider chain', () => {
+    const html = renderToString(chain(createElement(OwnerRegisterScreen, { onSwitchToLogin: () => undefined })));
+    // All five required fields, RTL, submit + back-to-login controls:
+    expect(html).toContain('اسم العيادة');
+    expect(html).toContain('الاسم الشخصي');
+    expect(html).toContain('الاسم العائلي');
+    expect(html).toContain('البريد الإلكتروني');
+    expect(html).toContain('كلمة المرور');
+    expect(html).toContain('إنشاء الحساب والدخول');
+    expect(html).toContain('لديك حساب بالفعل؟ تسجيل الدخول');
+    expect(html).toContain('dir="rtl"');
+    // No bootstrap token field — this is NOT the operator bootstrap flow:
+    expect(html).not.toContain('BOOTSTRAP_TOKEN');
   });
 
   it('negative control: outside a provider the store hook still fails loudly (no silent fallback)', () => {
