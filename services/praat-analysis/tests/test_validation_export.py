@@ -151,3 +151,155 @@ def test_verdict_accounting_definition_untouched_by_export():
     acc = verdicts.account(sections)
     assert (acc["total"], acc["pass"], acc["fail"], acc["checkManual"]) == (2, 1, 1, 0)
     assert verdicts.STATUSES == ("PASS", "FAIL", "CHECK-MANUAL")
+
+
+# ---------------------------------------------------------------------------
+# M6.1.1 — safe export & import-safe CLI hardening
+# ---------------------------------------------------------------------------
+
+# 1 — a directory entry of ANY type in the export dir is refused; nothing modified
+def test_rejects_nested_directory_entry_without_modifying_anything(tmp_path):
+    export_dir = tmp_path / "export"
+    (export_dir / "nested").mkdir(parents=True)
+    with pytest.raises(RuntimeError):
+        wav_export.ValidationWavExporter(export_dir)
+    # nothing was modified: the nested dir is still there, still empty
+    assert (export_dir / "nested").is_dir()
+    assert list((export_dir / "nested").iterdir()) == []
+    assert sorted(p.name for p in export_dir.iterdir()) == ["nested"]
+
+
+def test_rejects_symlinks_without_following(tmp_path):
+    # a symlink INSIDE the export dir is refused and never followed
+    export_dir = tmp_path / "export"
+    export_dir.mkdir()
+    secret = tmp_path / "secret-dir"
+    secret.mkdir()
+    (export_dir / "link").symlink_to(secret, target_is_directory=True)
+    with pytest.raises(RuntimeError):
+        wav_export.ValidationWavExporter(export_dir)
+    assert (export_dir / "link").is_symlink()
+    assert secret.is_dir() and list(secret.iterdir()) == []          # never followed
+    # a symlinked export PATH itself is refused (writes must not land elsewhere)
+    real = tmp_path / "real-dir"
+    real.mkdir()
+    link_path = tmp_path / "link-to-real"
+    link_path.symlink_to(real, target_is_directory=True)
+    with pytest.raises(RuntimeError):
+        wav_export.ValidationWavExporter(link_path)
+    assert list(real.iterdir()) == []                                # nothing created through the link
+
+
+def test_rejects_export_path_that_is_not_a_directory(tmp_path):
+    a_file = tmp_path / "a-file"
+    a_file.write_bytes(b"x")
+    with pytest.raises(RuntimeError):
+        wav_export.ValidationWavExporter(a_file)
+    assert a_file.read_bytes() == b"x"                               # untouched
+
+
+# 2 — atomic publish: simulated failures leave no partial finals, no temp files
+def test_publish_failure_leaves_no_partial_wav_or_temp_files(tmp_path, monkeypatch):
+    export_dir = tmp_path / "export"
+    exporter = wav_export.ValidationWavExporter(export_dir)
+    wav_export.run_case(exporter, _noop_analyze, wav_export.wav_bytes, "keeper", _signal(1600), description="d")
+    keeper = (export_dir / "keeper.wav").read_bytes()
+
+    def boom(self, target):
+        raise IOError("simulated publish failure")
+
+    monkeypatch.setattr("pathlib.Path.replace", boom)
+    with pytest.raises(IOError):
+        wav_export.run_case(exporter, _noop_analyze, wav_export.wav_bytes, "boom", _signal(1600), description="d")
+    monkeypatch.undo()
+    assert not (export_dir / "boom.wav").exists()                    # no partial final
+    assert list(export_dir.glob("*.tmp")) == []                      # no temp leftovers
+    assert list(export_dir.glob(".*")) == []
+    assert (export_dir / "keeper.wav").read_bytes() == keeper        # existing files unchanged
+    assert sorted(p.name for p in export_dir.iterdir()) == ["keeper.wav"]
+
+
+def test_manifest_publish_failure_leaves_no_partial_manifest(tmp_path, monkeypatch):
+    export_dir = tmp_path / "export"
+    exporter = wav_export.ValidationWavExporter(export_dir)
+    wav_export.run_case(exporter, _noop_analyze, wav_export.wav_bytes, "k", _signal(1600), description="d")
+
+    def boom(self, target):
+        raise IOError("simulated manifest publish failure")
+
+    monkeypatch.setattr("pathlib.Path.replace", boom)
+    with pytest.raises(IOError):
+        exporter.write_manifest({"parselmouth": "test", "praat": "test"}, generator="test")
+    monkeypatch.undo()
+    assert not (export_dir / "manifest.json").exists()
+    assert list(export_dir.glob("*.tmp")) == [] and list(export_dir.glob(".*")) == []
+    assert (export_dir / "k.wav").exists()                           # existing files unchanged
+
+
+def test_post_publish_verification_failure_removes_target(tmp_path, monkeypatch):
+    export_dir = tmp_path / "export"
+    exporter = wav_export.ValidationWavExporter(export_dir)
+
+    def corrupt(self):
+        return b"corrupted"                                          # pretend disk bytes differ
+
+    monkeypatch.setattr("pathlib.Path.read_bytes", corrupt)
+    with pytest.raises(IOError):
+        exporter.register("verify-fail", wav_export.wav_bytes(_signal(1600)), "d")
+    monkeypatch.undo()
+    assert not (export_dir / "verify-fail.wav").exists()             # rolled back: no partial final
+    assert list(export_dir.glob("*.tmp")) == [] and list(export_dir.glob(".*")) == []
+
+
+# 3 — compression type: wav_facts reports it; non-'NONE' is rejected BEFORE writing
+def test_wav_facts_reports_compression_type(tmp_path):
+    facts = wav_export.wav_facts(wav_export.wav_bytes(_signal(1600)))
+    assert facts["compressionType"] == "NONE"
+
+
+def test_rejects_non_none_compression_before_writing(tmp_path, monkeypatch):
+    export_dir = tmp_path / "export"
+    exporter = wav_export.ValidationWavExporter(export_dir)
+    real_facts = wav_export.wav_facts
+
+    def mulaw(data):
+        facts = real_facts(data)
+        facts["compressionType"] = "MULAW"                           # controlled fixture
+        return facts
+
+    monkeypatch.setattr(wav_export, "wav_facts", mulaw)
+    with pytest.raises(ValueError):
+        exporter.register("comp", wav_export.wav_bytes(_signal(1600)), "d")
+    monkeypatch.undo()
+    assert not (export_dir / "comp.wav").exists()                    # rejected before any write
+    assert list(export_dir.iterdir()) == []
+
+
+def test_manifest_entries_record_compression_type_none(tmp_path):
+    export_dir = tmp_path / "export"
+    exporter = wav_export.ValidationWavExporter(export_dir)
+    wav_export.run_case(exporter, _noop_analyze, wav_export.wav_bytes, "ok", _signal(1600), description="d")
+    manifest = exporter.write_manifest({"parselmouth": "test", "praat": "test"}, generator="test")
+    assert manifest["cases"][0]["compressionType"] == "NONE"
+
+
+# 4 — importing validate_metrics.py never parses args, runs the battery, or creates files
+def test_import_is_safe_with_unrelated_argv(tmp_path):
+    sentinel = tmp_path / "must-never-exist"
+    probe = tmp_path / "probe.py"
+    runner = str(RUNNER)
+    probe.write_text(
+        "import sys\n"
+        f"sys.argv = ['unrelated-cli', '--dump-wavs', {str(sentinel)!r}, '--explode', 'yes']\n"
+        "import importlib.util\n"
+        f"spec = importlib.util.spec_from_file_location('validate_metrics', {runner!r})\n"
+        "mod = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(mod)\n"
+        "assert callable(mod.main) and callable(mod.run_battery)\n"
+        "print('IMPORTED-OK')\n"
+    )
+    proc = subprocess.run([sys.executable, str(probe)], capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr[-2000:]
+    assert proc.stdout.strip() == "IMPORTED-OK"                      # module printed nothing else
+    assert "total=" not in proc.stdout                               # battery did not run
+    assert not sentinel.exists()                                     # no files/dirs created
