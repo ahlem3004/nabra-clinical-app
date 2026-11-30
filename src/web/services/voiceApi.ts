@@ -53,7 +53,65 @@ export interface DspResultDto {
   } | null;
   spectrogram: { frameCount: number; binCount: number; frames: number[][] } | null;
   waveformPeaks: number[];
+  /**
+   * Praat/Parselmouth sidecar provenance block (M2). `null` (or absent) when
+   * the integration is disabled or the job predates it — the UI must treat
+   * absence as "no Praat analysis", never as zero values.
+   */
+  praat: PraatMetadataDto | null;
   measurements: DspMeasurementDto[];
+}
+
+/** Status of the Praat pass stored by the NestJS worker (praat-metrics.ts /
+ *  dsp-worker.service.ts). */
+export type PraatStatus = 'OK' | 'UNAVAILABLE' | 'SKIPPED_QUALITY_FAILED';
+
+export interface PraatEngineVersionsDto {
+  parselmouth: string;
+  praat: string;
+}
+
+/** One Praat metric that Praat reported as undefined — preserved honestly
+ *  with its note instead of a fabricated number. */
+export interface PraatUnavailableMetricDto {
+  code: string;
+  note: string;
+}
+
+/** Compact pitch contour: [tMs, f0Hz | null (unvoiced), strength | null]
+ *  triples, size-bounded by the backend (≤800 points). */
+export interface PraatPitchContourDto {
+  sampleRateHz: number;
+  pointCount: number;
+  points: [number, number | null, number | null][];
+}
+
+export interface PraatFormantContoursDto {
+  sampleRateHz: number;
+  pointCount: number;
+  f1: (number | null)[];
+  f2: (number | null)[];
+  f3: (number | null)[];
+  f4: (number | null)[];
+}
+
+export interface PraatMetadataDto {
+  status: PraatStatus;
+  /** UNAVAILABLE: machine reason (auth | unavailable | timeout | invalid_response | request_rejected | config | unexpected_error | no_audio_bytes). */
+  reason?: string;
+  /** Human explanation (backend-authored, rendered verbatim like limitations). */
+  note?: string;
+  // ---- present only for status === 'OK' ----
+  engineId?: string;
+  versions?: PraatEngineVersionsDto;
+  params?: Record<string, number>;
+  processedAt?: string;
+  /** Formant ceiling preset (NestJS derives it from patient sex — 5000/5500). */
+  formantCeilingHz?: number;
+  pitchContour?: PraatPitchContourDto;
+  formantContoursHz?: PraatFormantContoursDto | null;
+  unavailable?: PraatUnavailableMetricDto[];
+  notes?: string[];
 }
 
 export interface DspJobDto {

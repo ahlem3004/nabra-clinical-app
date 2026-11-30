@@ -10,8 +10,10 @@ import {
   fetchDspResults,
   VoiceApiError,
   type DspJobDto,
+  type DspMeasurementDto,
   type DspResultDto,
   type DspResultsResponse,
+  type PraatMetadataDto,
 } from '../services/voiceApi';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import { APP_MODE } from '../state/appMode';
@@ -111,6 +113,32 @@ export const DSP_METRIC_LABELS: Record<string, string> = {
   amr_mean_period: 'متوسط زمن التكرار AMR',
   amr_period_cv: 'تقلب دورة AMR',
   amr_rep_count: 'عدد تكرارات AMR',
+  // ---- Praat/Parselmouth sidecar metrics (praat_ prefix; separate engine) ----
+  praat_duration_ms: 'المدة الكلية (Praat)',
+  praat_f0_mean_hz: 'متوسط التردد الأساسي F0 (Praat)',
+  praat_f0_min_hz: 'أدنى تردد أساسي (Praat)',
+  praat_f0_max_hz: 'أقصى تردد أساسي (Praat)',
+  praat_f0_std_hz: 'انحراف التردد الأساسي (Praat)',
+  praat_f0_voiced_fraction_pct: 'نسبة الزمن المصوت (Praat)',
+  praat_intensity_mean_db: 'متوسط الشدة (Praat)',
+  praat_intensity_min_db: 'أدنى شدة (Praat)',
+  praat_intensity_max_db: 'أقصى شدة (Praat)',
+  praat_jitter_local_pct: 'الرجفان المحلي Jitter (Praat)',
+  praat_jitter_local_absolute_us: 'الرجفان المحلي المطلق (Praat)',
+  praat_shimmer_local_pct: 'التلاشن المحلي Shimmer (Praat)',
+  praat_shimmer_local_db: 'التلاشن المحلي بالديسيبل (Praat)',
+  praat_shimmer_apq3_pct: 'التلاشن APQ3 (Praat)',
+  praat_shimmer_apq5_pct: 'التلاشن APQ5 (Praat)',
+  praat_shimmer_apq11_pct: 'التلاشن APQ11 (Praat)',
+  praat_shimmer_dda_pct: 'التلاشن DDA (Praat)',
+  praat_hnr_mean_db: 'نسبة الصوت إلى الضجيج HNR (Praat)',
+  praat_pulse_count: 'عدد النبضات الدورية (Praat)',
+  praat_mean_period_ms: 'متوسط زمن الدورة (Praat)',
+  praat_stdev_period_ms: 'انحراف زمن الدورة (Praat)',
+  praat_formant_f1_hz: 'الفورمانت F1 (Praat)',
+  praat_formant_f2_hz: 'الفورمانت F2 (Praat)',
+  praat_formant_f3_hz: 'الفورمانت F3 (Praat)',
+  praat_formant_f4_hz: 'الفورمانت F4 (Praat)',
 };
 
 const SAMPLE_TYPE_LABELS: Record<string, string> = {
@@ -121,6 +149,84 @@ const SAMPLE_TYPE_LABELS: Record<string, string> = {
   CONNECTED_SPEECH: 'كلام متواصل',
   OTHER: 'مهمة أخرى',
 };
+
+// ---------------------------------------------------------------------------
+// Praat/Parselmouth results (M3) — pure helpers, unit-tested. The UI must
+// treat an absent/null praat block as "no Praat analysis", NEVER as zero
+// values, and must keep Praat measurements visually separate from the
+// NABRA DSP engine's own measurements.
+// ---------------------------------------------------------------------------
+
+export type PraatDisplayStatus = 'absent' | 'ok' | 'unavailable' | 'skipped';
+
+/** Maps the backend Praat metadata block to the UI display status. */
+export function derivePraatDisplayStatus(praat: PraatMetadataDto | null | undefined): PraatDisplayStatus {
+  if (!praat) return 'absent';
+  if (praat.status === 'OK') return 'ok';
+  if (praat.status === 'UNAVAILABLE') return 'unavailable';
+  if (praat.status === 'SKIPPED_QUALITY_FAILED') return 'skipped';
+  return 'absent';
+}
+
+/** Splits the flat measurement list by engine of origin — the `praat_`
+ *  prefix is the provenance contract from the backend mapper. */
+export function splitPraatMeasurements(measurements: DspMeasurementDto[]): {
+  engine: DspMeasurementDto[];
+  praat: DspMeasurementDto[];
+} {
+  return {
+    engine: measurements.filter((m) => !m.metricCode.startsWith('praat_')),
+    praat: measurements.filter((m) => m.metricCode.startsWith('praat_')),
+  };
+}
+
+export const PRAAT_FORMANT_CODES = [
+  'praat_formant_f1_hz',
+  'praat_formant_f2_hz',
+  'praat_formant_f3_hz',
+  'praat_formant_f4_hz',
+] as const;
+
+export interface PraatFormantRow {
+  formant: 'F1' | 'F2' | 'F3' | 'F4';
+  /** null = Praat reported this formant undefined — NEVER rendered as 0. */
+  value: number | null;
+  unit: string;
+  note: string | null;
+}
+
+/** F1–F4 table rows: values from measurement rows; unavailable formants from
+ *  the metadata block's `unavailable` list (honest null + note). */
+export function formantRows(
+  praatMeasurements: DspMeasurementDto[],
+  praat: PraatMetadataDto | null,
+): PraatFormantRow[] {
+  const names = ['F1', 'F2', 'F3', 'F4'] as const;
+  return PRAAT_FORMANT_CODES.map((code, index) => {
+    const row = praatMeasurements.find((m) => m.metricCode === code);
+    if (row) return { formant: names[index], value: row.value, unit: row.unit, note: null };
+    const unavailable = praat?.unavailable?.find((u) => u.code === code);
+    return { formant: names[index], value: null, unit: 'Hz', note: unavailable?.note ?? null };
+  });
+}
+
+export interface PitchContourSeriesPoint {
+  tMs: number;
+  /** null = unvoiced instant (gap in the rendering — never interpolated). */
+  f0Hz: number | null;
+}
+
+/** Pitch contour for rendering: triples → points, evenly decimated to
+ *  `maxPoints` (endpoints kept), nulls preserved. */
+export function pitchContourSeries(praat: PraatMetadataDto | null, maxPoints = 800): PitchContourSeriesPoint[] {
+  const raw = praat?.pitchContour?.points ?? [];
+  if (raw.length === 0) return [];
+  const selected =
+    raw.length <= maxPoints
+      ? raw
+      : Array.from({ length: maxPoints }, (_, i) => raw[Math.round((i * (raw.length - 1)) / (maxPoints - 1))]);
+  return selected.map(([tMs, f0Hz]) => ({ tMs, f0Hz }));
+}
 
 /**
  * Maps the backend dsp-results payload to the panel state (pure, tested).
@@ -137,6 +243,61 @@ export function deriveDspPanelState(
   if (jobs.length > 0 && jobs.every((j) => j.status === 'FAILED')) return 'failed';
   if (jobs.length > 0 && jobs.every((j) => j.status === 'CANCELLED')) return 'failed';
   return 'processing';
+}
+
+/** Praat pitch contour (real backend data) → line canvas. Unvoiced instants
+ *  (null f0) break the line — gaps are honest, never interpolated. */
+function PitchContourCanvas({ series, dark }: { series: PitchContourSeriesPoint[]; dark: boolean }) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const w = (canvas.width = canvas.clientWidth || 600);
+    const h = (canvas.height = 110);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = dark ? '#0F1A2A' : '#F6F7FB';
+    ctx.fillRect(0, 0, w, h);
+    const voiced = series.filter((p): p is { tMs: number; f0Hz: number } => p.f0Hz !== null);
+    if (voiced.length < 2) return;
+    const tMin = series[0].tMs;
+    const tMax = series[series.length - 1].tMs || 1;
+    const fMin = Math.min(...voiced.map((p) => p.f0Hz));
+    const fMax = Math.max(...voiced.map((p) => p.f0Hz));
+    const pad = Math.max(5, (fMax - fMin) * 0.15);
+    const yFor = (f0: number) => h - 8 - ((f0 - (fMin - pad)) / Math.max(1e-6, fMax + pad - (fMin - pad))) * (h - 16);
+    const xFor = (tMs: number) => (tMax === tMin ? 0 : ((tMs - tMin) / (tMax - tMin)) * (w - 8) + 4);
+    // subtle reference gridlines at min/mid/max of the voiced range
+    ctx.strokeStyle = dark ? '#24334D' : '#DFE7F2';
+    ctx.lineWidth = 1;
+    for (const f of [fMin, (fMin + fMax) / 2, fMax]) {
+      ctx.beginPath();
+      ctx.moveTo(0, yFor(f));
+      ctx.lineTo(w, yFor(f));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = dark ? '#4D7FC4' : '#2B5CA8';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    let penDown = false;
+    for (const point of series) {
+      if (point.f0Hz === null) {
+        penDown = false;
+        continue;
+      }
+      const x = xFor(point.tMs);
+      const y = yFor(point.f0Hz);
+      if (!penDown) {
+        ctx.moveTo(x, y);
+        penDown = true;
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.stroke();
+  }, [series, dark]);
+  return <canvas ref={ref} className="w-full" style={{ height: 110 }} />;
 }
 
 function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string; patientHref: string | null }) {
@@ -279,7 +440,11 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
         </Surface>
       </PageSection>
       <PageSection title="القياسات الصوتية المستخرجة (DSP)" subtitle={t('قياسات من إنتاج المعالجة الفعلية على الخادم — دعم قرار وليست تشخيصاً')}>
-        {results.map((result) => (
+        {results.map((result) => {
+          const { engine: engineMeasurements, praat: praatMeasurements } = splitPraatMeasurements(result.measurements);
+          const praatStatus = derivePraatDisplayStatus(result.praat);
+          const contour = pitchContourSeries(result.praat ?? null);
+          return (
           <Surface key={result.dspResultId} contentClassName="flex flex-col gap-3 !p-[18px]">
             <div className="flex flex-row items-center gap-2 flex-wrap">
               <span
@@ -293,14 +458,127 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
               </span>
               <span dir="ltr" className="text-[10px] opacity-60 font-mono-code">{result.algorithmVersion ?? ''}</span>
             </div>
+            <p className="text-[11px] font-semibold leading-[16px]">{t('محرك NABRA DSP')}</p>
             <div className="w-full min-w-0 grid grid-cols-2 md:grid-cols-3 gap-2">
-              {result.measurements.map((m) => (
+              {engineMeasurements.map((m) => (
                 <div key={m.metricCode} className="px-3 py-[8px] rounded-[10px] border" style={{ borderColor: dark ? '#35445A' : '#E2E8F0' }}>
                   <p className="text-[11px] font-semibold leading-[16px]">{DSP_METRIC_LABELS[m.metricCode] ?? m.metricCode}</p>
                   <p className="text-[13px] font-bold" dir="ltr">{m.value} <span className="text-[10px] font-medium opacity-70">{m.unit}</span></p>
                 </div>
               ))}
             </div>
+            {result.praat && (
+              <div className="flex flex-col gap-2 pt-2 border-t" style={{ borderColor: dark ? '#35445A' : '#E8EDF4' }}>
+                <div className="flex flex-row items-center gap-2 flex-wrap">
+                  <span
+                    className="px-[9px] py-[3px] rounded-full border text-[10px] font-semibold"
+                    style={{
+                      borderColor: praatStatus === 'ok' ? '#0F766E55' : praatStatus === 'unavailable' ? '#B4530955' : '#64748B55',
+                      color: praatStatus === 'ok' ? '#0F766E' : praatStatus === 'unavailable' ? '#B45309' : '#64748B',
+                    }}
+                  >
+                    {praatStatus === 'ok'
+                      ? t('تحليل Praat مكتمل')
+                      : praatStatus === 'unavailable'
+                        ? t('تحليل Praat غير متوفر')
+                        : t('تم تخطي تحليل Praat — جودة التسجيل غير كافية')}
+                  </span>
+                  {result.praat.versions && (
+                    <span dir="ltr" className="text-[10px] opacity-60 font-mono-code">
+                      Praat {result.praat.versions.praat} · Parselmouth {result.praat.versions.parselmouth}
+                    </span>
+                  )}
+                  {result.praat.engineId && (
+                    <span dir="ltr" className="text-[10px] opacity-60 font-mono-code">{result.praat.engineId}</span>
+                  )}
+                </div>
+
+                {praatStatus !== 'ok' && result.praat.note && (
+                  <span className="text-[11px] leading-[17px] opacity-80">{result.praat.note}</span>
+                )}
+
+                {praatStatus === 'ok' && (
+                  <>
+                    <p className="text-[11px] font-semibold leading-[16px]">
+                      {t('قياسات Praat — منفصلة تماماً عن قياسات محرك NABRA DSP')}
+                    </p>
+                    <div className="w-full min-w-0 grid grid-cols-2 md:grid-cols-3 gap-2">
+                      {praatMeasurements
+                        .filter((m) => !(PRAAT_FORMANT_CODES as readonly string[]).includes(m.metricCode))
+                        .map((m) => (
+                          <div key={m.metricCode} className="px-3 py-[8px] rounded-[10px] border" style={{ borderColor: dark ? '#35445A' : '#E2E8F0' }}>
+                            <p className="text-[11px] font-semibold leading-[16px]">{DSP_METRIC_LABELS[m.metricCode] ?? m.metricCode}</p>
+                            <p className="text-[13px] font-bold" dir="ltr">{m.value} <span className="text-[10px] font-medium opacity-70">{m.unit}</span></p>
+                          </div>
+                        ))}
+                    </div>
+
+                    {contour.length >= 2 && (
+                      <div className="flex flex-col gap-1">
+                        <p className="text-[11px] font-semibold">{t('منحنى التردد الأساسي F0 عبر الزمن (الفترات غير المصوّتة تظهر فراغات)')}</p>
+                        <PitchContourCanvas series={contour} dark={dark} />
+                      </div>
+                    )}
+
+                    <div className="flex flex-col gap-1">
+                      <p className="text-[11px] font-semibold">{t('الفورمانت F1–F4 (وسيط القياسات)')}</p>
+                      <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-2">
+                        {formantRows(praatMeasurements, result.praat).map((row) => (
+                          <div key={row.formant} className="px-3 py-[8px] rounded-[10px] border" style={{ borderColor: dark ? '#35445A' : '#E2E8F0' }}>
+                            <p className="text-[11px] font-semibold" dir="ltr">{row.formant}</p>
+                            {row.value !== null ? (
+                              <p className="text-[13px] font-bold" dir="ltr">
+                                {row.value} <span className="text-[10px] font-medium opacity-70">{row.unit}</span>
+                              </p>
+                            ) : (
+                              <p className="text-[13px] font-bold opacity-50" dir="ltr" title={row.note ?? ''}>—</p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-1 text-[10px] opacity-70">
+                      <span>{t('معاملات التحليل المرسلة')}:</span>
+                      <span dir="ltr" className="font-mono-code">
+                        {Object.entries(result.praat.params ?? {})
+                          .map(([key, value]) => `${key}=${value}`)
+                          .join(' · ')}
+                      </span>
+                      {result.praat.formantCeilingHz != null && (
+                        <span>
+                          {t('حد التردد للفورمانت')}: <span dir="ltr">{result.praat.formantCeilingHz} Hz</span>
+                        </span>
+                      )}
+                      {result.praat.processedAt && (
+                        <span dir="ltr" className="font-mono-code">{result.praat.processedAt}</span>
+                      )}
+                    </div>
+
+                    {(result.praat.unavailable?.length ?? 0) > 0 && (
+                      <div className="flex flex-col gap-1">
+                        <p className="text-[11px] font-semibold">{t('قياسات Praat غير المتوفرة (لم يحسبها Praat — لا قيم مُختلقة)')}</p>
+                        {result.praat.unavailable!.map((item) => (
+                          <div key={item.code} className="flex flex-col gap-0.5">
+                            <span className="text-[11px] font-medium">{DSP_METRIC_LABELS[item.code] ?? item.code}</span>
+                            <span className="text-[10px] leading-[15px] opacity-70" dir="ltr">{item.note}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {(result.praat.notes?.length ?? 0) > 0 && (
+                      <div className="flex flex-col gap-1">
+                        <p className="text-[11px] font-semibold">{t('ملاحظات محرك Praat')}</p>
+                        {result.praat.notes!.map((note) => (
+                          <span key={note} className="text-[10px] leading-[16px] opacity-75" dir="ltr" style={{ textAlign: 'start' }}>· {note}</span>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
             {result.limitations.length > 0 && (
               <div className="flex flex-col gap-1 pt-2 border-t" style={{ borderColor: dark ? '#35445A' : '#E8EDF4' }}>
                 {result.limitations.map((limitation) => (
@@ -309,7 +587,8 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
               </div>
             )}
           </Surface>
-        ))}
+          );
+        })}
       </PageSection>
     </>
   );
