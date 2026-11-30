@@ -3,6 +3,7 @@ import {
   hasObserveCredentials,
   parseCorsOrigins,
   readOnboardingVerificationConfig,
+  readPraatAnalysisConfig,
   readThrottleGlobalPerMin,
   readTrustProxy,
   validateEnv,
@@ -359,5 +360,99 @@ describe('readOnboardingVerificationConfig — P2d feature flag (fail closed)', 
       ONBOARDING_ACTION_URL_BASE: 'https://app.example.com',
     });
     expect(summary.onboardingVerificationEnabled).toBe(true);
+  });
+});
+
+const VALID_PRAAT_TOKEN = 'praat-sidecar-token-0123456789abcdef0123456789';
+
+describe('readPraatAnalysisConfig — Praat sidecar feature flag (fail closed, M2)', () => {
+  it('defaults to DISABLED (no vars at all) and ignores URL/token', () => {
+    const config = readPraatAnalysisConfig({});
+    expect(config.enabled).toBe(false);
+    expect(config.url).toBeNull();
+    expect(config.token).toBeNull();
+    expect(config.timeoutMs).toBe(15000);
+  });
+
+  it('stays disabled for anything but the exact literal \'true\'', () => {
+    for (const flag of ['TRUE', '1', 'yes', 'on', ' true', 'true ']) {
+      expect(readPraatAnalysisConfig({ PRAAT_ANALYSIS_ENABLED: flag }).enabled).toBe(false);
+    }
+  });
+
+  it('a set-but-short token is a problem EVEN when the feature is disabled (BOOTSTRAP_TOKEN precedent)', () => {
+    const problems: string[] = [];
+    const config = readPraatAnalysisConfig({ PRAAT_ANALYSIS_TOKEN: 'short' }, (m) => problems.push(m));
+    expect(config.enabled).toBe(false);
+    expect(problems[0]).toContain('PRAAT_ANALYSIS_TOKEN');
+    expect(problems[0]).not.toContain('short'); // value never echoed
+  });
+
+  it('an out-of-range timeout is a problem even when disabled; valid values are kept', () => {
+    const problems: string[] = [];
+    readPraatAnalysisConfig({ PRAAT_ANALYSIS_TIMEOUT_MS: '100' }, (m) => problems.push(m));
+    expect(problems[0]).toContain('PRAAT_ANALYSIS_TIMEOUT_MS');
+    expect(readPraatAnalysisConfig({ PRAAT_ANALYSIS_TIMEOUT_MS: '30000' }).timeoutMs).toBe(30000);
+  });
+
+  it('enabled=true with an INCOMPLETE configuration reports every problem and stays disabled', () => {
+    const problems: string[] = [];
+    const config = readPraatAnalysisConfig({ PRAAT_ANALYSIS_ENABLED: 'true' }, (m) => problems.push(m));
+    expect(config.enabled).toBe(false);
+    expect(problems.some((m) => m.includes('PRAAT_ANALYSIS_URL'))).toBe(true);
+    expect(problems.some((m) => m.includes('PRAAT_ANALYSIS_TOKEN'))).toBe(true);
+  });
+
+  it('enabled=true with a non-http(s) URL is rejected without echoing the value', () => {
+    const problems: string[] = [];
+    const config = readPraatAnalysisConfig(
+      { PRAAT_ANALYSIS_ENABLED: 'true', PRAAT_ANALYSIS_URL: 'gopher://internal:8000', PRAAT_ANALYSIS_TOKEN: VALID_PRAAT_TOKEN },
+      (m) => problems.push(m),
+    );
+    expect(config.enabled).toBe(false);
+    expect(problems[0]).toContain('PRAAT_ANALYSIS_URL');
+    expect(problems[0]).not.toContain('gopher');
+  });
+
+  it('enabled=true with the full valid configuration yields enabled=true, URL (slash-normalized) and token', () => {
+    const config = readPraatAnalysisConfig({
+      PRAAT_ANALYSIS_ENABLED: 'true',
+      PRAAT_ANALYSIS_URL: 'http://praat-analysis:8000/',
+      PRAAT_ANALYSIS_TOKEN: VALID_PRAAT_TOKEN,
+      PRAAT_ANALYSIS_TIMEOUT_MS: '20000',
+    });
+    expect(config.enabled).toBe(true);
+    expect(config.url).toBe('http://praat-analysis:8000');
+    expect(config.token).toBe(VALID_PRAAT_TOKEN);
+    expect(config.timeoutMs).toBe(20000);
+  });
+
+  it('validateEnv surfaces praatAnalysisEnabled=false by default (production unchanged)', () => {
+    const summary = validateEnv({ DATABASE_URL: 'postgresql://ok', NODE_ENV: 'production', CORS_ORIGIN: 'https://app.example.com' });
+    expect(summary.praatAnalysisEnabled).toBe(false);
+  });
+
+  it('validateEnv hard-fails (boot refused) when enabled with an incomplete configuration', () => {
+    let message = '';
+    try {
+      validateEnv({ DATABASE_URL: 'postgresql://ok', PRAAT_ANALYSIS_ENABLED: 'true' });
+    } catch (error) {
+      message = error instanceof Error ? error.message : String(error);
+    }
+    expect(message).toContain('PRAAT_ANALYSIS_URL');
+    expect(message).toContain('PRAAT_ANALYSIS_TOKEN');
+  });
+
+  it('validateEnv reports praatAnalysisEnabled=true for the full valid configuration', () => {
+    const summary = validateEnv({
+      DATABASE_URL: 'postgresql://ok',
+      PRAAT_ANALYSIS_ENABLED: 'true',
+      PRAAT_ANALYSIS_URL: 'http://praat-analysis:8000',
+      PRAAT_ANALYSIS_TOKEN: VALID_PRAAT_TOKEN,
+    });
+    expect(summary.praatAnalysisEnabled).toBe(true);
+    // the summary never carries the secret or the URL
+    expect(JSON.stringify(summary)).not.toContain(VALID_PRAAT_TOKEN);
+    expect(JSON.stringify(summary)).not.toContain('praat-analysis:8000');
   });
 });

@@ -9,6 +9,9 @@ import {
 } from './audio.controller.js';
 import { AUDIO_MAX_UPLOAD_BYTES } from './audio-limits.js';
 import { AUDIO_STORAGE } from './audio-tokens.js';
+import { PRAAT_ANALYSIS_CLIENT } from './praat/praat-tokens.js';
+import { PraatAnalysisClient } from './praat/praat-analysis.client.js';
+import { readPraatAnalysisConfig } from '../config/env.js';
 
 @Module({
   controllers: [AudioAssessmentController, AudioRecordingsController],
@@ -18,6 +21,19 @@ import { AUDIO_STORAGE } from './audio-tokens.js';
     {
       provide: AUDIO_STORAGE,
       useFactory: (): AudioStoragePort => new LocalAudioStorageAdapter(),
+    },
+    {
+      // Praat/Parselmouth sidecar client (M2). Built ONLY when the fail-closed
+      // env configuration is complete AND the feature is explicitly enabled
+      // (default: disabled) — otherwise the DI token resolves to null and the
+      // DSP worker runs exactly the pre-Praat pipeline. Internal network only;
+      // the sidecar is never exposed publicly.
+      provide: PRAAT_ANALYSIS_CLIENT,
+      useFactory: (): PraatAnalysisClient | null => {
+        const config = readPraatAnalysisConfig();
+        if (!config.enabled || !config.url || !config.token) return null;
+        return new PraatAnalysisClient({ baseUrl: config.url, token: config.token, timeoutMs: config.timeoutMs });
+      },
     },
   ],
   exports: [AudioService],
