@@ -10,6 +10,7 @@ import { translate } from '../localization/messages';
 import { frCompletion, enCompletion } from '../localization/completionMessages';
 import { frVoice, enVoice } from '../localization/voiceMessages';
 import { frUx, enUx } from '../localization/uxMessages';
+import { frRegister, enRegister } from '../localization/registerMessages';
 
 const CRITICAL_UI_STRINGS = [
   // P2h authentication surface
@@ -45,6 +46,15 @@ describe('localization dictionaries (fr/en) — integrity', () => {
     const frKeys = Object.keys(frUx).sort();
     const enKeys = Object.keys(enUx).sort();
     expect(enKeys).toEqual(frKeys);
+  });
+
+  it('owner self-registration batch is in exact key parity', () => {
+    const frKeys = Object.keys(frRegister).sort();
+    const enKeys = Object.keys(enRegister).sort();
+    expect(enKeys).toEqual(frKeys);
+    for (const key of frKeys) {
+      expect(enRegister[key]?.length ?? 0).toBeGreaterThan(0);
+    }
   });
 
   it('fr and en completion batches are in exact key parity', () => {

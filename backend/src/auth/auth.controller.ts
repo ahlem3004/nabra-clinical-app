@@ -13,6 +13,7 @@ import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterInitialOwnerDto } from './dto/register-initial-owner.dto.js';
+import { RegisterOwnerDto } from './dto/register-owner.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { AuthenticatedUserGuard } from '../common/guards/authenticated-user.guard.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
@@ -29,6 +30,8 @@ import {
   AUTH_IP_BOOTSTRAP_TTL_MS,
   AUTH_IP_LOGIN_LIMIT,
   AUTH_IP_LOGIN_TTL_MS,
+  AUTH_IP_REGISTER_LIMIT,
+  AUTH_IP_REGISTER_TTL_MS,
 } from './throttle.helpers.js';
 
 const COOKIE_NAME = 'sid';
@@ -63,6 +66,37 @@ export class AuthController {
       throw new ForbiddenException(bootstrapRejectedReason());
     }
     return this.auth.bootstrapOwner(dto);
+  }
+
+  /**
+   * PUBLIC owner self-registration — no token, no guard, no clinic context.
+   * Creates an independent User + Clinic + OWNER membership (service-side,
+   * always OWNER) and logs the new owner in by setting the SAME session
+   * cookie as login. Rate-limited at 3/hour/IP (bootstrap tier strictness).
+   * Distinct from bootstrap-owner, which stays one-time and token-gated.
+   */
+  @Post('register-owner')
+  @Throttle({ 'auth-ip': { ttl: AUTH_IP_REGISTER_TTL_MS, limit: AUTH_IP_REGISTER_LIMIT } })
+  async registerOwner(
+    @Body() dto: RegisterOwnerDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { rawToken, expiresAt, user } = await this.auth.registerOwner(dto);
+
+    res.cookie(COOKIE_NAME, rawToken, {
+      httpOnly: true,
+      secure: IS_PROD,
+      sameSite: IS_PROD ? 'strict' : 'lax',
+      expires: expiresAt,
+      path: '/',
+    });
+
+    return {
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+    };
   }
 
   @Post('login')

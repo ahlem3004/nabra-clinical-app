@@ -13,9 +13,41 @@ const VALID_TOKEN = 't'.repeat(48);
 
 function makeController() {
   const bootstrapOwner = vi.fn().mockResolvedValue({ userId: 'u1', clinicId: 'c1' });
-  const controller = new AuthController({ bootstrapOwner } as unknown as AuthService);
-  return { controller, bootstrapOwner };
+  const registerOwner = vi.fn().mockResolvedValue({
+    rawToken: 'a'.repeat(64),
+    sessionId: 's1',
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    user: { id: 'u1', email: 'owner@example.com', firstName: 'A', lastName: 'B' },
+    clinicId: 'c1',
+  });
+  const controller = new AuthController({ bootstrapOwner, registerOwner } as unknown as AuthService);
+  return { controller, bootstrapOwner, registerOwner };
 }
+
+describe('AuthController.registerOwner — public self-registration', () => {
+  it('calls the service with the validated DTO and sets the same session cookie as login', async () => {
+    const { controller, registerOwner } = makeController();
+    const cookie = vi.fn();
+    const clearCookie = vi.fn();
+    const res = { cookie, clearCookie } as unknown as { cookie: unknown; clearCookie: unknown } & Record<string, unknown>;
+
+    const body = await controller.registerOwner(
+      { email: 'owner@example.com', password: 'x'.repeat(12), firstName: 'A', lastName: 'B', clinicName: 'C' },
+      res as never,
+    );
+
+    expect(registerOwner).toHaveBeenCalledOnce();
+    expect(body).toMatchObject({ id: 'u1', email: 'owner@example.com', firstName: 'A', lastName: 'B' });
+    // The response NEVER contains a token; the raw session token goes into
+    // the httpOnly cookie only.
+    expect(JSON.stringify(body)).not.toContain('a'.repeat(64));
+    const cookieCall = (cookie as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(cookieCall[0]).toBe('sid');
+    expect(cookieCall[1]).toBe('a'.repeat(64));
+    expect(cookieCall[2]).toMatchObject({ httpOnly: true, path: '/' });
+    void clearCookie;
+  });
+});
 
 describe('AuthController.bootstrapOwner — token gating', () => {
   const original = process.env.BOOTSTRAP_TOKEN;

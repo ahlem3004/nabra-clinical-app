@@ -5,8 +5,10 @@ import {
 } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { createHash, randomBytes } from 'crypto';
+import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { RegisterInitialOwnerDto } from './dto/register-initial-owner.dto.js';
+import { RegisterOwnerDto } from './dto/register-owner.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { DUMMY_LOGIN_HASH } from './dummy-hash.js';
 
@@ -88,6 +90,166 @@ export class AuthService {
     return { userId: result.user.id, clinicId: result.clinic.id };
   }
 
+  /**
+   * PUBLIC owner self-registration. Creates an independent User + Clinic +
+   * active OWNER ClinicMembership in ONE transaction, then issues a normal
+   * authenticated session so the new owner lands in their own clinic.
+   *
+   * Safety properties:
+   *  - The role is ALWAYS OWNER, chosen here — the request cannot influence
+   *    it (the DTO has no role/membership/clinic field, and the global pipe
+   *    rejects unknown properties outright).
+   *  - No membership is ever created in an existing clinic: the clinic is
+   *    created fresh in the same transaction as the user.
+   *  - The one-time bootstrap endpoint and its BOOTSTRAP_TOKEN gate are NOT
+   *    touched. When self-registration creates the FIRST owner of the
+   *    deployment, the bootstrapState row is written in the SAME transaction
+   *    (so /auth/status reports bootstrapped and the gate shows the login
+   *    screen — consistent with "an owner already exists", which also makes
+   *    the one-shot bootstrap endpoint refuse afterwards, exactly as after
+   *    an operator bootstrap). If an operator already bootstrapped, the
+   *    state row is left untouched.
+   *  - Duplicate emails and clinic-slug collisions map to friendly 409s
+   *    thrown INSIDE the transaction, so Prisma rolls back every partial
+   *    write (no user without clinic, no clinic without owner) and no
+   *    database internals are exposed.
+   */
+  async registerOwner(dto: RegisterOwnerDto) {
+    const passwordHash = await argon2.hash(dto.password);
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      let user;
+      try {
+        user = await tx.user.create({
+          data: {
+            email: dto.email,
+            passwordHash,
+            firstName: dto.firstName,
+            lastName: dto.lastName,
+            status: 'ACTIVE',
+          },
+        });
+      } catch (error) {
+        // User has exactly ONE non-PK unique constraint (email), so any
+        // P2002 here is a duplicate-email registration. The transaction
+        // rolls back — nothing persisted — and the database internals stay
+        // unexposed. (meta.target is engine-dependent — e.g. User_email_key
+        // — so matching on it would be brittle.)
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          throw new ConflictException(
+            'An account with this email already exists. Please log in instead.',
+          );
+        }
+        throw error;
+      }
+
+      const slug = await this.uniqueClinicSlug(tx, dto.clinicName);
+      let clinic;
+      try {
+        clinic = await tx.clinic.create({
+          data: {
+            name: dto.clinicName,
+            slug,
+            status: 'ACTIVE',
+          },
+        });
+      } catch (error) {
+        // Clinic has exactly ONE nullable unique constraint (slug), so any
+        // P2002 here is a slug collision (pre-check race). Rolls back the
+        // transaction, including the user created above.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          throw new ConflictException(
+            'A clinic with a similar name already exists. Please choose a different clinic name.',
+          );
+        }
+        throw error;
+      }
+
+      const membership = await tx.clinicMembership.create({
+        data: {
+          clinicId: clinic.id,
+          userId: user.id,
+          role: 'OWNER',
+          status: 'ACTIVE',
+        },
+      });
+
+      // First-owner consistency: mark the deployment as having an owner so
+      // /auth/status no longer advertises the one-shot bootstrap. No-op when
+      // an operator already bootstrapped. Unique-key P2002 on `key` (a race
+      // with bootstrap-owner) maps to the same friendly conflict.
+      const existingState = await tx.bootstrapState.findFirst({
+        where: { key: BOOTSTRAP_KEY },
+      });
+      if (!existingState) {
+        try {
+          await tx.bootstrapState.create({
+            data: { key: BOOTSTRAP_KEY, ownerUserId: user.id },
+          });
+        } catch (error) {
+          if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+            throw new ConflictException('An owner is already registered for this deployment.');
+          }
+          throw error;
+        }
+      }
+
+      await tx.auditLog.create({
+        data: {
+          clinicId: clinic.id,
+          actorUserId: user.id,
+          actorMembershipId: membership.id,
+          action: 'OWNER_SELF_REGISTERED',
+          resourceType: 'Clinic',
+          resourceId: clinic.id,
+          metadata: {},
+        },
+      });
+
+      return { user, clinic, membership };
+    });
+
+    // Log the new owner in immediately: a normal cookie session bound to
+    // their own clinic (same session mechanism as login, LOGIN audit).
+    const session = await this.issueSession(result.user.id, result.clinic.id, result.membership.id);
+
+    return {
+      rawToken: session.rawToken,
+      sessionId: session.sessionId,
+      expiresAt: session.expiresAt,
+      user: result.user,
+      clinicId: result.clinic.id,
+    };
+  }
+
+  /**
+   * Resolves a unique clinic slug for the given name: the base slug when
+   * free, otherwise a `-2`, `-3`, … suffix. Runs INSIDE the registration
+   * transaction; the clinic.create P2002 catch above covers the race.
+   */
+  private async uniqueClinicSlug(
+    tx: Prisma.TransactionClient,
+    name: string,
+  ): Promise<string> {
+    const base = this.slugify(name) || 'clinic';
+    let candidate = base;
+    let suffix = 2;
+    // Bounded loop: slugs are ≤60 chars and each check is an indexed lookup.
+    for (;;) {
+      const clash = await tx.clinic.findFirst({ where: { slug: candidate }, select: { id: true } });
+      if (!clash) return candidate;
+      const suffixation = `-${suffix}`;
+      candidate = `${base.slice(0, 60 - suffixation.length)}${suffixation}`;
+      suffix += 1;
+      if (suffix > 100) {
+        // Practically unreachable; fail safely rather than loop forever.
+        throw new ConflictException(
+          'A clinic with a similar name already exists. Please choose a different clinic name.',
+        );
+      }
+    }
+  }
+
   async login(dto: LoginDto) {
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -129,14 +291,28 @@ export class AuthService {
     });
     if (!membership) throw invalidCredentials();
 
+    const session = await this.issueSession(user.id, membership.clinicId, membership.id);
+    return { rawToken: session.rawToken, sessionId: session.sessionId, expiresAt: session.expiresAt, user };
+  }
+
+  /**
+   * Issues the standard 7-day cookie session for a user in their selected
+   * clinic, with the LOGIN audit record. Shared by login() and the public
+   * owner self-registration (which logs the new owner in immediately).
+   */
+  private async issueSession(
+    userId: string,
+    clinicId: string,
+    membershipId: string,
+  ): Promise<{ rawToken: string; sessionId: string; expiresAt: Date }> {
     const rawToken = randomBytes(32).toString('hex');
     const tokenHash = createHash('sha256').update(rawToken).digest('hex');
     const expiresAt = new Date(Date.now() + SESSION_TTL_MS);
 
     const session = await this.prisma.userSession.create({
       data: {
-        userId: user.id,
-        activeClinicId: membership.clinicId,
+        userId,
+        activeClinicId: clinicId,
         tokenHash,
         expiresAt,
       },
@@ -144,9 +320,9 @@ export class AuthService {
 
     await this.prisma.auditLog.create({
       data: {
-        clinicId: membership.clinicId,
-        actorUserId: user.id,
-        actorMembershipId: membership.id,
+        clinicId,
+        actorUserId: userId,
+        actorMembershipId: membershipId,
         action: 'LOGIN',
         resourceType: 'UserSession',
         resourceId: session.id,
@@ -154,7 +330,7 @@ export class AuthService {
       },
     });
 
-    return { rawToken, sessionId: session.id, expiresAt, user };
+    return { rawToken, sessionId: session.id, expiresAt };
   }
 
   async logout(sessionId: string) {

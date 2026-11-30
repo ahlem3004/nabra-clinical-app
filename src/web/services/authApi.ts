@@ -101,6 +101,18 @@ export const authApi = {
       'X-Bootstrap-Token': bootstrapToken,
     }),
 
+  /**
+   * POST /api/auth/register-owner — PUBLIC owner self-registration (no
+   * token). The backend creates the independent User + Clinic + OWNER
+   * membership and responds with the SAME session cookie as login, so the
+   * caller only needs to reload the session afterwards.
+   */
+  registerOwner: (payload: RegisterInitialOwnerPayload) =>
+    api.post<{ id: string; email: string; firstName: string; lastName: string }>(
+      '/auth/register-owner',
+      payload,
+    ),
+
   /** GET /api/users/me — authentication-only; lists ALL ACTIVE memberships. */
   me: () => api.get<MeResponse>('/users/me'),
 

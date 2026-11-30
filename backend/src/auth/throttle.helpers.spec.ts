@@ -16,9 +16,10 @@ function ctxWith(path: string, req: Record<string, unknown> = {}): ExecutionCont
 }
 
 describe('auth endpoint scoping (skipIf)', () => {
-  it('auth-ip tier applies only to login and bootstrap-owner', () => {
+  it('auth-ip tier applies only to login, bootstrap-owner and register-owner', () => {
     expect(isAuthIpPath('/api/auth/login')).toBe(true);
     expect(isAuthIpPath('/api/auth/bootstrap-owner')).toBe(true);
+    expect(isAuthIpPath('/api/auth/register-owner')).toBe(true);
     expect(isAuthIpPath('/api/patients')).toBe(false);
     expect(isAuthIpPath('/api/health')).toBe(false);
     expect(isAuthIpPath('/api/auth/status')).toBe(false);
@@ -46,6 +47,8 @@ describe('trailing-slash regression (Express 5 matches both URL forms)', () => {
   });
 
   it('does NOT match near-miss paths (exact endpoint matching preserved)', () => {
+    expect(isAuthIpPath('/api/auth/register-owner-extra')).toBe(false);
+    expect(isAuthIpPath('/api/auth/register-owner/')).toBe(true);
     expect(isAuthIpPath('/api/auth/login-extra')).toBe(false);
     expect(isLoginPath('/api/auth/login-extra')).toBe(false);
     expect(isAuthIpPath('/api/auth/login-extra/')).toBe(false);

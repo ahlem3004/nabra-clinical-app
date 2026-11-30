@@ -3,6 +3,7 @@ import { BrandMark } from '../components/BrandMark';
 import { Icon, type IconName } from '../components/Icon';
 import { useTranslation } from '../components/LocaleHelpers';
 import { useAuth } from '../state/AuthStore';
+import { OwnerRegisterScreen } from './OwnerRegisterScreen';
 import { ApiError } from '../services/api';
 
 /**
@@ -12,7 +13,22 @@ import { ApiError } from '../services/api';
  * wrong password, inactive account, and no eligible clinic membership, and
  * the UI must not invent distinctions the server does not make.
  */
+/**
+ * Auth-gate login screen. Anonymous visitors can choose Login OR
+ * "Create Owner Account" — the public self-registration flow (reachable at
+ * ANY time, including after the one-time bootstrap completed). The
+ * bootstrap screen itself remains a separate operator-only flow shown only
+ * while GET /auth/status reports no owner exists.
+ */
 export function LoginScreen() {
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  if (mode === 'register') {
+    return <OwnerRegisterScreen onSwitchToLogin={() => setMode('login')} />;
+  }
+  return <LoginForm onSwitchToRegister={() => setMode('register')} />;
+}
+
+function LoginForm({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
   const { t, dark } = useTranslation();
   const { login } = useAuth();
   const [email, setEmail] = useState('');
@@ -138,6 +154,14 @@ export function LoginScreen() {
             <span>{submitting ? t('جارٍ التحقق...') : t('تسجيل الدخول')}</span>
           </button>
         </form>
+
+        <button
+          type="button"
+          onClick={onSwitchToRegister}
+          className="mt-4 text-center text-[12px] font-medium text-[#0037B0] cursor-pointer hover:underline"
+        >
+          {t('إنشاء حساب مالك عيادة جديد')}
+        </button>
 
         <p className={`mt-5 text-center text-[10px] leading-[16px] ${dark ? 'text-[#596579]' : 'text-[#687488]'}`}>
           {t('بيانات العرض تجريبية. تتطلب القياسات والتفسيرات مراجعة المختص، ولا تصدر المنصة تشخيصاً آلياً.')}

@@ -7,6 +7,7 @@ import { patientEn, patientFr } from './patientMessages';
 import { enCompletion, frCompletion } from './completionMessages';
 import { enVoice, frVoice } from './voiceMessages';
 import { enUx, frUx } from './uxMessages';
+import { enRegister, frRegister } from './registerMessages';
 
 const fr: Record<string, string> = {
   'نَبْرَة': 'NABRA', 'لوحة التحكم': 'Tableau de bord', 'المرضى': 'Patients', 'التقييمات السريرية': 'Évaluations cliniques', 'تحليل الصوت': 'Analyse vocale', 'الملفات والتقارير': 'Dossiers et rapports', 'متابعة العلاج': 'Suivi thérapeutique', 'الإعدادات': 'Paramètres', 'مرحباً بعودتك': 'Ravi de vous revoir', 'السبت، 21 نوفمبر 2026': 'Samedi 21 novembre 2026', 'إليك نظرة عامة على نشاطك السريري اليوم': 'Voici un aperçu de votre activité clinique aujourd’hui', 'بيانات تجريبية': 'Données de démonstration', 'حماية خصوصية المريض': 'Protection de la confidentialité du patient', 'تُعرض هنا بيانات تجريبية فقط. تبقى الملاحظات والقياسات منفصلة عن التفسير السريري، ولا تُعد التحليلات الآلية تشخيصاً. جميع الاستنتاجات تخضع لمراجعة الأخصائي.': 'Seules des données de démonstration sont affichées. Les observations et mesures restent distinctes de l’interprétation clinique ; les analyses automatisées ne constituent pas un diagnostic. Toute conclusion doit être revue par un orthophoniste.',
@@ -92,8 +93,8 @@ Object.assign(en, {
 });
 
 const dictionaries: Record<'fr' | 'en', Record<string, string>> = {
-  fr: { ...fr, ...frMore, ...frTail, ...frFinal, ...profileFr, ...patientFr, ...frCompletion, ...frVoice, ...frUx },
-  en: { ...en, ...enMore, ...enTail, ...enFinal, ...profileEn, ...patientEn, ...enCompletion, ...enVoice, ...enUx },
+  fr: { ...fr, ...frMore, ...frTail, ...frFinal, ...profileFr, ...patientFr, ...frCompletion, ...frVoice, ...frUx, ...frRegister },
+  en: { ...en, ...enMore, ...enTail, ...enFinal, ...profileEn, ...patientEn, ...enCompletion, ...enVoice, ...enUx, ...enRegister },
 };
 const dictionaryEntries = { fr: Object.entries(dictionaries.fr).sort(([a], [b]) => b.length - a.length), en: Object.entries(dictionaries.en).sort(([a], [b]) => b.length - a.length) };
 

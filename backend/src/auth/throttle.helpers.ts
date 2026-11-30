@@ -13,7 +13,8 @@ import type { ExecutionContext } from '@nestjs/common';
  *                   limit from THROTTLE_GLOBAL_PER_MIN (default 300/min).
  *  - `auth-ip`      auth endpoints only (skipIf below), tracker = the guard's
  *                   default normalized-IP tracker, 10/min per IP; bootstrap
- *                   overrides this to 3/hour via route metadata.
+ *                   and owner self-registration override this to 3/hour via
+ *                   route metadata.
  *  - `auth-account` login only (skipIf below), tracker = normalized IP +
  *                   normalized email, 5 per 15 minutes per (IP, email) pair.
  */
@@ -26,6 +27,13 @@ export const AUTH_ACCOUNT_TTL_MS = 15 * 60_000;
 
 export const AUTH_IP_BOOTSTRAP_LIMIT = 3;
 export const AUTH_IP_BOOTSTRAP_TTL_MS = 60 * 60_000;
+
+// Public owner self-registration: same strictness as bootstrap (3/hour per
+// IP) — it creates real clinics and must not be floodable.
+export const AUTH_IP_REGISTER_LIMIT = 3;
+export const AUTH_IP_REGISTER_TTL_MS = 60 * 60_000;
+
+export const REGISTER_OWNER_PATH = '/api/auth/register-owner';
 
 // P2d: onboarding endpoints join the auth-ip family (per-invitation abuse
 // backstop is enforced IN-CODE via the ≤3-issuances/hour cap; the IP tier
@@ -64,6 +72,7 @@ function isAuthIpPathNormalized(normalized: string): boolean {
   return (
     normalized === LOGIN_PATH ||
     normalized === BOOTSTRAP_OWNER_PATH ||
+    normalized === REGISTER_OWNER_PATH ||
     normalized === ONBOARDING_START_PATH ||
     normalized === ONBOARDING_COMPLETE_PATH
   );
