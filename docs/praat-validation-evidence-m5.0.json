@@ -1,0 +1,434 @@
+{
+  "generatedAt": "2026-11-30 (sandbox run)",
+  "engine": {
+    "parselmouth": "0.4.7",
+    "praat": "6.1.38",
+    "algorithmId": "praat-voice-1.0.0"
+  },
+  "tolerances": {
+    "f0_hz": 2.0,
+    "f0_rel": 0.01,
+    "f0_std_abs": 2.0,
+    "contour_rel": 0.01,
+    "intensity_delta_db": 0.3,
+    "jitter_rel": 0.25,
+    "shimmer_local_rel": 0.25,
+    "shimmer_apq_rel": 0.4,
+    "hnr_db": 3.0,
+    "formant_rel": 0.1,
+    "pulse_count_abs": 2,
+    "period_rel": 0.01
+  },
+  "seed": 20261130,
+  "sections": {
+    "f0_stats": [
+      {
+        "signal": "pure sine 100 Hz, 2 s, amp 0.5",
+        "expectedHz": 100.0,
+        "mean": 100.01201681733247,
+        "meanCheck": {
+          "error": 0.012017,
+          "verdict": "PASS"
+        },
+        "min": 100.01201681733247,
+        "minCheck": {
+          "error": 0.012017,
+          "verdict": "PASS"
+        },
+        "max": 100.01201681733247,
+        "maxCheck": {
+          "error": 0.012017,
+          "verdict": "PASS"
+        },
+        "std": 0.0,
+        "stdCheck": {
+          "error": 0.0,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "signal": "pure sine 150 Hz, 2 s, amp 0.5",
+        "expectedHz": 150.0,
+        "mean": 150.00135438583555,
+        "meanCheck": {
+          "error": 0.001354,
+          "verdict": "PASS"
+        },
+        "min": 150.00135438583555,
+        "minCheck": {
+          "error": 0.001354,
+          "verdict": "PASS"
+        },
+        "max": 150.00135438583555,
+        "maxCheck": {
+          "error": 0.001354,
+          "verdict": "PASS"
+        },
+        "std": 0.0,
+        "stdCheck": {
+          "error": 0.0,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "signal": "pure sine 220 Hz, 2 s, amp 0.5",
+        "expectedHz": 220.0,
+        "mean": 219.9996129734951,
+        "meanCheck": {
+          "error": -0.000387,
+          "verdict": "PASS"
+        },
+        "min": 219.9995982769002,
+        "minCheck": {
+          "error": -0.000402,
+          "verdict": "PASS"
+        },
+        "max": 219.99962509509072,
+        "maxCheck": {
+          "error": -0.000375,
+          "verdict": "PASS"
+        },
+        "std": 1.0090008506226636e-05,
+        "stdCheck": {
+          "error": 0.0,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "signal": "pure sine 300 Hz, 2 s, amp 0.5",
+        "expectedHz": 300.0,
+        "mean": 300.0005122341558,
+        "meanCheck": {
+          "error": 0.000512,
+          "verdict": "PASS"
+        },
+        "min": 300.0005122341558,
+        "minCheck": {
+          "error": 0.000512,
+          "verdict": "PASS"
+        },
+        "max": 300.0005122341558,
+        "maxCheck": {
+          "error": 0.000512,
+          "verdict": "PASS"
+        },
+        "std": 0.0,
+        "stdCheck": {
+          "error": 0.0,
+          "verdict": "PASS"
+        }
+      }
+    ],
+    "pitch_contour": [
+      {
+        "signal": "150 Hz 1 s + 300 ms silence (at 1000-1300 ms) + 200 Hz 1 s",
+        "seg1Points": 97,
+        "seg1MaxAbsErrorHz": 0.001,
+        "seg2Points": 97,
+        "seg2MaxAbsErrorHz": 0.002,
+        "nullPointsTotal": 32,
+        "nullPointsInsideConstructedGap": 29,
+        "gapNullCoverage": 1.0,
+        "verdict": "PASS"
+      }
+    ],
+    "intensity_relative": [
+      {
+        "signal": "pure sine 150 Hz, amp x2 (expected +6.0206 dB)",
+        "expectedMagnitudeDb": 6.0206,
+        "measuredDeltaDb": 6.0208,
+        "magnitudeCheck": {
+          "error": 0.000198,
+          "verdict": "PASS"
+        },
+        "absoluteBaseDb": 84.9479,
+        "note": "absolute dB is UNCALIBRATED (no microphone calibration chain) — only relative deltas are validated"
+      },
+      {
+        "signal": "pure sine 150 Hz, amp x0.5 (expected -6.0206 dB)",
+        "expectedMagnitudeDb": 6.0206,
+        "measuredDeltaDb": -6.0208,
+        "magnitudeCheck": {
+          "error": 0.000224,
+          "verdict": "PASS"
+        },
+        "absoluteBaseDb": 84.9479,
+        "note": "absolute dB is UNCALIBRATED (no microphone calibration chain) — only relative deltas are validated"
+      }
+    ],
+    "jitter": [
+      {
+        "signal": "click train 150 Hz, alternating period perturbation ±1% (index-parity)",
+        "expectedLocalPct": 2.0,
+        "measuredLocalPct": 1.2239,
+        "localCheck": {
+          "error": -0.776052,
+          "verdict": "FAIL"
+        },
+        "expectedAbsoluteUs": 133.33,
+        "measuredAbsoluteUs": 115.809,
+        "absoluteCheck": {
+          "error": -17.524732,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "signal": "click train 150 Hz, alternating period perturbation ±2% (index-parity)",
+        "expectedLocalPct": 4.0,
+        "measuredLocalPct": 3.3523,
+        "localCheck": {
+          "error": -0.64767,
+          "verdict": "PASS"
+        },
+        "expectedAbsoluteUs": 266.67,
+        "measuredAbsoluteUs": 254.162,
+        "absoluteCheck": {
+          "error": -12.504247,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "signal": "click train 150 Hz, alternating period perturbation ±5% (index-parity)",
+        "expectedLocalPct": 10.0,
+        "measuredLocalPct": 0.175,
+        "localCheck": {
+          "error": -9.825039,
+          "verdict": "FAIL"
+        },
+        "expectedAbsoluteUs": 666.67,
+        "measuredAbsoluteUs": 23.328,
+        "absoluteCheck": {
+          "error": -643.338624,
+          "verdict": "FAIL"
+        }
+      },
+      {
+        "signal": "click train 150 Hz, NO perturbation",
+        "expectedLocalPct": 0.0,
+        "measuredLocalPct": 0.62645,
+        "note": "quantization floor of the cross-correlation tracker; must be far below the perturbed values",
+        "verdict": "PASS"
+      }
+    ],
+    "shimmer": [
+      {
+        "signal": "click train 150 Hz, alternating amplitude ±5% (index-parity)",
+        "expectedLocalPct": 10.0,
+        "measuredLocalPct": 8.8559,
+        "localCheck": {
+          "error": -1.144088,
+          "verdict": "PASS"
+        },
+        "expectedApq3Pct": 6.6667,
+        "measuredApq3Pct": 5.9039,
+        "apq3Check": {
+          "error": -0.762733,
+          "verdict": "PASS"
+        },
+        "apq5Pct": 3.5424,
+        "apq11Pct": 4.8296,
+        "ddaPct": 17.7118,
+        "ddaConsistencyCheck": {
+          "expected": 17.7118,
+          "measured": 17.7118,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "signal": "click train 150 Hz, alternating amplitude ±10% (index-parity)",
+        "expectedLocalPct": 20.0,
+        "measuredLocalPct": 16.675,
+        "localCheck": {
+          "error": -3.325037,
+          "verdict": "PASS"
+        },
+        "expectedApq3Pct": 13.3333,
+        "measuredApq3Pct": 11.1166,
+        "apq3Check": {
+          "error": -2.216707,
+          "verdict": "PASS"
+        },
+        "apq5Pct": 6.67,
+        "apq11Pct": 9.0945,
+        "ddaPct": 33.3499,
+        "ddaConsistencyCheck": {
+          "expected": 33.3499,
+          "measured": 33.3499,
+          "verdict": "PASS"
+        }
+      },
+      {
+        "signal": "click train 150 Hz, alternating amplitude ±15% (index-parity)",
+        "expectedLocalPct": 30.0,
+        "measuredLocalPct": 18.8841,
+        "localCheck": {
+          "error": -11.115884,
+          "verdict": "FAIL"
+        },
+        "expectedApq3Pct": 20.0,
+        "measuredApq3Pct": 12.6089,
+        "apq3Check": {
+          "error": -7.391052,
+          "verdict": "PASS"
+        },
+        "apq5Pct": 7.6559,
+        "apq11Pct": 10.6394,
+        "ddaPct": 37.8268,
+        "ddaConsistencyCheck": {
+          "expected": 37.8268,
+          "measured": 37.8268,
+          "verdict": "PASS"
+        }
+      }
+    ],
+    "hnr_constructed_snr": [
+      {
+        "signal": "150 Hz sine + Gaussian white noise @ 10 dB SNR (seeded rng)",
+        "expectedHnrDb": 10.0,
+        "measuredHnrDb": 10.3904,
+        "error": 0.390403,
+        "verdict": "PASS"
+      },
+      {
+        "signal": "150 Hz sine + Gaussian white noise @ 20 dB SNR (seeded rng)",
+        "expectedHnrDb": 20.0,
+        "measuredHnrDb": 20.0953,
+        "error": 0.095302,
+        "verdict": "PASS"
+      },
+      {
+        "signal": "150 Hz sine + Gaussian white noise @ 30 dB SNR (seeded rng)",
+        "expectedHnrDb": 30.0,
+        "measuredHnrDb": 30.0581,
+        "error": 0.05809,
+        "verdict": "PASS"
+      }
+    ],
+    "formants": [
+      {
+        "signal": "parallel synth F1=400 F2=2000 F3=2900, f0=120",
+        "expected": {
+          "F1": 400.0,
+          "F2": 2000.0,
+          "F3": 2900.0
+        },
+        "f1Hz": 440.81708629983115,
+        "f1HzCheck": {
+          "error": 40.817086,
+          "verdict": "FAIL"
+        },
+        "f2Hz": 2064.8411483629366,
+        "f2HzCheck": {
+          "error": 64.841148,
+          "verdict": "PASS"
+        },
+        "f3Hz": 3172.4837080832417,
+        "f3HzCheck": {
+          "error": 272.483708,
+          "verdict": "PASS"
+        },
+        "f4Hz": 4280.813852765308,
+        "f4Note": "no constructed truth for F4 in this signal (only 3 resonances built) — value recorded, NOT compared"
+      },
+      {
+        "signal": "parallel synth F1=700 F2=1200 F3=2600, f0=150",
+        "expected": {
+          "F1": 700.0,
+          "F2": 1200.0,
+          "F3": 2600.0
+        },
+        "f1Hz": 712.308705083099,
+        "f1HzCheck": {
+          "error": 12.308705,
+          "verdict": "PASS"
+        },
+        "f2Hz": 1328.9834467762873,
+        "f2HzCheck": {
+          "error": 128.983447,
+          "verdict": "FAIL"
+        },
+        "f3Hz": 2759.936859016395,
+        "f3HzCheck": {
+          "error": 159.936859,
+          "verdict": "PASS"
+        },
+        "f4Hz": 3728.1060965739825,
+        "f4Note": "no constructed truth for F4 in this signal (only 3 resonances built) — value recorded, NOT compared"
+      },
+      {
+        "signal": "parallel synth F1=300 F2=2300 F3=3000, f0=100",
+        "expected": {
+          "F1": 300.0,
+          "F2": 2300.0,
+          "F3": 3000.0
+        },
+        "f1Hz": 352.2023092358423,
+        "f1HzCheck": {
+          "error": 52.202309,
+          "verdict": "FAIL"
+        },
+        "f2Hz": 2346.9676331252426,
+        "f2HzCheck": {
+          "error": 46.967633,
+          "verdict": "PASS"
+        },
+        "f3Hz": 3344.851308147106,
+        "f3HzCheck": {
+          "error": 344.851308,
+          "verdict": "FAIL"
+        },
+        "f4Hz": 4561.671585280517,
+        "f4Note": "no constructed truth for F4 in this signal (only 3 resonances built) — value recorded, NOT compared"
+      }
+    ],
+    "timing": [
+      {
+        "signal": "click train 150 Hz, 3 s (exact pulse count by construction)",
+        "expectedPulseCount": 435,
+        "measuredPulseCount": 433.0,
+        "pulseCountCheck": {
+          "error": 2.0,
+          "verdict": "PASS"
+        },
+        "expectedMeanPeriodMs": 6.6667,
+        "measuredMeanPeriodMs": 6.6667,
+        "meanPeriodCheck": {
+          "error": -0.0,
+          "verdict": "PASS"
+        },
+        "meanPeriodRelErrorPct": 0.0
+      }
+    ],
+    "unavailable_paths": [
+      {
+        "signal": "digital silence 1 s",
+        "allUnavailable": true,
+        "notesPresent": true,
+        "verdict": "PASS"
+      },
+      {
+        "signal": "Gaussian white noise 1 s (aperiodic, seeded rng)",
+        "f0Available": false,
+        "jitterAvailable": false,
+        "shimmerAvailable": false,
+        "hnrAvailable": true,
+        "hnrMeanDbIfAvailable": -5.9113,
+        "note": "F0/jitter/shimmer must be UNAVAILABLE for aperiodic input (never zero). Praat's Harmonicity (cc) on noise returns a DEFINED near-zero value — recorded as evidence of real engine behavior; the UI must present HNR only alongside voicing context.",
+        "verdict": "PASS"
+      }
+    ],
+    "interface_consistency": [
+      {
+        "signal": "150 Hz sine, 2 s",
+        "apiChannelMeanHz": 150.001354,
+        "scriptChannelMeanHz": 150.001354,
+        "childReturnCode": 0,
+        "childStdoutHead": "150.00135426796518 Hz\n",
+        "childStderrHead": "",
+        "absDiffHz": 0.0,
+        "verdict": "PASS",
+        "note": "consistency between Parselmouth pythonic API and Praat script execution on identical objects — not an independent engine comparison"
+      }
+    ]
+  }
+}

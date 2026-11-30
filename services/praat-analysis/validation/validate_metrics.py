@@ -22,6 +22,18 @@ LIMITATIONS OF THIS EVIDENCE (stated up front, not hidden):
     PENDING for a deploy host (procedure in the report).
   - Synthetic constructions validate the PIPELINE and the tracker against
     known truth; they do NOT establish clinical validity on real voices.
+
+M5.1 REVISION (validation integrity corrections, 2026-11-30):
+  - Shimmer fixtures previously used base pulse amplitude 1.0 with positive
+    perturbations up to +15% — those peaks were CLIPPED during PCM16 encoding,
+    so the encoded signals did not preserve the declared amplitude modulation.
+    Base amplitude is now 0.5 with explicit fixture-verification checks
+    (no clipping; encoded peak ratios preserved within PCM16 quantization;
+    expectations derived from the ACTUAL encoded signal).
+  - Verdict accounting is unified in validation/verdicts.py and embedded in
+    the evidence JSON (verdictAccounting); totals are derived, never hardcoded.
+  - Original M5.0 evidence preserved verbatim at
+    docs/praat-validation-evidence-m5.0.json.
 """
 from __future__ import annotations
 
@@ -36,7 +48,9 @@ import parselmouth
 from parselmouth.praat import call, run
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analysis  # noqa: E402  (the production code path under validation)
+import verdicts  # noqa: E402  (M5.1: the only counting definition)
 
 SR = 16000
 SEED = 20261130
@@ -62,6 +76,12 @@ def wav_bytes(samples: np.ndarray, sr: int = SR) -> bytes:
     import io
     import wave
 
+    # M5.1: fail loudly if a fixture exceeds the PCM16 range — silently
+    # clipping the signal invalidates the declared construct (this is exactly
+    # the defect class the M5.1 review found in the M5.0 shimmer fixtures).
+    peak = float(np.max(np.abs(samples)))
+    if peak > 1.0:
+        raise ValueError(f"fixture exceeds PCM16 range (max |sample| = {peak}); fix the fixture, do not rely on clipping")
     pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
     buf = io.BytesIO()
     with wave.open(buf, "wb") as w:
@@ -72,28 +92,46 @@ def wav_bytes(samples: np.ndarray, sr: int = SR) -> bytes:
     return bytes(buf.getvalue())
 
 
+def decode_wav_pcm16(data: bytes) -> np.ndarray:
+    """Decode a PCM16 WAV produced by wav_bytes back to float samples in [-1, 1]
+    (exact inverse of the encode scaling), for fixture verification on the
+    ACTUAL encoded signal."""
+    import wave
+
+    with wave.open(io.BytesIO(data), "rb") as w:
+        if w.getnchannels() != 1 or w.getsampwidth() != 2 or w.getframerate() != SR:
+            raise ValueError("unexpected WAV layout in fixture verification")
+        raw = w.readframes(w.getnframes())
+    return np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32767.0
+
+
 def sine(freq: float, dur_s: float, amp: float = 0.5) -> np.ndarray:
     t = np.arange(int(SR * dur_s)) / SR
     return amp * np.sin(2 * np.pi * freq * t)
 
 
-def click_train(period_s: float, dur_s: float, jitter_fn=None, amp_fn=None, pulse_ms: float = 1.0, tail_margin_s: float = 0.0) -> tuple[np.ndarray, int]:
-    """Sharp separated pulses; returns (signal, exact pulse count by construction).
-    tail_margin_s reserves silence at the END of the recording so the LAST pulse
-    is never clipped by an analysis window edge."""
+def click_train(period_s: float, dur_s: float, jitter_fn=None, amp_fn=None, pulse_ms: float = 1.0, tail_margin_s: float = 0.0, base_amplitude: float = 1.0) -> tuple[np.ndarray, int, list[int]]:
+    """Sharp separated pulses; returns (signal, exact pulse count, pulse start
+    sample indices). tail_margin_s reserves silence at the END of the recording
+    so the LAST pulse is never clipped by an analysis window edge.
+    base_amplitude is the pulse peak when amp_fn is None. M5.1: callers that
+    modulate amplitude must keep the LARGEST peak far below the PCM16 clip
+    level (wav_bytes now refuses to encode clipping fixtures)."""
     out = np.zeros(int(dur_s * SR))
     t = 0.5 * pulse_ms / 1000
     count = 0
+    starts: list[int] = []
     while t < dur_s - tail_margin_s - pulse_ms / 1000:
         p = period_s * (1.0 + (jitter_fn(count) if jitter_fn else 0.0))
-        a = amp_fn(count) if amp_fn else 1.0
+        a = amp_fn(count) if amp_fn else base_amplitude
         n = max(2, int(pulse_ms / 1000 * SR))
         start = int(t * SR)
         for i in range(min(n, len(out) - start)):
             out[start + i] += a * math.sin(math.pi * i / n) ** 2
+        starts.append(start)
         t += p
         count += 1
-    return out, count
+    return out, count, starts
 
 
 def alternator(amplitude: float) -> callable:
@@ -214,7 +252,7 @@ for label, delta in (("amp x2 (expected +6.0206 dB)", i_dbl - i_base), ("amp x0.
 
 # ---------------------------------------------------------------- jitter
 for k in (0.01, 0.02, 0.05):
-    sig, _ = click_train(1 / 150.0, 3.0, jitter_fn=alternator(k), tail_margin_s=0.1)
+    sig, _, _ = click_train(1 / 150.0, 3.0, jitter_fn=alternator(k), tail_margin_s=0.1)
     result = analyze(sig)
     measured = result["jitter"]["localPct"]["value"]
     expected_pct = 2 * k * 100
@@ -227,7 +265,7 @@ for k in (0.01, 0.02, 0.05):
     row["absoluteCheck"] = verdict(abs_us, expected_us, "rel", TOL["jitter_rel"])
     section("jitter").append(row)
 
-steady, pulse_count_expected = click_train(1 / 150.0, 3.0, tail_margin_s=0.1)
+steady, pulse_count_expected, _ = click_train(1 / 150.0, 3.0, tail_margin_s=0.1)
 result = analyze(steady)
 row = {"signal": "click train 150 Hz, NO perturbation", "expectedLocalPct": 0.0, "measuredLocalPct": round(result["jitter"]["localPct"]["value"], 5),
        "note": "quantization floor of the cross-correlation tracker; must be far below the perturbed values"}
@@ -235,24 +273,71 @@ row["verdict"] = "PASS" if result["jitter"]["localPct"]["value"] < 1.0 else "FAI
 section("jitter").append(row)
 
 # ---------------------------------------------------------------- shimmer
+# M5.1 FIXTURE CORRECTION: the M5.0 fixtures used base amplitude 1.0 with
+# positive perturbations up to +15%, so positive peaks (1.05/1.10/1.15) were
+# CLIPPED during PCM16 encoding and the encoded signals did NOT preserve the
+# declared modulation. Base amplitude is now 0.5 (max peak 0.575 at k=15%),
+# and three explicit checks verify the fixture on the ACTUAL encoded signal
+# BEFORE any tracker comparison is interpreted:
+#   1. noClipCheck            — max |sample| strictly below the clip level
+#   2. encodingFidelityCheck  — decoded per-pulse peaks match the intended
+#                               amplitudes within PCM16 quantization (< 1 LSB)
+#   3. modulationPreservationCheck — shimmer(local) expected value derived
+#                               from the decoded series matches the declared
+#                               2k construction within quantization tolerance
+# Expected shimmer values below are derived from the DECODED signal, not from
+# the pre-encoding construction (Praat's local = mean|ΔA|/meanA, APQ3 =
+# mean|A − 3-point smooth|/meanA over interior periods).
+SHIM_BASE_AMP = 0.5
+PULSE_SAMPLES = max(2, int(0.001 * SR))  # 16 samples at 16 kHz — keep in sync with click_train pulse_ms
 for k in (0.05, 0.10, 0.15):
-    sig, _ = click_train(1 / 150.0, 3.0, amp_fn=lambda index, k=k: 1 + k if index % 2 == 0 else 1 - k, tail_margin_s=0.1)
+    sig, _, starts = click_train(
+        1 / 150.0, 3.0,
+        amp_fn=lambda index, k=k, b=SHIM_BASE_AMP: b * (1 + k) if index % 2 == 0 else b * (1 - k),
+        tail_margin_s=0.1, base_amplitude=SHIM_BASE_AMP,
+    )
+    decoded = decode_wav_pcm16(wav_bytes(sig))
+    peaks = np.array([decoded[s:s + PULSE_SAMPLES].max() for s in starts])
+    intended = np.array([SHIM_BASE_AMP * (1 + k) if i % 2 == 0 else SHIM_BASE_AMP * (1 - k) for i in range(len(starts))])
+
+    pre_max = float(np.max(np.abs(sig)))
+    no_clip = {
+        "preEncodeMaxAbsSample": round(pre_max, 6),
+        "headroomToClipDb": round(20 * math.log10(1.0 / pre_max), 2),
+        "verdict": "PASS" if pre_max < 1.0 else "FAIL",
+    }
+    max_dev_lsb = float(np.max(np.abs(peaks - intended)) * 32767.0)
+    fidelity = {"maxDeviationLsb": round(max_dev_lsb, 4), "thresholdLsb": 1.0, "verdict": "PASS" if max_dev_lsb < 1.0 else "FAIL"}
+
+    mean_amp = float(np.mean(peaks))
+    encoded_local_pct = float(np.mean(np.abs(np.diff(peaks))) / mean_amp * 100)
+    interior = peaks[1:-1]
+    smooth3 = (peaks[:-2] + peaks[1:-1] + peaks[2:]) / 3.0
+    encoded_apq3_pct = float(np.mean(np.abs(interior - smooth3)) / mean_amp * 100)
+    intended_local_pct = 2 * k * 100  # declared construction (2k·100, scale-invariant)
+    modulation_rel_err = abs(encoded_local_pct - intended_local_pct) / intended_local_pct
+    modulation = {"intendedLocalPct": round(intended_local_pct, 4), "encodedDerivedLocalPct": round(encoded_local_pct, 4),
+                  "relativeErrorPct": round(modulation_rel_err * 100, 4), "verdict": "PASS" if modulation_rel_err <= 0.005 else "FAIL"}
+
     result = analyze(sig)
     measured_local = result["shimmer"]["localPct"]["value"]
-    expected_local = 2 * k * 100
-    row = {"signal": f"click train 150 Hz, alternating amplitude ±{k * 100:.0f}% (index-parity)", "expectedLocalPct": expected_local, "measuredLocalPct": round(measured_local, 4)}
-    row["localCheck"] = verdict(measured_local, expected_local, "rel", TOL["shimmer_local_rel"])
-    # APQ3 analytic expectation for a strictly alternating series: 4k/3 × 100
-    expected_apq3 = 4 * k / 3 * 100
     apq3 = result["shimmer"]["apq3Pct"]["value"]
-    row["expectedApq3Pct"] = round(expected_apq3, 4)
+    row = {"signal": f"click train 150 Hz, alternating amplitude ±{k * 100:.0f}% (index-parity, base amp {SHIM_BASE_AMP}, M5.1 fixture)",
+           "expectedLocalPct": round(encoded_local_pct, 4),
+           "measuredLocalPct": round(measured_local, 4)}
+    row["noClipCheck"] = no_clip
+    row["encodingFidelityCheck"] = fidelity
+    row["modulationPreservationCheck"] = modulation
+    row["localCheck"] = verdict(measured_local, encoded_local_pct, "rel", TOL["shimmer_local_rel"])
+    row["expectedApq3Pct"] = round(encoded_apq3_pct, 4)
     row["measuredApq3Pct"] = round(apq3, 4)
-    row["apq3Check"] = verdict(apq3, expected_apq3, "rel", TOL["shimmer_apq_rel"])
+    row["apq3Check"] = verdict(apq3, encoded_apq3_pct, "rel", TOL["shimmer_apq_rel"])
     for variant in ("apq5Pct", "apq11Pct", "ddaPct"):
         row[variant] = round(result["shimmer"][variant]["value"], 4) if result["shimmer"][variant]["available"] else None
     # internal consistency: Praat defines dda = 3 × apq3
     if row["ddaPct"] is not None:
         row["ddaConsistencyCheck"] = {"expected": round(3 * apq3, 4), "measured": row["ddaPct"], "verdict": "PASS" if abs(row["ddaPct"] - 3 * apq3) <= 0.01 else "FAIL"}
+        row["ddaVsEncodedCheck"] = {"expected": round(3 * encoded_apq3_pct, 4), "measured": row["ddaPct"], "verdict": "PASS" if abs(row["ddaPct"] - 3 * encoded_apq3_pct) <= 3 * TOL["shimmer_apq_rel"] * encoded_apq3_pct else "FAIL"}
     section("shimmer").append(row)
 
 # ---------------------------------------------------------------- HNR (constructed SNR)
@@ -293,7 +378,7 @@ for spec in FORMANT_SETS:
     section("formants").append(row)
 
 # ---------------------------------------------------------------- timing
-sig, expected_count = click_train(1 / 150.0, 3.0, tail_margin_s=0.1)
+sig, expected_count, _ = click_train(1 / 150.0, 3.0, tail_margin_s=0.1)
 result = analyze(sig)
 timing = result["timing"]
 row = {"signal": "click train 150 Hz, 3 s (exact pulse count by construction)", "expectedPulseCount": expected_count, "measuredPulseCount": timing["pulseCount"]["value"]}
@@ -368,24 +453,25 @@ row["note"] = "consistency between Parselmouth pythonic API and Praat script exe
 section("interface_consistency").append(row)
 
 # ---------------------------------------------------------------- summary
-evidence["generatedAt"] = "2026-11-30 (sandbox run)"
-
-failures = []
-for name, rows in evidence["sections"].items():
-    for row in rows:
-        for key, value in row.items():
-            if isinstance(value, dict) and value.get("verdict") in ("FAIL", "CHECK-MANUAL"):
-                failures.append(f"{name}/{row.get('signal', '?')}/{key}: {value}")
+# M5.1: ONE counting definition (validation/verdicts.py) feeds the runner
+# summary, the evidence JSON (verdictAccounting), and the report. Totals are
+# derived from the evidence itself — never hardcoded. The collector counts
+# nested check dicts AND row-level verdict strings (PASS/FAIL/CHECK-MANUAL).
+evidence["generatedAt"] = "2026-11-30 (sandbox run, M5.1 revision)"
+evidence["revision"] = {
+    "id": "M5.1",
+    "changes": [
+        "shimmer fixture: safe base amplitude 0.5 — M5.0 fixtures clipped positive peaks (up to 1.15) during PCM16 encoding",
+        "shimmer expectations derived from the actual encoded signal; explicit no-clip / encoding-fidelity / modulation-preservation checks added",
+        "verdict accounting unified (nested checks + row-level verdicts; PASS/FAIL/CHECK-MANUAL) via validation/verdicts.py with regression tests",
+    ],
+    "preservedOriginalEvidence": "docs/praat-validation-evidence-m5.0.json",
+}
+accounting = verdicts.account(evidence["sections"])
+evidence["verdictAccounting"] = accounting
 
 print(json.dumps(evidence, indent=2, ensure_ascii=False))
-print("\n=== VERDICT SUMMARY ===")
-total_checks = sum(
-    1
-    for rows in evidence["sections"].values()
-    for row in rows
-    for value in row.values()
-    if isinstance(value, dict) and "verdict" in value
-)
-print(f"checks: {total_checks}, failures/manual: {len(failures)}")
-for failure in failures:
-    print("FAIL:", failure)
+print("\n=== VERDICT SUMMARY (M5.1 unified accounting) ===")
+print(f"total={accounting['total']} pass={accounting['pass']} fail={accounting['fail']} checkManual={accounting['checkManual']}")
+for item in accounting["nonPass"]:
+    print(f"{item['verdict']}: {item['location']}")

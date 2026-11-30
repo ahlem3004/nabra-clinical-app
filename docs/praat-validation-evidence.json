@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30 (sandbox run)",
+  "generatedAt": "2026-11-30 (sandbox run, M5.1 revision)",
   "engine": {
     "parselmouth": "0.4.7",
     "praat": "6.1.38",
@@ -212,71 +212,134 @@
     ],
     "shimmer": [
       {
-        "signal": "click train 150 Hz, alternating amplitude ±5% (index-parity)",
-        "expectedLocalPct": 10.0,
-        "measuredLocalPct": 8.8559,
+        "signal": "click train 150 Hz, alternating amplitude ±5% (index-parity, base amp 0.5, M5.1 fixture)",
+        "expectedLocalPct": 9.997,
+        "measuredLocalPct": 10.0007,
+        "noClipCheck": {
+          "preEncodeMaxAbsSample": 0.525,
+          "headroomToClipDb": 5.6,
+          "verdict": "PASS"
+        },
+        "encodingFidelityCheck": {
+          "maxDeviationLsb": 0.675,
+          "thresholdLsb": 1.0,
+          "verdict": "PASS"
+        },
+        "modulationPreservationCheck": {
+          "intendedLocalPct": 10.0,
+          "encodedDerivedLocalPct": 9.997,
+          "relativeErrorPct": 0.0298,
+          "verdict": "PASS"
+        },
         "localCheck": {
-          "error": -1.144088,
+          "error": 0.003714,
           "verdict": "PASS"
         },
-        "expectedApq3Pct": 6.6667,
-        "measuredApq3Pct": 5.9039,
+        "expectedApq3Pct": 6.6647,
+        "measuredApq3Pct": 6.6671,
         "apq3Check": {
-          "error": -0.762733,
+          "error": 0.002467,
           "verdict": "PASS"
         },
-        "apq5Pct": 3.5424,
-        "apq11Pct": 4.8296,
-        "ddaPct": 17.7118,
+        "apq5Pct": 4.0003,
+        "apq11Pct": 5.454,
+        "ddaPct": 20.0014,
         "ddaConsistencyCheck": {
-          "expected": 17.7118,
-          "measured": 17.7118,
+          "expected": 20.0014,
+          "measured": 20.0014,
+          "verdict": "PASS"
+        },
+        "ddaVsEncodedCheck": {
+          "expected": 19.994,
+          "measured": 20.0014,
           "verdict": "PASS"
         }
       },
       {
-        "signal": "click train 150 Hz, alternating amplitude ±10% (index-parity)",
-        "expectedLocalPct": 20.0,
-        "measuredLocalPct": 16.675,
+        "signal": "click train 150 Hz, alternating amplitude ±10% (index-parity, base amp 0.5, M5.1 fixture)",
+        "expectedLocalPct": 19.9917,
+        "measuredLocalPct": 18.2923,
+        "noClipCheck": {
+          "preEncodeMaxAbsSample": 0.55,
+          "headroomToClipDb": 5.19,
+          "verdict": "PASS"
+        },
+        "encodingFidelityCheck": {
+          "maxDeviationLsb": 0.85,
+          "thresholdLsb": 1.0,
+          "verdict": "PASS"
+        },
+        "modulationPreservationCheck": {
+          "intendedLocalPct": 20.0,
+          "encodedDerivedLocalPct": 19.9917,
+          "relativeErrorPct": 0.0413,
+          "verdict": "PASS"
+        },
         "localCheck": {
-          "error": -3.325037,
+          "error": -1.699471,
           "verdict": "PASS"
         },
-        "expectedApq3Pct": 13.3333,
-        "measuredApq3Pct": 11.1166,
+        "expectedApq3Pct": 13.3278,
+        "measuredApq3Pct": 12.2219,
         "apq3Check": {
-          "error": -2.216707,
+          "error": -1.105976,
           "verdict": "PASS"
         },
-        "apq5Pct": 6.67,
-        "apq11Pct": 9.0945,
-        "ddaPct": 33.3499,
+        "apq5Pct": 7.37,
+        "apq11Pct": 10.1917,
+        "ddaPct": 36.6656,
         "ddaConsistencyCheck": {
-          "expected": 33.3499,
-          "measured": 33.3499,
+          "expected": 36.6656,
+          "measured": 36.6656,
+          "verdict": "PASS"
+        },
+        "ddaVsEncodedCheck": {
+          "expected": 39.9835,
+          "measured": 36.6656,
           "verdict": "PASS"
         }
       },
       {
-        "signal": "click train 150 Hz, alternating amplitude ±15% (index-parity)",
-        "expectedLocalPct": 30.0,
-        "measuredLocalPct": 18.8841,
+        "signal": "click train 150 Hz, alternating amplitude ±15% (index-parity, base amp 0.5, M5.1 fixture)",
+        "expectedLocalPct": 29.9964,
+        "measuredLocalPct": 21.7351,
+        "noClipCheck": {
+          "preEncodeMaxAbsSample": 0.575,
+          "headroomToClipDb": 4.81,
+          "verdict": "PASS"
+        },
+        "encodingFidelityCheck": {
+          "maxDeviationLsb": 0.975,
+          "thresholdLsb": 1.0,
+          "verdict": "PASS"
+        },
+        "modulationPreservationCheck": {
+          "intendedLocalPct": 30.0,
+          "encodedDerivedLocalPct": 29.9964,
+          "relativeErrorPct": 0.0121,
+          "verdict": "PASS"
+        },
         "localCheck": {
-          "error": -11.115884,
+          "error": -8.26131,
           "verdict": "FAIL"
         },
-        "expectedApq3Pct": 20.0,
-        "measuredApq3Pct": 12.6089,
+        "expectedApq3Pct": 19.9976,
+        "measuredApq3Pct": 14.5847,
         "apq3Check": {
-          "error": -7.391052,
+          "error": -5.412905,
           "verdict": "PASS"
         },
-        "apq5Pct": 7.6559,
-        "apq11Pct": 10.6394,
-        "ddaPct": 37.8268,
+        "apq5Pct": 8.8775,
+        "apq11Pct": 12.6717,
+        "ddaPct": 43.754,
         "ddaConsistencyCheck": {
-          "expected": 37.8268,
-          "measured": 37.8268,
+          "expected": 43.754,
+          "measured": 43.754,
+          "verdict": "PASS"
+        },
+        "ddaVsEncodedCheck": {
+          "expected": 59.9927,
+          "measured": 43.754,
           "verdict": "PASS"
         }
       }
@@ -430,5 +493,55 @@
         "note": "consistency between Parselmouth pythonic API and Praat script execution on identical objects — not an independent engine comparison"
       }
     ]
+  },
+  "revision": {
+    "id": "M5.1",
+    "changes": [
+      "shimmer fixture: safe base amplitude 0.5 — M5.0 fixtures clipped positive peaks (up to 1.15) during PCM16 encoding",
+      "shimmer expectations derived from the actual encoded signal; explicit no-clip / encoding-fidelity / modulation-preservation checks added",
+      "verdict accounting unified (nested checks + row-level verdicts; PASS/FAIL/CHECK-MANUAL) via validation/verdicts.py with regression tests"
+    ],
+    "preservedOriginalEvidence": "docs/praat-validation-evidence-m5.0.json"
+  },
+  "verdictAccounting": {
+    "total": 64,
+    "pass": 56,
+    "fail": 8,
+    "checkManual": 0,
+    "nonPass": [
+      {
+        "location": "jitter[0] (click train 150 Hz, alternating period perturbation ±1% (index-parity))/localCheck",
+        "verdict": "FAIL"
+      },
+      {
+        "location": "jitter[2] (click train 150 Hz, alternating period perturbation ±5% (index-parity))/localCheck",
+        "verdict": "FAIL"
+      },
+      {
+        "location": "jitter[2] (click train 150 Hz, alternating period perturbation ±5% (index-parity))/absoluteCheck",
+        "verdict": "FAIL"
+      },
+      {
+        "location": "shimmer[2] (click train 150 Hz, alternating amplitude ±15% (index-parity, base amp 0.5, M5.1 fixture))/localCheck",
+        "verdict": "FAIL"
+      },
+      {
+        "location": "formants[0] (parallel synth F1=400 F2=2000 F3=2900, f0=120)/f1HzCheck",
+        "verdict": "FAIL"
+      },
+      {
+        "location": "formants[1] (parallel synth F1=700 F2=1200 F3=2600, f0=150)/f2HzCheck",
+        "verdict": "FAIL"
+      },
+      {
+        "location": "formants[2] (parallel synth F1=300 F2=2300 F3=3000, f0=100)/f1HzCheck",
+        "verdict": "FAIL"
+      },
+      {
+        "location": "formants[2] (parallel synth F1=300 F2=2300 F3=3000, f0=100)/f3HzCheck",
+        "verdict": "FAIL"
+      }
+    ],
+    "definition": "checks = nested dicts with verdict in {PASS, FAIL, CHECK-MANUAL} + row-level verdict strings in the same set; any other value is not counted"
   }
 }

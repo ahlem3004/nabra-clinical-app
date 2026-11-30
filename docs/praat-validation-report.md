@@ -3,9 +3,20 @@
 - **Date:** 2026-11-30 (sandbox validation run; deploy-host items explicitly pending)
 - **Engine under validation:** Parselmouth 0.4.7 binding Praat 6.1.38 (`algorithmId: praat-voice-1.0.0`)
 - **Code path exercised:** `services/praat-analysis/analysis.py::analyze_wav_bytes` — the *same* function the FastAPI sidecar exposes to the NestJS backend
-- **Evidence file (machine-readable, strict JSON):** [`docs/praat-validation-evidence.json`](./praat-validation-evidence.json)
+- **Evidence file (machine-readable, strict JSON):** [`docs/praat-validation-evidence.json`](./praat-validation-evidence.json) (M5.1 revision; original M5.0 preserved at [`docs/praat-validation-evidence-m5.0.json`](./praat-validation-evidence-m5.0.json))
 - **Runner (validation tooling only, not production code):** `services/praat-analysis/validation/validate_metrics.py`
-- **Verdict in one line:** 44 automated checks — 36 PASS, 8 FAIL, every FAIL attributed to construct/tracker interaction limits (documented below); **no production-implementation defect found**; **clinical validation with human recordings: PENDING** (no consented data — explicitly not claimed).
+- **Verdict in one line (M5.1 revision):** 64 automated checks under the unified accounting — **56 PASS, 8 FAIL, 0 CHECK-MANUAL**, every FAIL attributed with the fixture verified first (§4.5, §6.2); **no production-implementation defect found**; **clinical validation with human recordings: PENDING** (no consented data — explicitly not claimed).
+
+---
+
+## M5.1 revision note (validation integrity corrections, 2026-11-30)
+
+Two integrity issues found in review were corrected **inside the validation artifacts only** (no production file touched; git working-tree scope verified):
+
+1. **Shimmer fixture clipping (substantive).** The M5.0 shimmer fixtures used base pulse amplitude 1.0 with positive perturbations up to +15 %; `wav_bytes()` clips to [-1, 1], so the encoded WAVs did not preserve the declared amplitude modulation (positive peaks 1.05/1.10/1.15 were flattened). **The M5.0 shimmer measurements were therefore contaminated and their §4.5 interpretation has been withdrawn and replaced.** Fixtures now use base amplitude 0.5 (max peak 0.575), with three explicit verification checks per fixture (no clipping, encoded-peak fidelity ≤ 1 LSB, modulation preservation ≤ 0.5 %), and expected shimmer values are derived from the **actual encoded signal** (decoded PCM16 → per-pulse peaks → Praat definitions) rather than the pre-encoding construction. Before/after: §4.5. The corrected battery shows the M5.0 clipping was the dominant error at ±5 % (now measured 10.0007 % vs 9.997 % encoded-derived — essentially exact), partially at ±10 %, and minor at ±15 % — where a genuine tracker/construct underestimate (−27.5 %) remains, now attributable with a verified fixture.
+2. **Verdict accounting (counting).** The M5.0 summary counted only nested dicts containing a `verdict` field, missing 8 row-level verdict strings (3 HNR rows whose `verdict()` result was merged into the row, contour, jitter-steady, silence, noise, interface). One collector now defines accounting for runner summary, evidence JSON (`verdictAccounting`), this report, and regression tests: `services/praat-analysis/validation/verdicts.py` + `tests/test_validation_verdicts.py` (5 tests; suite 51 → 56). **M5.0 evidence recounted retroactively under the unified definition: 52 checks — 44 PASS, 8 FAIL, 0 CHECK-MANUAL (the same 8 FAIL locations).** M5.1 battery: **64 checks — 56 PASS, 8 FAIL, 0 CHECK-MANUAL** (12 new fixture-verification checks); all totals derived from the evidence, none hardcoded.
+
+Reproducibility: the full battery was re-run through the production `analyze_wav_bytes` path (same seed 20261130); **all 9 non-shimmer sections reproduced byte-identically to M5.0** (verified by JSON equality) — only the shimmer section and the accounting/revision metadata changed. Original M5.0 evidence preserved verbatim: [`docs/praat-validation-evidence-m5.0.json`](./praat-validation-evidence-m5.0.json) (SHA-256 `51ef510c…` identical to the committed M5.0 artifact).
 
 ---
 
@@ -13,7 +24,7 @@
 
 M5 is evidence-gathering, not feature development. Honored constraints:
 
-- No algorithm or parameter changes to production code during validation. The only new files are the runner (`validation/validate_metrics.py`) and this report + evidence JSON. Git working-tree diff confirms no production file was modified by M5.
+- No algorithm or parameter changes to production code during validation. Validation artifacts only: the runner (`validation/validate_metrics.py`), the unified accounting module + regression tests (M5.1: `validation/verdicts.py`, `tests/test_validation_verdicts.py`), and this report + evidence JSON (M5.1 revision; M5.0 preserved alongside). Git working-tree scope confirms no production file was modified by M5/M5.1.
 - No production enablement, no consent/auth/storage/Prisma changes, no commit/push (awaiting explicit approval).
 - No human recordings were used (none ethically sourced/consented were available). **Every result below comes from deterministic synthetic signals with properties known by construction.** That validates the pipeline and tracker against mathematical truth; it does **not** establish clinical validity on real voices, and this report makes no such claim.
 - Passing unit tests (M1) ≠ scientific validity — that gap is what this battery addresses.
@@ -38,7 +49,7 @@ Exact Praat invocations audited in `analysis.py` (fixed during M1, unchanged in 
 Every signal is generated by explicit formulas in `validation/validate_metrics.py` (NumPy; seeded `default_rng(20261130)` where stochasticity is needed). No external data, no recordings. Signals are PCM16-encoded in-memory and fed through `analyze_wav_bytes` — no sidecar bypass. Constructions:
 
 - **Pure tones:** `A·sin(2πf t)`, f ∈ {100, 150, 220, 300} Hz, 2 s, A = 0.5.
-- **Click trains (jitter/shimmer/timing):** sharp half-sine² pulses (1 ms, 150 Hz nominal period). Alternating perturbations use **index-parity** signs (`±k` on even/odd pulse index), not time-parity — see §6.2 for why the first run's time-parity fixtures were invalid and corrected. Expected jitter(local) for ±k period alternation = 2k·100 % (pp); expected shimmer(local) = 2k·100 %; APQ3 of a strictly alternating series = (4k/3)·100 %; `dda ≡ 3 × APQ3` (Praat definition, checked as internal consistency).
+- **Click trains (jitter/shimmer/timing):** sharp half-sine² pulses (1 ms, 150 Hz nominal period). Alternating perturbations use **index-parity** signs (`±k` on even/odd pulse index), not time-parity — see §6.2 for why the first run's time-parity fixtures were invalid and corrected. Expected jitter(local) for ±k period alternation = 2k·100 % (pp). Shimmer fixtures (M5.1): base amplitude 0.5 with alternating peaks 0.5·(1±k) — explicitly verified against clipping and PCM16 quantization (§4.5); expected shimmer values are derived from the **actual encoded signal** (decoded per-pulse peaks fed through Praat's local/APQ3 definitions), not from the pre-encoding construction. `dda ≡ 3 × APQ3` (Praat definition, checked as internal consistency).
 - **Vowel-like formants:** parallel source-filter synthesis — 150/120/100 Hz impulse trains through 2-pole resonators (r = exp(−π·BW/Fsr)) with speech-like gain weighting; three constructed formant sets.
 - **HNR:** 150 Hz sine + Gaussian white noise scaled to exact constructed SNR ∈ {10, 20, 30} dB.
 - **Contour:** 150 Hz 1 s + 300 ms digital silence + 200 Hz 1 s.
@@ -52,14 +63,21 @@ Every signal is generated by explicit formulas in `validation/validate_metrics.p
 | Contour segments | ≤ 3 Hz per point; ≥ 80 % of grid points inside constructed silence must be unvoiced-null |
 | Intensity | relative Δ within ±0.3 dB of 20·log₁₀(ratio); absolute dB **not** validated (uncalibrated) |
 | Jitter | ±25 % relative to construct (boundary effects expected and reported) |
-| Shimmer local | ±25 %; APQ3 ±40 %; dda identity ±0.01 pp |
+| Shimmer local | ±25 % relative to the expectation **derived from the actual encoded signal** (M5.1); APQ3 ±40 %; dda identity ±0.01 pp; fixture-verification gates: no clipping, ≤ 1 LSB peak fidelity, ≤ 0.5 % modulation loss |
 | HNR | ±3 dB of constructed SNR |
 | Formants | medians within 10 % of constructed resonance |
 | Timing | pulse count within ±2; mean period within 1 % |
 
 ## 4. Results — actual measured values
 
-Engine: Parselmouth 0.4.7 / Praat 6.1.38. Full per-check data in the evidence JSON; the tables below reproduce the decisive numbers. 44 checks: 36 PASS, 8 FAIL.
+Engine: Parselmouth 0.4.7 / Praat 6.1.38. Full per-check data in the evidence JSON; the tables below reproduce the decisive numbers.
+
+**Verdict accounting (M5.1 unified definition — nested check dicts + row-level verdict strings, statuses PASS/FAIL/CHECK-MANUAL, collector `validation/verdicts.py`): total 64 — PASS 56, FAIL 8, CHECK-MANUAL 0.** All totals are derived from the evidence JSON (`verdictAccounting`), never hardcoded. Exact locations of every non-PASS result:
+
+1. `jitter[0] (…±1 %…)/localCheck` — small-perturbation construct at the sample-grid quantization limit (§4.4)
+2. `jitter[2] (…±5 %…)/localCheck` and `jitter[2] …/absoluteCheck` — deep-perturbation tracker collapse (§4.4)
+3. `shimmer[2] (…±15 %…)/localCheck` — deep-perturbation underestimate, fixture verified first (§4.5)
+4. `formants[0]/f1HzCheck`, `formants[1]/f2HzCheck`, `formants[2]/f1HzCheck`, `formants[2]/f3HzCheck` — construct/tracker limits on sparse-support poles (§4.7)
 
 ### 4.1 F0 statistics — VALIDATED (4/4 signals, all checks PASS)
 
@@ -96,15 +114,35 @@ Absolute mean-dB for unit-scaled PCM is a Praat-internal reference (base reading
 
 Reading: the cross-correlation tracker is **monotonic and directionally correct in the physiologically common band** (±1–2 %; local-absolute within ~7–13 % of construct) but (a) carries a construction-dependent quantization floor (~0.6 % for this pulse geometry at 16 kHz; the M1 unit fixture measures 0.0161 % with a cleaner geometry — both are fixture-specific floors, not claims about real voices), and (b) **collapses near ±5 % alternating perturbation**, where Praat's periodicity window re-selects peaks and underestimates badly. Pathological-voice jitter values (> 5 %) must therefore be treated as **unreliable lower bounds**, and no clinical thresholding may be built on them.
 
-### 4.5 Shimmer — LIMITED (local PASS to ±10 %, FAIL at ±15 %; APQ3 PASS; identity exact)
+M5.1 attribution note (numbers unchanged — this section reproduced byte-identically; the interpretation is refined): the pulse-start grid of a 16 kHz PCM16 signal is integer samples, so the construct's own positions are quantized to ±0.5 sample ≈ ±0.47 % of the 6.67 ms period. That **fixture-side encoding limit** accounts for the measured ~0.6 % floor on the unperturbed train and is a plausible contributor at ±1 % (where the construct itself is only ±1 % per pulse). The residual at ±1 % is therefore not attributable to the tracker alone; the ±5 % collapse (measured 0.175 % against a 10 % construct) cannot be a grid artifact and remains tracker-side.
 
-| Construct (index-parity) | Expected local | Measured local | Error | Expected APQ3 | Measured APQ3 | APQ3 error |
-|---|---|---|---|---|---|---|
-| ±5 % amplitude | 10 % | 8.856 % | −1.14 pp | 6.667 % | 5.904 % | −0.76 pp |
-| ±10 % amplitude | 20 % | 16.675 % | −3.33 pp | 13.333 % | 11.117 % | −2.22 pp |
-| ±15 % amplitude | 30 % | 18.884 % | −11.12 pp | 20 % | 12.609 % | −7.39 pp (PASS within ±40 % rel) |
+### 4.5 Shimmer — LIMITED (M5.1: fixture verified, then measured)
 
-Internal consistency: `dda ≡ 3 × APQ3` holds **exactly** in all three rows (evidence: ddaConsistencyCheck PASS, diff ≤ 0.01 pp) — confirms the variants are computed from the same amplitude series per Praat definitions. Underestimation grows with perturbation depth (amplitude modulation leaks into the periodicity estimate) — same reliability caveat as jitter: raw values are comparable across sessions on the same engine, but are **not** truth-bound at high pathology.
+> **M5.0 results in this subsection were contaminated by fixture clipping and are withdrawn.** The M5.0 fixtures modulated pulse amplitudes around base 1.0 (positive peaks up to 1.15) and `wav_bytes()` clipped to [-1, 1], so the encoded WAVs flattened the loud pulses. The corrected fixture (base amplitude 0.5) is explicitly verified before any tracker comparison is interpreted.
+
+**Fixture verification (all three constructs PASS — evidence `shimmer[i].noClipCheck / encodingFidelityCheck / modulationPreservationCheck`):**
+
+| Check | ±5 % | ±10 % | ±15 % |
+|---|---|---|---|
+| No clipping (max \|sample\|, headroom to clip) | 0.525, 5.6 dB | 0.550, 5.19 dB | 0.575, 4.81 dB |
+| Encoded peak fidelity vs intended (max deviation, PCM16 LSB) | 0.675 LSB | 0.850 LSB | 0.975 LSB |
+| Modulation preservation (encoded-derived local vs declared 2k·100) | 9.997 % vs 10 % (err 0.030 %) | 19.9917 % vs 20 % (err 0.041 %) | 29.9964 % vs 30 % (err 0.012 %) |
+
+**Measured vs the expectation derived from the actual encoded signal (Praat local = mean\|ΔA\|/meanA, APQ3 = mean\|A − 3-point smooth\|/meanA, computed on the decoded per-pulse peaks):**
+
+| Construct | Encoded-derived expected | M5.1 measured | Error | M5.0 measured (clipped fixture, withdrawn) |
+|---|---|---|---|---|
+| ±5 % | 9.997 % | **10.0007 %** | +0.0037 pp (**essentially exact**) | 8.8559 % |
+| ±10 % | 19.9917 % | **18.2923 %** | −1.699 pp (−8.5 % rel, PASS) | 16.675 % |
+| ±15 % | 29.9964 % | **21.7351 %** | −8.261 pp (−27.5 % rel, **FAIL**) | 18.8841 % |
+
+APQ3 follows the same pattern (derived 6.665/13.328/19.998 vs measured 6.667/12.222/14.585; within the ±40 % APQ3 tolerance in all rows, FAIL-free). Internal consistency: `dda ≡ 3 × APQ3` holds **exactly** on the measured series in all rows, and `dda` also matches 3 × encoded-derived APQ3 within tolerance.
+
+Interpretation, in order of confidence:
+
+1. The M5.0 shimmer discrepancies were **dominated by the fixture-clipping artifact** — with the verified fixture, the ±5 % construct is measured essentially exactly (error +0.004 pp). No "tracker limitation" may be inferred from the M5.0 numbers.
+2. With the fixture now proven correct (≤ 1 LSB peak fidelity, modulation preserved to ≤ 0.04 %), the **residual underestimation that grows with perturbation depth** (−8.5 % at ±10 %, −27.5 % at ±15 %) is a genuine tracker/construct interaction: at deep amplitude modulation, Praat's amplitude/periodicity extraction systematically compresses the measured modulation. Local shimmer values at high pathology must be treated as **unreliable lower bounds**.
+3. These are synthetic-construct results; they do not by themselves establish accuracy on real voiced speech (no consented recordings — §9).
 
 ### 4.6 HNR — VALIDATED (3/3 PASS)
 
@@ -180,6 +218,8 @@ The first battery run produced 8 different failures that were **runner bugs**, e
 4. Timing fixture lacked an end margin, clipping the last pulse → `tail_margin_s` added.
 5. Praat's Info-window output is buffered in a way that defeats in-process `redirect_stdout` and fd-level `dup2` capture → script channel moved to an isolated subprocess.
 6. Verdict dict keys collided with metric keys (`error`/`verdict` overwriting measured values) → unique `*Check` keys.
+7. **(M5.1)** Shimmer fixtures clipped during PCM16 encoding (base amplitude 1.0 + positive perturbations) → safe base amplitude 0.5, `wav_bytes()` now **refuses to encode a clipping fixture** (loud failure instead of silent distortion), three explicit fixture-verification checks added per shimmer fixture, expectations re-derived from the decoded signal.
+8. **(M5.1)** The summary counted only nested verdict dicts, missing 8 row-level verdict strings → one collector (`validation/verdicts.py`) now defines accounting for runner summary, evidence JSON, report, and 5 regression tests; totals embedded in the evidence as `verdictAccounting`.
 
 None of these touched production code; they are listed because a validation tool whose own defects are hidden is worthless.
 
@@ -192,7 +232,7 @@ None of these touched production code; they are listed because a validation tool
 | Intensity (relative) | **VALIDATED** (Δ within 0.0003 dB) | Suitable for before/after comparisons |
 | Intensity (absolute) | **UNCALIBRATED** by construction | Never label dB SPL/HL; present as session-relative only |
 | Jitter (local / local-abs / rap / ppq5 / ddp) | **LIMITED** (correct monotonic range ±1–2 %; floor ~0.6 % fixture-dependent; collapses near ±5 %) | Display raw values with "limited reliability" note; **never** auto-classify pathology or threshold |
-| Shimmer (local / apq3 / apq5 / apq11 / dda) | **LIMITED** (good ≤ ±10 % construct; underestimates at ±15 %; dda≡3×apq3 exact) | Same as jitter |
+| Shimmer (local / apq3 / apq5 / apq11 / dda) | **LIMITED** (M5.1, verified fixture: exact at ±5 %, −8.5 % at ±10 %, −27.5 % underestimate at ±15 %; dda≡3×apq3 exact) | Same as jitter |
 | HNR | **VALIDATED** (±0.4 dB of constructed SNR) but defined near zero on aperiodic input | Display only with voicing context; suppress or annotate when voicing is weak |
 | Formants F1–F4 | **LIMITED** (5/9 constructs within 10 %; errors 10–17 % on sparse-support poles) | Show medians + bandwidths with "estimated" framing; rely on `MIN_FORMANT_READINGS` gate; do not present as ground truth |
 | Pulses / mean period / timing | **VALIDATED** (count within ±2; period error 0.0007 %) | Suitable; keep unavailable semantics at edges |
@@ -227,8 +267,8 @@ No ethically sourced, consented recordings were available in this environment, a
 ```bash
 cd services && python3 -m venv .venv-praat \
   && ./.venv-praat/bin/pip install -r praat-analysis/requirements.txt -r praat-analysis/requirements-dev.txt
-cd praat-analysis && ../.venv-praat/bin/python -m pytest          # 51 passed (M1 regression)
-../.venv-praat/bin/python validation/validate_metrics.py          # battery; strict JSON + verdict summary on stdout
+cd praat-analysis && ../.venv-praat/bin/python -m pytest          # 56 passed (51 M1 regression + 5 verdict-accounting tests)
+../.venv-praat/bin/python validation/validate_metrics.py          # battery; strict JSON + unified verdict summary on stdout
 ```
 
-Evidence: `docs/praat-validation-evidence.json` (engine versions, tolerances, per-check values and verdicts, seed 20261130).
+Evidence: `docs/praat-validation-evidence.json` (engine versions, tolerances, per-check values and verdicts, seed 20261130, `revision` metadata, derived `verdictAccounting`). Original M5.0 evidence preserved verbatim: `docs/praat-validation-evidence-m5.0.json` (recounts to 52 checks — 44 PASS, 8 FAIL, 0 CHECK-MANUAL under the unified definition).
