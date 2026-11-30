@@ -96,6 +96,7 @@ def decode_wav_pcm16(data: bytes) -> np.ndarray:
     """Decode a PCM16 WAV produced by wav_bytes back to float samples in [-1, 1]
     (exact inverse of the encode scaling), for fixture verification on the
     ACTUAL encoded signal."""
+    import io  # M5.1 review: self-contained on purpose (wav_bytes pattern)
     import wave
 
     with wave.open(io.BytesIO(data), "rb") as w:
