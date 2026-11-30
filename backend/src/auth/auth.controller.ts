@@ -80,7 +80,7 @@ export class AuthController {
     res.cookie(COOKIE_NAME, rawToken, {
       httpOnly: true,
       secure: IS_PROD,
-      sameSite: IS_PROD ? 'strict' : 'lax',
+      sameSite: IS_PROD ? 'none' : 'lax',
       expires: expiresAt,
       path: '/',
     });
