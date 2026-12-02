@@ -168,7 +168,7 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
 
           <label className="flex flex-col gap-1.5">
             <span className={labelClass}>{t('كلمة المرور (12 حرفاً على الأقل)')}</span>
-            <span className="relative block">
+            <span className="relative block" dir="ltr">
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="new-password"
