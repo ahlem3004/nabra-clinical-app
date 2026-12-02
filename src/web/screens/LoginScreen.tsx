@@ -105,7 +105,7 @@ function LoginForm({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
             <span className={`text-[12px] font-medium ${dark ? 'text-[#CBD5E1]' : 'text-[#314158]'}`}>
               {t('كلمة المرور')}
             </span>
-            <span className="relative block">
+            <span className="relative block" dir="ltr">
               <input
                 type={showPassword ? 'text' : 'password'}
                 name="password"

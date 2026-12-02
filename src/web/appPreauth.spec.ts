@@ -119,3 +119,40 @@ describe('BootstrapOwnerScreen render (initial owner setup UI)', () => {
     expect(html).toContain('type="password"');
   });
 });
+
+describe('LoginForm password field layout (show-password overlap regression)', () => {
+  /**
+   * Bug (user report): the "Show password" button overlapped the typed
+   * password characters. Root cause: the input reserves space on its
+   * inline-END in ITS OWN dir="ltr" context (physical RIGHT), while the
+   * absolutely-positioned button resolved `end-2` in the page's inherited
+   * dir="rtl" context (physical LEFT) — directly over the first typed
+   * characters, with the 86px reserve left unused on the other side.
+   * Fix: the positioning wrapper span carries dir="ltr" too, so the input
+   * reserve (pe-[86px]) and the button inset (end-2) always resolve on the
+   * SAME physical side, in every page direction (RTL Arabic and LTR FR/EN).
+   */
+  function passwordFieldHtml(): string {
+    const html = renderToString(chain(createElement(LoginScreen)));
+    const marker = 'class="relative block" dir="ltr"';
+    const start = html.indexOf(marker);
+    expect(start).toBeGreaterThan(-1);
+    const end = html.indexOf('</span>', start); // wrapper span has no nested span
+    return html.slice(start, end);
+  }
+
+  it('keeps the password input and the show-password button in ONE direction context', () => {
+    const field = passwordFieldHtml();
+    expect(field).toContain('pe-[86px]');   // text reserve stays on the inline-end
+    expect(field).toContain('end-2');       // button inset uses the same inline-end
+    expect(field).toContain('type="password"');
+    expect(field).toContain('autoComplete="current-password"');
+  });
+
+  it('preserves the show/hide toggle wiring (button does not submit or clear the field)', () => {
+    const field = passwordFieldHtml();
+    expect(field).toContain('type="button"');            // never a submit button
+    expect(field).toContain('إظهار');                     // default hidden-state label (ar source key)
+    expect(field).toContain('value=""');                 // controlled input starts empty; toggle never sets a value
+  });
+});
