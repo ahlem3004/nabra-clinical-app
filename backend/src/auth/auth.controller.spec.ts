@@ -20,8 +20,21 @@ function makeController() {
     user: { id: 'u1', email: 'owner@example.com', firstName: 'A', lastName: 'B' },
     clinicId: 'c1',
   });
-  const controller = new AuthController({ bootstrapOwner, registerOwner } as unknown as AuthService);
-  return { controller, bootstrapOwner, registerOwner };
+  const login = vi.fn().mockResolvedValue({
+    rawToken: 'b'.repeat(64),
+    sessionId: 's2',
+    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+    user: { id: 'u1', email: 'owner@example.com', firstName: 'A', lastName: 'B' },
+  });
+  const me = vi.fn().mockResolvedValue({
+    id: 'u1',
+    email: 'owner@example.com',
+    firstName: 'A',
+    lastName: 'B',
+    memberships: [],
+  });
+  const controller = new AuthController({ bootstrapOwner, registerOwner, login, me } as unknown as AuthService);
+  return { controller, bootstrapOwner, registerOwner, login, me };
 }
 
 describe('AuthController.registerOwner — public self-registration', () => {
@@ -46,6 +59,95 @@ describe('AuthController.registerOwner — public self-registration', () => {
     expect(cookieCall[1]).toBe('a'.repeat(64));
     expect(cookieCall[2]).toMatchObject({ httpOnly: true, path: '/' });
     void clearCookie;
+  });
+
+  it('development cookies: SameSite=Lax without Secure (same-origin dev server)', async () => {
+    const { controller } = makeController();
+    const cookie = vi.fn();
+    const res = { cookie, clearCookie: vi.fn() } as never;
+    await controller.registerOwner(
+      { email: 'owner@example.com', password: 'x'.repeat(12), firstName: 'A', lastName: 'B', clinicName: 'C' },
+      res,
+    );
+    // vitest runs with NODE_ENV=test → IS_PROD false → the lax/dev branch.
+    expect(cookie.mock.calls[0][2]).toMatchObject({ sameSite: 'lax', secure: false, httpOnly: true });
+  });
+});
+
+describe('AuthController.login — session cookie flags', () => {
+  it('sets the httpOnly sid cookie with the DEV flags (SameSite=Lax, no Secure)', async () => {
+    const { controller, login } = makeController();
+    const cookie = vi.fn();
+    const res = { cookie, clearCookie: vi.fn() } as never;
+    const body = await controller.login({ email: 'owner@example.com', password: 'x'.repeat(12) }, res);
+    expect(login).toHaveBeenCalledOnce();
+    expect(body).toMatchObject({ id: 'u1', email: 'owner@example.com' });
+    const cookieCall = cookie.mock.calls[0];
+    expect(cookieCall[0]).toBe('sid');
+    expect(cookieCall[1]).toBe('b'.repeat(64));
+    expect(cookieCall[2]).toMatchObject({ httpOnly: true, path: '/', sameSite: 'lax', secure: false });
+    // The raw token never leaks into the body.
+    expect(JSON.stringify(body)).not.toContain('b'.repeat(64));
+  });
+});
+
+describe('AuthController cookie flags in PRODUCTION (cross-site vercel.app ↔ onrender.com)', () => {
+  /**
+   * Regression for the production auth incident: the frontend (vercel.app) and
+   * API (onrender.com) are DIFFERENT sites, so a SameSite=Strict session
+   * cookie is stored but WITHHELD on every cross-site request — the
+   * post-registration session probe (GET /api/users/me) ran without the
+   * cookie and 401'd, leaving the fresh owner stuck on the registration
+   * screen. The login path was already None (a7da206); registration had been
+   * missed. BOTH paths must set SameSite=None + Secure + HttpOnly when
+   * NODE_ENV=production. IS_PROD is computed at module load, so the prod
+   * behavior is exercised through a fresh module import under a forced env.
+   */
+  it('register-owner AND login set SameSite=None; Secure; HttpOnly cookies', async () => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    vi.resetModules();
+    try {
+      const { AuthController: ProdController } = await import('./auth.controller.js');
+      const registerOwner = vi.fn().mockResolvedValue({
+        rawToken: 'a'.repeat(64),
+        sessionId: 's1',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        user: { id: 'u1', email: 'owner@example.com', firstName: 'A', lastName: 'B' },
+        clinicId: 'c1',
+      });
+      const login = vi.fn().mockResolvedValue({
+        rawToken: 'b'.repeat(64),
+        sessionId: 's2',
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        user: { id: 'u1', email: 'owner@example.com', firstName: 'A', lastName: 'B' },
+      });
+      const controller = new ProdController({ registerOwner, login } as unknown as AuthService);
+
+      const registerCookie = vi.fn();
+      await controller.registerOwner(
+        { email: 'owner@example.com', password: 'x'.repeat(12), firstName: 'A', lastName: 'B', clinicName: 'C' },
+        { cookie: registerCookie, clearCookie: vi.fn() } as never,
+      );
+      const loginCookie = vi.fn();
+      await controller.login({ email: 'owner@example.com', password: 'x'.repeat(12) }, { cookie: loginCookie, clearCookie: vi.fn() } as never);
+
+      // Registration cookie must now MATCH the login cookie exactly:
+      expect(registerCookie.mock.calls[0][2]).toMatchObject({ httpOnly: true, secure: true, sameSite: 'none', path: '/' });
+      expect(loginCookie.mock.calls[0][2]).toMatchObject({ httpOnly: true, secure: true, sameSite: 'none', path: '/' });
+    } finally {
+      process.env.NODE_ENV = previous;
+      vi.resetModules();
+    }
+  });
+});
+
+describe('AuthController.me — authenticated profile delegation', () => {
+  it('delegates to the service with the authenticated user id (read-only)', async () => {
+    const { controller, me } = makeController();
+    const body = await controller.me({ userId: 'u1', sessionId: 's1' } as never);
+    expect(me).toHaveBeenCalledWith('u1');
+    expect(body).toMatchObject({ id: 'u1', email: 'owner@example.com' });
   });
 });
 
