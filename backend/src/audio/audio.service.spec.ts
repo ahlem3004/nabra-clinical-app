@@ -152,3 +152,42 @@ describe('AudioService.confirm (access-gated)', () => {
     ).rejects.toThrow('Recording not found');
   });
 });
+
+describe('AudioService.dspResults (JSON-safe response)', () => {
+  it('serializes BigInt fileSizeBytes as a decimal string', async () => {
+    const { prisma, assessment, queryRaw } = mockPrisma();
+    const service = new AudioService(prisma, audit as never, makeStorage());
+
+    assessment.findFirst.mockResolvedValue({
+      id: 'assessment-1',
+      clinicId: 'clinic-1',
+    });
+
+    queryRaw
+      .mockResolvedValueOnce([
+        {
+          id: 'rec-1',
+          clinicId: 'clinic-1',
+          assessmentId: 'assessment-1',
+          taskId: null,
+          speechSampleType: 'SUSTAINED_VOWEL',
+          consentId: 'consent-1',
+          storageKey: 'nabra/clinic-1/assessment-1/test.wav',
+          mimeType: 'audio/wav',
+          fileSizeBytes: 1234n,
+          durationMs: 4000,
+          status: 'READY',
+          deletedAt: null,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+      ])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]);
+
+    const response = await service.dspResults(session, 'assessment-1');
+
+    expect(response.recordings[0].fileSizeBytes).toBe('1234');
+    expect(() => JSON.stringify(response)).not.toThrow();
+  });
+});

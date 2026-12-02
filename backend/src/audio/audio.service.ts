@@ -460,7 +460,12 @@ export class AudioService {
     const caveat =
       'Measurements are acoustic (dBFS, uncalibrated) and decision-support only — they are not a diagnosis. A standard microphone cannot measure airflow or nasalance without a validated measurement system.';
 
-    return { recordings, jobs, results, caveat };
+    const serializableRecordings = recordings.map((recording) => ({
+      ...recording,
+      fileSizeBytes: String(recording.fileSizeBytes),
+    }));
+
+    return { recordings: serializableRecordings, jobs, results, caveat };
   }
 
   private async assertRecordingAccess(
