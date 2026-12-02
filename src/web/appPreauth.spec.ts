@@ -156,3 +156,35 @@ describe('LoginForm password field layout (show-password overlap regression)', (
     expect(field).toContain('value=""');                 // controlled input starts empty; toggle never sets a value
   });
 });
+
+describe('OwnerRegisterScreen password field layout (show-password overlap regression)', () => {
+  /**
+   * Same defect class as the login field: the input reserved 86px on its
+   * inline-END in its own dir="ltr" context (physical right) while the
+   * absolutely-positioned show/hide button resolved `end-2` in the page's
+   * inherited dir="rtl" context (physical left) — overlapping the first typed
+   * characters. Fix: the positioning wrapper span carries dir="ltr" too, so
+   * the reserve and the button inset always sit on the SAME physical side in
+   * RTL (ar) and LTR (fr/en) page directions.
+   * Field inventory (req: check ALL password fields incl. confirmation): this
+   * page has exactly ONE password field (new-password) — there is no
+   * confirmation-password field on the owner registration form.
+   */
+  it('keeps the single password field and its toggle in ONE direction context', () => {
+    const html = renderToString(chain(createElement(OwnerRegisterScreen, { onSwitchToLogin: () => undefined })));
+    // exactly one password input and one toggle button on this page:
+    expect(html.split('type="password"').length - 1).toBe(1);
+    const marker = 'class="relative block" dir="ltr"';
+    const start = html.indexOf(marker);
+    expect(start).toBeGreaterThan(-1);
+    const end = html.indexOf('</span>', start); // wrapper span has no nested span
+    const field = html.slice(start, end);
+    expect(field).toContain('pe-[86px]');                   // text reserve on the inline-end
+    expect(field).toContain('end-2');                       // button inset in the SAME direction context
+    expect(field).toContain('autoComplete="new-password"');
+    expect(field).toContain('minLength="12"');
+    expect(field).toContain('type="button"');               // toggle never submits
+    expect(field).toContain('إظهار');                        // default hidden-state label
+    expect(field).toContain('value=""');                    // controlled value empty; toggle never modifies it
+  });
+});
