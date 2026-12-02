@@ -152,6 +152,42 @@ describeDb('owner self-registration (e2e, real PostgreSQL)', () => {
     expect(res.body).toMatchObject({ email: OWNER_A.email });
   });
 
+  it('frontend session probe: GET /api/users/me persists the REGISTRATION session (401 without it)', async () => {
+    // Negative control: the endpoint is authentication-only (guard rejects).
+    const unauth = await request(app.getHttpServer()).get('/api/users/me');
+    expect(unauth.status).toBe(401);
+    // The exact probe the Vercel frontend runs after registration
+    // (AuthStore.registerOwner → loadSession): the registration cookie must
+    // resolve a full authenticated profile, or the fresh owner stays stuck
+    // on the registration screen (the production SameSite=Strict incident).
+    const me = await request(app.getHttpServer())
+      .get('/api/users/me')
+      .set('Cookie', `sid=${sidA}`);
+    expect(me.status).toBe(200);
+    expect(me.body).toMatchObject({ email: OWNER_A.email, status: 'ACTIVE' });
+    expect(me.body.memberships).toHaveLength(1);
+    expect(me.body.memberships[0]).toMatchObject({
+      role: 'OWNER',
+      status: 'ACTIVE',
+      clinic: { name: OWNER_A.clinicName },
+    });
+  });
+
+  it('frontend session probe: GET /api/users/me persists the LOGIN session cookie too', async () => {
+    const login = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .send({ email: OWNER_A.email, password: OWNER_A.password });
+    expect(login.status).toBe(200);
+    const sidLogin = extractSid(login.headers['set-cookie'] as unknown as string[]);
+    expect(sidLogin).toBeTruthy();
+    const me = await request(app.getHttpServer())
+      .get('/api/users/me')
+      .set('Cookie', `sid=${sidLogin}`);
+    expect(me.status).toBe(200);
+    expect(me.body).toMatchObject({ email: OWNER_A.email });
+    expect(me.body.memberships).toHaveLength(1);
+  });
+
   it('owner A creates a patient in their own clinic', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/patients')

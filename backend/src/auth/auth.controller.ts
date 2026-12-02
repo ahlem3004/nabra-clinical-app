@@ -86,7 +86,13 @@ export class AuthController {
     res.cookie(COOKIE_NAME, rawToken, {
       httpOnly: true,
       secure: IS_PROD,
-      sameSite: IS_PROD ? 'strict' : 'lax',
+      // SameSite must match the login cookie: the production frontend
+      // (vercel.app) and API (onrender.com) are DIFFERENT sites, so a Strict
+      // cookie is stored but withheld on every cross-site request — the
+      // post-registration session probe (GET /api/users/me) would 401 and the
+      // fresh owner stays stuck on the registration screen. SameSite=None
+      // requires Secure (set above in production).
+      sameSite: IS_PROD ? 'none' : 'lax',
       expires: expiresAt,
       path: '/',
     });
