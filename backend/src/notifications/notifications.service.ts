@@ -96,10 +96,12 @@ export function buildClinicNotifications(params: {
   pendingAssessments: NotificationSourcePendingAssessment[];
   recentDspJobs: NotificationSourceDspJob[];
   readKeys: Set<string>;
+  dismissedKeys?: Set<string>;
   now?: Date;
 }): NotificationItem[] {
   const now = params.now ?? new Date();
   const todayIso = toIsoDate(now);
+  const dismissedKeys = params.dismissedKeys ?? new Set<string>();
   const items: NotificationItem[] = [];
 
   for (const session of params.therapyFollowUps) {
@@ -168,6 +170,7 @@ export function buildClinicNotifications(params: {
   };
 
   return items
+    .filter((item) => !dismissedKeys.has(item.id))
     .sort((a, b) => {
       if (a.read !== b.read) return a.read ? 1 : -1;
       const rankDiff = priorityRank[a.severity] - priorityRank[b.severity];
@@ -199,9 +202,10 @@ export class NotificationsService {
 
     const patientScope = assignedPatientsWhere(session);
 
-    const [readRows, therapyFollowUps, pendingAssessments, recentDspJobs] =
+    const [readRows, dismissedRows, therapyFollowUps, pendingAssessments, recentDspJobs] =
       await Promise.all([
         this.fetchReadKeys(session),
+        this.fetchDismissedKeys(session),
         this.prisma.therapySession.findMany({
           where: {
             clinicId: session.clinicId,
@@ -289,11 +293,13 @@ export class NotificationsService {
       ]);
 
     const readKeys = new Set(readRows.map((row) => row.notificationKey));
+    const dismissedKeys = new Set(dismissedRows.map((row) => row.notificationKey));
     const items = buildClinicNotifications({
       therapyFollowUps,
       pendingAssessments,
       recentDspJobs,
       readKeys,
+      dismissedKeys,
       now,
     });
     const unreadCount = items.filter((item) => !item.read).length;
@@ -319,6 +325,93 @@ export class NotificationsService {
 
     await this.insertReadKeys(session, keys);
     return { ok: true, markedCount: keys.length };
+  }
+
+  async dismiss(session: SessionPayload, notificationKey: string) {
+    const trimmed = notificationKey.trim();
+    await this.insertDismissalKeys(session, [trimmed]);
+    return { ok: true, notificationKey: trimmed };
+  }
+
+  async dismissAll(session: SessionPayload, notificationKeys?: string[]) {
+    let keys = (notificationKeys ?? [])
+      .map((key) => key.trim())
+      .filter((key) => key.length > 0 && key.length <= 160);
+
+    if (keys.length === 0) {
+      const feed = await this.list(session);
+      keys = feed.items.map((item) => item.id);
+    }
+
+    await this.insertDismissalKeys(session, keys);
+    return { ok: true, dismissedCount: keys.length };
+  }
+
+  private async fetchDismissedKeys(
+    session: SessionPayload,
+  ): Promise<Array<{ notificationKey: string }>> {
+    if (!this.prisma.notificationDismissal?.findMany) return [];
+    const query = () =>
+      this.prisma.notificationDismissal.findMany({
+        where: { userId: session.userId, clinicId: session.clinicId },
+        select: { notificationKey: true },
+      });
+    try {
+      return await query();
+    } catch {
+      await this.ensureDismissalTableExists();
+      try {
+        return await query();
+      } catch {
+        return [];
+      }
+    }
+  }
+
+  private async ensureDismissalTableExists() {
+    if (typeof this.prisma.$executeRawUnsafe !== 'function') return;
+    try {
+      await this.prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS "NotificationDismissal" (
+          "id" UUID NOT NULL,
+          "userId" UUID NOT NULL,
+          "clinicId" UUID NOT NULL,
+          "notificationKey" VARCHAR(160) NOT NULL,
+          "dismissedAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "NotificationDismissal_pkey" PRIMARY KEY ("id")
+        );
+      `);
+      await this.prisma.$executeRawUnsafe(`
+        CREATE UNIQUE INDEX IF NOT EXISTS "NotificationDismissal_userId_clinicId_notificationKey_key"
+          ON "NotificationDismissal"("userId", "clinicId", "notificationKey");
+      `);
+      await this.prisma.$executeRawUnsafe(`
+        CREATE INDEX IF NOT EXISTS "NotificationDismissal_userId_clinicId_idx"
+          ON "NotificationDismissal"("userId", "clinicId");
+      `);
+    } catch {
+      // Best-effort safeguard
+    }
+  }
+
+  private async insertDismissalKeys(session: SessionPayload, keys: string[]) {
+    const uniqueKeys = Array.from(new Set(keys)).filter(Boolean);
+    if (uniqueKeys.length === 0) return;
+    const write = () =>
+      this.prisma.notificationDismissal.createMany({
+        data: uniqueKeys.map((notificationKey) => ({
+          userId: session.userId,
+          clinicId: session.clinicId,
+          notificationKey,
+        })),
+        skipDuplicates: true,
+      });
+    try {
+      await write();
+    } catch {
+      await this.ensureDismissalTableExists();
+      await write();
+    }
   }
 
   private async fetchReadKeys(

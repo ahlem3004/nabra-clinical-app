@@ -277,4 +277,57 @@ describe('NotificationsService', () => {
     expect(res).toEqual({ enabled: true, unreadCount: 0, items: [] });
     expect(prisma.$executeRawUnsafe).toHaveBeenCalled();
   });
+
+  it('filters out dismissed notifications and persists dismiss / dismissAll', async () => {
+    const createMany = vi.fn().mockResolvedValue({ count: 1 });
+    const prisma = {
+      userPreference: { findUnique: vi.fn().mockResolvedValue({ notifications: true }) },
+      $queryRaw: vi.fn().mockResolvedValue([]),
+      notificationDismissal: {
+        findMany: vi.fn().mockResolvedValue([{ notificationKey: 'assessment-pending:asm-1' }]),
+        createMany,
+      },
+      therapySession: { findMany: vi.fn().mockResolvedValue([]) },
+      assessment: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: 'asm-1',
+            patientId: 'pat-1',
+            status: 'DRAFT',
+            assessmentDate: new Date('2026-12-01T00:00:00Z'),
+            updatedAt: new Date('2026-12-02T00:00:00Z'),
+            patient: { id: 'pat-1', patientCode: 'PAT-001', firstName: 'Sara', lastName: 'M' },
+          },
+          {
+            id: 'asm-2',
+            patientId: 'pat-2',
+            status: 'IN_PROGRESS',
+            assessmentDate: new Date('2026-12-03T00:00:00Z'),
+            updatedAt: new Date('2026-12-03T00:00:00Z'),
+            patient: { id: 'pat-2', patientCode: 'PAT-002', firstName: 'Karim', lastName: 'B' },
+          },
+        ]),
+      },
+      dspJob: { findMany: vi.fn().mockResolvedValue([]) },
+    };
+    const service = new NotificationsService(prisma as never);
+    const res = await service.list(mockSession);
+    expect(res.items.map((item) => item.id)).toEqual(['assessment-pending:asm-2']);
+    expect(res.unreadCount).toBe(1);
+
+    await service.dismiss(mockSession, 'assessment-pending:asm-2');
+    expect(createMany).toHaveBeenCalledWith({
+      data: [
+        {
+          userId: mockSession.userId,
+          clinicId: mockSession.clinicId,
+          notificationKey: 'assessment-pending:asm-2',
+        },
+      ],
+      skipDuplicates: true,
+    });
+
+    await service.dismissAll(mockSession);
+    expect(createMany).toHaveBeenCalledTimes(2);
+  });
 });

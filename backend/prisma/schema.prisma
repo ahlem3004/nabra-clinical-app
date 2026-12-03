@@ -163,12 +163,13 @@ model User {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
-  memberships       ClinicMembership[]
-  bootstrapState    BootstrapState?
-  sessions          UserSession[]
-  preference        UserPreference?
-  notificationReads NotificationRead[]
-  auditLogs         AuditLog[]
+  memberships            ClinicMembership[]
+  bootstrapState         BootstrapState?
+  sessions               UserSession[]
+  preference             UserPreference?
+  notificationReads      NotificationRead[]
+  notificationDismissals NotificationDismissal[]
+  auditLogs              AuditLog[]
 
   @@index([status])
 }
@@ -808,6 +809,19 @@ model NotificationRead {
   clinicId        String   @db.Uuid
   notificationKey String   @db.VarChar(160)
   readAt          DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clinicId, notificationKey])
+  @@index([userId, clinicId])
+}
+
+model NotificationDismissal {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @db.Uuid
+  clinicId        String   @db.Uuid
+  notificationKey String   @db.VarChar(160)
+  dismissedAt     DateTime @default(now()) @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

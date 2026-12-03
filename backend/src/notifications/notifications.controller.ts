@@ -34,4 +34,20 @@ export class NotificationsController {
   ) {
     return this.notifications.markAllRead(session, dto.notificationKeys);
   }
+
+  @Post('dismiss')
+  dismiss(
+    @CurrentUser() session: SessionPayload,
+    @Body() dto: MarkNotificationReadDto,
+  ) {
+    return this.notifications.dismiss(session, dto.notificationKey);
+  }
+
+  @Post('dismiss-all')
+  dismissAll(
+    @CurrentUser() session: SessionPayload,
+    @Body() dto: MarkAllNotificationsReadDto,
+  ) {
+    return this.notifications.dismissAll(session, dto.notificationKeys);
+  }
 }

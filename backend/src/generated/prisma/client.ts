@@ -210,3 +210,8 @@ export type TherapyNote = Prisma.TherapyNoteModel
  * 
  */
 export type NotificationRead = Prisma.NotificationReadModel
+/**
+ * Model NotificationDismissal
+ * 
+ */
+export type NotificationDismissal = Prisma.NotificationDismissalModel

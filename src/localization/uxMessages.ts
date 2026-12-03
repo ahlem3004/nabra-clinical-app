@@ -144,6 +144,8 @@ export const frUx: Record<string, string> = {
   'جارٍ تحميل التنبيهات...': 'Chargement des notifications…',
   'تعذر تحميل التنبيهات من الخادم.': 'Impossible de charger les notifications depuis le serveur.',
   'لا توجد تنبيهات معلّقة حالياً.': 'Aucune notification en attente pour le moment.',
+  'حذف التنبيه': 'Supprimer la notification',
+  'حذف الكل': 'Tout supprimer',
   'عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت.': 'Afficher les rappels de suivi thérapeutique, les évaluations en attente et les analyses vocales.',
 };
 
@@ -288,5 +290,7 @@ export const enUx: Record<string, string> = {
   'جارٍ تحميل التنبيهات...': 'Loading notifications…',
   'تعذر تحميل التنبيهات من الخادم.': 'Could not load notifications from the server.',
   'لا توجد تنبيهات معلّقة حالياً.': 'No pending notifications right now.',
+  'حذف التنبيه': 'Delete notification',
+  'حذف الكل': 'Clear all',
   'عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت.': 'Show therapy follow-up reminders, pending assessments, and voice analysis updates.',
 };

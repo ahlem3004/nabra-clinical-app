@@ -34,10 +34,11 @@ export interface NotificationsFeed {
 }
 
 const DEMO_READS_STORAGE_KEY = 'nabra.demo-notification-reads.v1';
+const DEMO_DISMISSED_STORAGE_KEY = 'nabra.demo-notification-dismissed.v1';
 
-export function loadDemoReadKeys(): Set<string> {
+function loadKeySet(storageKey: string): Set<string> {
   try {
-    const raw = window.localStorage.getItem(DEMO_READS_STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return new Set();
@@ -47,15 +48,31 @@ export function loadDemoReadKeys(): Set<string> {
   }
 }
 
-export function saveDemoReadKeys(keys: Set<string>): void {
+function saveKeySet(storageKey: string, keys: Set<string>): void {
   try {
     window.localStorage.setItem(
-      DEMO_READS_STORAGE_KEY,
+      storageKey,
       JSON.stringify(Array.from(keys).slice(-200)),
     );
   } catch {
     // Ignore storage errors in sandboxed/private mode
   }
+}
+
+export function loadDemoReadKeys(): Set<string> {
+  return loadKeySet(DEMO_READS_STORAGE_KEY);
+}
+
+export function saveDemoReadKeys(keys: Set<string>): void {
+  saveKeySet(DEMO_READS_STORAGE_KEY, keys);
+}
+
+export function loadDemoDismissedKeys(): Set<string> {
+  return loadKeySet(DEMO_DISMISSED_STORAGE_KEY);
+}
+
+export function saveDemoDismissedKeys(keys: Set<string>): void {
+  saveKeySet(DEMO_DISMISSED_STORAGE_KEY, keys);
 }
 
 function addDaysIso(baseIso: string, days: number): string {
@@ -74,6 +91,7 @@ export function deriveDemoNotifications(params: {
   assessments: AssessmentRecord[];
   therapySessions: TherapySession[];
   readKeys: Set<string>;
+  dismissedKeys?: Set<string>;
   enabled: boolean;
   todayIso?: string;
 }): NotificationsFeed {
@@ -82,6 +100,7 @@ export function deriveDemoNotifications(params: {
   }
 
   const todayIso = params.todayIso ?? new Date().toISOString().slice(0, 10);
+  const dismissedKeys = params.dismissedKeys ?? new Set<string>();
   const windowEndIso = addDaysIso(todayIso, 7);
   const patientMap = new Map(params.patients.map((p) => [p.id, p]));
   const items: ClinicalNotification[] = [];
@@ -136,6 +155,7 @@ export function deriveDemoNotifications(params: {
   };
 
   const sorted = items
+    .filter((item) => !dismissedKeys.has(item.id))
     .sort((a, b) => {
       if (a.read !== b.read) return a.read ? 1 : -1;
       const rankDiff = priorityRank[a.severity] - priorityRank[b.severity];

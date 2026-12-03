@@ -111,4 +111,18 @@ describe('deriveDemoNotifications', () => {
     ]);
     expect(res.items[1].read).toBe(true);
   });
+
+  it('excludes dismissed notification keys from items and unreadCount', () => {
+    const res = deriveDemoNotifications({
+      patients,
+      assessments,
+      therapySessions,
+      readKeys: new Set(),
+      dismissedKeys: new Set(['therapy-followup:TH-1:2026-12-01']),
+      enabled: true,
+      todayIso: '2026-12-03',
+    });
+    expect(res.unreadCount).toBe(1);
+    expect(res.items.map((item) => item.id)).toEqual(['assessment-pending:ASM-1']);
+  });
 });

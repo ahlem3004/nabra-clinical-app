@@ -5,7 +5,9 @@ import { useAuthOptional } from './AuthStore';
 import { notificationsApi } from '../services/notificationsApi';
 import {
   deriveDemoNotifications,
+  loadDemoDismissedKeys,
   loadDemoReadKeys,
+  saveDemoDismissedKeys,
   saveDemoReadKeys,
   type NotificationsFeed,
 } from './notificationsModel';
@@ -28,6 +30,9 @@ export function useNotificationsFeed() {
   const [demoReadKeys, setDemoReadKeys] = useState<Set<string>>(() =>
     isApiMode ? new Set() : loadDemoReadKeys(),
   );
+  const [demoDismissedKeys, setDemoDismissedKeys] = useState<Set<string>>(() =>
+    isApiMode ? new Set() : loadDemoDismissedKeys(),
+  );
   const [apiFeed, setApiFeed] = useState<NotificationsFeed>({
     enabled,
     unreadCount: 0,
@@ -44,6 +49,7 @@ export function useNotificationsFeed() {
   const refresh = useCallback(async () => {
     if (!isApiMode) {
       setDemoReadKeys(loadDemoReadKeys());
+      setDemoDismissedKeys(loadDemoDismissedKeys());
       return;
     }
     if (!canFetchApi) {
@@ -78,6 +84,7 @@ export function useNotificationsFeed() {
         void refresh();
       } else {
         setDemoReadKeys(loadDemoReadKeys());
+        setDemoDismissedKeys(loadDemoDismissedKeys());
       }
     };
     window.addEventListener(SYNC_EVENT, onSync);
@@ -91,9 +98,10 @@ export function useNotificationsFeed() {
         assessments,
         therapySessions,
         readKeys: demoReadKeys,
+        dismissedKeys: demoDismissedKeys,
         enabled,
       }),
-    [assessments, demoReadKeys, enabled, patients, therapySessions],
+    [assessments, demoDismissedKeys, demoReadKeys, enabled, patients, therapySessions],
   );
 
   const feed = isApiMode ? apiFeed : demoFeed;
@@ -153,6 +161,59 @@ export function useNotificationsFeed() {
     }
   }, [feed.items, isApiMode, refresh]);
 
+  const dismissNotification = useCallback(
+    async (notificationKey: string) => {
+      if (!isApiMode) {
+        const next = new Set(loadDemoDismissedKeys());
+        next.add(notificationKey);
+        saveDemoDismissedKeys(next);
+        setDemoDismissedKeys(next);
+        emitNotificationsSync();
+        return;
+      }
+      setApiFeed((current) => {
+        const nextItems = current.items.filter((item) => item.id !== notificationKey);
+        return {
+          ...current,
+          items: nextItems,
+          unreadCount: nextItems.filter((item) => !item.read).length,
+        };
+      });
+      try {
+        await notificationsApi.dismiss(notificationKey);
+        emitNotificationsSync();
+      } catch {
+        void refresh();
+      }
+    },
+    [isApiMode, refresh],
+  );
+
+  const dismissAllNotifications = useCallback(async () => {
+    const keys = feed.items.map((item) => item.id);
+    if (keys.length === 0) return;
+
+    if (!isApiMode) {
+      const next = new Set(loadDemoDismissedKeys());
+      for (const key of keys) next.add(key);
+      saveDemoDismissedKeys(next);
+      setDemoDismissedKeys(next);
+      emitNotificationsSync();
+      return;
+    }
+    setApiFeed((current) => ({
+      ...current,
+      unreadCount: 0,
+      items: [],
+    }));
+    try {
+      await notificationsApi.dismissAll(keys);
+      emitNotificationsSync();
+    } catch {
+      void refresh();
+    }
+  }, [feed.items, isApiMode, refresh]);
+
   return {
     feed,
     loading,
@@ -160,5 +221,7 @@ export function useNotificationsFeed() {
     refresh,
     markRead,
     markAllRead,
+    dismissNotification,
+    dismissAllNotifications,
   };
 }

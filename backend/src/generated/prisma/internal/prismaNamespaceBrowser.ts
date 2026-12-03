@@ -83,7 +83,8 @@ export const ModelName = {
   DspResult: 'DspResult',
   DspMeasurement: 'DspMeasurement',
   TherapyNote: 'TherapyNote',
-  NotificationRead: 'NotificationRead'
+  NotificationRead: 'NotificationRead',
+  NotificationDismissal: 'NotificationDismissal'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -587,6 +588,17 @@ export const NotificationReadScalarFieldEnum = {
 } as const
 
 export type NotificationReadScalarFieldEnum = (typeof NotificationReadScalarFieldEnum)[keyof typeof NotificationReadScalarFieldEnum]
+
+
+export const NotificationDismissalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clinicId: 'clinicId',
+  notificationKey: 'notificationKey',
+  dismissedAt: 'dismissedAt'
+} as const
+
+export type NotificationDismissalScalarFieldEnum = (typeof NotificationDismissalScalarFieldEnum)[keyof typeof NotificationDismissalScalarFieldEnum]
 
 
 export const SortOrder = {

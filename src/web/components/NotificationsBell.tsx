@@ -79,7 +79,16 @@ export function NotificationsBell({
   const containerRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const { t, dark, isRtl, locale } = useTranslation();
-  const { feed, loading, error, refresh, markRead, markAllRead } = useNotificationsFeed();
+  const {
+    feed,
+    loading,
+    error,
+    refresh,
+    markRead,
+    markAllRead,
+    dismissNotification,
+    dismissAllNotifications,
+  } = useNotificationsFeed();
 
   useDismissOnOutside(open, containerRef, () => setOpen(false));
 
@@ -190,6 +199,17 @@ export function NotificationsBell({
                   {t('تعيين الكل كمقروء')}
                 </button>
               )}
+              {feed.enabled && feed.items.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void dismissAllNotifications()}
+                  className={`text-[11px] font-medium cursor-pointer hover:underline ${
+                    dark ? 'text-[#FCA5A5]' : 'text-[#B91C1C]'
+                  }`}
+                >
+                  {t('حذف الكل')}
+                </button>
+              )}
               <button
                 type="button"
                 aria-label={t('تحديث التنبيهات')}
@@ -250,42 +270,59 @@ export function NotificationsBell({
               {feed.items.map((item) => {
                 const visual = notificationVisual(item, dark);
                 return (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
-                    onClick={() => handleSelectItem(item)}
-                    className={`w-full flex flex-row items-start gap-2.5 p-2 rounded-[12px] text-start cursor-pointer transition-colors ${
+                    className={`w-full flex flex-row items-center gap-1 rounded-[12px] p-1 transition-colors ${
                       item.read
                         ? dark
-                          ? 'opacity-70 hover:bg-white/[0.04]'
-                          : 'opacity-75 hover:bg-black/[0.03]'
+                          ? 'opacity-75 hover:bg-white/[0.04]'
+                          : 'opacity-80 hover:bg-black/[0.03]'
                         : dark
                           ? 'bg-[#1D2D45]/70 hover:bg-[#243754]'
                           : 'bg-[#F4F8FF] hover:bg-[#EBF2FE]'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5 ${visual.bg}`}>
-                      <Icon name={visual.icon} size={17} color={visual.color} />
-                    </div>
-                    <div className="flex-1 min-w-0 flex flex-col items-start gap-0.5">
-                      <div className="w-full flex flex-row items-center justify-between gap-2">
-                        <span className={`font-medium text-[12px] leading-[17px] truncate ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-                          {t(notificationTitleKey(item))}
-                        </span>
-                        {!item.read && (
-                          <span className="w-2 h-2 rounded-full bg-[#2563EB] shrink-0" />
-                        )}
+                    <button
+                      type="button"
+                      onClick={() => handleSelectItem(item)}
+                      className="flex-1 min-w-0 flex flex-row items-start gap-2.5 p-1 rounded-[10px] text-start cursor-pointer"
+                    >
+                      <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5 ${visual.bg}`}>
+                        <Icon name={visual.icon} size={17} color={visual.color} />
                       </div>
-                      <span className={`text-[11px] leading-[16px] truncate max-w-full ${dark ? 'text-[#CBD5E1]' : 'text-[#475569]'}`}>
-                        {item.patientName} · <span dir="ltr" className="font-mono-code">{item.patientCode}</span>
-                      </span>
-                      <span className={`text-[10px] leading-[14px] ${dark ? 'text-[#94A3B8]' : 'text-[#64748B]'}`}>
-                        {/^\d{4}-\d{2}-\d{2}$/.test(item.date)
-                          ? formatLongDate(new Date(`${item.date}T12:00:00Z`), locale)
-                          : item.date}
-                      </span>
-                    </div>
-                  </button>
+                      <div className="flex-1 min-w-0 flex flex-col items-start gap-0.5">
+                        <div className="w-full flex flex-row items-center justify-between gap-2">
+                          <span className={`font-medium text-[12px] leading-[17px] truncate ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                            {t(notificationTitleKey(item))}
+                          </span>
+                          {!item.read && (
+                            <span className="w-2 h-2 rounded-full bg-[#2563EB] shrink-0" />
+                          )}
+                        </div>
+                        <span className={`text-[11px] leading-[16px] truncate max-w-full ${dark ? 'text-[#CBD5E1]' : 'text-[#475569]'}`}>
+                          {item.patientName} · <span dir="ltr" className="font-mono-code">{item.patientCode}</span>
+                        </span>
+                        <span className={`text-[10px] leading-[14px] ${dark ? 'text-[#94A3B8]' : 'text-[#64748B]'}`}>
+                          {/^\d{4}-\d{2}-\d{2}$/.test(item.date)
+                            ? formatLongDate(new Date(`${item.date}T12:00:00Z`), locale)
+                            : item.date}
+                        </span>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={t('حذف التنبيه')}
+                      title={t('حذف التنبيه')}
+                      onClick={() => void dismissNotification(item.id)}
+                      className={`p-1.5 rounded-[8px] shrink-0 cursor-pointer transition-colors ${
+                        dark
+                          ? 'text-[#94A3B8] hover:text-[#FCA5A5] hover:bg-white/[0.08]'
+                          : 'text-[#64748B] hover:text-[#B91C1C] hover:bg-black/[0.05]'
+                      }`}
+                    >
+                      <Icon name="delete-outline" size={16} color="currentColor" />
+                    </button>
+                  </div>
                 );
               })}
             </div>

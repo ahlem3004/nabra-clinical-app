@@ -429,7 +429,8 @@ export const ModelName = {
   DspResult: 'DspResult',
   DspMeasurement: 'DspMeasurement',
   TherapyNote: 'TherapyNote',
-  NotificationRead: 'NotificationRead'
+  NotificationRead: 'NotificationRead',
+  NotificationDismissal: 'NotificationDismissal'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -445,7 +446,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "dysarthriaClassification" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote" | "notificationRead"
+    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "dysarthriaClassification" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote" | "notificationRead" | "notificationDismissal"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2891,6 +2892,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NotificationDismissal: {
+      payload: Prisma.$NotificationDismissalPayload<ExtArgs>
+      fields: Prisma.NotificationDismissalFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationDismissalFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationDismissalFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationDismissalFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationDismissalFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationDismissalFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationDismissalCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationDismissalCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationDismissalCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationDismissalDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>
+        }
+        update: {
+          args: Prisma.NotificationDismissalUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationDismissalDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationDismissalUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationDismissalUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationDismissalUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationDismissalPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationDismissalAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationDismissal>
+        }
+        groupBy: {
+          args: Prisma.NotificationDismissalGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationDismissalGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationDismissalCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationDismissalCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3415,6 +3490,17 @@ export const NotificationReadScalarFieldEnum = {
 } as const
 
 export type NotificationReadScalarFieldEnum = (typeof NotificationReadScalarFieldEnum)[keyof typeof NotificationReadScalarFieldEnum]
+
+
+export const NotificationDismissalScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clinicId: 'clinicId',
+  notificationKey: 'notificationKey',
+  dismissedAt: 'dismissedAt'
+} as const
+
+export type NotificationDismissalScalarFieldEnum = (typeof NotificationDismissalScalarFieldEnum)[keyof typeof NotificationDismissalScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4039,6 +4125,7 @@ export type GlobalOmitConfig = {
   dspMeasurement?: Prisma.DspMeasurementOmit
   therapyNote?: Prisma.TherapyNoteOmit
   notificationRead?: Prisma.NotificationReadOmit
+  notificationDismissal?: Prisma.NotificationDismissalOmit
 }
 
 /* Types for Logging */

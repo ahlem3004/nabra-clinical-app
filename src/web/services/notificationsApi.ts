@@ -11,4 +11,12 @@ export const notificationsApi = {
     api.post<{ ok: boolean; markedCount: number }>('/notifications/read-all', {
       ...(notificationKeys ? { notificationKeys } : {}),
     }),
+  dismiss: (notificationKey: string) =>
+    api.post<{ ok: boolean; notificationKey: string }>('/notifications/dismiss', {
+      notificationKey,
+    }),
+  dismissAll: (notificationKeys?: string[]) =>
+    api.post<{ ok: boolean; dismissedCount: number }>('/notifications/dismiss-all', {
+      ...(notificationKeys ? { notificationKeys } : {}),
+    }),
 };
