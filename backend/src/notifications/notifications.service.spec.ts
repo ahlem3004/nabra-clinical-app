@@ -257,4 +257,24 @@ describe('NotificationsService', () => {
     expect(markAll).toEqual({ ok: true, markedCount: 1 });
     expect(prisma.$executeRaw).toHaveBeenCalledTimes(2);
   });
+
+  it('recovers via ensureReadTableExists when NotificationRead table is missing', async () => {
+    const queryRaw = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('relation "NotificationRead" does not exist'))
+      .mockResolvedValueOnce([]);
+    const prisma = {
+      userPreference: { findUnique: vi.fn().mockResolvedValue({ notifications: true }) },
+      $queryRaw: queryRaw,
+      $executeRawUnsafe: vi.fn().mockResolvedValue(0),
+      $executeRaw: vi.fn().mockResolvedValue(1),
+      therapySession: { findMany: vi.fn().mockResolvedValue([]) },
+      assessment: { findMany: vi.fn().mockResolvedValue([]) },
+      dspJob: { findMany: vi.fn().mockResolvedValue([]) },
+    };
+    const service = new NotificationsService(prisma as never);
+    const res = await service.list(mockSession);
+    expect(res).toEqual({ enabled: true, unreadCount: 0, items: [] });
+    expect(prisma.$executeRawUnsafe).toHaveBeenCalled();
+  });
 });

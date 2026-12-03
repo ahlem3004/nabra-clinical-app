@@ -145,6 +145,14 @@ export const SignStatus = {
 export type SignStatus = (typeof SignStatus)[keyof typeof SignStatus]
 
 
+export const DecisionStatus = {
+  DRAFT: 'DRAFT',
+  CONFIRMED: 'CONFIRMED'
+} as const
+
+export type DecisionStatus = (typeof DecisionStatus)[keyof typeof DecisionStatus]
+
+
 export const ReportStatus = {
   DRAFT: 'DRAFT',
   FINALIZED: 'FINALIZED'

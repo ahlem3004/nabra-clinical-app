@@ -210,6 +210,7 @@ export type UserWhereInput = {
   bootstrapState?: Prisma.XOR<Prisma.BootstrapStateNullableScalarRelationFilter, Prisma.BootstrapStateWhereInput> | null
   sessions?: Prisma.UserSessionListRelationFilter
   preference?: Prisma.XOR<Prisma.UserPreferenceNullableScalarRelationFilter, Prisma.UserPreferenceWhereInput> | null
+  notificationReads?: Prisma.NotificationReadListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }
 
@@ -226,6 +227,7 @@ export type UserOrderByWithRelationInput = {
   bootstrapState?: Prisma.BootstrapStateOrderByWithRelationInput
   sessions?: Prisma.UserSessionOrderByRelationAggregateInput
   preference?: Prisma.UserPreferenceOrderByWithRelationInput
+  notificationReads?: Prisma.NotificationReadOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
 }
 
@@ -245,6 +247,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   bootstrapState?: Prisma.XOR<Prisma.BootstrapStateNullableScalarRelationFilter, Prisma.BootstrapStateWhereInput> | null
   sessions?: Prisma.UserSessionListRelationFilter
   preference?: Prisma.XOR<Prisma.UserPreferenceNullableScalarRelationFilter, Prisma.UserPreferenceWhereInput> | null
+  notificationReads?: Prisma.NotificationReadListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
 }, "id" | "email">
 
@@ -289,6 +292,7 @@ export type UserCreateInput = {
   bootstrapState?: Prisma.BootstrapStateCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
 }
 
@@ -305,6 +309,7 @@ export type UserUncheckedCreateInput = {
   bootstrapState?: Prisma.BootstrapStateUncheckedCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
 }
 
@@ -321,6 +326,7 @@ export type UserUpdateInput = {
   bootstrapState?: Prisma.BootstrapStateUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
 }
 
@@ -337,6 +343,7 @@ export type UserUncheckedUpdateInput = {
   bootstrapState?: Prisma.BootstrapStateUncheckedUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
 }
 
@@ -500,6 +507,20 @@ export type UserUpdateOneRequiredWithoutBootstrapStateNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutBootstrapStateInput, Prisma.UserUpdateWithoutBootstrapStateInput>, Prisma.UserUncheckedUpdateWithoutBootstrapStateInput>
 }
 
+export type UserCreateNestedOneWithoutNotificationReadsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationReadsInput, Prisma.UserUncheckedCreateWithoutNotificationReadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationReadsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutNotificationReadsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutNotificationReadsInput, Prisma.UserUncheckedCreateWithoutNotificationReadsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutNotificationReadsInput
+  upsert?: Prisma.UserUpsertWithoutNotificationReadsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationReadsInput, Prisma.UserUpdateWithoutNotificationReadsInput>, Prisma.UserUncheckedUpdateWithoutNotificationReadsInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
@@ -512,6 +533,7 @@ export type UserCreateWithoutSessionsInput = {
   memberships?: Prisma.ClinicMembershipCreateNestedManyWithoutUserInput
   bootstrapState?: Prisma.BootstrapStateCreateNestedOneWithoutOwnerInput
   preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
 }
 
@@ -527,6 +549,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   memberships?: Prisma.ClinicMembershipUncheckedCreateNestedManyWithoutUserInput
   bootstrapState?: Prisma.BootstrapStateUncheckedCreateNestedOneWithoutOwnerInput
   preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
 }
 
@@ -558,6 +581,7 @@ export type UserUpdateWithoutSessionsInput = {
   memberships?: Prisma.ClinicMembershipUpdateManyWithoutUserNestedInput
   bootstrapState?: Prisma.BootstrapStateUpdateOneWithoutOwnerNestedInput
   preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
 }
 
@@ -573,6 +597,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   memberships?: Prisma.ClinicMembershipUncheckedUpdateManyWithoutUserNestedInput
   bootstrapState?: Prisma.BootstrapStateUncheckedUpdateOneWithoutOwnerNestedInput
   preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
 }
 
@@ -588,6 +613,7 @@ export type UserCreateWithoutPreferenceInput = {
   memberships?: Prisma.ClinicMembershipCreateNestedManyWithoutUserInput
   bootstrapState?: Prisma.BootstrapStateCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  notificationReads?: Prisma.NotificationReadCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
 }
 
@@ -603,6 +629,7 @@ export type UserUncheckedCreateWithoutPreferenceInput = {
   memberships?: Prisma.ClinicMembershipUncheckedCreateNestedManyWithoutUserInput
   bootstrapState?: Prisma.BootstrapStateUncheckedCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  notificationReads?: Prisma.NotificationReadUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
 }
 
@@ -634,6 +661,7 @@ export type UserUpdateWithoutPreferenceInput = {
   memberships?: Prisma.ClinicMembershipUpdateManyWithoutUserNestedInput
   bootstrapState?: Prisma.BootstrapStateUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
 }
 
@@ -649,6 +677,7 @@ export type UserUncheckedUpdateWithoutPreferenceInput = {
   memberships?: Prisma.ClinicMembershipUncheckedUpdateManyWithoutUserNestedInput
   bootstrapState?: Prisma.BootstrapStateUncheckedUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
 }
 
@@ -664,6 +693,7 @@ export type UserCreateWithoutMembershipsInput = {
   bootstrapState?: Prisma.BootstrapStateCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
 }
 
@@ -679,6 +709,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   bootstrapState?: Prisma.BootstrapStateUncheckedCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
 }
 
@@ -710,6 +741,7 @@ export type UserUpdateWithoutMembershipsInput = {
   bootstrapState?: Prisma.BootstrapStateUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
 }
 
@@ -725,6 +757,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   bootstrapState?: Prisma.BootstrapStateUncheckedUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
 }
 
@@ -741,6 +774,7 @@ export type UserCreateWithoutAuditLogsInput = {
   bootstrapState?: Prisma.BootstrapStateCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -756,6 +790,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   bootstrapState?: Prisma.BootstrapStateUncheckedCreateNestedOneWithoutOwnerInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -787,6 +822,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   bootstrapState?: Prisma.BootstrapStateUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -802,6 +838,7 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   bootstrapState?: Prisma.BootstrapStateUncheckedUpdateOneWithoutOwnerNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBootstrapStateInput = {
@@ -816,6 +853,7 @@ export type UserCreateWithoutBootstrapStateInput = {
   memberships?: Prisma.ClinicMembershipCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
 }
 
@@ -831,6 +869,7 @@ export type UserUncheckedCreateWithoutBootstrapStateInput = {
   memberships?: Prisma.ClinicMembershipUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
   preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+  notificationReads?: Prisma.NotificationReadUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
 }
 
@@ -862,6 +901,7 @@ export type UserUpdateWithoutBootstrapStateInput = {
   memberships?: Prisma.ClinicMembershipUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
 }
 
@@ -877,6 +917,87 @@ export type UserUncheckedUpdateWithoutBootstrapStateInput = {
   memberships?: Prisma.ClinicMembershipUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
   preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+  notificationReads?: Prisma.NotificationReadUncheckedUpdateManyWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
+}
+
+export type UserCreateWithoutNotificationReadsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  firstName: string
+  lastName: string
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.ClinicMembershipCreateNestedManyWithoutUserInput
+  bootstrapState?: Prisma.BootstrapStateCreateNestedOneWithoutOwnerInput
+  sessions?: Prisma.UserSessionCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceCreateNestedOneWithoutUserInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorUserInput
+}
+
+export type UserUncheckedCreateWithoutNotificationReadsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  firstName: string
+  lastName: string
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.ClinicMembershipUncheckedCreateNestedManyWithoutUserInput
+  bootstrapState?: Prisma.BootstrapStateUncheckedCreateNestedOneWithoutOwnerInput
+  sessions?: Prisma.UserSessionUncheckedCreateNestedManyWithoutUserInput
+  preference?: Prisma.UserPreferenceUncheckedCreateNestedOneWithoutUserInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorUserInput
+}
+
+export type UserCreateOrConnectWithoutNotificationReadsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationReadsInput, Prisma.UserUncheckedCreateWithoutNotificationReadsInput>
+}
+
+export type UserUpsertWithoutNotificationReadsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutNotificationReadsInput, Prisma.UserUncheckedUpdateWithoutNotificationReadsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutNotificationReadsInput, Prisma.UserUncheckedCreateWithoutNotificationReadsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutNotificationReadsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutNotificationReadsInput, Prisma.UserUncheckedUpdateWithoutNotificationReadsInput>
+}
+
+export type UserUpdateWithoutNotificationReadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.ClinicMembershipUpdateManyWithoutUserNestedInput
+  bootstrapState?: Prisma.BootstrapStateUpdateOneWithoutOwnerNestedInput
+  sessions?: Prisma.UserSessionUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUpdateOneWithoutUserNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutNotificationReadsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.ClinicMembershipUncheckedUpdateManyWithoutUserNestedInput
+  bootstrapState?: Prisma.BootstrapStateUncheckedUpdateOneWithoutOwnerNestedInput
+  sessions?: Prisma.UserSessionUncheckedUpdateManyWithoutUserNestedInput
+  preference?: Prisma.UserPreferenceUncheckedUpdateOneWithoutUserNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorUserNestedInput
 }
 
@@ -888,12 +1009,14 @@ export type UserUncheckedUpdateWithoutBootstrapStateInput = {
 export type UserCountOutputType = {
   memberships: number
   sessions: number
+  notificationReads: number
   auditLogs: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
   sessions?: boolean | UserCountOutputTypeCountSessionsArgs
+  notificationReads?: boolean | UserCountOutputTypeCountNotificationReadsArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
 }
 
@@ -924,6 +1047,13 @@ export type UserCountOutputTypeCountSessionsArgs<ExtArgs extends runtime.Types.E
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountNotificationReadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.NotificationReadWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AuditLogWhereInput
 }
@@ -942,6 +1072,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   bootstrapState?: boolean | Prisma.User$bootstrapStateArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   preference?: boolean | Prisma.User$preferenceArgs<ExtArgs>
+  notificationReads?: boolean | Prisma.User$notificationReadsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -985,6 +1116,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   bootstrapState?: boolean | Prisma.User$bootstrapStateArgs<ExtArgs>
   sessions?: boolean | Prisma.User$sessionsArgs<ExtArgs>
   preference?: boolean | Prisma.User$preferenceArgs<ExtArgs>
+  notificationReads?: boolean | Prisma.User$notificationReadsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -998,6 +1130,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     bootstrapState: Prisma.$BootstrapStatePayload<ExtArgs> | null
     sessions: Prisma.$UserSessionPayload<ExtArgs>[]
     preference: Prisma.$UserPreferencePayload<ExtArgs> | null
+    notificationReads: Prisma.$NotificationReadPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1407,6 +1540,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   bootstrapState<T extends Prisma.User$bootstrapStateArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$bootstrapStateArgs<ExtArgs>>): Prisma.Prisma__BootstrapStateClient<runtime.Types.Result.GetResult<Prisma.$BootstrapStatePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   sessions<T extends Prisma.User$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   preference<T extends Prisma.User$preferenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$preferenceArgs<ExtArgs>>): Prisma.Prisma__UserPreferenceClient<runtime.Types.Result.GetResult<Prisma.$UserPreferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  notificationReads<T extends Prisma.User$notificationReadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$notificationReadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationReadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1921,6 +2055,30 @@ export type User$preferenceArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.UserPreferenceInclude<ExtArgs> | null
   where?: Prisma.UserPreferenceWhereInput
+}
+
+/**
+ * User.notificationReads
+ */
+export type User$notificationReadsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the NotificationRead
+   */
+  select?: Prisma.NotificationReadSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the NotificationRead
+   */
+  omit?: Prisma.NotificationReadOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.NotificationReadInclude<ExtArgs> | null
+  where?: Prisma.NotificationReadWhereInput
+  orderBy?: Prisma.NotificationReadOrderByWithRelationInput | Prisma.NotificationReadOrderByWithRelationInput[]
+  cursor?: Prisma.NotificationReadWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.NotificationReadScalarFieldEnum | Prisma.NotificationReadScalarFieldEnum[]
 }
 
 /**

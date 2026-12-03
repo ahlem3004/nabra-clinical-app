@@ -167,7 +167,7 @@ export function NotificationsBell({
               <span className={`font-semibold text-[14px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
                 {t('التنبيهات')}
               </span>
-              {feed.enabled && (
+              {feed.enabled && !error && (
                 <span
                   className={`px-2 py-[2px] rounded-full text-[11px] font-medium ${
                     dark ? 'bg-[#1D2D45] text-[#60A5FA]' : 'bg-[#EEF4FD] text-[#0037B0]'

@@ -201,12 +201,7 @@ export class NotificationsService {
 
     const [readRows, therapyFollowUps, pendingAssessments, recentDspJobs] =
       await Promise.all([
-        this.prisma.$queryRaw<Array<{ notificationKey: string }>>`
-          SELECT "notificationKey"
-          FROM "NotificationRead"
-          WHERE "userId" = ${session.userId}::uuid
-            AND "clinicId" = ${session.clinicId}::uuid
-        `,
+        this.fetchReadKeys(session),
         this.prisma.therapySession.findMany({
           where: {
             clinicId: session.clinicId,
@@ -326,15 +321,71 @@ export class NotificationsService {
     return { ok: true, markedCount: keys.length };
   }
 
+  private async fetchReadKeys(
+    session: SessionPayload,
+  ): Promise<Array<{ notificationKey: string }>> {
+    const query = () =>
+      this.prisma.$queryRaw<Array<{ notificationKey: string }>>`
+        SELECT "notificationKey"
+        FROM "NotificationRead"
+        WHERE "userId" = ${session.userId}::uuid
+          AND "clinicId" = ${session.clinicId}::uuid
+      `;
+
+    try {
+      return await query();
+    } catch {
+      await this.ensureReadTableExists();
+      try {
+        return await query();
+      } catch {
+        return [];
+      }
+    }
+  }
+
+  private async ensureReadTableExists() {
+    if (typeof this.prisma.$executeRawUnsafe !== 'function') return;
+    try {
+      await this.prisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS "NotificationRead" (
+          "id" UUID NOT NULL,
+          "userId" UUID NOT NULL,
+          "clinicId" UUID NOT NULL,
+          "notificationKey" VARCHAR(160) NOT NULL,
+          "readAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "NotificationRead_pkey" PRIMARY KEY ("id")
+        );
+      `);
+      await this.prisma.$executeRawUnsafe(`
+        CREATE UNIQUE INDEX IF NOT EXISTS "NotificationRead_userId_clinicId_notificationKey_key"
+          ON "NotificationRead"("userId", "clinicId", "notificationKey");
+      `);
+      await this.prisma.$executeRawUnsafe(`
+        CREATE INDEX IF NOT EXISTS "NotificationRead_userId_clinicId_idx"
+          ON "NotificationRead"("userId", "clinicId");
+      `);
+    } catch {
+      // Best-effort safeguard for deployments running without pre-start migrate deploy
+    }
+  }
+
   private async insertReadKeys(session: SessionPayload, keys: string[]) {
     const uniqueKeys = Array.from(new Set(keys));
     for (const key of uniqueKeys) {
-      await this.prisma.$executeRaw`
-        INSERT INTO "NotificationRead" ("id", "userId", "clinicId", "notificationKey", "readAt")
-        VALUES (${randomUUID()}::uuid, ${session.userId}::uuid, ${session.clinicId}::uuid, ${key}, CURRENT_TIMESTAMP)
-        ON CONFLICT ("userId", "clinicId", "notificationKey")
-        DO NOTHING
-      `;
+      const write = () =>
+        this.prisma.$executeRaw`
+          INSERT INTO "NotificationRead" ("id", "userId", "clinicId", "notificationKey", "readAt")
+          VALUES (${randomUUID()}::uuid, ${session.userId}::uuid, ${session.clinicId}::uuid, ${key}, CURRENT_TIMESTAMP)
+          ON CONFLICT ("userId", "clinicId", "notificationKey")
+          DO NOTHING
+        `;
+      try {
+        await write();
+      } catch {
+        await this.ensureReadTableExists();
+        await write();
+      }
     }
   }
 }

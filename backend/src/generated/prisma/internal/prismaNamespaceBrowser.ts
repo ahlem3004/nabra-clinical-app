@@ -68,6 +68,7 @@ export const ModelName = {
   AssessmentTask: 'AssessmentTask',
   QuestionnaireResponse: 'QuestionnaireResponse',
   ClinicalSign: 'ClinicalSign',
+  DysarthriaClassification: 'DysarthriaClassification',
   ClinicalObservation: 'ClinicalObservation',
   ClinicalComparison: 'ClinicalComparison',
   SeverityAssessment: 'SeverityAssessment',
@@ -81,7 +82,8 @@ export const ModelName = {
   DspJob: 'DspJob',
   DspResult: 'DspResult',
   DspMeasurement: 'DspMeasurement',
-  TherapyNote: 'TherapyNote'
+  TherapyNote: 'TherapyNote',
+  NotificationRead: 'NotificationRead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -360,6 +362,24 @@ export const ClinicalSignScalarFieldEnum = {
 export type ClinicalSignScalarFieldEnum = (typeof ClinicalSignScalarFieldEnum)[keyof typeof ClinicalSignScalarFieldEnum]
 
 
+export const DysarthriaClassificationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  assessmentId: 'assessmentId',
+  findings: 'findings',
+  engineSuggestion: 'engineSuggestion',
+  engineAlgorithmVersion: 'engineAlgorithmVersion',
+  clinicianDecision: 'clinicianDecision',
+  decisionStatus: 'decisionStatus',
+  confirmedByMembershipId: 'confirmedByMembershipId',
+  confirmedAt: 'confirmedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DysarthriaClassificationScalarFieldEnum = (typeof DysarthriaClassificationScalarFieldEnum)[keyof typeof DysarthriaClassificationScalarFieldEnum]
+
+
 export const ClinicalObservationScalarFieldEnum = {
   id: 'id',
   clinicId: 'clinicId',
@@ -492,6 +512,7 @@ export const AudioRecordingScalarFieldEnum = {
   id: 'id',
   clinicId: 'clinicId',
   assessmentId: 'assessmentId',
+  speechSampleType: 'speechSampleType',
   taskId: 'taskId',
   consentId: 'consentId',
   storageKey: 'storageKey',
@@ -557,6 +578,17 @@ export const TherapyNoteScalarFieldEnum = {
 export type TherapyNoteScalarFieldEnum = (typeof TherapyNoteScalarFieldEnum)[keyof typeof TherapyNoteScalarFieldEnum]
 
 
+export const NotificationReadScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clinicId: 'clinicId',
+  notificationKey: 'notificationKey',
+  readAt: 'readAt'
+} as const
+
+export type NotificationReadScalarFieldEnum = (typeof NotificationReadScalarFieldEnum)[keyof typeof NotificationReadScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -570,6 +602,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

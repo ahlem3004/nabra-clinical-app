@@ -127,6 +127,15 @@ export type QuestionnaireResponse = Prisma.QuestionnaireResponseModel
  */
 export type ClinicalSign = Prisma.ClinicalSignModel
 /**
+ * Model DysarthriaClassification
+ * Phase 2 — dysarthria classification (decision support, clinician-in-the-loop).
+ * One row per assessment. `findings` snapshots exactly what the engine saw
+ * (ClinicalSign rows + DSP acoustic observations); `engineSuggestion` freezes
+ * the engine output including its algorithm version; `clinicianDecision` is
+ * the orthophoniste's final word and is never overwritten by the engine.
+ */
+export type DysarthriaClassification = Prisma.DysarthriaClassificationModel
+/**
  * Model ClinicalObservation
  * 
  */
@@ -196,3 +205,8 @@ export type DspMeasurement = Prisma.DspMeasurementModel
  * 
  */
 export type TherapyNote = Prisma.TherapyNoteModel
+/**
+ * Model NotificationRead
+ * 
+ */
+export type NotificationRead = Prisma.NotificationReadModel

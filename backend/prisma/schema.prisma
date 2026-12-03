@@ -543,6 +543,7 @@ model DysarthriaClassification {
   assessment Assessment @relation(fields: [assessmentId, clinicId], references: [id, clinicId], onDelete: Cascade)
 
   @@unique([assessmentId])
+  @@unique([assessmentId, clinicId])
   @@index([clinicId, decisionStatus])
 }
 

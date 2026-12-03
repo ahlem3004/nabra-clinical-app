@@ -246,6 +246,7 @@ export type AssessmentWhereInput = {
   signs?: Prisma.ClinicalSignListRelationFilter
   observations?: Prisma.ClinicalObservationListRelationFilter
   comparison?: Prisma.XOR<Prisma.ClinicalComparisonNullableScalarRelationFilter, Prisma.ClinicalComparisonWhereInput> | null
+  classification?: Prisma.XOR<Prisma.DysarthriaClassificationNullableScalarRelationFilter, Prisma.DysarthriaClassificationWhereInput> | null
   severity?: Prisma.XOR<Prisma.SeverityAssessmentNullableScalarRelationFilter, Prisma.SeverityAssessmentWhereInput> | null
   reports?: Prisma.ClinicalReportListRelationFilter
   recordings?: Prisma.AudioRecordingListRelationFilter
@@ -272,6 +273,7 @@ export type AssessmentOrderByWithRelationInput = {
   signs?: Prisma.ClinicalSignOrderByRelationAggregateInput
   observations?: Prisma.ClinicalObservationOrderByRelationAggregateInput
   comparison?: Prisma.ClinicalComparisonOrderByWithRelationInput
+  classification?: Prisma.DysarthriaClassificationOrderByWithRelationInput
   severity?: Prisma.SeverityAssessmentOrderByWithRelationInput
   reports?: Prisma.ClinicalReportOrderByRelationAggregateInput
   recordings?: Prisma.AudioRecordingOrderByRelationAggregateInput
@@ -302,6 +304,7 @@ export type AssessmentWhereUniqueInput = Prisma.AtLeast<{
   signs?: Prisma.ClinicalSignListRelationFilter
   observations?: Prisma.ClinicalObservationListRelationFilter
   comparison?: Prisma.XOR<Prisma.ClinicalComparisonNullableScalarRelationFilter, Prisma.ClinicalComparisonWhereInput> | null
+  classification?: Prisma.XOR<Prisma.DysarthriaClassificationNullableScalarRelationFilter, Prisma.DysarthriaClassificationWhereInput> | null
   severity?: Prisma.XOR<Prisma.SeverityAssessmentNullableScalarRelationFilter, Prisma.SeverityAssessmentWhereInput> | null
   reports?: Prisma.ClinicalReportListRelationFilter
   recordings?: Prisma.AudioRecordingListRelationFilter
@@ -360,6 +363,7 @@ export type AssessmentCreateInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -383,6 +387,7 @@ export type AssessmentUncheckedCreateInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -405,6 +410,7 @@ export type AssessmentUpdateInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -428,6 +434,7 @@ export type AssessmentUncheckedUpdateInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -669,6 +676,20 @@ export type AssessmentUpdateOneRequiredWithoutSignsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentUpdateToOneWithWhereWithoutSignsInput, Prisma.AssessmentUpdateWithoutSignsInput>, Prisma.AssessmentUncheckedUpdateWithoutSignsInput>
 }
 
+export type AssessmentCreateNestedOneWithoutClassificationInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutClassificationInput, Prisma.AssessmentUncheckedCreateWithoutClassificationInput>
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutClassificationInput
+  connect?: Prisma.AssessmentWhereUniqueInput
+}
+
+export type AssessmentUpdateOneRequiredWithoutClassificationNestedInput = {
+  create?: Prisma.XOR<Prisma.AssessmentCreateWithoutClassificationInput, Prisma.AssessmentUncheckedCreateWithoutClassificationInput>
+  connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutClassificationInput
+  upsert?: Prisma.AssessmentUpsertWithoutClassificationInput
+  connect?: Prisma.AssessmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AssessmentUpdateToOneWithWhereWithoutClassificationInput, Prisma.AssessmentUpdateWithoutClassificationInput>, Prisma.AssessmentUncheckedUpdateWithoutClassificationInput>
+}
+
 export type AssessmentCreateNestedOneWithoutObservationsInput = {
   create?: Prisma.XOR<Prisma.AssessmentCreateWithoutObservationsInput, Prisma.AssessmentUncheckedCreateWithoutObservationsInput>
   connectOrCreate?: Prisma.AssessmentCreateOrConnectWithoutObservationsInput
@@ -797,6 +818,7 @@ export type AssessmentCreateWithoutClinicianInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -818,6 +840,7 @@ export type AssessmentUncheckedCreateWithoutClinicianInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -883,6 +906,7 @@ export type AssessmentCreateWithoutPatientInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -904,6 +928,7 @@ export type AssessmentUncheckedCreateWithoutPatientInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -951,6 +976,7 @@ export type AssessmentCreateWithoutDomainsInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -973,6 +999,7 @@ export type AssessmentUncheckedCreateWithoutDomainsInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -1010,6 +1037,7 @@ export type AssessmentUpdateWithoutDomainsInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -1032,6 +1060,7 @@ export type AssessmentUncheckedUpdateWithoutDomainsInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -1053,6 +1082,7 @@ export type AssessmentCreateWithoutQuestionnaireResponsesInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -1075,6 +1105,7 @@ export type AssessmentUncheckedCreateWithoutQuestionnaireResponsesInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -1112,6 +1143,7 @@ export type AssessmentUpdateWithoutQuestionnaireResponsesInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -1134,6 +1166,7 @@ export type AssessmentUncheckedUpdateWithoutQuestionnaireResponsesInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -1155,6 +1188,7 @@ export type AssessmentCreateWithoutSignsInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -1177,6 +1211,7 @@ export type AssessmentUncheckedCreateWithoutSignsInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -1214,6 +1249,7 @@ export type AssessmentUpdateWithoutSignsInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -1234,6 +1270,113 @@ export type AssessmentUncheckedUpdateWithoutSignsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   domains?: Prisma.AssessmentDomainUncheckedUpdateManyWithoutAssessmentNestedInput
   questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutAssessmentNestedInput
+  observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
+  comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
+  severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
+  reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
+}
+
+export type AssessmentCreateWithoutClassificationInput = {
+  id?: string
+  status?: $Enums.AssessmentStatus
+  assessmentDate?: Date | string
+  completedAt?: Date | string | null
+  generalNotes?: string | null
+  conclusion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  patient: Prisma.PatientCreateNestedOneWithoutAssessmentsInput
+  clinician: Prisma.ClinicMembershipCreateNestedOneWithoutAssessmentsInput
+  templateVersion?: Prisma.AssessmentTemplateVersionCreateNestedOneWithoutAssessmentsInput
+  domains?: Prisma.AssessmentDomainCreateNestedManyWithoutAssessmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
+  signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
+  observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
+  comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
+  reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
+}
+
+export type AssessmentUncheckedCreateWithoutClassificationInput = {
+  id?: string
+  clinicId: string
+  patientId: string
+  clinicianMembershipId: string
+  templateVersionId?: string | null
+  status?: $Enums.AssessmentStatus
+  assessmentDate?: Date | string
+  completedAt?: Date | string | null
+  generalNotes?: string | null
+  conclusion?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  domains?: Prisma.AssessmentDomainUncheckedCreateNestedManyWithoutAssessmentInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutAssessmentInput
+  signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
+  observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
+  comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
+  reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
+  recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
+}
+
+export type AssessmentCreateOrConnectWithoutClassificationInput = {
+  where: Prisma.AssessmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.AssessmentCreateWithoutClassificationInput, Prisma.AssessmentUncheckedCreateWithoutClassificationInput>
+}
+
+export type AssessmentUpsertWithoutClassificationInput = {
+  update: Prisma.XOR<Prisma.AssessmentUpdateWithoutClassificationInput, Prisma.AssessmentUncheckedUpdateWithoutClassificationInput>
+  create: Prisma.XOR<Prisma.AssessmentCreateWithoutClassificationInput, Prisma.AssessmentUncheckedCreateWithoutClassificationInput>
+  where?: Prisma.AssessmentWhereInput
+}
+
+export type AssessmentUpdateToOneWithWhereWithoutClassificationInput = {
+  where?: Prisma.AssessmentWhereInput
+  data: Prisma.XOR<Prisma.AssessmentUpdateWithoutClassificationInput, Prisma.AssessmentUncheckedUpdateWithoutClassificationInput>
+}
+
+export type AssessmentUpdateWithoutClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patient?: Prisma.PatientUpdateOneRequiredWithoutAssessmentsNestedInput
+  clinician?: Prisma.ClinicMembershipUpdateOneRequiredWithoutAssessmentsNestedInput
+  templateVersion?: Prisma.AssessmentTemplateVersionUpdateOneWithoutAssessmentsNestedInput
+  domains?: Prisma.AssessmentDomainUpdateManyWithoutAssessmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
+  signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
+  observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
+  comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
+  reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
+  recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
+}
+
+export type AssessmentUncheckedUpdateWithoutClassificationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  patientId?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicianMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  templateVersionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumAssessmentStatusFieldUpdateOperationsInput | $Enums.AssessmentStatus
+  assessmentDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  generalNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  domains?: Prisma.AssessmentDomainUncheckedUpdateManyWithoutAssessmentNestedInput
+  questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutAssessmentNestedInput
+  signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
@@ -1257,6 +1400,7 @@ export type AssessmentCreateWithoutObservationsInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -1279,6 +1423,7 @@ export type AssessmentUncheckedCreateWithoutObservationsInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -1316,6 +1461,7 @@ export type AssessmentUpdateWithoutObservationsInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -1338,6 +1484,7 @@ export type AssessmentUncheckedUpdateWithoutObservationsInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -1359,6 +1506,7 @@ export type AssessmentCreateWithoutComparisonInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -1381,6 +1529,7 @@ export type AssessmentUncheckedCreateWithoutComparisonInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedCreateNestedManyWithoutAssessmentInput
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -1418,6 +1567,7 @@ export type AssessmentUpdateWithoutComparisonInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -1440,6 +1590,7 @@ export type AssessmentUncheckedUpdateWithoutComparisonInput = {
   questionnaireResponses?: Prisma.QuestionnaireResponseUncheckedUpdateManyWithoutAssessmentNestedInput
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -1462,6 +1613,7 @@ export type AssessmentCreateWithoutSeverityInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
@@ -1484,6 +1636,7 @@ export type AssessmentUncheckedCreateWithoutSeverityInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
@@ -1521,6 +1674,7 @@ export type AssessmentUpdateWithoutSeverityInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
@@ -1543,6 +1697,7 @@ export type AssessmentUncheckedUpdateWithoutSeverityInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
@@ -1564,6 +1719,7 @@ export type AssessmentCreateWithoutReportsInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
 }
@@ -1586,6 +1742,7 @@ export type AssessmentUncheckedCreateWithoutReportsInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
 }
@@ -1623,6 +1780,7 @@ export type AssessmentUpdateWithoutReportsInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
 }
@@ -1645,6 +1803,7 @@ export type AssessmentUncheckedUpdateWithoutReportsInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
 }
@@ -1665,6 +1824,7 @@ export type AssessmentCreateWithoutTemplateVersionInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingCreateNestedManyWithoutAssessmentInput
@@ -1687,6 +1847,7 @@ export type AssessmentUncheckedCreateWithoutTemplateVersionInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
   recordings?: Prisma.AudioRecordingUncheckedCreateNestedManyWithoutAssessmentInput
@@ -1735,6 +1896,7 @@ export type AssessmentCreateWithoutRecordingsInput = {
   signs?: Prisma.ClinicalSignCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportCreateNestedManyWithoutAssessmentInput
 }
@@ -1757,6 +1919,7 @@ export type AssessmentUncheckedCreateWithoutRecordingsInput = {
   signs?: Prisma.ClinicalSignUncheckedCreateNestedManyWithoutAssessmentInput
   observations?: Prisma.ClinicalObservationUncheckedCreateNestedManyWithoutAssessmentInput
   comparison?: Prisma.ClinicalComparisonUncheckedCreateNestedOneWithoutAssessmentInput
+  classification?: Prisma.DysarthriaClassificationUncheckedCreateNestedOneWithoutAssessmentInput
   severity?: Prisma.SeverityAssessmentUncheckedCreateNestedOneWithoutAssessmentInput
   reports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutAssessmentInput
 }
@@ -1794,6 +1957,7 @@ export type AssessmentUpdateWithoutRecordingsInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
 }
@@ -1816,6 +1980,7 @@ export type AssessmentUncheckedUpdateWithoutRecordingsInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
 }
@@ -1849,6 +2014,7 @@ export type AssessmentUpdateWithoutClinicianInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -1870,6 +2036,7 @@ export type AssessmentUncheckedUpdateWithoutClinicianInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -1917,6 +2084,7 @@ export type AssessmentUpdateWithoutPatientInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -1938,6 +2106,7 @@ export type AssessmentUncheckedUpdateWithoutPatientInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -1986,6 +2155,7 @@ export type AssessmentUpdateWithoutTemplateVersionInput = {
   signs?: Prisma.ClinicalSignUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUpdateManyWithoutAssessmentNestedInput
@@ -2008,6 +2178,7 @@ export type AssessmentUncheckedUpdateWithoutTemplateVersionInput = {
   signs?: Prisma.ClinicalSignUncheckedUpdateManyWithoutAssessmentNestedInput
   observations?: Prisma.ClinicalObservationUncheckedUpdateManyWithoutAssessmentNestedInput
   comparison?: Prisma.ClinicalComparisonUncheckedUpdateOneWithoutAssessmentNestedInput
+  classification?: Prisma.DysarthriaClassificationUncheckedUpdateOneWithoutAssessmentNestedInput
   severity?: Prisma.SeverityAssessmentUncheckedUpdateOneWithoutAssessmentNestedInput
   reports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutAssessmentNestedInput
   recordings?: Prisma.AudioRecordingUncheckedUpdateManyWithoutAssessmentNestedInput
@@ -2124,6 +2295,7 @@ export type AssessmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   signs?: boolean | Prisma.Assessment$signsArgs<ExtArgs>
   observations?: boolean | Prisma.Assessment$observationsArgs<ExtArgs>
   comparison?: boolean | Prisma.Assessment$comparisonArgs<ExtArgs>
+  classification?: boolean | Prisma.Assessment$classificationArgs<ExtArgs>
   severity?: boolean | Prisma.Assessment$severityArgs<ExtArgs>
   reports?: boolean | Prisma.Assessment$reportsArgs<ExtArgs>
   recordings?: boolean | Prisma.Assessment$recordingsArgs<ExtArgs>
@@ -2191,6 +2363,7 @@ export type AssessmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   signs?: boolean | Prisma.Assessment$signsArgs<ExtArgs>
   observations?: boolean | Prisma.Assessment$observationsArgs<ExtArgs>
   comparison?: boolean | Prisma.Assessment$comparisonArgs<ExtArgs>
+  classification?: boolean | Prisma.Assessment$classificationArgs<ExtArgs>
   severity?: boolean | Prisma.Assessment$severityArgs<ExtArgs>
   reports?: boolean | Prisma.Assessment$reportsArgs<ExtArgs>
   recordings?: boolean | Prisma.Assessment$recordingsArgs<ExtArgs>
@@ -2218,6 +2391,7 @@ export type $AssessmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     signs: Prisma.$ClinicalSignPayload<ExtArgs>[]
     observations: Prisma.$ClinicalObservationPayload<ExtArgs>[]
     comparison: Prisma.$ClinicalComparisonPayload<ExtArgs> | null
+    classification: Prisma.$DysarthriaClassificationPayload<ExtArgs> | null
     severity: Prisma.$SeverityAssessmentPayload<ExtArgs> | null
     reports: Prisma.$ClinicalReportPayload<ExtArgs>[]
     recordings: Prisma.$AudioRecordingPayload<ExtArgs>[]
@@ -2637,6 +2811,7 @@ export interface Prisma__AssessmentClient<T, Null = never, ExtArgs extends runti
   signs<T extends Prisma.Assessment$signsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$signsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalSignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   observations<T extends Prisma.Assessment$observationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$observationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalObservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comparison<T extends Prisma.Assessment$comparisonArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$comparisonArgs<ExtArgs>>): Prisma.Prisma__ClinicalComparisonClient<runtime.Types.Result.GetResult<Prisma.$ClinicalComparisonPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  classification<T extends Prisma.Assessment$classificationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$classificationArgs<ExtArgs>>): Prisma.Prisma__DysarthriaClassificationClient<runtime.Types.Result.GetResult<Prisma.$DysarthriaClassificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   severity<T extends Prisma.Assessment$severityArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$severityArgs<ExtArgs>>): Prisma.Prisma__SeverityAssessmentClient<runtime.Types.Result.GetResult<Prisma.$SeverityAssessmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   reports<T extends Prisma.Assessment$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recordings<T extends Prisma.Assessment$recordingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Assessment$recordingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AudioRecordingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3213,6 +3388,25 @@ export type Assessment$comparisonArgs<ExtArgs extends runtime.Types.Extensions.I
    */
   include?: Prisma.ClinicalComparisonInclude<ExtArgs> | null
   where?: Prisma.ClinicalComparisonWhereInput
+}
+
+/**
+ * Assessment.classification
+ */
+export type Assessment$classificationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DysarthriaClassification
+   */
+  select?: Prisma.DysarthriaClassificationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DysarthriaClassification
+   */
+  omit?: Prisma.DysarthriaClassificationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DysarthriaClassificationInclude<ExtArgs> | null
+  where?: Prisma.DysarthriaClassificationWhereInput
 }
 
 /**

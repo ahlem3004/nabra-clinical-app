@@ -414,6 +414,7 @@ export const ModelName = {
   AssessmentTask: 'AssessmentTask',
   QuestionnaireResponse: 'QuestionnaireResponse',
   ClinicalSign: 'ClinicalSign',
+  DysarthriaClassification: 'DysarthriaClassification',
   ClinicalObservation: 'ClinicalObservation',
   ClinicalComparison: 'ClinicalComparison',
   SeverityAssessment: 'SeverityAssessment',
@@ -427,7 +428,8 @@ export const ModelName = {
   DspJob: 'DspJob',
   DspResult: 'DspResult',
   DspMeasurement: 'DspMeasurement',
-  TherapyNote: 'TherapyNote'
+  TherapyNote: 'TherapyNote',
+  NotificationRead: 'NotificationRead'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -443,7 +445,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote"
+    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "dysarthriaClassification" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote" | "notificationRead"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1705,6 +1707,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DysarthriaClassification: {
+      payload: Prisma.$DysarthriaClassificationPayload<ExtArgs>
+      fields: Prisma.DysarthriaClassificationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DysarthriaClassificationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DysarthriaClassificationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>
+        }
+        findFirst: {
+          args: Prisma.DysarthriaClassificationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DysarthriaClassificationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>
+        }
+        findMany: {
+          args: Prisma.DysarthriaClassificationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>[]
+        }
+        create: {
+          args: Prisma.DysarthriaClassificationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>
+        }
+        createMany: {
+          args: Prisma.DysarthriaClassificationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DysarthriaClassificationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>[]
+        }
+        delete: {
+          args: Prisma.DysarthriaClassificationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>
+        }
+        update: {
+          args: Prisma.DysarthriaClassificationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>
+        }
+        deleteMany: {
+          args: Prisma.DysarthriaClassificationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DysarthriaClassificationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DysarthriaClassificationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>[]
+        }
+        upsert: {
+          args: Prisma.DysarthriaClassificationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DysarthriaClassificationPayload>
+        }
+        aggregate: {
+          args: Prisma.DysarthriaClassificationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDysarthriaClassification>
+        }
+        groupBy: {
+          args: Prisma.DysarthriaClassificationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DysarthriaClassificationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DysarthriaClassificationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DysarthriaClassificationCountAggregateOutputType> | number
+        }
+      }
+    }
     ClinicalObservation: {
       payload: Prisma.$ClinicalObservationPayload<ExtArgs>
       fields: Prisma.ClinicalObservationFieldRefs
@@ -2741,6 +2817,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    NotificationRead: {
+      payload: Prisma.$NotificationReadPayload<ExtArgs>
+      fields: Prisma.NotificationReadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NotificationReadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NotificationReadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>
+        }
+        findFirst: {
+          args: Prisma.NotificationReadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NotificationReadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>
+        }
+        findMany: {
+          args: Prisma.NotificationReadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>[]
+        }
+        create: {
+          args: Prisma.NotificationReadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>
+        }
+        createMany: {
+          args: Prisma.NotificationReadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NotificationReadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>[]
+        }
+        delete: {
+          args: Prisma.NotificationReadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>
+        }
+        update: {
+          args: Prisma.NotificationReadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>
+        }
+        deleteMany: {
+          args: Prisma.NotificationReadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NotificationReadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NotificationReadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>[]
+        }
+        upsert: {
+          args: Prisma.NotificationReadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NotificationReadPayload>
+        }
+        aggregate: {
+          args: Prisma.NotificationReadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNotificationRead>
+        }
+        groupBy: {
+          args: Prisma.NotificationReadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationReadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NotificationReadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NotificationReadCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3040,6 +3190,24 @@ export const ClinicalSignScalarFieldEnum = {
 export type ClinicalSignScalarFieldEnum = (typeof ClinicalSignScalarFieldEnum)[keyof typeof ClinicalSignScalarFieldEnum]
 
 
+export const DysarthriaClassificationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  assessmentId: 'assessmentId',
+  findings: 'findings',
+  engineSuggestion: 'engineSuggestion',
+  engineAlgorithmVersion: 'engineAlgorithmVersion',
+  clinicianDecision: 'clinicianDecision',
+  decisionStatus: 'decisionStatus',
+  confirmedByMembershipId: 'confirmedByMembershipId',
+  confirmedAt: 'confirmedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DysarthriaClassificationScalarFieldEnum = (typeof DysarthriaClassificationScalarFieldEnum)[keyof typeof DysarthriaClassificationScalarFieldEnum]
+
+
 export const ClinicalObservationScalarFieldEnum = {
   id: 'id',
   clinicId: 'clinicId',
@@ -3172,6 +3340,7 @@ export const AudioRecordingScalarFieldEnum = {
   id: 'id',
   clinicId: 'clinicId',
   assessmentId: 'assessmentId',
+  speechSampleType: 'speechSampleType',
   taskId: 'taskId',
   consentId: 'consentId',
   storageKey: 'storageKey',
@@ -3237,6 +3406,17 @@ export const TherapyNoteScalarFieldEnum = {
 export type TherapyNoteScalarFieldEnum = (typeof TherapyNoteScalarFieldEnum)[keyof typeof TherapyNoteScalarFieldEnum]
 
 
+export const NotificationReadScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clinicId: 'clinicId',
+  notificationKey: 'notificationKey',
+  readAt: 'readAt'
+} as const
+
+export type NotificationReadScalarFieldEnum = (typeof NotificationReadScalarFieldEnum)[keyof typeof NotificationReadScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3250,6 +3430,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -3557,6 +3745,20 @@ export type ListEnumSignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'DecisionStatus'
+ */
+export type EnumDecisionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DecisionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DecisionStatus[]'
+ */
+export type ListEnumDecisionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DecisionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'ReportStatus'
  */
 export type EnumReportStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReportStatus'>
@@ -3821,6 +4023,7 @@ export type GlobalOmitConfig = {
   assessmentTask?: Prisma.AssessmentTaskOmit
   questionnaireResponse?: Prisma.QuestionnaireResponseOmit
   clinicalSign?: Prisma.ClinicalSignOmit
+  dysarthriaClassification?: Prisma.DysarthriaClassificationOmit
   clinicalObservation?: Prisma.ClinicalObservationOmit
   clinicalComparison?: Prisma.ClinicalComparisonOmit
   severityAssessment?: Prisma.SeverityAssessmentOmit
@@ -3835,6 +4038,7 @@ export type GlobalOmitConfig = {
   dspResult?: Prisma.DspResultOmit
   dspMeasurement?: Prisma.DspMeasurementOmit
   therapyNote?: Prisma.TherapyNoteOmit
+  notificationRead?: Prisma.NotificationReadOmit
 }
 
 /* Types for Logging */

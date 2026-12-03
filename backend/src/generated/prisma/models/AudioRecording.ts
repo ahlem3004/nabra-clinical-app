@@ -40,6 +40,7 @@ export type AudioRecordingMinAggregateOutputType = {
   id: string | null
   clinicId: string | null
   assessmentId: string | null
+  speechSampleType: string | null
   taskId: string | null
   consentId: string | null
   storageKey: string | null
@@ -56,6 +57,7 @@ export type AudioRecordingMaxAggregateOutputType = {
   id: string | null
   clinicId: string | null
   assessmentId: string | null
+  speechSampleType: string | null
   taskId: string | null
   consentId: string | null
   storageKey: string | null
@@ -72,6 +74,7 @@ export type AudioRecordingCountAggregateOutputType = {
   id: number
   clinicId: number
   assessmentId: number
+  speechSampleType: number
   taskId: number
   consentId: number
   storageKey: number
@@ -100,6 +103,7 @@ export type AudioRecordingMinAggregateInputType = {
   id?: true
   clinicId?: true
   assessmentId?: true
+  speechSampleType?: true
   taskId?: true
   consentId?: true
   storageKey?: true
@@ -116,6 +120,7 @@ export type AudioRecordingMaxAggregateInputType = {
   id?: true
   clinicId?: true
   assessmentId?: true
+  speechSampleType?: true
   taskId?: true
   consentId?: true
   storageKey?: true
@@ -132,6 +137,7 @@ export type AudioRecordingCountAggregateInputType = {
   id?: true
   clinicId?: true
   assessmentId?: true
+  speechSampleType?: true
   taskId?: true
   consentId?: true
   storageKey?: true
@@ -235,6 +241,7 @@ export type AudioRecordingGroupByOutputType = {
   id: string
   clinicId: string
   assessmentId: string
+  speechSampleType: string | null
   taskId: string | null
   consentId: string
   storageKey: string
@@ -274,6 +281,7 @@ export type AudioRecordingWhereInput = {
   id?: Prisma.UuidFilter<"AudioRecording"> | string
   clinicId?: Prisma.UuidFilter<"AudioRecording"> | string
   assessmentId?: Prisma.UuidFilter<"AudioRecording"> | string
+  speechSampleType?: Prisma.StringNullableFilter<"AudioRecording"> | string | null
   taskId?: Prisma.UuidNullableFilter<"AudioRecording"> | string | null
   consentId?: Prisma.UuidFilter<"AudioRecording"> | string
   storageKey?: Prisma.StringFilter<"AudioRecording"> | string
@@ -294,6 +302,7 @@ export type AudioRecordingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   clinicId?: Prisma.SortOrder
   assessmentId?: Prisma.SortOrder
+  speechSampleType?: Prisma.SortOrderInput | Prisma.SortOrder
   taskId?: Prisma.SortOrderInput | Prisma.SortOrder
   consentId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
@@ -319,6 +328,7 @@ export type AudioRecordingWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AudioRecordingWhereInput | Prisma.AudioRecordingWhereInput[]
   clinicId?: Prisma.UuidFilter<"AudioRecording"> | string
   assessmentId?: Prisma.UuidFilter<"AudioRecording"> | string
+  speechSampleType?: Prisma.StringNullableFilter<"AudioRecording"> | string | null
   taskId?: Prisma.UuidNullableFilter<"AudioRecording"> | string | null
   consentId?: Prisma.UuidFilter<"AudioRecording"> | string
   mimeType?: Prisma.StringFilter<"AudioRecording"> | string
@@ -338,6 +348,7 @@ export type AudioRecordingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   clinicId?: Prisma.SortOrder
   assessmentId?: Prisma.SortOrder
+  speechSampleType?: Prisma.SortOrderInput | Prisma.SortOrder
   taskId?: Prisma.SortOrderInput | Prisma.SortOrder
   consentId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
@@ -362,6 +373,7 @@ export type AudioRecordingScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"AudioRecording"> | string
   clinicId?: Prisma.UuidWithAggregatesFilter<"AudioRecording"> | string
   assessmentId?: Prisma.UuidWithAggregatesFilter<"AudioRecording"> | string
+  speechSampleType?: Prisma.StringNullableWithAggregatesFilter<"AudioRecording"> | string | null
   taskId?: Prisma.UuidNullableWithAggregatesFilter<"AudioRecording"> | string | null
   consentId?: Prisma.UuidWithAggregatesFilter<"AudioRecording"> | string
   storageKey?: Prisma.StringWithAggregatesFilter<"AudioRecording"> | string
@@ -376,6 +388,7 @@ export type AudioRecordingScalarWhereWithAggregatesInput = {
 
 export type AudioRecordingCreateInput = {
   id?: string
+  speechSampleType?: string | null
   storageKey: string
   mimeType: string
   fileSizeBytes: bigint | number
@@ -394,6 +407,7 @@ export type AudioRecordingUncheckedCreateInput = {
   id?: string
   clinicId: string
   assessmentId: string
+  speechSampleType?: string | null
   taskId?: string | null
   consentId: string
   storageKey: string
@@ -409,6 +423,7 @@ export type AudioRecordingUncheckedCreateInput = {
 
 export type AudioRecordingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -427,6 +442,7 @@ export type AudioRecordingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -444,6 +460,7 @@ export type AudioRecordingCreateManyInput = {
   id?: string
   clinicId: string
   assessmentId: string
+  speechSampleType?: string | null
   taskId?: string | null
   consentId: string
   storageKey: string
@@ -458,6 +475,7 @@ export type AudioRecordingCreateManyInput = {
 
 export type AudioRecordingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -472,6 +490,7 @@ export type AudioRecordingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -503,6 +522,7 @@ export type AudioRecordingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clinicId?: Prisma.SortOrder
   assessmentId?: Prisma.SortOrder
+  speechSampleType?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
   consentId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
@@ -524,6 +544,7 @@ export type AudioRecordingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clinicId?: Prisma.SortOrder
   assessmentId?: Prisma.SortOrder
+  speechSampleType?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
   consentId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
@@ -540,6 +561,7 @@ export type AudioRecordingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   clinicId?: Prisma.SortOrder
   assessmentId?: Prisma.SortOrder
+  speechSampleType?: Prisma.SortOrder
   taskId?: Prisma.SortOrder
   consentId?: Prisma.SortOrder
   storageKey?: Prisma.SortOrder
@@ -716,6 +738,7 @@ export type AudioRecordingUpdateOneRequiredWithoutJobsNestedInput = {
 
 export type AudioRecordingCreateWithoutConsentInput = {
   id?: string
+  speechSampleType?: string | null
   storageKey: string
   mimeType: string
   fileSizeBytes: bigint | number
@@ -732,6 +755,7 @@ export type AudioRecordingCreateWithoutConsentInput = {
 export type AudioRecordingUncheckedCreateWithoutConsentInput = {
   id?: string
   assessmentId: string
+  speechSampleType?: string | null
   taskId?: string | null
   storageKey: string
   mimeType: string
@@ -777,6 +801,7 @@ export type AudioRecordingScalarWhereInput = {
   id?: Prisma.UuidFilter<"AudioRecording"> | string
   clinicId?: Prisma.UuidFilter<"AudioRecording"> | string
   assessmentId?: Prisma.UuidFilter<"AudioRecording"> | string
+  speechSampleType?: Prisma.StringNullableFilter<"AudioRecording"> | string | null
   taskId?: Prisma.UuidNullableFilter<"AudioRecording"> | string | null
   consentId?: Prisma.UuidFilter<"AudioRecording"> | string
   storageKey?: Prisma.StringFilter<"AudioRecording"> | string
@@ -791,6 +816,7 @@ export type AudioRecordingScalarWhereInput = {
 
 export type AudioRecordingCreateWithoutAssessmentInput = {
   id?: string
+  speechSampleType?: string | null
   storageKey: string
   mimeType: string
   fileSizeBytes: bigint | number
@@ -806,6 +832,7 @@ export type AudioRecordingCreateWithoutAssessmentInput = {
 
 export type AudioRecordingUncheckedCreateWithoutAssessmentInput = {
   id?: string
+  speechSampleType?: string | null
   taskId?: string | null
   consentId: string
   storageKey: string
@@ -847,6 +874,7 @@ export type AudioRecordingUpdateManyWithWhereWithoutAssessmentInput = {
 
 export type AudioRecordingCreateWithoutTaskInput = {
   id?: string
+  speechSampleType?: string | null
   storageKey: string
   mimeType: string
   fileSizeBytes: bigint | number
@@ -864,6 +892,7 @@ export type AudioRecordingUncheckedCreateWithoutTaskInput = {
   id?: string
   clinicId: string
   assessmentId: string
+  speechSampleType?: string | null
   consentId: string
   storageKey: string
   mimeType: string
@@ -904,6 +933,7 @@ export type AudioRecordingUpdateManyWithWhereWithoutTaskInput = {
 
 export type AudioRecordingCreateWithoutJobsInput = {
   id?: string
+  speechSampleType?: string | null
   storageKey: string
   mimeType: string
   fileSizeBytes: bigint | number
@@ -921,6 +951,7 @@ export type AudioRecordingUncheckedCreateWithoutJobsInput = {
   id?: string
   clinicId: string
   assessmentId: string
+  speechSampleType?: string | null
   taskId?: string | null
   consentId: string
   storageKey: string
@@ -951,6 +982,7 @@ export type AudioRecordingUpdateToOneWithWhereWithoutJobsInput = {
 
 export type AudioRecordingUpdateWithoutJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -968,6 +1000,7 @@ export type AudioRecordingUncheckedUpdateWithoutJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -983,6 +1016,7 @@ export type AudioRecordingUncheckedUpdateWithoutJobsInput = {
 export type AudioRecordingCreateManyConsentInput = {
   id?: string
   assessmentId: string
+  speechSampleType?: string | null
   taskId?: string | null
   storageKey: string
   mimeType: string
@@ -996,6 +1030,7 @@ export type AudioRecordingCreateManyConsentInput = {
 
 export type AudioRecordingUpdateWithoutConsentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1012,6 +1047,7 @@ export type AudioRecordingUpdateWithoutConsentInput = {
 export type AudioRecordingUncheckedUpdateWithoutConsentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1027,6 +1063,7 @@ export type AudioRecordingUncheckedUpdateWithoutConsentInput = {
 export type AudioRecordingUncheckedUpdateManyWithoutConsentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1040,6 +1077,7 @@ export type AudioRecordingUncheckedUpdateManyWithoutConsentInput = {
 
 export type AudioRecordingCreateManyAssessmentInput = {
   id?: string
+  speechSampleType?: string | null
   taskId?: string | null
   consentId: string
   storageKey: string
@@ -1054,6 +1092,7 @@ export type AudioRecordingCreateManyAssessmentInput = {
 
 export type AudioRecordingUpdateWithoutAssessmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1069,6 +1108,7 @@ export type AudioRecordingUpdateWithoutAssessmentInput = {
 
 export type AudioRecordingUncheckedUpdateWithoutAssessmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1084,6 +1124,7 @@ export type AudioRecordingUncheckedUpdateWithoutAssessmentInput = {
 
 export type AudioRecordingUncheckedUpdateManyWithoutAssessmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   taskId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1100,6 +1141,7 @@ export type AudioRecordingCreateManyTaskInput = {
   id?: string
   clinicId: string
   assessmentId: string
+  speechSampleType?: string | null
   consentId: string
   storageKey: string
   mimeType: string
@@ -1113,6 +1155,7 @@ export type AudioRecordingCreateManyTaskInput = {
 
 export type AudioRecordingUpdateWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
   fileSizeBytes?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
@@ -1130,6 +1173,7 @@ export type AudioRecordingUncheckedUpdateWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1146,6 +1190,7 @@ export type AudioRecordingUncheckedUpdateManyWithoutTaskInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   clinicId?: Prisma.StringFieldUpdateOperationsInput | string
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
+  speechSampleType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   consentId?: Prisma.StringFieldUpdateOperationsInput | string
   storageKey?: Prisma.StringFieldUpdateOperationsInput | string
   mimeType?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1192,6 +1237,7 @@ export type AudioRecordingSelect<ExtArgs extends runtime.Types.Extensions.Intern
   id?: boolean
   clinicId?: boolean
   assessmentId?: boolean
+  speechSampleType?: boolean
   taskId?: boolean
   consentId?: boolean
   storageKey?: boolean
@@ -1213,6 +1259,7 @@ export type AudioRecordingSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   clinicId?: boolean
   assessmentId?: boolean
+  speechSampleType?: boolean
   taskId?: boolean
   consentId?: boolean
   storageKey?: boolean
@@ -1232,6 +1279,7 @@ export type AudioRecordingSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   id?: boolean
   clinicId?: boolean
   assessmentId?: boolean
+  speechSampleType?: boolean
   taskId?: boolean
   consentId?: boolean
   storageKey?: boolean
@@ -1251,6 +1299,7 @@ export type AudioRecordingSelectScalar = {
   id?: boolean
   clinicId?: boolean
   assessmentId?: boolean
+  speechSampleType?: boolean
   taskId?: boolean
   consentId?: boolean
   storageKey?: boolean
@@ -1263,7 +1312,7 @@ export type AudioRecordingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AudioRecordingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "assessmentId" | "taskId" | "consentId" | "storageKey" | "mimeType" | "fileSizeBytes" | "durationMs" | "status" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["audioRecording"]>
+export type AudioRecordingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "assessmentId" | "speechSampleType" | "taskId" | "consentId" | "storageKey" | "mimeType" | "fileSizeBytes" | "durationMs" | "status" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["audioRecording"]>
 export type AudioRecordingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assessment?: boolean | Prisma.AssessmentDefaultArgs<ExtArgs>
   task?: boolean | Prisma.AudioRecording$taskArgs<ExtArgs>
@@ -1294,6 +1343,11 @@ export type $AudioRecordingPayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: string
     clinicId: string
     assessmentId: string
+    /**
+     * Clinician-selected speech sample type (SUSTAINED_VOWEL | AMR | SMR |
+     * READING | CONNECTED_SPEECH | OTHER). Nullable: legacy rows predate it.
+     */
+    speechSampleType: string | null
     taskId: string | null
     consentId: string
     storageKey: string
@@ -1734,6 +1788,7 @@ export interface AudioRecordingFieldRefs {
   readonly id: Prisma.FieldRef<"AudioRecording", 'String'>
   readonly clinicId: Prisma.FieldRef<"AudioRecording", 'String'>
   readonly assessmentId: Prisma.FieldRef<"AudioRecording", 'String'>
+  readonly speechSampleType: Prisma.FieldRef<"AudioRecording", 'String'>
   readonly taskId: Prisma.FieldRef<"AudioRecording", 'String'>
   readonly consentId: Prisma.FieldRef<"AudioRecording", 'String'>
   readonly storageKey: Prisma.FieldRef<"AudioRecording", 'String'>
