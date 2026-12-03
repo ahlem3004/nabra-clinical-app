@@ -37,8 +37,16 @@ async function bootstrap() {
   // can only apply outside production.
   app.enableCors(
     env.corsOrigins.length > 0
-      ? { origin: env.corsOrigins, credentials: true }
-      : { origin: true, credentials: true },
+      ? {
+          origin: env.corsOrigins,
+          credentials: true,
+          exposedHeaders: ['X-Session-Token'],
+        }
+      : {
+          origin: true,
+          credentials: true,
+          exposedHeaders: ['X-Session-Token'],
+        },
   );
 
   await app.listen(env.port);

@@ -73,9 +73,9 @@ export function PatientDirectoryScreen() {
   );
 
   const headerSearchAndNotifications = (
-    <div className="max-w-full flex flex-row items-center gap-[10px]">
+    <div className="w-full sm:w-auto max-w-full flex flex-row items-center gap-[10px]">
       <div
-        className={`w-[250px] max-w-[calc(100vw-88px)] min-w-0 h-[42px] flex flex-row items-center gap-[9px] px-3.5 rounded-full border ${
+        className={`flex-1 sm:flex-initial sm:w-[250px] min-w-0 h-[42px] flex flex-row items-center gap-[9px] px-3.5 rounded-full border ${
           dark ? 'bg-[#172235]/85 border-[#35445A]' : 'bg-white/85 border-[rgba(116,118,134,0.3)]'
         }`}
       >
@@ -140,12 +140,11 @@ export function PatientDirectoryScreen() {
         {desktop ? (
           <DirectoryTable rows={filtered} onOpen={(id) => navigate(routePaths.patient(id))} />
         ) : (
-          <div className="w-full min-w-0 flex flex-row flex-wrap gap-3">
+          <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3">
             {filtered.map((patient) => (
               <PatientDirectoryCard
                 key={patient.id}
                 patient={patient}
-                tablet={tablet}
                 onOpen={() => navigate(routePaths.patient(patient.id))}
               />
             ))}
@@ -215,17 +214,15 @@ function DirectoryTable({ rows, onOpen }: { rows: PatientRecord[]; onOpen: (id: 
 function PatientDirectoryCard({
   patient,
   onOpen,
-  tablet = false,
 }: {
   patient: PatientRecord;
   onOpen: () => void;
-  tablet?: boolean;
 }) {
   const { assessments } = useDemoClinicalStore();
   const { t, dark } = useTranslation();
   const status = assessments.find((item) => item.patientId === patient.id)?.status;
   return (
-    <Surface className={tablet ? '!w-auto basis-[48%] grow min-w-[260px]' : ''} contentClassName="w-full min-w-0 flex flex-col gap-[11px] !p-[15px]">
+    <Surface className="w-full min-w-0" contentClassName="w-full min-w-0 flex flex-col gap-[11px] !p-[15px]">
       <div className="w-full min-w-0 flex flex-row flex-wrap justify-between items-center gap-2">
         <span dir="ltr" className={`font-mono-code text-[11px] leading-[17px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
           {patient.code || patient.id}

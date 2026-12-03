@@ -86,6 +86,7 @@ export class AuthController {
       expires: expiresAt,
       path: '/',
     });
+    res.setHeader?.('X-Session-Token', rawToken);
 
     return {
       id: user.id,
@@ -111,6 +112,7 @@ export class AuthController {
       expires: expiresAt,
       path: '/',
     });
+    res.setHeader?.('X-Session-Token', rawToken);
 
     return {
       id: user.id,
@@ -131,7 +133,10 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     await this.auth.logout(user.sessionId);
-    res.clearCookie(COOKIE_NAME, { path: '/' });
+    res.clearCookie(COOKIE_NAME, {
+      path: '/',
+      ...(IS_PROD ? { secure: true, sameSite: 'none' } : {}),
+    });
   }
 
   @Get('me')

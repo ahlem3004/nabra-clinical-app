@@ -185,6 +185,37 @@ describe('authApi over the shared cookie client', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
+  it('stores X-Session-Token from login/register for mobile Bearer fallback and clears on logout/401', async () => {
+    (globalThis.fetch as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ id: 'user-1', email: 'dr@nabra.test', firstName: 'A', lastName: 'B' }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Session-Token': 'mobile-fallback-token-123',
+            },
+          },
+        ),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, { id: 'user-1', email: 'dr@nabra.test', firstName: 'A', lastName: 'B', status: 'ACTIVE', memberships: [] }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(jsonResponse(200, { bootstrapped: true }));
+
+    await authApi.login('dr@nabra.test', 'synthetic-password-123');
+    await authApi.me();
+    const [, meInit] = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[1];
+    expect((meInit.headers as Record<string, string>).Authorization).toBe(
+      'Bearer mobile-fallback-token-123',
+    );
+
+    await authApi.logout();
+    await authApi.status();
+    const [, statusInit] = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[3];
+    expect((statusInit.headers as Record<string, string>).Authorization).toBeUndefined();
+  });
+
   it('does not fire the handler on 403 (authorization stays visible to the caller)', async () => {
     const handler = vi.fn();
     setUnauthorizedHandler(handler);

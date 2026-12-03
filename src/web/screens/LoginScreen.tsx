@@ -3,7 +3,7 @@ import { BrandMark } from '../components/BrandMark';
 import { Icon } from '../components/Icon';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useTranslation } from '../components/LocaleHelpers';
-import { useAuth } from '../state/AuthStore';
+import { SessionEstablishError, useAuth } from '../state/AuthStore';
 import { OwnerRegisterScreen } from './OwnerRegisterScreen';
 import { ApiError } from '../services/api';
 
@@ -47,11 +47,15 @@ function LoginForm({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
       await login(email.trim(), password);
       // AuthProvider restores the session and the gate renders the app.
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 429
-          ? t('محاولات كثيرة. أعد المحاولة بعد قليل.')
-          : t('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.'),
-      );
+      if (err instanceof SessionEstablishError) {
+        setError(t('تعذر تثبيت الجلسة على المتصفح. تأكد من الاتصال أو إعدادات الخصوصية ثم أعد المحاولة.'));
+      } else {
+        setError(
+          err instanceof ApiError && err.status === 429
+            ? t('محاولات كثيرة. أعد المحاولة بعد قليل.')
+            : t('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.'),
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -66,7 +70,7 @@ function LoginForm({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
   return (
     <div
       dir="rtl"
-      className={`min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden ${
+      className={`min-h-screen w-full flex items-center justify-center px-4 py-10 relative overflow-x-hidden overflow-y-auto ${
         dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
       }`}
       style={{
@@ -101,6 +105,9 @@ function LoginForm({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
               type="email"
               name="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              inputMode="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}

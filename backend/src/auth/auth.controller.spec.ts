@@ -42,7 +42,8 @@ describe('AuthController.registerOwner — public self-registration', () => {
     const { controller, registerOwner } = makeController();
     const cookie = vi.fn();
     const clearCookie = vi.fn();
-    const res = { cookie, clearCookie } as unknown as { cookie: unknown; clearCookie: unknown } & Record<string, unknown>;
+    const setHeader = vi.fn();
+    const res = { cookie, clearCookie, setHeader } as unknown as { cookie: unknown; clearCookie: unknown; setHeader: unknown } & Record<string, unknown>;
 
     const body = await controller.registerOwner(
       { email: 'owner@example.com', password: 'x'.repeat(12), firstName: 'A', lastName: 'B', clinicName: 'C' },
@@ -52,8 +53,9 @@ describe('AuthController.registerOwner — public self-registration', () => {
     expect(registerOwner).toHaveBeenCalledOnce();
     expect(body).toMatchObject({ id: 'u1', email: 'owner@example.com', firstName: 'A', lastName: 'B' });
     // The response NEVER contains a token; the raw session token goes into
-    // the httpOnly cookie only.
+    // the httpOnly cookie (and X-Session-Token fallback header for cross-site mobile browsers).
     expect(JSON.stringify(body)).not.toContain('a'.repeat(64));
+    expect(setHeader).toHaveBeenCalledWith('X-Session-Token', 'a'.repeat(64));
     const cookieCall = (cookie as ReturnType<typeof vi.fn>).mock.calls[0];
     expect(cookieCall[0]).toBe('sid');
     expect(cookieCall[1]).toBe('a'.repeat(64));

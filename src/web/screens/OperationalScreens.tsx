@@ -59,7 +59,7 @@ function MicPermissionRow({ desktop }: { desktop: boolean }) {
     });
   };
   return (
-    <div className={desktop ? 'basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]' : 'w-full flex flex-col gap-[5px]'}>
+    <div className={desktop ? 'w-full min-w-0 flex flex-col gap-[5px]' : 'w-full flex flex-col gap-[5px]'}>
       <span className={`font-medium text-[12px] leading-[19px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
         {t('المايكروفون والتسجيل الصوتي')}
       </span>
@@ -93,7 +93,7 @@ function MicPermissionRow({ desktop }: { desktop: boolean }) {
 function UnavailableCapabilityRow({ label, description, desktop }: { label: string; description: string; desktop: boolean }) {
   const { t, dark } = useTranslation();
   return (
-    <div className={desktop ? 'basis-[48%] grow min-w-[230px] min-h-[58px] p-3 rounded-[10px] flex flex-col gap-[3px]' : 'w-full flex flex-col gap-[3px] py-[7px]'}>
+    <div className={desktop ? 'w-full min-w-0 min-h-[58px] p-3 rounded-[10px] flex flex-col gap-[3px]' : 'w-full flex flex-col gap-[3px] py-[7px]'}>
       <span className={`font-medium text-[12px] leading-[19px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
         {t(label)}
       </span>
@@ -512,7 +512,7 @@ export function SettingsScreen() {
   };
 
   const language = (mobile = false) => (
-    <div className="basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]">
+    <div className="w-full min-w-0 flex flex-col gap-[5px]">
       <ChoiceField
         label={mobile ? 'اللغة (AR / FR / EN)' : 'اختيار اللغة'}
         value={languageLabels[preferences.locale]}
@@ -615,14 +615,14 @@ export function SettingsScreen() {
       {profile}
       {desktop ? (
         <div
-          className={`w-full min-w-0 flex flex-row flex-wrap gap-3 p-[18px] rounded-[18px] border ${
+          className={`w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-3 p-[18px] rounded-[18px] border ${
             dark
               ? 'bg-[#172235]/86 border-[#35445A] shadow-[0_2px_8px_rgba(0,0,0,0.2)]'
               : 'bg-white/86 border-white/90 shadow-[0_2px_8px_rgba(15,23,42,0.035)]'
           }`}
         >
           {language()}
-          <div className="basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]">
+          <div className="w-full min-w-0 flex flex-col gap-[5px]">
             <ChoiceField
               label="تفضيلات الواجهة"
               value={preferences.appearance === 'dark' ? 'داكن' : 'Blue Liquid Glass (الافتراضي)'}
@@ -646,7 +646,7 @@ export function SettingsScreen() {
             description="غير متاح حالياً في هذا الإصدار."
             desktop
           />
-          <div className="basis-[48%] grow min-w-[230px] p-3 rounded-[10px] flex flex-col justify-center">
+          <div className="w-full min-w-0 p-3 rounded-[10px] flex flex-col justify-center">
             <CheckField
               label="التنبيهات والتذكيرات"
               value={preferences.notifications}

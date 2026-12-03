@@ -227,30 +227,26 @@ export function ClinicalWorkspaceScreen() {
       </PageSection>
 
       <PageSection title="الاستبيان والنتائج" subtitle="تُراجع الإجابات والقياسات ولا تُعامل كتشخيص مستقل.">
-        <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
           <LaunchCard
-            desktop={desktop}
             title="الاستبيان السريري التكيفي"
             icon="help-circle-outline"
             description="سؤال واحد في كل خطوة مع متابعة تفرعية محفوظة."
             onPress={() => navigate(routePaths.questionnaire(assessmentId))}
           />
           <LaunchCard
-            desktop={desktop}
             title="ملخص العلامات السريرية"
             icon="clipboard-list-outline"
             description="ملاحظات مجمعة حسب المجال ومصدرها."
             onPress={() => navigate(routePaths.module(assessmentId, 'clinical-signs'))}
           />
           <LaunchCard
-            desktop={desktop}
             title="تحليل النتائج وDSP"
             icon="chart-line"
             description="القياسات متاحة فقط عند وجود تحليل فعلي."
             onPress={() => navigate(routePaths.results(assessmentId))}
           />
           <LaunchCard
-            desktop={desktop}
             title="تصنيف عسر النطق (دعم القرار)"
             icon="ear-hearing"
             description="وثّق الملاحظات، ولّد تصنيفاً داعماً للقرار وفق قواعد معلنة، ثم سجّل قرارك."
@@ -288,20 +284,18 @@ function LaunchCard({
   icon,
   description,
   onPress,
-  desktop,
 }: {
   title: string;
   icon: IconName;
   description: string;
   onPress: () => void;
-  desktop: boolean;
 }) {
   const { t, dark } = useTranslation();
   return (
     <button
       type="button"
       onClick={onPress}
-      className={`${desktop ? 'basis-[30%] grow min-w-[220px]' : 'w-full'} min-w-0 p-4 flex flex-col gap-[9px] rounded-[16px] border text-start cursor-pointer hover:opacity-90 ${
+      className={`w-full min-w-0 p-4 flex flex-col gap-[9px] rounded-[16px] border text-start cursor-pointer hover:opacity-90 ${
         dark ? 'border-[#35445A] bg-[#172235]/80' : 'border-white/90 bg-white/77'
       }`}
     >
@@ -573,7 +567,7 @@ export function AssessmentModuleScreen({
         </div>
 
         {desktop && (
-          <div className="w-[290px] max-w-[42%] min-w-0 shrink-0">
+          <div className="w-[260px] xl:w-[290px] max-w-[38%] min-w-0 shrink-0">
             <ModuleProgressRail assessmentId={assessmentId} current={module.id} />
           </div>
         )}
@@ -606,7 +600,7 @@ function ModuleProgressRail({ assessmentId, current }: { assessmentId: string; c
   const { t, dark } = useTranslation();
 
   return (
-    <Surface contentClassName="w-[290px] max-w-full min-w-0 flex flex-col gap-2 !p-[15px]">
+    <Surface contentClassName="w-full min-w-0 flex flex-col gap-2 !p-[15px]">
       <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
         {t('أقسام التقييم')}
       </h3>

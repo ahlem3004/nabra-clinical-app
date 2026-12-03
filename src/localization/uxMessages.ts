@@ -146,6 +146,7 @@ export const frUx: Record<string, string> = {
   'لا توجد تنبيهات معلّقة حالياً.': 'Aucune notification en attente pour le moment.',
   'حذف التنبيه': 'Supprimer la notification',
   'حذف الكل': 'Tout supprimer',
+  'تعذر تثبيت الجلسة على المتصفح. تأكد من الاتصال أو إعدادات الخصوصية ثم أعد المحاولة.': 'Impossible d’établir la session sur ce navigateur. Vérifiez votre connexion ou les paramètres de confidentialité puis réessayez.',
   'عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت.': 'Afficher les rappels de suivi thérapeutique, les évaluations en attente et les analyses vocales.',
 };
 
@@ -292,5 +293,6 @@ export const enUx: Record<string, string> = {
   'لا توجد تنبيهات معلّقة حالياً.': 'No pending notifications right now.',
   'حذف التنبيه': 'Delete notification',
   'حذف الكل': 'Clear all',
+  'تعذر تثبيت الجلسة على المتصفح. تأكد من الاتصال أو إعدادات الخصوصية ثم أعد المحاولة.': 'Could not establish a session in this browser. Check your connection or privacy settings and try again.',
   'عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت.': 'Show therapy follow-up reminders, pending assessments, and voice analysis updates.',
 };

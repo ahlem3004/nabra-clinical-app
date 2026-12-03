@@ -23,6 +23,45 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
   unauthorizedHandler = handler;
 }
 
+const SESSION_BEARER_KEY = 'nabra.session-bearer.v1';
+let memoryBearerToken: string | null = null;
+
+function readSessionBearerToken(): string | null {
+  if (memoryBearerToken) return memoryBearerToken;
+  try {
+    const stored =
+      typeof window !== 'undefined' && window.sessionStorage
+        ? window.sessionStorage.getItem(SESSION_BEARER_KEY)
+        : null;
+    if (stored) {
+      memoryBearerToken = stored;
+      return stored;
+    }
+  } catch {
+    // Ignore storage restriction errors in sandboxed/private browsers
+  }
+  return null;
+}
+
+function storeSessionBearerToken(token: string | null): void {
+  memoryBearerToken = token;
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      if (token) {
+        window.sessionStorage.setItem(SESSION_BEARER_KEY, token);
+      } else {
+        window.sessionStorage.removeItem(SESSION_BEARER_KEY);
+      }
+    }
+  } catch {
+    // Memory token still works for the current tab session
+  }
+}
+
+export function clearSessionBearerToken(): void {
+  storeSessionBearerToken(null);
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -35,14 +74,31 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const bearer = readSessionBearerToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...((init.headers as Record<string, string> | undefined) ?? {}),
+  };
+  if (bearer && !headers.Authorization && !headers.authorization) {
+    headers.Authorization = `Bearer ${bearer}`;
+  }
+
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init.headers ?? {}),
-    },
+    headers,
   });
+
+  if (response.ok && (path.startsWith('/auth/login') || path.startsWith('/auth/register-owner'))) {
+    const headerToken = response.headers?.get?.('X-Session-Token')?.trim();
+    if (headerToken) {
+      storeSessionBearerToken(headerToken);
+    }
+  }
+
+  if (path.startsWith('/auth/logout') && response.ok) {
+    clearSessionBearerToken();
+  }
 
   if (response.status === 204) return undefined as T;
 
@@ -51,6 +107,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     if (response.status === 401 && !path.startsWith('/auth/login')) {
+      clearSessionBearerToken();
       unauthorizedHandler?.();
     }
     const message = extractMessage(body) ?? `Request failed with ${response.status}`;

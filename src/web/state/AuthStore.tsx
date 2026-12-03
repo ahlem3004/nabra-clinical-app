@@ -8,13 +8,20 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
-import { setUnauthorizedHandler } from '../services/api';
+import { clearSessionBearerToken, setUnauthorizedHandler } from '../services/api';
 import {
   authApi,
   deriveSession,
   isUnauthorizedError,
   type AuthSession,
 } from '../services/authApi';
+
+export class SessionEstablishError extends Error {
+  constructor(message = 'Session could not be established') {
+    super(message);
+    this.name = 'SessionEstablishError';
+  }
+}
 
 export type AuthStatus = 'loading' | 'authenticated' | 'anonymous';
 
@@ -62,6 +69,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     mounted.current = true;
     setUnauthorizedHandler(() => {
       // Any authenticated 401 — session expired, revoked, or user suspended.
+      clearSessionBearerToken();
       setSession(null);
       setClinicContextValid(null);
       setStatus('anonymous');
@@ -84,7 +92,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, []);
 
-  const loadSession = useCallback(async () => {
+  const loadSession = useCallback(async ({ throwOnError = false }: { throwOnError?: boolean } = {}) => {
     try {
       const me = await authApi.me();
       let activeClinicId: string | null = null;
@@ -106,12 +114,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setSession(deriveSession(me, activeClinicId));
       setClinicContextValid(contextValid);
       setStatus('authenticated');
-    } catch {
+    } catch (error) {
       if (!mounted.current) return;
+      clearSessionBearerToken();
       setSession(null);
       setClinicContextValid(null);
       setStatus('anonymous');
       void checkBootstrap();
+      if (throwOnError) {
+        throw new SessionEstablishError(
+          error instanceof Error ? error.message : 'Session verification failed',
+        );
+      }
     }
   }, [checkBootstrap]);
 
@@ -122,7 +136,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const login = useCallback(
     async (email: string, password: string) => {
       await authApi.login(email, password);
-      await loadSession();
+      await loadSession({ throwOnError: true });
     },
     [loadSession],
   );
@@ -136,9 +150,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       clinicName: string;
     }) => {
       await authApi.registerOwner(payload);
-      // The backend logged the new owner in (session cookie); reload the
-      // session so the gate renders the app inside the new clinic.
-      await loadSession();
+      // The backend logged the new owner in (cookie + Bearer header fallback);
+      // reload the session and surface an explicit error if verification fails.
+      await loadSession({ throwOnError: true });
     },
     [loadSession],
   );
@@ -147,6 +161,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     try {
       await authApi.logout();
     } finally {
+      clearSessionBearerToken();
       setSession(null);
       setClinicContextValid(null);
       setStatus('anonymous');

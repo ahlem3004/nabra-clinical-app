@@ -45,7 +45,7 @@ export function DashboardScreen() {
 
   const desktop = width >= 1200;
   const tablet = width >= 768;
-  const wide = width >= 1200;
+  const wide = width >= 1360;
   const compact = width < 520;
 
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -150,7 +150,7 @@ export function DashboardScreen() {
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`${desktop ? 'h-screen overflow-hidden' : 'min-h-screen'} w-full min-w-0 flex flex-col relative ${
+      className={`${desktop ? 'h-screen overflow-hidden' : 'min-h-screen overflow-x-clip'} w-full min-w-0 flex flex-col relative ${
         dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
       }`}
     >
@@ -214,7 +214,7 @@ export function DashboardScreen() {
 
             {notice ? <NoticeBanner message={notice} onDismiss={() => setNotice('')} /> : null}
 
-            <div className="w-full min-w-0 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="w-full min-w-0 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
               {stats.map((stat) => (
                 <MetricCard key={stat.label} stat={stat} compact={compact} />
               ))}
@@ -264,7 +264,7 @@ export function DashboardScreen() {
                   onAction={(href) => navigate(href)}
                 />
               </div>
-              <div className={`flex flex-col gap-[18px] ${wide ? 'flex-[0.95] min-w-[280px]' : ''}`}>
+              <div className={`flex flex-col gap-[18px] ${wide ? 'w-[320px] xl:w-[340px] shrink-0' : 'w-full min-w-0'}`}>
                 <WorkflowOverview compact={compact} counts={workflow} />
                 <PrivacyReminder compact={compact} />
               </div>
@@ -342,7 +342,7 @@ function Sidebar({
   const { locale, dark } = useTranslation();
   return (
     <aside
-      className={`w-[272px] h-full shrink-0 overflow-y-auto px-6 pt-[26px] pb-[22px] flex flex-col justify-between gap-6 backdrop-blur-md border-e ${
+      className={`w-[252px] xl:w-[272px] h-full shrink-0 overflow-y-auto px-5 xl:px-6 pt-[26px] pb-[22px] flex flex-col justify-between gap-6 backdrop-blur-md border-e ${
         dark
           ? 'bg-[#172235]/85 border-[#35445A] shadow-[0_4px_18px_rgba(0,0,0,0.22)]'
           : 'bg-white/76 border-white/90 shadow-[0_4px_18px_rgba(15,23,42,0.05)]'
@@ -603,12 +603,14 @@ function MobileTopBar({
         dark ? 'bg-[#172235]/90 border-[#35445A]' : 'bg-white/90 border-white/90'
       }`}
     >
-      <div dir="ltr" className="flex flex-row items-center gap-[9px] shrink-0">
+      <div dir="ltr" className="flex flex-row items-center gap-2 sm:gap-[9px] shrink-0">
         <BrandMark compact />
-        <span className={`font-semibold text-[16px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('نَبْرَة')}</span>
+        <span className={`hidden min-[400px]:inline font-semibold text-[16px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('نَبْرَة')}</span>
       </div>
       <div dir="ltr" className="flex flex-row items-center gap-1 min-[400px]:gap-[6px] sm:gap-2 shrink-0">
-        <InstallAppButton variant="compact" />
+        <div className="hidden min-[380px]:flex">
+          <InstallAppButton variant="compact" />
+        </div>
         <ThemeToggleButton compact />
         <IconButton label={t('بحث')} icon="magnify" onPress={onSearch} mobile />
         <NotificationsBell
@@ -1249,7 +1251,7 @@ function BottomNavigation({ selected, onSelect }: { selected: string; onSelect: 
             type="button"
             key={item.label}
             onClick={() => onSelect(item.label)}
-            className="flex-1 flex flex-col items-center justify-center gap-[3px] cursor-pointer"
+            className="flex-1 min-w-0 px-1 flex flex-col items-center justify-center gap-[3px] cursor-pointer"
           >
             <span
               className={`min-w-[46px] h-[30px] rounded-[14px] flex items-center justify-center transition-colors ${

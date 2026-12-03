@@ -3,7 +3,7 @@ import { BrandMark } from '../components/BrandMark';
 import { Icon } from '../components/Icon';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useTranslation } from '../components/LocaleHelpers';
-import { useAuth } from '../state/AuthStore';
+import { SessionEstablishError, useAuth } from '../state/AuthStore';
 import { ApiError } from '../services/api';
 import {
   toRegistrationPayload,
@@ -62,7 +62,9 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
       await registerOwner(toRegistrationPayload(values));
       return;
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) {
+      if (err instanceof SessionEstablishError) {
+        setError(t('تعذر تثبيت الجلسة على المتصفح. تأكد من الاتصال أو إعدادات الخصوصية ثم أعد المحاولة.'));
+      } else if (err instanceof ApiError && err.status === 409) {
         setError(t('يوجد حساب بهذا البريد الإلكتروني أو اسم عيادة مشابه. سجّل الدخول أو اختر اسماً آخر.'));
       } else if (err instanceof ApiError && err.status === 429) {
         setError(t('محاولات كثيرة. أعد المحاولة بعد قليل.'));
@@ -87,7 +89,7 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
   return (
     <div
       dir="rtl"
-      className={`min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden ${
+      className={`min-h-screen w-full flex items-center justify-center px-4 py-10 relative overflow-x-hidden overflow-y-auto ${
         dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
       }`}
       style={{
@@ -129,7 +131,7 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
             />
           </label>
 
-          <div className="flex flex-row gap-3">
+          <div className="flex flex-col min-[380px]:flex-row gap-3">
             <label className="flex flex-col gap-1.5 flex-1 min-w-0">
               <span className={labelClass}>{t('الاسم الشخصي')}</span>
               <input
@@ -166,6 +168,9 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
               type="email"
               name="email"
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              inputMode="email"
               required
               value={values.email}
               onChange={set('email')}

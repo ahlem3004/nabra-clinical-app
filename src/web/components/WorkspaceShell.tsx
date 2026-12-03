@@ -51,7 +51,7 @@ export function WorkspaceShell({
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`${fixedDesktopShell ? 'h-screen overflow-hidden' : 'min-h-screen'} w-full min-w-0 flex flex-col relative ${
+      className={`${fixedDesktopShell ? 'h-screen overflow-hidden' : 'min-h-screen overflow-x-clip'} w-full min-w-0 flex flex-col relative ${
         printMode ? 'bg-white' : dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
       }`}
     >
@@ -78,8 +78,8 @@ export function WorkspaceShell({
             } ${contentClassName}`}
           >
             {!printMode && !hidePageHeading && (desktop || !hideMobilePageHeader) && (
-              <div className="w-full min-w-0 flex flex-row flex-wrap justify-between items-center gap-4 relative z-[20]">
-                <div className="flex-1 min-w-[200px] flex flex-col items-stretch gap-2">
+              <div className="w-full min-w-0 flex flex-row flex-wrap justify-between items-center gap-3 sm:gap-4 relative z-[20]">
+                <div className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] min-w-0 flex flex-col items-stretch gap-2">
                   <div className="w-full min-w-0 flex flex-row items-start gap-[10px]">
                     {backHref && (
                       <button
@@ -110,7 +110,7 @@ export function WorkspaceShell({
                   )}
                 </div>
                 {headerAccessory && (
-                  <div className="max-w-full flex flex-row flex-wrap items-center gap-3 shrink-0">
+                  <div className="w-full sm:w-auto max-w-full flex flex-row flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
                     {headerAccessory}
                   </div>
                 )}
@@ -173,7 +173,7 @@ function DesktopSidebar({ activeKey, navigate }: { activeKey?: string; navigate:
   const { locale, dark } = useTranslation();
   return (
     <aside
-      className={`w-[272px] h-full shrink-0 overflow-y-auto px-6 pt-[26px] pb-[22px] flex flex-col justify-between gap-6 backdrop-blur-md border-e ${
+      className={`w-[252px] xl:w-[272px] h-full shrink-0 overflow-y-auto px-5 xl:px-6 pt-[26px] pb-[22px] flex flex-col justify-between gap-6 backdrop-blur-md border-e ${
         dark
           ? 'bg-[#172235]/85 border-[#35445A] shadow-[0_3px_18px_rgba(0,0,0,0.22)]'
           : 'bg-white/76 border-white/90 shadow-[0_3px_18px_rgba(15,23,42,0.05)]'
@@ -431,7 +431,7 @@ function MobileBottomBar({ activeKey, navigate }: { activeKey?: string; navigate
             type="button"
             key={item.key}
             onClick={() => navigate(item.href)}
-            className="flex-1 flex flex-col items-center gap-[3px] cursor-pointer"
+            className="flex-1 min-w-0 px-1 flex flex-col items-center gap-[3px] cursor-pointer"
           >
             <span
               className={`w-[46px] h-[30px] rounded-[14px] flex items-center justify-center transition-colors ${
