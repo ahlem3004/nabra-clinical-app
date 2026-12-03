@@ -1,5 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import {
+  GlobalTypingMotion,
+  RouteTransitionContainer,
+} from './components/MotionShell';
+import {
   AdaptiveQuestionnaireScreen,
   AssessmentModuleRouteScreen,
   BreathinessFollowupScreen,
@@ -70,8 +74,11 @@ function ClinicalRoutes() {
 function DemoApp() {
   return (
     <DemoClinicalStoreProvider>
+      <GlobalTypingMotion />
       <BrowserRouter>
-        <ClinicalRoutes />
+        <RouteTransitionContainer>
+          <ClinicalRoutes />
+        </RouteTransitionContainer>
       </BrowserRouter>
     </DemoClinicalStoreProvider>
   );
@@ -99,9 +106,12 @@ function ApiApp() {
         authenticated session with a usable clinic and clears clinical state
         on logout, so no records survive a login switch. */}
       <ApiClinicalStoreProvider>
+        <GlobalTypingMotion />
         <AuthGate>
           <BrowserRouter>
-            <ClinicalRoutes />
+            <RouteTransitionContainer>
+              <ClinicalRoutes />
+            </RouteTransitionContainer>
           </BrowserRouter>
         </AuthGate>
       </ApiClinicalStoreProvider>

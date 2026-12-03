@@ -5,6 +5,7 @@ import { BrandMark } from './BrandMark';
 import { Icon, type IconName } from './Icon';
 import { InstallAppButton } from './InstallAppButton';
 import { useTranslation, useWindowWidth } from './LocaleHelpers';
+import { AnimatedText } from './MotionShell';
 import { useAuthOptional } from '../state/AuthStore';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import { APP_MODE } from '../state/appMode';
@@ -95,18 +96,25 @@ export function WorkspaceShell({
                         <Icon name="arrow-right" size={18} color={dark ? '#60A5FA' : '#0037B0'} />
                       </button>
                     )}
-                    <h1
+                    <AnimatedText
+                      as="h1"
+                      mode="typewriter"
+                      text={translateTitle ? t(title) : title}
+                      triggerKey={activeKey ?? title}
                       className={`max-w-full shrink min-w-0 font-bold text-[22px] leading-[30px] sm:text-[28px] sm:leading-[38px] text-start m-0 ${
                         dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'
                       }`}
-                    >
-                      {translateTitle ? t(title) : title}
-                    </h1>
+                    />
                   </div>
                   {subtitle && (
-                    <p className={`w-full min-w-0 text-[13px] leading-[21px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#5D6779]'}`}>
-                      {t(subtitle)}
-                    </p>
+                    <AnimatedText
+                      as="p"
+                      mode="words"
+                      text={t(subtitle)}
+                      triggerKey={activeKey ?? title}
+                      delay={0.08}
+                      className={`w-full min-w-0 text-[13px] leading-[21px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#5D6779]'}`}
+                    />
                   )}
                 </div>
                 {headerAccessory && (
@@ -517,7 +525,7 @@ export function PageSection({
 }: PropsWithChildren<{ title: string; subtitle?: string; className?: string }>) {
   const { t, dark } = useTranslation();
   return (
-    <section className={`w-full min-w-0 flex flex-col gap-4 ${className}`}>
+    <section data-gsap-stagger className={`w-full min-w-0 flex flex-col gap-4 ${className}`}>
       <div className="w-full min-w-0 flex flex-row items-start justify-between gap-[10px]">
         <div className="flex-1 min-w-0 flex flex-col items-stretch gap-2">
           <h2 className={`w-full min-w-0 font-semibold text-[20px] leading-[30px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>

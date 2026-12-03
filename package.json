@@ -28,6 +28,7 @@
     "expo-router": "~6.0.23",
     "expo-splash-screen": "^0.30.10",
     "expo-status-bar": "~3.0.9",
+    "gsap": "^3.15.1",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-native": "0.81.5",

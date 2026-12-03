@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrandMark } from '../components/BrandMark';
 import { Icon } from '../components/Icon';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useTranslation } from '../components/LocaleHelpers';
+import { AnimatedText } from '../components/MotionShell';
+import { animatePageEnter } from '../motion/gsapMotion';
 import { SessionEstablishError, useAuth } from '../state/AuthStore';
 import { ApiError } from '../services/api';
 import {
@@ -40,6 +42,9 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => animatePageEnter(cardRef.current), []);
 
   const set = (key: keyof OwnerRegistrationValues) =>
     (event: React.ChangeEvent<HTMLInputElement>) =>
@@ -102,6 +107,7 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
         <ThemeToggleButton compact />
       </div>
       <div
+        ref={cardRef}
         className={`w-full max-w-[440px] rounded-[24px] border backdrop-blur-md p-7 relative z-10 ${
           dark
             ? 'bg-[#1D2B3F]/95 border-[#35445A] shadow-[0_8px_24px_rgba(0,0,0,0.34)]'
@@ -110,9 +116,12 @@ export function OwnerRegisterScreen({ onSwitchToLogin }: { onSwitchToLogin: () =
       >
         <div className="flex flex-col items-center gap-3 mb-5">
           <BrandMark />
-          <p className={`text-[12px] ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>
-            {t('إنشاء حساب مالك عيادة جديد — عيادتك الخاصة ببياناتها المستقلة')}
-          </p>
+          <AnimatedText
+            as="p"
+            mode="words"
+            text={t('إنشاء حساب مالك عيادة جديد — عيادتك الخاصة ببياناتها المستقلة')}
+            className={`text-[12px] text-center ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}
+          />
         </div>
 
         <form onSubmit={submit} className="flex flex-col gap-3" noValidate>

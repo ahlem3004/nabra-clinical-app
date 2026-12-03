@@ -11,6 +11,7 @@ import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { GlassCard } from '../components/GlassCard';
 import { Icon, type IconName } from '../components/Icon';
 import { InstallAppButton } from '../components/InstallAppButton';
+import { AnimatedText } from '../components/MotionShell';
 import { NotificationsBell } from '../components/NotificationsBell';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { formatLongDate, useDismissOnOutside, useTranslation, useWindowWidth } from '../components/LocaleHelpers';
@@ -214,43 +215,45 @@ export function DashboardScreen() {
 
             {notice ? <NoticeBanner message={notice} onDismiss={() => setNotice('')} /> : null}
 
-            <div className="w-full min-w-0 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div data-gsap-stagger className="w-full min-w-0 grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
               {stats.map((stat) => (
                 <MetricCard key={stat.label} stat={stat} compact={compact} />
               ))}
             </div>
 
-            <QuickActions
-              desktop={tablet}
-              compact={compact}
-              onAction={(target) => {
-                if (target !== 'NEW_ASSESSMENT') {
-                  navigate(target);
-                  return;
-                }
-                if (newAssessmentTarget(IS_API_MODE ? 'api' : 'demo') === 'patients') {
-                  // API mode: assessments require a real patient — route to
-                  // the patients list instead of sending a demo id.
-                  navigate(routePaths.patients);
-                  return;
-                }
-                if (creatingAssessment.current) return; // duplicate-submit guard
-                creatingAssessment.current = true;
-                void (async () => {
-                  try {
-                    const record = await createAssessment(DEFAULT_PATIENT_ID);
-                    navigate(routePaths.assessment(record.id));
-                  } catch {
-                    setNotice('تعذر إنشاء التقييم — تحقق من الاتصال وأعد المحاولة.');
-                  } finally {
-                    creatingAssessment.current = false;
+            <div data-gsap-stagger className="w-full min-w-0">
+              <QuickActions
+                desktop={tablet}
+                compact={compact}
+                onAction={(target) => {
+                  if (target !== 'NEW_ASSESSMENT') {
+                    navigate(target);
+                    return;
                   }
-                })();
-              }}
-            />
+                  if (newAssessmentTarget(IS_API_MODE ? 'api' : 'demo') === 'patients') {
+                    // API mode: assessments require a real patient — route to
+                    // the patients list instead of sending a demo id.
+                    navigate(routePaths.patients);
+                    return;
+                  }
+                  if (creatingAssessment.current) return; // duplicate-submit guard
+                  creatingAssessment.current = true;
+                  void (async () => {
+                    try {
+                      const record = await createAssessment(DEFAULT_PATIENT_ID);
+                      navigate(routePaths.assessment(record.id));
+                    } catch {
+                      setNotice('تعذر إنشاء التقييم — تحقق من الاتصال وأعد المحاولة.');
+                    } finally {
+                      creatingAssessment.current = false;
+                    }
+                  })();
+                }}
+              />
+            </div>
 
             <div className={`w-full min-w-0 flex ${wide ? 'flex-row items-start gap-5' : 'flex-col gap-[18px]'}`}>
-              <div className={`flex flex-col gap-[18px] ${wide ? 'flex-[2.1] min-w-0' : ''}`}>
+              <div data-gsap-stagger className={`flex flex-col gap-[18px] ${wide ? 'flex-[2.1] min-w-0' : ''}`}>
                 <RecentPatients
                   patients={filteredPatients}
                   desktop={wide}
@@ -264,7 +267,7 @@ export function DashboardScreen() {
                   onAction={(href) => navigate(href)}
                 />
               </div>
-              <div className={`flex flex-col gap-[18px] ${wide ? 'w-[320px] xl:w-[340px] shrink-0' : 'w-full min-w-0'}`}>
+              <div data-gsap-stagger className={`flex flex-col gap-[18px] ${wide ? 'w-[320px] xl:w-[340px] shrink-0' : 'w-full min-w-0'}`}>
                 <WorkflowOverview compact={compact} counts={workflow} />
                 <PrivacyReminder compact={compact} />
               </div>
@@ -502,13 +505,14 @@ function DashboardHeader({
     >
       <div className="flex flex-col gap-[5px] flex-1">
         <div className="max-w-full flex flex-row items-center gap-[10px] flex-wrap">
-          <h1
+          <AnimatedText
+            as="h1"
+            mode="typewriter"
+            text={t(ar.welcome)}
             className={`font-bold text-start m-0 ${
               compact ? 'text-[27px] leading-[35px]' : 'text-[34px] leading-[44px]'
             } ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}
-          >
-            {t(ar.welcome)}
-          </h1>
+          />
           <span
             dir={locale === 'ar' ? 'rtl' : 'ltr'}
             className={`rounded-full px-3 py-[6px] border font-medium text-[11px] leading-[16px] ${
@@ -527,9 +531,13 @@ function DashboardHeader({
             </span>
           )}
         </div>
-        <p className={`text-[15px] leading-[23px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#5D6779]'}`}>
-          {t(ar.overview)}
-        </p>
+        <AnimatedText
+          as="p"
+          mode="words"
+          text={t(ar.overview)}
+          delay={0.08}
+          className={`text-[15px] leading-[23px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#5D6779]'}`}
+        />
       </div>
 
       {desktop && (
