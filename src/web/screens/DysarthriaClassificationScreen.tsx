@@ -363,9 +363,9 @@ export function DysarthriaClassificationScreen() {
               key={key}
               className="px-[9px] py-[4px] rounded-full border text-[10px] font-semibold"
               style={{
-                borderColor: active ? '#0037B0' : dark ? '#35445A' : '#E2E8F0',
-                color: active ? '#0037B0' : dark ? '#94A3B8' : '#64748B',
-                backgroundColor: active ? '#0037B014' : 'transparent',
+                borderColor: active ? (dark ? '#60A5FA' : '#0037B0') : dark ? '#35445A' : '#E2E8F0',
+                color: active ? (dark ? '#93C5FD' : '#0037B0') : dark ? '#94A3B8' : '#64748B',
+                backgroundColor: active ? (dark ? '#1D2D45' : '#0037B014') : 'transparent',
                 opacity: reached ? 1 : 0.55,
               }}
             >
@@ -383,7 +383,7 @@ export function DysarthriaClassificationScreen() {
         >
           <Surface className="p-4 flex flex-col gap-2">
             <div className="flex items-start gap-2">
-              <Icon name="clipboard-text-outline" size={16} color="#0037B0" />
+              <Icon name="clipboard-text-outline" size={16} color={dark ? '#60A5FA' : '#0037B0'} />
               <p className="text-[12px] leading-[20px] font-medium">
                 {t('خطوات العمل: راجع مجالات التقييم الستة، حدد حالة كل علامة (مُلاحَظة / غائبة بعد الفحص / لم تُقيَّم / غير معروف)، أضف ملاحظاتك، راجع النتائج، ولّد التحليل، راجع الأنواع والأدلة، ثم اعتمد أو عدّل أو ارفض الاقتراح.')}
               </p>
@@ -420,9 +420,9 @@ export function DysarthriaClassificationScreen() {
                   onClick={() => setActiveDomain(domain)}
                   className="px-[10px] py-[6px] rounded-[10px] border text-[11px] font-semibold cursor-pointer"
                   style={{
-                    borderColor: active ? '#0037B0' : dark ? '#35445A' : '#E2E8F0',
-                    backgroundColor: active ? '#0037B014' : 'transparent',
-                    color: active ? '#0037B0' : dark ? '#CBD5E1' : '#334155',
+                    borderColor: active ? (dark ? '#60A5FA' : '#0037B0') : dark ? '#35445A' : '#E2E8F0',
+                    backgroundColor: active ? (dark ? '#1D2D45' : '#0037B014') : 'transparent',
+                    color: active ? (dark ? '#93C5FD' : '#0037B0') : dark ? '#CBD5E1' : '#334155',
                   }}
                 >
                   {t(DOMAIN_LABEL_KEYS[domain])} · {done}/{domainSignsAll.length}
@@ -567,7 +567,7 @@ export function DysarthriaClassificationScreen() {
               <p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">
                 {t('التصنيف الأكثر توافقاً')}
               </p>
-              <p className="text-[22px] leading-[30px] font-bold" style={{ color: '#0037B0' }}>
+              <p className="text-[22px] leading-[30px] font-bold" style={{ color: dark ? '#60A5FA' : '#0037B0' }}>
                 {suggestion.primary.kind === 'SPECIFIC'
                   ? `${t('عسر النطق')} — ${tril(suggestion.headline)}`
                   : suggestion.primary.kind === 'MIXED'
@@ -718,9 +718,9 @@ export function DysarthriaClassificationScreen() {
                             }
                             className="px-[10px] py-[5px] rounded-full border text-[11px] font-semibold cursor-pointer"
                             style={{
-                              borderColor: selected ? '#0037B0' : dark ? '#35445A' : '#E2E8F0',
-                              backgroundColor: selected ? '#0037B014' : 'transparent',
-                              color: selected ? '#0037B0' : dark ? '#CBD5E1' : '#334155',
+                              borderColor: selected ? (dark ? '#60A5FA' : '#0037B0') : dark ? '#35445A' : '#E2E8F0',
+                              backgroundColor: selected ? (dark ? '#1D2D45' : '#0037B014') : 'transparent',
+                              color: selected ? (dark ? '#93C5FD' : '#0037B0') : dark ? '#CBD5E1' : '#334155',
                             }}
                           >
                             {tril(TYPE_DISPLAY_NAMES[code])}

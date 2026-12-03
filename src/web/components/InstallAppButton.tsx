@@ -96,6 +96,15 @@ export function usePwaInstall() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!showGuide) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowGuide(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [showGuide]);
+
   const triggerInstall = async () => {
     if (deferredPrompt) {
       await deferredPrompt.prompt();
@@ -129,29 +138,31 @@ export function InstallAppButton({ variant = 'sidebar' }: { variant?: 'sidebar' 
           onClick={() => void triggerInstall()}
           aria-label={copy.install}
           title={copy.install}
-          className={`w-[42px] h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer transition-transform active:scale-[0.985] ${
-            dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
+          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer transition-transform active:scale-[0.985] ${
+            dark ? 'bg-[#202D42] border-[#35445A] hover:bg-[#273852]' : 'bg-white/80 border-white/92 hover:bg-white'
           }`}
         >
-          <Icon name="download-outline" size={20} color="#0037B0" />
+          <Icon name="download-outline" size={20} color={dark ? '#60A5FA' : '#0037B0'} />
         </button>
       ) : variant === 'button' ? (
         <button
           type="button"
           disabled={isInstalled}
           onClick={() => void triggerInstall()}
-          className={`max-w-full min-w-0 min-h-[44px] px-4 py-[10px] rounded-[12px] inline-flex flex-row items-center justify-center gap-2 border transition-all ${
+          className={`max-w-full min-w-0 min-h-[42px] px-4 py-[9px] rounded-[12px] inline-flex flex-row items-center justify-center gap-2 border transition-all ${
             isInstalled
-              ? 'opacity-60 cursor-default bg-[#CCFBF1] border-[#0F766E]/30 text-[#115E59]'
+              ? dark
+                ? 'opacity-75 cursor-default bg-[#133838] border-[#2DD4BF]/30 text-[#5EEAD4]'
+                : 'opacity-60 cursor-default bg-[#CCFBF1] border-[#0F766E]/30 text-[#115E59]'
               : dark
-                ? 'bg-[#1D2D45] border-[#35445A] text-[#93C5FD] cursor-pointer hover:opacity-90'
-                : 'bg-[#E7F2FF] border-[#B8CDF5] text-[#0037B0] cursor-pointer hover:opacity-90'
+                ? 'bg-[#1D2D45] border-[#35445A] text-[#93C5FD] cursor-pointer hover:bg-[#243754]'
+                : 'bg-[#E7F2FF] border-[#B8CDF5] text-[#0037B0] cursor-pointer hover:bg-[#DCEBFF]'
           }`}
         >
           <Icon
             name={isInstalled ? 'check-circle-outline' : 'download-outline'}
             size={18}
-            color={isInstalled ? '#0F766E' : '#0037B0'}
+            color={isInstalled ? (dark ? '#2DD4BF' : '#0F766E') : dark ? '#93C5FD' : '#0037B0'}
           />
           <span className="font-semibold text-[12px] leading-[18px]">
             {isInstalled ? copy.installed : copy.install}
@@ -242,7 +253,7 @@ function PlatformBox({
       }`}
     >
       <div className="flex flex-row items-center gap-2">
-        <Icon name={icon} size={16} color="#0037B0" />
+        <Icon name={icon} size={16} color={dark ? '#60A5FA' : '#0037B0'} />
         <span className={`font-semibold text-[12px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{title}</span>
       </div>
       <ol className={`m-0 ps-4 flex flex-col gap-1 text-[11px] leading-[18px] ${dark ? 'text-[#CBD5E1]' : 'text-[#434655]'}`}>

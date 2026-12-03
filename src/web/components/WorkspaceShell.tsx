@@ -1,12 +1,12 @@
-import { useState, type PropsWithChildren } from 'react';
+import { useState, type PropsWithChildren, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { primaryNav, routePaths } from '../../navigation/routes';
 import { BrandMark } from './BrandMark';
 import { Icon, type IconName } from './Icon';
 import { InstallAppButton } from './InstallAppButton';
-import { ThemeToggleButton } from './ThemeToggleButton';
 import { useTranslation, useWindowWidth } from './LocaleHelpers';
 import { useAuthOptional } from '../state/AuthStore';
+import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import { APP_MODE } from '../state/appMode';
 
 type Props = PropsWithChildren<{
@@ -19,6 +19,7 @@ type Props = PropsWithChildren<{
   translateTitle?: boolean;
   hideMobilePageHeader?: boolean;
   hidePageHeading?: boolean;
+  headerAccessory?: ReactNode;
 }>;
 
 export function WorkspaceShell({
@@ -32,44 +33,43 @@ export function WorkspaceShell({
   translateTitle = true,
   hideMobilePageHeader = false,
   hidePageHeading = false,
+  headerAccessory,
 }: Props) {
   const width = useWindowWidth();
   const { t, locale, dark, isRtl } = useTranslation();
   const navigate = useNavigate();
   const desktop = width >= 1200;
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const go = (href: string) => {
     setDrawerOpen(false);
     navigate(href);
   };
 
+  const fixedDesktopShell = desktop && !printMode;
+
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`min-h-screen w-full min-w-0 flex flex-col relative ${
+      className={`${fixedDesktopShell ? 'h-screen overflow-hidden' : 'min-h-screen'} w-full min-w-0 flex flex-col relative ${
         printMode ? 'bg-white' : dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
       }`}
     >
-      {!printMode && !dark && <AmbientCanvas />}
+      {!printMode && <AmbientCanvas dark={dark} />}
 
-      <div className={`flex-1 w-full min-w-0 flex ${desktop ? 'flex-row' : 'flex-col'} relative z-10`}>
+      <div className={`flex-1 min-h-0 w-full min-w-0 flex ${desktop ? 'flex-row' : 'flex-col'} relative z-10`}>
         {!printMode && desktop && <DesktopSidebar activeKey={activeKey} navigate={go} />}
 
-        <div className="flex-1 min-w-0 flex flex-col relative">
-          {!printMode && !desktop && (
-            <MobileBar
-              onMenu={() => setDrawerOpen(true)}
-              onSearch={() => go(routePaths.patients)}
-              onNotifications={() => setNotificationsOpen((open) => !open)}
-              onProfile={() => go(routePaths.settings)}
-            />
-          )}
-          {!printMode && !desktop && notificationsOpen && <NoticePopover />}
+        <div
+          className={`flex-1 min-w-0 flex flex-col relative ${
+            fixedDesktopShell ? 'h-full min-h-0 overflow-y-auto' : ''
+          }`}
+          style={fixedDesktopShell ? { scrollbarGutter: 'stable' } : undefined}
+        >
+          {!printMode && !desktop && <MobileBar onMenu={() => setDrawerOpen(true)} />}
 
           <main
-            className={`flex-1 w-full min-w-0 flex flex-col ${
+            className={`w-full min-w-0 flex flex-col ${fixedDesktopShell ? 'shrink-0' : 'flex-1'} ${
               printMode
                 ? 'max-w-[900px] mx-auto px-3 py-[10px] gap-3 bg-white'
                 : desktop
@@ -77,102 +77,46 @@ export function WorkspaceShell({
                   : 'px-4 pt-4 pb-[calc(96px+env(safe-area-inset-bottom))] gap-8'
             } ${contentClassName}`}
           >
-            {!printMode && (desktop || !hideMobilePageHeader) && (
-              <div className="w-full min-w-0 min-h-[70px] flex flex-row flex-wrap justify-between items-center gap-4 relative z-[4]">
-                {!hidePageHeading && (
-                  <div className="flex-1 min-w-0 flex flex-col items-stretch gap-2">
-                    <div className="w-full min-w-0 flex flex-row items-start gap-[10px]">
-                      {backHref && (
-                        <button
-                          type="button"
-                          onClick={() => go(backHref)}
-                          aria-label={t('العودة')}
-                          className={`w-9 h-9 rounded-[11px] flex items-center justify-center border shrink-0 cursor-pointer ${
-                            dark ? 'bg-[#172235]/80 border-[#35445A]' : 'bg-white/75 border-white/90'
-                          }`}
-                        >
-                          <Icon name="arrow-right" size={18} color="#0037B0" />
-                        </button>
-                      )}
-                      <h1
-                        className={`max-w-full shrink min-w-0 font-bold text-[22px] leading-[30px] sm:text-[28px] sm:leading-[38px] text-start m-0 ${
-                          dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'
+            {!printMode && !hidePageHeading && (desktop || !hideMobilePageHeader) && (
+              <div className="w-full min-w-0 flex flex-row flex-wrap justify-between items-center gap-4 relative z-[20]">
+                <div className="flex-1 min-w-[200px] flex flex-col items-stretch gap-2">
+                  <div className="w-full min-w-0 flex flex-row items-start gap-[10px]">
+                    {backHref && (
+                      <button
+                        type="button"
+                        onClick={() => go(backHref)}
+                        aria-label={t('العودة')}
+                        className={`w-9 h-9 rounded-[11px] flex items-center justify-center border shrink-0 cursor-pointer transition-colors ${
+                          dark
+                            ? 'bg-[#172235]/85 border-[#35445A] hover:bg-[#202D42]'
+                            : 'bg-white/80 border-white/95 hover:bg-white'
                         }`}
                       >
-                        {translateTitle ? t(title) : title}
-                      </h1>
-                    </div>
-                    {subtitle && (
-                      <p className={`w-full min-w-0 text-[13px] leading-[21px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#5D6779]'}`}>
-                        {t(subtitle)}
-                      </p>
+                        <Icon name="arrow-right" size={18} color={dark ? '#60A5FA' : '#0037B0'} />
+                      </button>
                     )}
+                    <h1
+                      className={`max-w-full shrink min-w-0 font-bold text-[22px] leading-[30px] sm:text-[28px] sm:leading-[38px] text-start m-0 ${
+                        dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'
+                      }`}
+                    >
+                      {translateTitle ? t(title) : title}
+                    </h1>
                   </div>
-                )}
-
-                {desktop && (
-                  <div className="max-w-full flex flex-row flex-wrap items-center gap-[11px]">
-                    <InstallAppButton variant="button" />
-                    <ThemeToggleButton />
-                    <button
-                      type="button"
-                      onClick={() => go(routePaths.patients)}
-                      className={`w-[245px] max-w-full min-w-0 min-h-[44px] flex flex-row items-center gap-[9px] px-3 rounded-[11px] border cursor-pointer ${
-                        dark
-                          ? 'bg-[#172235]/80 border-[#35445A]'
-                          : 'bg-white/75 border-[rgba(116,118,134,0.35)]'
-                      }`}
-                    >
-                      <Icon name="magnify" size={20} color="#566276" />
-                      <span className={`flex-1 text-start text-[12px] ${dark ? 'text-[#AAB8CB]' : 'text-[#778297]'}`}>
-                        {t('ابحث عن مريض أو تقييم')}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setNotificationsOpen((open) => !open)}
-                      aria-label={t('الإشعارات')}
-                      className={`w-[43px] h-[43px] rounded-[11px] flex items-center justify-center border relative cursor-pointer ${
-                        dark ? 'bg-[#172235]/80 border-[#35445A]' : 'bg-white/80 border-white/90'
-                      }`}
-                    >
-                      <Icon name="bell-outline" size={20} color={dark ? '#F1F5F9' : '#0F172A'} />
-                      <span
-                        className={`absolute -top-1 -left-1 w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[#2563EB] border-2 text-white font-medium text-[8px] ${
-                          dark ? 'border-[#0B1220]' : 'border-[#F7F9FF]'
-                        }`}
-                      >
-                        3
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => go(routePaths.settings)}
-                      className={`max-w-full min-w-0 flex flex-row items-center gap-2 px-2 py-1 rounded-[18px] cursor-pointer ${
-                        dark ? 'bg-[#172235]/60' : 'bg-white/55'
-                      }`}
-                    >
-                      <div className={`w-[37px] h-[37px] rounded-[14px] flex items-center justify-center ${dark ? 'bg-[#1D2D45]' : 'bg-[#E8F0FF]'}`}>
-                        <Icon name="account" size={21} color="#0037B0" />
-                      </div>
-                      <div className="min-w-0 flex flex-col items-start">
-                        <span className={`max-w-full font-semibold text-[11px] leading-[16px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-                          {t('مستخدم العرض')}
-                        </span>
-                        <span className={`max-w-full text-[9px] leading-[14px] ${dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'}`}>
-                          {t('حساب تجريبي · غير موصول')}
-                        </span>
-                      </div>
-                      <Icon name="chevron-down" size={18} color="#687488" />
-                    </button>
+                  {subtitle && (
+                    <p className={`w-full min-w-0 text-[13px] leading-[21px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#5D6779]'}`}>
+                      {t(subtitle)}
+                    </p>
+                  )}
+                </div>
+                {headerAccessory && (
+                  <div className="max-w-full flex flex-row flex-wrap items-center gap-3 shrink-0">
+                    {headerAccessory}
                   </div>
                 )}
               </div>
             )}
 
-            {!printMode && desktop && notificationsOpen && <NoticePopover />}
             {children}
           </main>
         </div>
@@ -186,7 +130,26 @@ export function WorkspaceShell({
   );
 }
 
-function AmbientCanvas() {
+function AmbientCanvas({ dark }: { dark: boolean }) {
+  if (dark) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+        style={{ background: 'linear-gradient(225deg, #0E192E 0%, #0B1220 55%, #0D1628 100%)' }}
+      >
+        <div
+          className="absolute -top-[100px] -left-[30px] w-[115%] h-[180px] rounded-[130px] bg-[rgba(56,189,248,0.055)]"
+          style={{ transform: 'rotate(-6deg)' }}
+        />
+        <div
+          className="absolute bottom-[30px] -right-[120px] w-[120%] h-[160px] rounded-[140px] bg-[rgba(37,99,235,0.075)]"
+          style={{ transform: 'rotate(-8deg)' }}
+        />
+        <div className="absolute w-[280px] h-[280px] top-[70px] -right-[120px] rounded-[140px] bg-[rgba(56,189,248,0.045)]" />
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden="true"
@@ -210,9 +173,9 @@ function DesktopSidebar({ activeKey, navigate }: { activeKey?: string; navigate:
   const { locale, dark } = useTranslation();
   return (
     <aside
-      className={`w-[272px] shrink-0 px-6 pt-[26px] pb-[22px] flex flex-col justify-between backdrop-blur-md border-e ${
+      className={`w-[272px] h-full shrink-0 overflow-y-auto px-6 pt-[26px] pb-[22px] flex flex-col justify-between gap-6 backdrop-blur-md border-e ${
         dark
-          ? 'bg-[#172235]/80 border-[#35445A] shadow-[0_3px_18px_rgba(0,0,0,0.2)]'
+          ? 'bg-[#172235]/85 border-[#35445A] shadow-[0_3px_18px_rgba(0,0,0,0.22)]'
           : 'bg-white/76 border-white/90 shadow-[0_3px_18px_rgba(15,23,42,0.05)]'
       }`}
     >
@@ -229,15 +192,17 @@ function DesktopSidebar({ activeKey, navigate }: { activeKey?: string; navigate:
           ))}
         </nav>
       </div>
-      <SidebarFooter navigate={navigate} />
+      <SidebarFooter />
     </aside>
   );
 }
 
-function SidebarFooter({ navigate }: { navigate: (href: string) => void }) {
+function SidebarFooter() {
   const { t, locale, dark } = useTranslation();
+  const { setPreference } = useDemoClinicalStore();
   const activeLang = locale.toUpperCase();
   const IS_API_MODE = APP_MODE === 'api';
+  const accentColor = dark ? '#60A5FA' : '#0037B0';
   return (
     <div className={`pt-[19px] border-t flex flex-col gap-4 ${dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.4)]'}`}>
       {IS_API_MODE ? (
@@ -247,7 +212,7 @@ function SidebarFooter({ navigate }: { navigate: (href: string) => void }) {
           }`}
         >
           <div className="flex flex-row items-center gap-[7px]">
-            <Icon name="shield-check-outline" size={18} color="#0037B0" />
+            <Icon name="shield-check-outline" size={18} color={accentColor} />
             <span className={`font-semibold text-[12px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('بيانات سريرية محمية')}</span>
           </div>
           <p className={`text-[10px] leading-[17px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>
@@ -255,32 +220,40 @@ function SidebarFooter({ navigate }: { navigate: (href: string) => void }) {
           </p>
         </div>
       ) : (
-      <div
-        className={`p-[13px] rounded-[15px] border flex flex-col gap-2 ${
-          dark ? 'bg-[#202D42]/85 border-[#35445A]' : 'bg-[rgba(238,244,253,0.8)] border-white/95'
-        }`}
-      >
-        <div className="flex flex-row items-center gap-[7px]">
-          <Icon name="shield-check-outline" size={18} color="#0037B0" />
-          <span className={`font-semibold text-[12px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('بيئة عرض تجريبية')}</span>
+        <div
+          className={`p-[13px] rounded-[15px] border flex flex-col gap-2 ${
+            dark ? 'bg-[#202D42]/85 border-[#35445A]' : 'bg-[rgba(238,244,253,0.8)] border-white/95'
+          }`}
+        >
+          <div className="flex flex-row items-center gap-[7px]">
+            <Icon name="shield-check-outline" size={18} color={accentColor} />
+            <span className={`font-semibold text-[12px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('بيئة عرض تجريبية')}</span>
+          </div>
+          <p className={`text-[10px] leading-[17px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>
+            {t('بيانات العرض تجريبية. تتطلب القياسات والتفسيرات مراجعة المختص، ولا تصدر المنصة تشخيصاً آلياً.')}
+          </p>
         </div>
-        <p className={`text-[10px] leading-[17px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>
-          {t('بيانات العرض تجريبية. تتطلب القياسات والتفسيرات مراجعة المختص، ولا تصدر المنصة تشخيصاً آلياً.')}
-        </p>
-      </div>
       )}
       <div className="flex flex-row justify-between items-center">
         <span className={`font-medium text-[10px] ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>{t('اللغة المفعلة')}</span>
         <div className="flex flex-row gap-2 items-center">
           {(['AR', 'FR', 'EN'] as const).map((lang) => {
             const selected = lang === activeLang;
+            const targetLocale = lang.toLowerCase() as 'ar' | 'fr' | 'en';
             return (
               <button
                 type="button"
                 key={lang}
-                onClick={() => !selected && navigate(routePaths.settings)}
-                className={`font-mono-code text-[10px] px-[5px] py-1 rounded-[5px] cursor-pointer ${
-                  selected ? 'bg-[#0037B0] text-white' : dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'
+                aria-pressed={selected}
+                onClick={() => !selected && void setPreference('locale', targetLocale)}
+                className={`font-mono-code text-[10px] px-[6px] py-1 rounded-[5px] cursor-pointer transition-colors ${
+                  selected
+                    ? dark
+                      ? 'bg-[#2563EB] text-white'
+                      : 'bg-[#0037B0] text-white'
+                    : dark
+                      ? 'text-[#C0CAD8] hover:bg-white/[0.06]'
+                      : 'text-[#69768B] hover:bg-black/5'
                 }`}
               >
                 {lang}
@@ -349,7 +322,7 @@ function SessionFooterSection() {
         ))}
       </select>
       {error && (
-        <span role="alert" className="text-[10px] text-[#B91C1C]">
+        <span role="alert" className={`text-[10px] ${dark ? 'text-[#FCA5A5]' : 'text-[#B91C1C]'}`}>
           {error}
         </span>
       )}
@@ -384,7 +357,11 @@ function NavItem({
       type="button"
       onClick={onPress}
       className={`min-h-[48px] w-full relative overflow-hidden flex flex-row items-center gap-[13px] px-[13px] rounded-[12px] cursor-pointer transition-all active:scale-[0.985] ${
-        active ? 'shadow-[0_4px_10px_rgba(37,99,235,0.2)]' : 'hover:bg-black/5'
+        active
+          ? 'shadow-[0_4px_10px_rgba(37,99,235,0.24)]'
+          : dark
+            ? 'hover:bg-white/[0.05]'
+            : 'hover:bg-black/5'
       }`}
       style={active ? { background: 'linear-gradient(225deg, #0037B0 0%, #2563EB 100%)' } : undefined}
     >
@@ -401,17 +378,7 @@ function NavItem({
   );
 }
 
-function MobileBar({
-  onMenu,
-  onSearch,
-  onNotifications,
-  onProfile,
-}: {
-  onMenu: () => void;
-  onSearch: () => void;
-  onNotifications: () => void;
-  onProfile: () => void;
-}) {
+function MobileBar({ onMenu }: { onMenu: () => void }) {
   const { t, dark } = useTranslation();
   return (
     <header
@@ -424,57 +391,16 @@ function MobileBar({
         <BrandMark compact />
         <span className={`font-semibold text-[15px] sm:text-[16px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('نَبْرَة')}</span>
       </div>
-      <div dir="ltr" className="flex flex-row gap-[5px] sm:gap-2 shrink-0">
-        <InstallAppButton variant="compact" />
-        <ThemeToggleButton compact />
-        <button
-          type="button"
-          onClick={onSearch}
-          aria-label={t('البحث عن مريض')}
-          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
-            dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
-          }`}
-        >
-          <Icon name="magnify" size={20} color={dark ? '#F1F5F9' : '#0F172A'} />
-        </button>
-        <button
-          type="button"
-          onClick={onNotifications}
-          aria-label={t('الإشعارات')}
-          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center relative cursor-pointer ${
-            dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
-          }`}
-        >
-          <Icon name="bell-outline" size={20} color={dark ? '#F1F5F9' : '#0F172A'} />
-          <span
-            className={`absolute -top-1 -left-1 w-[18px] h-[18px] flex items-center justify-center rounded-full bg-[#2563EB] border-2 text-white font-medium text-[8px] ${
-              dark ? 'border-[#0B1220]' : 'border-[#F7F9FF]'
-            }`}
-          >
-            3
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={onProfile}
-          aria-label={t('الملف المهني')}
-          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
-            dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
-          }`}
-        >
-          <Icon name="account" size={20} color={dark ? '#F1F5F9' : '#0F172A'} />
-        </button>
-        <button
-          type="button"
-          onClick={onMenu}
-          aria-label={t('فتح القائمة')}
-          className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
-            dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
-          }`}
-        >
-          <Icon name="menu" size={21} color={dark ? '#F1F5F9' : '#0F172A'} />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={onMenu}
+        aria-label={t('فتح القائمة')}
+        className={`w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] shrink-0 rounded-[11px] border flex items-center justify-center cursor-pointer ${
+          dark ? 'bg-[#202D42] border-[#35445A]' : 'bg-white/80 border-white/92'
+        }`}
+      >
+        <Icon name="menu" size={21} color={dark ? '#F1F5F9' : '#0F172A'} />
+      </button>
     </header>
   );
 }
@@ -505,18 +431,18 @@ function MobileBottomBar({ activeKey, navigate }: { activeKey?: string; navigate
             type="button"
             key={item.key}
             onClick={() => navigate(item.href)}
-            className="flex-1 flex flex-col items-center gap-[2px] cursor-pointer"
+            className="flex-1 flex flex-col items-center gap-[3px] cursor-pointer"
           >
             <span
-              className={`w-[45px] h-[30px] rounded-[13px] flex items-center justify-center ${
-                active ? (dark ? 'bg-[#1D2D45]' : 'bg-[#E7F2FF]') : ''
+              className={`w-[46px] h-[30px] rounded-[14px] flex items-center justify-center transition-colors ${
+                active ? (dark ? 'bg-[#2563EB]' : 'bg-[#0037B0]') : ''
               }`}
             >
-              <Icon name={item.icon as IconName} size={20} color={active ? '#0037B0' : '#69768B'} />
+              <Icon name={item.icon as IconName} size={20} color={active ? '#FFFFFF' : dark ? '#94A3B8' : '#69768B'} />
             </span>
             <span
-              className={`font-medium text-[9px] truncate max-w-full ${
-                active ? 'text-[#0037B0]' : dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'
+              className={`font-medium text-[10px] leading-[13px] truncate max-w-full ${
+                active ? (dark ? 'text-[#93C5FD] font-semibold' : 'text-[#0037B0] font-semibold') : dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'
               }`}
             >
               {t(label)}
@@ -541,11 +467,10 @@ function Drawer({
 }) {
   const { t, dark } = useTranslation();
   return (
-    <div className="fixed inset-0 z-50 flex">
-      <div className="fixed inset-0 bg-[#0F172A]/30" onClick={onClose} aria-label={t('إغلاق القائمة')} />
+    <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="fixed inset-0 z-50 flex">
+      <div className="fixed inset-0 bg-[#0F172A]/40 backdrop-blur-[1px]" onClick={onClose} aria-label={t('إغلاق القائمة')} />
       <aside
-        dir={locale === 'ar' ? 'rtl' : 'ltr'}
-        className={`fixed top-0 right-0 bottom-0 w-[min(340px,84vw)] px-5 pt-[19px] pb-5 border-r flex flex-col z-40 shadow-[-6px_0_26px_rgba(15,23,42,0.16)] ${
+        className={`fixed top-0 start-0 bottom-0 w-[min(340px,84vw)] px-5 pt-[19px] pb-5 border-e flex flex-col z-40 shadow-[0_0_28px_rgba(15,23,42,0.2)] overflow-y-auto ${
           dark ? 'bg-[#172235] border-[#35445A]' : 'bg-[rgba(250,252,255,0.98)] border-white/90'
         }`}
       >
@@ -575,59 +500,14 @@ function Drawer({
             />
           ))}
         </div>
-        <div className="mt-auto">
-          <SidebarFooter
-            navigate={(href) => {
-              onClose();
-              navigate(href);
-            }}
-          />
+        <div className="mt-auto pt-4">
+          <SidebarFooter />
         </div>
       </aside>
     </div>
   );
 }
 
-function NoticePopover() {
-  const { t, dark } = useTranslation();
-  const IS_API_MODE = APP_MODE === 'api';
-  if (IS_API_MODE) {
-    // Experimental-data elimination: the fake demo notifications (ASM-2026-104
-    // draft, PAT-002 reminder) never render in API mode. No notifications
-    // system exists in the backend yet — the popover is honestly empty.
-    return (
-      <div
-        className={`absolute top-[64px] end-3 sm:end-4 z-40 w-[290px] max-w-[calc(100vw-24px)] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${
-          dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[#C4C5D7]'
-        }`}
-      >
-        <span className={`font-semibold text-[12px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-          {t('الإشعارات')}
-        </span>
-        <span className={`text-[11px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#566276]'}`}>
-          {t('التنبيهات غير متوفرة حالياً في هذا الإصدار.')}
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div
-      className={`absolute top-[64px] end-3 sm:end-4 z-40 w-[290px] max-w-[calc(100vw-24px)] p-[14px] rounded-[14px] border flex flex-col gap-2 shadow-[0_8px_16px_rgba(15,23,42,0.12)] ${
-        dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[#C4C5D7]'
-      }`}
-    >
-      <span className={`font-semibold text-[12px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-        {t('تنبيهات عرض تجريبية · 3')}
-      </span>
-      <span className={`text-[11px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#566276]'}`}>
-        {t('تم حفظ مسودة العرض · ASM-2026-104')}
-      </span>
-      <span className={`text-[11px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#566276]'}`}>
-        {t('تذكير بمراجعة ملف تجريبي · PAT-002')}
-      </span>
-    </div>
-  );
-}
 
 export function PageSection({
   title,
@@ -663,10 +543,10 @@ export function Surface({
   const { dark } = useTranslation();
   return (
     <div
-      className={`w-full min-w-0 rounded-[24px] border backdrop-blur-md ${
+      className={`w-full min-w-0 rounded-[24px] border backdrop-blur-md transition-colors ${
         dark
-          ? 'border-[#35445A] bg-[#172235]/80 shadow-[0_7px_16px_rgba(0,0,0,0.28)]'
-          : 'border-white/92 bg-white/76 shadow-[0_7px_16px_rgba(15,23,42,0.055)]'
+          ? 'border-[#334663] bg-[#172235]/85 shadow-[0_7px_18px_rgba(0,0,0,0.3)] ring-1 ring-inset ring-white/[0.04]'
+          : 'border-white/95 bg-white/80 shadow-[0_7px_16px_rgba(15,23,42,0.055)] ring-1 ring-inset ring-white/60'
       } ${className}`}
     >
       <div className={`w-full min-w-0 p-[18px] flex flex-col gap-[14px] ${contentClassName}`}>{children}</div>
@@ -682,7 +562,7 @@ export function DemoNotice({ children = 'بيانات تجريبية — لا ت
         dark ? 'bg-[#1D2D45]/95 border-[#35445A]' : 'bg-[rgba(234,241,255,0.9)] border-[#CFDCFA]'
       }`}
     >
-      <Icon name="information-outline" size={17} color="#0037B0" />
+      <Icon name="information-outline" size={17} color={dark ? '#93C5FD' : '#0037B0'} />
       <span className={`flex-1 min-w-0 text-start font-medium text-[11px] leading-[19px] ${dark ? 'text-[#93C5FD]' : 'text-[#0037B0]'}`}>
         {typeof children === 'string' ? t(children) : children}
       </span>

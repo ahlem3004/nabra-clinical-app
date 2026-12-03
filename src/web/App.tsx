@@ -10,6 +10,7 @@ import { VoiceRecordingScreen } from './screens/VoiceRecordingScreen';
 import { DysarthriaClassificationScreen } from './screens/DysarthriaClassificationScreen';
 import { AssessmentsListScreen } from './screens/AssessmentsListScreen';
 import { AudioAnalysisScreen } from './screens/AudioAnalysisScreen';
+import { ReportsListScreen } from './screens/ReportsListScreen';
 import { SettingsScreen, TherapyTrackingScreen } from './screens/OperationalScreens';
 import { AddPatientScreen, PatientDirectoryScreen, PatientProfileScreen } from './screens/PatientScreens';
 import {
@@ -57,6 +58,7 @@ function ClinicalRoutes() {
       <Route path="/assessments/:assessmentId/severity" element={<SeverityAssessmentScreen />} />
       <Route path="/assessments/:assessmentId/dysarthria-classification" element={<DysarthriaClassificationScreen />} />
       <Route path="/assessments/:assessmentId/:moduleId" element={<AssessmentModuleRouteScreen />} />
+      <Route path="/reports" element={<ReportsListScreen />} />
       <Route path="/reports/:assessmentId" element={<ClinicalReportScreen />} />
       <Route path="/therapy" element={<TherapyTrackingScreen />} />
       <Route path="/settings" element={<SettingsScreen />} />

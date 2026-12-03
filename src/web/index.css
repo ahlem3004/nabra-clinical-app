@@ -53,6 +53,7 @@
     color: #161C22;
     font-family: 'IBMPlexSansArabic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
   }
 
   [data-locale="fr"] body,
@@ -67,6 +68,63 @@
   [data-theme="dark"] #root {
     background-color: #0B1220;
     color: #E2E8F0;
+    color-scheme: dark;
+  }
+
+  /* High-contrast clinical reading mode */
+  [data-contrast="high"] body {
+    color: #090D16;
+  }
+
+  [data-contrast="high"] p,
+  [data-contrast="high"] span,
+  [data-contrast="high"] label {
+    font-weight: 500;
+  }
+
+  [data-contrast="high"] input,
+  [data-contrast="high"] textarea,
+  [data-contrast="high"] select,
+  [data-contrast="high"] button {
+    outline-offset: 2px;
+  }
+
+  [data-contrast="high"] *:focus-visible {
+    outline: 2.5px solid #0037B0;
+    outline-offset: 2px;
+  }
+
+  [data-theme="dark"][data-contrast="high"] *:focus-visible {
+    outline-color: #60A5FA;
+  }
+
+  [data-contrast="high"] .rounded-\[24px\],
+  [data-contrast="high"] .rounded-\[18px\],
+  [data-contrast="high"] .rounded-\[14px\] {
+    border-color: rgba(15, 23, 42, 0.32) !important;
+  }
+
+  [data-theme="dark"][data-contrast="high"] .rounded-\[24px\],
+  [data-theme="dark"][data-contrast="high"] .rounded-\[18px\],
+  [data-theme="dark"][data-contrast="high"] .rounded-\[14px\] {
+    border-color: rgba(148, 163, 184, 0.55) !important;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
+
+  [data-theme="dark"] button:focus-visible,
+  [data-theme="dark"] a:focus-visible,
+  [data-theme="dark"] input:focus-visible,
+  [data-theme="dark"] textarea:focus-visible,
+  [data-theme="dark"] select:focus-visible {
+    outline-color: #60A5FA;
   }
 }
 
@@ -79,7 +137,15 @@
 }
 
 @media print {
-  body {
+  html,
+  body,
+  #root,
+  #root > div,
+  #root > div > div,
+  #root > div > div > div {
+    height: auto !important;
+    overflow: visible !important;
     background: #FFFFFF !important;
+    color: #0F172A !important;
   }
 }

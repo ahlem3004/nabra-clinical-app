@@ -16,24 +16,28 @@ function ctxWith(path: string, req: Record<string, unknown> = {}): ExecutionCont
 }
 
 describe('auth endpoint scoping (skipIf)', () => {
-  it('auth-ip tier applies only to login, bootstrap-owner and register-owner', () => {
-    expect(isAuthIpPath('/api/auth/login')).toBe(true);
-    expect(isAuthIpPath('/api/auth/bootstrap-owner')).toBe(true);
-    expect(isAuthIpPath('/api/auth/register-owner')).toBe(true);
+  it('login, bootstrap-owner and register-owner allow unlimited attempts (not rate-limited)', () => {
+    expect(isAuthIpPath('/api/auth/login')).toBe(false);
+    expect(isAuthIpPath('/api/auth/bootstrap-owner')).toBe(false);
+    expect(isAuthIpPath('/api/auth/register-owner')).toBe(false);
+    expect(isAuthIpPath('/api/onboarding/start')).toBe(true);
+    expect(isAuthIpPath('/api/onboarding/complete')).toBe(true);
     expect(isAuthIpPath('/api/patients')).toBe(false);
     expect(isAuthIpPath('/api/health')).toBe(false);
     expect(isAuthIpPath('/api/auth/status')).toBe(false);
     expect(isAuthIpPath('/api/auth/me')).toBe(false);
     expect(authIpSkipIf(ctxWith('/api/patients'))).toBe(true);
-    expect(authIpSkipIf(ctxWith('/api/auth/login'))).toBe(false);
-    expect(authIpSkipIf(ctxWith('/api/auth/bootstrap-owner'))).toBe(false);
+    expect(authIpSkipIf(ctxWith('/api/auth/login'))).toBe(true);
+    expect(authIpSkipIf(ctxWith('/api/auth/register-owner'))).toBe(true);
+    expect(authIpSkipIf(ctxWith('/api/auth/bootstrap-owner'))).toBe(true);
+    expect(authIpSkipIf(ctxWith('/api/onboarding/start'))).toBe(false);
   });
 
-  it('auth-account tier applies only to login', () => {
-    expect(isLoginPath('/api/auth/login')).toBe(true);
+  it('auth-account tier skips login so repeated attempts are allowed', () => {
+    expect(isLoginPath('/api/auth/login')).toBe(false);
     expect(isLoginPath('/api/auth/bootstrap-owner')).toBe(false);
     expect(authAccountSkipIf(ctxWith('/api/auth/bootstrap-owner'))).toBe(true);
-    expect(authAccountSkipIf(ctxWith('/api/auth/login'))).toBe(false);
+    expect(authAccountSkipIf(ctxWith('/api/auth/login'))).toBe(true);
   });
 });
 
@@ -47,24 +51,24 @@ describe('trailing-slash regression (Express 5 matches both URL forms)', () => {
   });
 
   it('does NOT match near-miss paths (exact endpoint matching preserved)', () => {
-    expect(isAuthIpPath('/api/auth/register-owner-extra')).toBe(false);
-    expect(isAuthIpPath('/api/auth/register-owner/')).toBe(true);
+    expect(isAuthIpPath('/api/onboarding/start-extra')).toBe(false);
+    expect(isAuthIpPath('/api/onboarding/start/')).toBe(true);
     expect(isAuthIpPath('/api/auth/login-extra')).toBe(false);
     expect(isLoginPath('/api/auth/login-extra')).toBe(false);
     expect(isAuthIpPath('/api/auth/login-extra/')).toBe(false);
     expect(isAuthIpPath('/api/auth//login')).toBe(false);
   });
 
-  it('login: both URL forms are scoped to BOTH auth tiers', () => {
-    for (const path of ['/api/auth/login', '/api/auth/login/']) {
-      expect(isAuthIpPath(path)).toBe(true);
-      expect(isLoginPath(path)).toBe(true);
-    }
-  });
-
-  it('bootstrap-owner: both URL forms are scoped to the auth-ip tier (not auth-account)', () => {
-    for (const path of ['/api/auth/bootstrap-owner', '/api/auth/bootstrap-owner/']) {
-      expect(isAuthIpPath(path)).toBe(true);
+  it('login and registration allow unlimited attempts in all trailing-slash forms', () => {
+    for (const path of [
+      '/api/auth/login',
+      '/api/auth/login/',
+      '/api/auth/register-owner',
+      '/api/auth/register-owner/',
+      '/api/auth/bootstrap-owner',
+      '/api/auth/bootstrap-owner/',
+    ]) {
+      expect(isAuthIpPath(path)).toBe(false);
       expect(isLoginPath(path)).toBe(false);
     }
   });
@@ -76,11 +80,13 @@ describe('trailing-slash regression (Express 5 matches both URL forms)', () => {
     }
   });
 
-  it('skipIf wrappers treat the trailing-slash forms as throttled (skip=false)', () => {
-    expect(authIpSkipIf(ctxWith('/api/auth/login/'))).toBe(false);
-    expect(authAccountSkipIf(ctxWith('/api/auth/login/'))).toBe(false);
-    expect(authIpSkipIf(ctxWith('/api/auth/bootstrap-owner/'))).toBe(false);
-    // Exclusions still skipped.
+  it('skipIf wrappers skip auth routes (skip=true) while throttling onboarding routes', () => {
+    expect(authIpSkipIf(ctxWith('/api/auth/login/'))).toBe(true);
+    expect(authAccountSkipIf(ctxWith('/api/auth/login/'))).toBe(true);
+    expect(authIpSkipIf(ctxWith('/api/auth/register-owner/'))).toBe(true);
+    expect(authIpSkipIf(ctxWith('/api/auth/bootstrap-owner/'))).toBe(true);
+    expect(authIpSkipIf(ctxWith('/api/onboarding/start/'))).toBe(false);
+    expect(authIpSkipIf(ctxWith('/api/onboarding/complete/'))).toBe(false);
     expect(authIpSkipIf(ctxWith('/api/auth/status'))).toBe(true);
     expect(authIpSkipIf(ctxWith('/api/health'))).toBe(true);
     expect(authAccountSkipIf(ctxWith('/api/health'))).toBe(true);

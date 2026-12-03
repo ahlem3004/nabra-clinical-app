@@ -10,6 +10,8 @@ export const routePaths = {
   assessmentsList: '/assessments',
   /** Audio-analysis landing page (workflow guide + per-assessment results). */
   audioAnalysis: '/audio-analysis',
+  /** Clinical files & reports landing page (per-assessment report + patient file links). */
+  reportsList: '/reports',
   addPatient: '/patients/new',
   patient: (patientId: string) => `/patients/${encodeURIComponent(patientId)}`,
   assessment: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}`,
@@ -25,15 +27,13 @@ export const routePaths = {
   settings: '/settings',
 } as const;
 
-// Sidebar labels lead to REAL pages: the assessments list and the
-// audio-analysis landing. Reports are reachable from each assessment's
-// workspace/results, so their nav entry opens the assessments list.
+// Sidebar labels lead to REAL landing pages for each section.
 export const primaryNav = [
   { key: 'dashboard', label: 'لوحة التحكم', icon: 'view-dashboard-outline', href: routePaths.dashboard },
   { key: 'patients', label: 'المرضى', icon: 'account-multiple-outline', href: routePaths.patients },
   { key: 'assessments', label: 'التقييمات السريرية', icon: 'clipboard-text-outline', href: routePaths.assessmentsList },
   { key: 'voice', label: 'تحليل الصوت', icon: 'waveform', href: routePaths.audioAnalysis },
-  { key: 'reports', label: 'الملفات والتقارير', icon: 'folder-multiple-outline', href: routePaths.assessmentsList },
+  { key: 'reports', label: 'الملفات والتقارير', icon: 'folder-multiple-outline', href: routePaths.reportsList },
   { key: 'therapy', label: 'متابعة العلاج', icon: 'trending-up', href: routePaths.therapy },
   { key: 'settings', label: 'الإعدادات', icon: 'cog-outline', href: routePaths.settings },
 ] as const;

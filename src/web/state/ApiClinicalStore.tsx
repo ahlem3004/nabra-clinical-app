@@ -7,6 +7,7 @@ import {
   type PropsWithChildren,
 } from 'react';
 import { api, ApiError } from '../services/api';
+import { authApi } from '../services/authApi';
 import type {
   AssessmentRecord,
   ClinicalStatus,
@@ -400,9 +401,55 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
     activeRef.current = true;
     (async () => {
       try {
-        await Promise.all([refreshPatients(), refreshAssessments()]);
-        const stored = window.localStorage.getItem('nabra.global-preferences.v1');
-        if (stored) setPreferences((current) => ({ ...current, ...JSON.parse(stored) }));
+        const [me] = await Promise.all([
+          authApi.me().catch(() => null),
+          refreshPatients(),
+          refreshAssessments(),
+        ]);
+        if (!active) return;
+        let resolvedPrefs: Partial<ProfessionalPreferences> = {};
+        try {
+          const stored = window.localStorage.getItem('nabra.global-preferences.v1');
+          if (stored) resolvedPrefs = JSON.parse(stored) as Partial<ProfessionalPreferences>;
+        } catch {
+          // Ignore malformed local preference JSON
+        }
+        if (me?.preference) {
+          resolvedPrefs = {
+            ...resolvedPrefs,
+            locale:
+              me.preference.locale === 'fr' || me.preference.locale === 'en'
+                ? me.preference.locale
+                : me.preference.locale === 'ar'
+                  ? 'ar'
+                  : resolvedPrefs.locale,
+            appearance:
+              me.preference.appearance === 'dark' || me.preference.appearance === 'light'
+                ? me.preference.appearance
+                : resolvedPrefs.appearance,
+            ...(typeof me.preference.highContrast === 'boolean'
+              ? { highContrast: me.preference.highContrast }
+              : {}),
+            ...(typeof me.preference.microphoneConsentRequired === 'boolean'
+              ? { microphoneConsentRequired: me.preference.microphoneConsentRequired }
+              : {}),
+            ...(typeof me.preference.exportBackup === 'boolean'
+              ? { exportBackup: me.preference.exportBackup }
+              : {}),
+            ...(typeof me.preference.notifications === 'boolean'
+              ? { notifications: me.preference.notifications }
+              : {}),
+          };
+        }
+        setPreferences((current) => {
+          const next = { ...current, ...resolvedPrefs };
+          try {
+            window.localStorage.setItem('nabra.global-preferences.v1', JSON.stringify(next));
+          } catch {
+            // Ignore storage errors
+          }
+          return next;
+        });
         if (active) setLoaded(true);
         // Phase 3 reload seeding: pull persisted severity/comparison forms and
         // questionnaire responses for the clinic's assessments so nothing the
@@ -737,7 +784,14 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
       setPreferences(next);
       window.localStorage.setItem('nabra.global-preferences.v1', JSON.stringify(next));
       try {
-        await api.patch('/users/me/preferences', { preferences: next });
+        await api.patch('/users/me/preferences', {
+          locale: next.locale,
+          appearance: next.appearance,
+          highContrast: next.highContrast,
+          microphoneConsentRequired: next.microphoneConsentRequired,
+          exportBackup: next.exportBackup,
+          notifications: next.notifications,
+        });
       } catch {
         // Preferences are also cached locally; a failed sync is non-fatal.
       }

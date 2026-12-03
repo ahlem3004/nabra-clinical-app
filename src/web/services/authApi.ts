@@ -20,6 +20,15 @@ export interface MembershipInfo {
   clinic: ClinicInfo;
 }
 
+export interface BackendPreference {
+  locale?: string;
+  appearance?: string;
+  highContrast?: boolean;
+  microphoneConsentRequired?: boolean;
+  exportBackup?: boolean;
+  notifications?: boolean;
+}
+
 /** Shape of GET /api/users/me (authentication-only; P2b backend contract). */
 export interface MeResponse {
   id: string;
@@ -27,6 +36,7 @@ export interface MeResponse {
   firstName: string;
   lastName: string;
   status: string;
+  preference?: BackendPreference | null;
   memberships: MembershipInfo[];
 }
 

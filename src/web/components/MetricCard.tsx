@@ -4,10 +4,10 @@ import { Icon, type IconName } from './Icon';
 import { useTranslation } from './LocaleHelpers';
 
 const tones = {
-  blue: { color: '#0037B0', bg: '#EAF1FF', darkBg: '#1D2D45' },
-  teal: { color: '#0F766E', bg: '#CCFBF1', darkBg: '#153B3B' },
-  amber: { color: '#B45309', bg: '#FEF3C7', darkBg: '#3B3020' },
-  slate: { color: '#475569', bg: '#E2E8F0', darkBg: '#263449' },
+  blue: { color: '#0037B0', darkColor: '#60A5FA', bg: '#EAF1FF', darkBg: '#1D2D45' },
+  teal: { color: '#0F766E', darkColor: '#2DD4BF', bg: '#CCFBF1', darkBg: '#153B3B' },
+  amber: { color: '#B45309', darkColor: '#FBBF24', bg: '#FEF3C7', darkBg: '#3B3020' },
+  slate: { color: '#475569', darkColor: '#94A3B8', bg: '#E2E8F0', darkBg: '#263449' },
 } as const;
 
 export function MetricCard({ stat, compact = false }: { stat: DashboardStat; compact?: boolean }) {
@@ -37,7 +37,7 @@ export function MetricCard({ stat, compact = false }: { stat: DashboardStat; com
           }`}
           style={{ backgroundColor: dark ? tone.darkBg : tone.bg }}
         >
-          <Icon name={stat.icon as IconName} size={compact ? 18 : 21} color={tone.color} />
+          <Icon name={stat.icon as IconName} size={compact ? 18 : 21} color={dark ? tone.darkColor : tone.color} />
         </div>
       </div>
       <div className="w-full min-w-0 flex flex-row-reverse flex-wrap items-baseline justify-between gap-2">

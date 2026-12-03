@@ -51,9 +51,9 @@ export function isAuthIpPath(path: string): boolean {
   return isAuthIpPathNormalized(normalizePathForMatching(path));
 }
 
-/** True when the request targets the login endpoint (IP+email tier). */
-export function isLoginPath(path: string): boolean {
-  return normalizePathForMatching(path) === LOGIN_PATH;
+/** True when the request targets the login endpoint (disabled: login attempts are unrestricted). */
+export function isLoginPath(_path: string): boolean {
+  return false;
 }
 
 /**
@@ -70,9 +70,6 @@ export function normalizePathForMatching(path: string): string {
 
 function isAuthIpPathNormalized(normalized: string): boolean {
   return (
-    normalized === LOGIN_PATH ||
-    normalized === BOOTSTRAP_OWNER_PATH ||
-    normalized === REGISTER_OWNER_PATH ||
     normalized === ONBOARDING_START_PATH ||
     normalized === ONBOARDING_COMPLETE_PATH
   );

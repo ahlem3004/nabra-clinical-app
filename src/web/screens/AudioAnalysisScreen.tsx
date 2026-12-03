@@ -72,7 +72,7 @@ export function AudioAnalysisScreen() {
           {AUDIO_WORKFLOW_STEPS.map((step) => (
             <Surface key={step.titleKey} contentClassName="flex flex-col gap-[6px] !p-[14px]">
               <div className="flex flex-row items-center gap-2">
-                <Icon name={step.icon} size={18} color="#0037B0" />
+                <Icon name={step.icon} size={18} color={dark ? '#60A5FA' : '#0037B0'} />
                 <span className={`font-semibold text-[12px] leading-[18px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
                   {t(step.titleKey)}
                 </span>

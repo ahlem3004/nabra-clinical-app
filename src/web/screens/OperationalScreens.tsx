@@ -1,5 +1,5 @@
-import { useMemo, useState, type PropsWithChildren } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { DEFAULT_PATIENT_ID, DEMO_ASSESSMENT_ID, routePaths } from '../../navigation/routes';
 import type { TherapySession } from '../../types/clinical';
 import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice } from '../components/ClinicalControls';
@@ -9,6 +9,7 @@ import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { DemoNotice, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import { APP_MODE } from '../state/appMode';
+import { finalizeDateInput, formatDateInput, validateDateField } from '../state/dateValidation';
 import { therapySessionSaveFeedback } from '../state/uiFeedback';
 import { useAuthOptional } from '../state/AuthStore';
 
@@ -79,7 +80,7 @@ function MicPermissionRow({ desktop }: { desktop: boolean }) {
         type="button"
         onClick={check}
         disabled={checking}
-        className="self-start text-[11px] font-semibold text-[#0037B0] cursor-pointer disabled:opacity-60"
+        className={`self-start text-[11px] font-semibold cursor-pointer disabled:opacity-60 ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}
       >
         {checking ? t('جارٍ الفحص...') : t('فحص حالة إذن الميكروفون الآن')}
       </button>
@@ -104,6 +105,8 @@ function UnavailableCapabilityRow({ label, description, desktop }: { label: stri
 export function TherapyTrackingScreen() {
   const width = useWindowWidth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedPatientId = searchParams.get('patientId')?.trim() || '';
   const { t, dark } = useTranslation();
   const { patients, therapySessions, addTherapySession, loadTherapySessionsForPatient } = useDemoClinicalStore();
   // Frontend-audit fix: the session save used to fire-and-forget the store
@@ -115,7 +118,18 @@ export function TherapyTrackingScreen() {
 
   // Experimental-data elimination: API mode starts with NO patient selected —
   // the demo PAT-001 default never prefills a real-clinic form.
-  const [patientId, setPatientId] = useState(IS_API_MODE ? '' : DEFAULT_PATIENT_ID);
+  const [patientId, setPatientId] = useState(
+    requestedPatientId || (IS_API_MODE ? '' : DEFAULT_PATIENT_ID),
+  );
+  useEffect(() => {
+    if (!requestedPatientId) return;
+    setPatientId(requestedPatientId);
+    if (IS_API_MODE && requestedPatientId !== DEFAULT_PATIENT_ID) {
+      Promise.resolve(loadTherapySessionsForPatient(requestedPatientId)).catch(() => {
+        setMessage('تعذّر تحميل جلسات المريض من الخادم. تحقق من الاتصال وأعد المحاولة.');
+      });
+    }
+  }, [IS_API_MODE, loadTherapySessionsForPatient, requestedPatientId]);
   // Therapy history integration (static-data elimination): the backend has
   // GET/POST per patient only — sessions for a patient are loaded when that
   // patient is chosen. The list stays honestly empty until then.
@@ -137,8 +151,13 @@ export function TherapyTrackingScreen() {
   const [repetitions, setRepetitions] = useState('');
   const [notes, setNotes] = useState('');
   const [followUpDate, setFollowUpDate] = useState('');
+  const [dateTouched, setDateTouched] = useState(false);
+  const [followUpTouched, setFollowUpTouched] = useState(false);
   const [recordingConsent, setRecordingConsent] = useState(false);
   const [message, setMessage] = useState('');
+
+  const dateFormatError = validateDateField(date);
+  const followUpFormatError = validateDateField(followUpDate);
 
   const desktop = width >= 1200;
 
@@ -155,8 +174,18 @@ export function TherapyTrackingScreen() {
 
   const save = () => {
     if (savingSession) return; // duplicate-submission guard: one POST per click
-    if (!patientId || !date || !goals.trim()) {
+    if (!patientId || !date.trim() || !goals.trim()) {
       setMessage('اختر مريضاً وأدخل التاريخ وهدف الجلسة قبل الحفظ.');
+      return;
+    }
+    if (dateFormatError) {
+      setDateTouched(true);
+      setMessage(dateFormatError);
+      return;
+    }
+    if (followUpDate.trim() && followUpFormatError) {
+      setFollowUpTouched(true);
+      setMessage(followUpFormatError);
       return;
     }
     const session: Omit<TherapySession, 'id' | 'demo'> = {
@@ -214,9 +243,17 @@ export function TherapyTrackingScreen() {
                 <FormTextField
                   className="w-full sm:w-auto sm:flex-1 min-w-0"
                   label="التاريخ"
+                  required
                   value={date}
-                  onChange={setDate}
+                  onChange={(v) => setDate(formatDateInput(v, date))}
+                  onBlur={() => {
+                    setDate(finalizeDateInput(date));
+                    setDateTouched(true);
+                  }}
                   placeholder="YYYY-MM-DD"
+                  error={dateTouched ? dateFormatError : null}
+                  maxLength={10}
+                  dir="ltr"
                 />
                 <FormTextField
                   className="w-full sm:w-auto sm:flex-1 min-w-0"
@@ -253,8 +290,15 @@ export function TherapyTrackingScreen() {
                   className="w-full sm:w-auto sm:flex-1 min-w-0"
                   label="موعد المتابعة (اختياري)"
                   value={followUpDate}
-                  onChange={setFollowUpDate}
+                  onChange={(v) => setFollowUpDate(formatDateInput(v, followUpDate))}
+                  onBlur={() => {
+                    setFollowUpDate(finalizeDateInput(followUpDate));
+                    setFollowUpTouched(true);
+                  }}
                   placeholder="YYYY-MM-DD"
+                  error={followUpTouched ? followUpFormatError : null}
+                  maxLength={10}
+                  dir="ltr"
                 />
               </div>
               <FormTextField
@@ -281,7 +325,16 @@ export function TherapyTrackingScreen() {
                   onPress={save}
                   disabled={savingSession}
                 />
-                {message ? <InlineNotice tone={message.startsWith('اختر') ? 'warning' : 'success'} text={message} /> : null}
+                {message ? (
+                  <InlineNotice
+                    tone={
+                      message.startsWith('اختر') || message.startsWith('يرجى') || message.startsWith('تاريخ')
+                        ? 'warning'
+                        : 'success'
+                    }
+                    text={message}
+                  />
+                ) : null}
               </div>
             </Surface>
           </TherapySection>
@@ -302,7 +355,7 @@ export function TherapyTrackingScreen() {
                     </span>
                     <div className={`flex-1 min-w-0 h-3 rounded-[6px] overflow-hidden ${dark ? 'bg-[#253247]' : 'bg-[#E8EEF7]'}`}>
                       <div
-                        className="h-full rounded-[6px] bg-[#0037B0]"
+                        className={`h-full rounded-[6px] ${dark ? 'bg-[#3B82F6]' : 'bg-[#0037B0]'}`}
                         style={{ width: `${Math.max(10, (count / maxMonthlyCount) * 100)}%` }}
                       />
                     </div>
@@ -326,7 +379,7 @@ export function TherapyTrackingScreen() {
           >
             {therapySessions.length === 0 ? (
               <Surface contentClassName="min-h-[170px] flex flex-col items-center justify-center gap-[10px] !p-[18px]">
-                <Icon name="calendar-blank-outline" size={24} color="#0037B0" />
+                <Icon name="calendar-blank-outline" size={24} color={dark ? '#60A5FA' : '#0037B0'} />
                 <span className={`font-semibold text-[14px] leading-[21px] text-center ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
                   {t('لا توجد جلسات أضيفت بعد.')}
                 </span>
@@ -383,7 +436,7 @@ function TherapySessionCard({ session, patientName }: { session: TherapySession;
   return (
     <Surface className="mb-3" contentClassName="flex flex-col gap-[9px] !p-4">
       <div className="w-full flex flex-row flex-wrap items-center justify-between gap-2">
-        <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[18px]">
+        <span dir="ltr" className={`font-mono-code text-[11px] leading-[18px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
           {session.date}
         </span>
         <span dir="ltr" className={`font-mono-code text-[10px] leading-[17px] ${dark ? 'text-[#C0CAD8]' : 'text-[#6B7689]'}`}>
@@ -487,7 +540,7 @@ export function SettingsScreen() {
           dark ? 'bg-[#1D2D45] border-[#35445A]' : 'bg-[#E7F2FF] border-[rgba(196,197,215,0.4)]'
         }`}
       >
-        <Icon name="account" size={desktop ? 29 : 25} color="#0037B0" />
+        <Icon name="account" size={desktop ? 29 : 25} color={dark ? '#60A5FA' : '#0037B0'} />
       </div>
       <div className="flex-1 min-w-0 flex flex-col gap-1">
         <span className={`font-semibold text-[16px] leading-[24px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
@@ -520,22 +573,22 @@ export function SettingsScreen() {
           }}
           disabled={signingOut}
           className={`min-h-[40px] flex flex-row items-center justify-center gap-[6px] px-[14px] rounded-[10px] cursor-pointer disabled:opacity-60 disabled:cursor-default ${
-            dark ? 'bg-[#3A2429]' : 'bg-[#FFF3F1]'
+            dark ? 'bg-[#3A2429] border border-[#F87171]/30' : 'bg-[#FFF3F1]'
           }`}
         >
-          <Icon name="logout" size={18} color="#9B353B" />
-          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+          <Icon name="logout" size={18} color={dark ? '#FCA5A5' : '#9B353B'} />
+          <span className={`font-semibold text-[12px] ${dark ? 'text-[#FCA5A5]' : 'text-[#9B353B]'}`}>{t('تسجيل الخروج')}</span>
         </button>
       ) : (
         <button
           type="button"
           onClick={() => setMessage('تسجيل الخروج غير متاح: لا يوجد حساب أو نظام مصادقة موصول.')}
           className={`min-h-[40px] flex flex-row items-center justify-center gap-[6px] px-[14px] rounded-[10px] cursor-pointer ${
-            dark ? 'bg-[#3A2429]' : 'bg-[#FFF3F1]'
+            dark ? 'bg-[#3A2429] border border-[#F87171]/30' : 'bg-[#FFF3F1]'
           }`}
         >
-          <Icon name="logout" size={18} color="#9B353B" />
-          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+          <Icon name="logout" size={18} color={dark ? '#FCA5A5' : '#9B353B'} />
+          <span className={`font-semibold text-[12px] ${dark ? 'text-[#FCA5A5]' : 'text-[#9B353B]'}`}>{t('تسجيل الخروج')}</span>
         </button>
       ))}
     </div>
@@ -572,17 +625,13 @@ export function SettingsScreen() {
           <div className="basis-[48%] grow min-w-[230px] flex flex-col gap-[5px]">
             <ChoiceField
               label="تفضيلات الواجهة"
-              value={
-                preferences.highContrast
-                  ? 'تباين عالٍ للقراءة السريرية'
-                  : preferences.appearance === 'dark'
-                    ? 'داكن'
-                    : 'Blue Liquid Glass (الافتراضي)'
-              }
-              options={['Blue Liquid Glass (الافتراضي)', 'تباين عالٍ للقراءة السريرية', 'داكن']}
+              value={preferences.appearance === 'dark' ? 'داكن' : 'Blue Liquid Glass (الافتراضي)'}
+              options={['Blue Liquid Glass (الافتراضي)', 'داكن']}
               onChange={async (choice) => {
                 await savePreference('appearance', choice === 'داكن' ? 'dark' : 'light');
-                await savePreference('highContrast', choice === 'تباين عالٍ للقراءة السريرية');
+                if (preferences.highContrast) {
+                  await savePreference('highContrast', false);
+                }
               }}
             />
           </div>
@@ -597,19 +646,33 @@ export function SettingsScreen() {
             description="غير متاح حالياً في هذا الإصدار."
             desktop
           />
-          <UnavailableCapabilityRow
-            label="التنبيهات والتذكيرات"
-            description="غير متاحة حالياً في هذا الإصدار."
-            desktop
-          />
+          <div className="basis-[48%] grow min-w-[230px] p-3 rounded-[10px] flex flex-col justify-center">
+            <CheckField
+              label="التنبيهات والتذكيرات"
+              value={preferences.notifications}
+              helper="عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت."
+              onChange={(value) => void savePreference('notifications', value)}
+            />
+          </div>
         </div>
       ) : (
         <div
-          className={`w-full min-w-0 flex flex-col gap-1 p-[14px] rounded-[18px] border ${
+          className={`w-full min-w-0 flex flex-col gap-3 p-[14px] rounded-[18px] border ${
             dark ? 'bg-[#172235]/86 border-[#35445A]' : 'bg-white/86 border-white/90'
           }`}
         >
           {language(true)}
+          <ChoiceField
+            label="تفضيلات الواجهة"
+            value={preferences.appearance === 'dark' ? 'داكن' : 'Blue Liquid Glass (الافتراضي)'}
+            options={['Blue Liquid Glass (الافتراضي)', 'داكن']}
+            onChange={async (choice) => {
+              await savePreference('appearance', choice === 'داكن' ? 'dark' : 'light');
+              if (preferences.highContrast) {
+                await savePreference('highContrast', false);
+              }
+            }}
+          />
           <MicPermissionRow desktop={false} />
           <UnavailableCapabilityRow
             label="موافقة المريض على التسجيل"
@@ -621,11 +684,14 @@ export function SettingsScreen() {
             description="غير متاح حالياً في هذا الإصدار."
             desktop={false}
           />
-          <UnavailableCapabilityRow
-            label="التنبيهات والتذكيرات"
-            description="غير متاحة حالياً في هذا الإصدار."
-            desktop={false}
-          />
+          <div className="w-full py-[7px]">
+            <CheckField
+              label="التنبيهات والتذكيرات"
+              value={preferences.notifications}
+              helper="عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت."
+              onChange={(value) => void savePreference('notifications', value)}
+            />
+          </div>
         </div>
       )}
 
@@ -646,20 +712,20 @@ export function SettingsScreen() {
           }}
           disabled={signingOut}
           className={`w-full min-h-[44px] flex items-center justify-center px-[14px] py-[10px] rounded-[12px] cursor-pointer disabled:opacity-60 disabled:cursor-default ${
-            dark ? 'bg-[#3A2429]' : 'bg-[#FCE8E6]'
+            dark ? 'bg-[#3A2429] border border-[#F87171]/30' : 'bg-[#FCE8E6]'
           }`}
         >
-          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+          <span className={`font-semibold text-[12px] ${dark ? 'text-[#FCA5A5]' : 'text-[#9B353B]'}`}>{t('تسجيل الخروج')}</span>
         </button>
       ) : (
         <button
           type="button"
           onClick={() => setMessage('تسجيل الخروج غير متاح: لا يوجد حساب أو نظام مصادقة موصول.')}
           className={`w-full min-h-[44px] flex items-center justify-center px-[14px] py-[10px] rounded-[12px] cursor-pointer ${
-            dark ? 'bg-[#3A2429]' : 'bg-[#FCE8E6]'
+            dark ? 'bg-[#3A2429] border border-[#F87171]/30' : 'bg-[#FCE8E6]'
           }`}
         >
-          <span className="text-[#9B353B] font-semibold text-[12px]">{t('تسجيل الخروج')}</span>
+          <span className={`font-semibold text-[12px] ${dark ? 'text-[#FCA5A5]' : 'text-[#9B353B]'}`}>{t('تسجيل الخروج')}</span>
         </button>
       ))}
 
@@ -715,7 +781,9 @@ export function SettingsScreen() {
           <button
             type="button"
             onClick={() => setMessage('تم حفظ التفضيلات على هذا الجهاز.')}
-            className="min-h-[42px] flex flex-row items-center justify-center gap-[7px] px-[17px] rounded-[12px] bg-[#0037B0] cursor-pointer"
+            className={`min-h-[42px] flex flex-row items-center justify-center gap-[7px] px-[17px] rounded-[12px] cursor-pointer ${
+              dark ? 'bg-[#2563EB] hover:bg-[#1D4ED8]' : 'bg-[#0037B0] hover:opacity-95'
+            }`}
           >
             <Icon name="content-save-outline" size={19} color="#FFFFFF" />
             <span className="text-white font-semibold text-[13px]">{t('حفظ الإعدادات')}</span>

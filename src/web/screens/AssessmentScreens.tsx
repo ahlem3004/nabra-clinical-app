@@ -204,9 +204,9 @@ export function ClinicalWorkspaceScreen() {
               >
                 <div className="w-full min-w-0 flex flex-row items-center justify-between gap-2">
                   <div className={`w-[38px] h-[38px] rounded-[12px] flex items-center justify-center ${dark ? 'bg-[#1D2D45]' : 'bg-[#E7F2FF]'}`}>
-                    <Icon name={moduleIcon(module.id)} size={20} color="#0037B0" />
+                    <Icon name={moduleIcon(module.id)} size={20} color={dark ? '#60A5FA' : '#0037B0'} />
                   </div>
-                  <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px]">
+                  <span dir="ltr" className={`font-mono-code text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                     {module.number}
                   </span>
                 </div>
@@ -217,8 +217,8 @@ export function ClinicalWorkspaceScreen() {
                   {module.french}
                 </span>
                 <ClinicalStatusBadge status={status as ClinicalStatus} />
-                <span className="inline-flex flex-row items-center gap-1 text-[#0037B0] font-semibold text-[11px] leading-[17px] mt-[3px]">
-                  {t('فتح القسم')} <Icon name="arrow-left" size={14} color="#0037B0" />
+                <span className={`inline-flex flex-row items-center gap-1 font-semibold text-[11px] leading-[17px] mt-[3px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
+                  {t('فتح القسم')} <Icon name="arrow-left" size={14} color={dark ? '#60A5FA' : '#0037B0'} />
                 </span>
               </button>
             );
@@ -306,7 +306,7 @@ function LaunchCard({
       }`}
     >
       <div className={`w-[38px] h-[38px] rounded-[12px] flex items-center justify-center ${dark ? 'bg-[#1D2D45]' : 'bg-[#E7F2FF]'}`}>
-        <Icon name={icon} size={21} color="#0037B0" />
+        <Icon name={icon} size={21} color={dark ? '#60A5FA' : '#0037B0'} />
       </div>
       <span className={`w-full min-w-0 font-semibold text-[14px] leading-[21px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
         {t(title)}
@@ -314,8 +314,8 @@ function LaunchCard({
       <span className={`text-[11px] leading-[19px] text-start ${dark ? 'text-[#B6C3D3]' : 'text-[#667287]'}`}>
         {t(description)}
       </span>
-      <span className="inline-flex flex-row items-center gap-1 text-[#0037B0] font-semibold text-[11px] leading-[17px] mt-[3px]">
-        {t('فتح')} <Icon name="arrow-left" size={14} color="#0037B0" />
+      <span className={`inline-flex flex-row items-center gap-1 font-semibold text-[11px] leading-[17px] mt-[3px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
+        {t('فتح')} <Icon name="arrow-left" size={14} color={dark ? '#60A5FA' : '#0037B0'} />
       </span>
     </button>
   );
@@ -452,7 +452,9 @@ export function AssessmentModuleScreen({
                   onClick={() => setActiveTab(index)}
                   className={`max-w-full min-w-0 shrink min-h-[38px] px-3 py-2 flex items-center justify-center rounded-[10px] border cursor-pointer ${
                     activeTab === index
-                      ? 'bg-[#0037B0] border-[#0037B0]'
+                      ? dark
+                        ? 'bg-[#2563EB] border-[#3B82F6]'
+                        : 'bg-[#0037B0] border-[#0037B0]'
                       : dark
                         ? 'bg-[#202D42] border-[#35445A]'
                         : 'bg-[rgba(238,244,253,0.8)] border-[rgba(196,197,215,0.35)]'
@@ -479,7 +481,9 @@ export function AssessmentModuleScreen({
                   onClick={() => setRegionIndex(index)}
                   className={`max-w-full min-w-0 shrink flex items-center px-3 py-[9px] rounded-[10px] border cursor-pointer ${
                     regionIndex === index
-                      ? 'bg-[#0037B0] border-[#0037B0]'
+                      ? dark
+                        ? 'bg-[#2563EB] border-[#3B82F6]'
+                        : 'bg-[#0037B0] border-[#0037B0]'
                       : dark
                         ? 'bg-[#202D42] border-[#35445A]'
                         : 'bg-[rgba(238,244,253,0.8)] border-[rgba(196,197,215,0.4)]'
@@ -615,10 +619,10 @@ function ModuleProgressRail({ assessmentId, current }: { assessmentId: string; c
             key={module.id}
             onClick={() => navigate(routePaths.module(assessmentId, module.id))}
             className={`w-full min-w-0 min-h-[46px] flex flex-row items-start gap-[9px] px-2 py-2 rounded-[10px] text-start cursor-pointer ${
-              active ? (dark ? 'bg-[#1D2D45]' : 'bg-[#E7F2FF]') : 'hover:bg-black/5'
+              active ? (dark ? 'bg-[#1D2D45]' : 'bg-[#E7F2FF]') : dark ? 'hover:bg-white/[0.05]' : 'hover:bg-black/5'
             }`}
           >
-            <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px]">
+            <span dir="ltr" className={`font-mono-code text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
               {module.number}
             </span>
             <div className="flex-1 min-w-0 flex flex-col items-stretch gap-[3px]">
@@ -668,12 +672,12 @@ function MobileAssessmentNavigation({ assessmentId, current }: { assessmentId: s
                     : 'bg-[rgba(238,244,253,0.78)] border-[rgba(196,197,215,0.38)]'
               }`}
             >
-              <span dir="ltr" className="text-[#0037B0] font-mono-code text-[10px]">
+              <span dir="ltr" className={`font-mono-code text-[10px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                 {module.number}
               </span>
               <span
                 className={`flex-1 min-w-0 text-[10px] leading-[16px] text-start line-clamp-3 ${
-                  active ? 'text-[#0037B0] font-semibold' : dark ? 'text-[#F1F5F9] font-medium' : 'text-[#0F172A] font-medium'
+                  active ? (dark ? 'text-[#93C5FD] font-semibold' : 'text-[#0037B0] font-semibold') : dark ? 'text-[#F1F5F9] font-medium' : 'text-[#0F172A] font-medium'
                 }`}
               >
                 {t(module.title)}
@@ -735,7 +739,9 @@ export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }
               onClick={() => setReview(tab === 'الخلاصة')}
               className={`max-w-full min-w-0 shrink min-h-[38px] px-3 py-2 flex items-center justify-center rounded-[10px] border cursor-pointer ${
                 active
-                  ? 'bg-[#0037B0] border-[#0037B0]'
+                  ? dark
+                    ? 'bg-[#2563EB] border-[#3B82F6]'
+                    : 'bg-[#0037B0] border-[#0037B0]'
                   : dark
                     ? 'bg-[#202D42] border-[#35445A]'
                     : 'bg-[rgba(238,244,253,0.8)] border-[rgba(196,197,215,0.35)]'
@@ -765,7 +771,7 @@ export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }
                       dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.25)]'
                     }`}
                   >
-                    <span className="text-[#0037B0] font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px]">
+                    <span className={`font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                       {sourceLabel(key, t)}
                     </span>
                     <span className={`text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px] ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
@@ -788,7 +794,7 @@ export function ClinicalSignsSummaryScreen({ assessmentId = DEMO_ASSESSMENT_ID }
                       dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.25)]'
                     }`}
                   >
-                    <span className="text-[#0037B0] font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px]">
+                    <span className={`font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                       {module.number} · {t(module.title)}
                     </span>
                     <span className={`text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px] ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
@@ -990,13 +996,21 @@ export function AdaptiveQuestionnaireScreen() {
                     : 'bg-white/74 border-[rgba(196,197,215,0.35)]'
               }`}
             >
-              <span dir="ltr" className="text-[#0037B0] font-mono-code text-[10px]">
+              <span dir="ltr" className={`font-mono-code text-[10px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                 {module.number}
               </span>
-              <span className={`font-medium text-[10px] text-start ${documented ? 'text-[#0037B0]' : dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+              <span
+                className={`font-medium text-[10px] text-start ${
+                  documented ? (dark ? 'text-[#93C5FD]' : 'text-[#0037B0]') : dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'
+                }`}
+              >
                 {t(module.title)}
               </span>
-              <span className={`text-[9px] text-start ${documented ? 'text-[#0037B0]' : dark ? 'text-[#B6C3D3]' : 'text-[#707C90]'}`}>
+              <span
+                className={`text-[9px] text-start ${
+                  documented ? (dark ? 'text-[#60A5FA]' : 'text-[#0037B0]') : dark ? 'text-[#B6C3D3]' : 'text-[#707C90]'
+                }`}
+              >
                 {t(documented ? 'موثق' : 'لم يُسجل')}
               </span>
             </button>
@@ -1033,7 +1047,11 @@ export function AdaptiveQuestionnaireScreen() {
                   >
                     <span
                       className={`w-[18px] h-[18px] shrink-0 mt-[2px] rounded-full border-[1.5px] ${
-                        selected ? 'border-[#0037B0] bg-[#0037B0]' : 'border-[#96A2B5]'
+                        selected
+                          ? dark
+                            ? 'border-[#38BDF8] bg-[#2563EB]'
+                            : 'border-[#0037B0] bg-[#0037B0]'
+                          : 'border-[#96A2B5]'
                       }`}
                     />
                     <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
@@ -1130,7 +1148,7 @@ export function AdaptiveQuestionnaireScreen() {
                   onClick={() => navigate(routePaths.module(assessmentId, module.id))}
                   className="py-[5px] text-start cursor-pointer"
                 >
-                  <span className="text-[#0037B0] font-semibold text-[11px]">
+                  <span className={`font-semibold text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                     {module.number} · {t(module.title)} — {t('فتح المجال')}
                   </span>
                 </button>
@@ -1180,7 +1198,7 @@ function ReviewAnswerGroup({
                 <span className={`font-medium text-[12px] leading-[19px] text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>{row.value}</span>
               </div>
               <button type="button" onClick={row.edit} className="cursor-pointer">
-                <span className="text-[#0037B0] font-semibold text-[11px]">{t('تعديل')}</span>
+                <span className={`font-semibold text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>{t('تعديل')}</span>
               </button>
             </div>
           </div>
@@ -1252,7 +1270,9 @@ export function BreathinessFollowupScreen() {
               onClick={() => selectBranch(id)}
               className={`px-3 py-[9px] rounded-[10px] border cursor-pointer ${
                 branch === id
-                  ? 'bg-[#0037B0] border-[#0037B0]'
+                  ? dark
+                    ? 'bg-[#2563EB] border-[#3B82F6]'
+                    : 'bg-[#0037B0] border-[#0037B0]'
                   : dark
                     ? 'bg-[#202D42] border-[#35445A]'
                     : 'bg-[rgba(238,244,253,0.8)] border-[rgba(196,197,215,0.45)]'
@@ -1291,7 +1311,11 @@ export function BreathinessFollowupScreen() {
                   >
                     <span
                       className={`w-[18px] h-[18px] shrink-0 mt-[2px] rounded-full border-[1.5px] ${
-                        selected ? 'border-[#0037B0] bg-[#0037B0]' : 'border-[#96A2B5]'
+                        selected
+                          ? dark
+                            ? 'border-[#38BDF8] bg-[#2563EB]'
+                            : 'border-[#0037B0] bg-[#0037B0]'
+                          : 'border-[#96A2B5]'
                       }`}
                     />
                     <span className={`flex-1 min-w-0 font-medium text-[12px] leading-[20px] text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>

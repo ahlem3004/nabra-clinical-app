@@ -116,9 +116,11 @@ describe('landing screens helpers', () => {
 });
 
 describe('navigation routes — real landing pages, no demo-id chrome links', () => {
-  it('assessments list + audio analysis paths exist', () => {
+  it('assessments list, audio analysis, and reports list paths exist', () => {
     expect(routePaths.assessmentsList).toBe('/assessments');
     expect(routePaths.audioAnalysis).toBe('/audio-analysis');
+    expect(routePaths.reportsList).toBe('/reports');
+    expect(primaryNav.find((item) => item.key === 'reports')?.href).toBe('/reports');
   });
   it('sidebar chrome never targets the DEMO assessment id', () => {
     for (const item of primaryNav) {

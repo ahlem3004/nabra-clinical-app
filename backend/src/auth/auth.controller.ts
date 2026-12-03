@@ -9,7 +9,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { RegisterInitialOwnerDto } from './dto/register-initial-owner.dto.js';
@@ -23,16 +23,6 @@ import {
   bootstrapRejectedReason,
   verifyBootstrapToken,
 } from './bootstrap-token.js';
-import {
-  AUTH_ACCOUNT_LIMIT,
-  AUTH_ACCOUNT_TTL_MS,
-  AUTH_IP_BOOTSTRAP_LIMIT,
-  AUTH_IP_BOOTSTRAP_TTL_MS,
-  AUTH_IP_LOGIN_LIMIT,
-  AUTH_IP_LOGIN_TTL_MS,
-  AUTH_IP_REGISTER_LIMIT,
-  AUTH_IP_REGISTER_TTL_MS,
-} from './throttle.helpers.js';
 
 const COOKIE_NAME = 'sid';
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -56,7 +46,7 @@ export class AuthController {
    * valid token cannot re-open bootstrap.
    */
   @Post('bootstrap-owner')
-  @Throttle({ 'auth-ip': { ttl: AUTH_IP_BOOTSTRAP_TTL_MS, limit: AUTH_IP_BOOTSTRAP_LIMIT } })
+  @SkipThrottle()
   async bootstrapOwner(
     @Body() dto: RegisterInitialOwnerDto,
     @Headers(BOOTSTRAP_TOKEN_HEADER) headerToken?: string,
@@ -72,11 +62,11 @@ export class AuthController {
    * PUBLIC owner self-registration — no token, no guard, no clinic context.
    * Creates an independent User + Clinic + OWNER membership (service-side,
    * always OWNER) and logs the new owner in by setting the SAME session
-   * cookie as login. Rate-limited at 3/hour/IP (bootstrap tier strictness).
+   * cookie as login. Unrestricted attempt count (no rate limit).
    * Distinct from bootstrap-owner, which stays one-time and token-gated.
    */
   @Post('register-owner')
-  @Throttle({ 'auth-ip': { ttl: AUTH_IP_REGISTER_TTL_MS, limit: AUTH_IP_REGISTER_LIMIT } })
+  @SkipThrottle()
   async registerOwner(
     @Body() dto: RegisterOwnerDto,
     @Res({ passthrough: true }) res: Response,
@@ -107,10 +97,7 @@ export class AuthController {
 
   @Post('login')
   @HttpCode(200)
-  @Throttle({
-    'auth-ip': { ttl: AUTH_IP_LOGIN_TTL_MS, limit: AUTH_IP_LOGIN_LIMIT },
-    'auth-account': { ttl: AUTH_ACCOUNT_TTL_MS, limit: AUTH_ACCOUNT_LIMIT },
-  })
+  @SkipThrottle()
   async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,

@@ -16,6 +16,7 @@ import { FindingsModule } from './findings/findings.module.js';
 import { ClinicalModule } from './clinical/clinical.module.js';
 import { ReportsModule } from './reports/reports.module.js';
 import { TherapyModule } from './therapy/therapy.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { AudioModule } from './audio/audio.module.js';
 import { TemplatesModule } from './templates/templates.module.js';
 import { HealthModule } from './health/health.module.js';
@@ -73,6 +74,7 @@ const onboardingImports = readOnboardingVerificationConfig() ? [OnboardingModule
     ClinicalModule,
     ReportsModule,
     TherapyModule,
+    NotificationsModule,
     AudioModule,
     TemplatesModule,
     HealthModule,

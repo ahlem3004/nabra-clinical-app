@@ -22,16 +22,16 @@ const IS_API_MODE = APP_MODE === 'api';
  */
 
 /** Pure status → display-state mapper (unit-tested). */
-export function assessmentDisplayState(status: string): { key: string; color: string } {
+export function assessmentDisplayState(status: string): { key: string; color: string; darkColor: string } {
   switch (status) {
     case 'COMPLETED':
-      return { key: 'مكتمل', color: '#0F766E' };
+      return { key: 'مكتمل', color: '#0F766E', darkColor: '#2DD4BF' };
     case 'IN_PROGRESS':
-      return { key: 'قيد الإنجاز', color: '#0037B0' };
+      return { key: 'قيد الإنجاز', color: '#0037B0', darkColor: '#60A5FA' };
     case 'DRAFT':
-      return { key: 'مسودة', color: '#B45309' };
+      return { key: 'مسودة', color: '#B45309', darkColor: '#FBBF24' };
     default:
-      return { key: 'بدأت', color: '#64748B' };
+      return { key: 'بدأت', color: '#64748B', darkColor: '#94A3B8' };
   }
 }
 
@@ -105,7 +105,10 @@ export function AssessmentsListScreen() {
                     </span>
                     <span
                       className="px-[9px] py-[3px] rounded-full border text-[10px] font-semibold"
-                      style={{ borderColor: `${display.color}55`, color: display.color }}
+                      style={{
+                        borderColor: `${dark ? display.darkColor : display.color}55`,
+                        color: dark ? display.darkColor : display.color,
+                      }}
                     >
                       {t(display.key)}
                     </span>
@@ -113,8 +116,8 @@ export function AssessmentsListScreen() {
                   <span dir="ltr" className="text-[10px] font-mono-code opacity-60 text-start">
                     {assessment.id}
                   </span>
-                  <span className="inline-flex flex-row items-center gap-1 text-[#0037B0] font-semibold text-[11px]">
-                    {t('فتح التقييم')} <Icon name="arrow-left" size={14} color="#0037B0" />
+                  <span className={`inline-flex flex-row items-center gap-1 font-semibold text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
+                    {t('فتح التقييم')} <Icon name="arrow-left" size={14} color={dark ? '#60A5FA' : '#0037B0'} />
                   </span>
                 </button>
               );

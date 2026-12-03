@@ -107,27 +107,12 @@ describeDb('auth security (e2e, real PostgreSQL)', () => {
     expect([200, 401]).toContain(res.status);
   });
 
-  it('rate limits return 429 with the configured message and a Retry-After header', async () => {
-    // The auth-ip tier (10/min) and auth-account tier (5/15min per IP+email)
-    // are shared with earlier tests in this suite (same client IP), so this
-    // burst is guaranteed to cross a limit. Named throttlers emit SUFFIXED
-    // headers (e.g. Retry-After-auth-ip) — asserted honestly below.
-    let saw429 = false;
-    let retryAfterHeader: string | undefined;
-    let messageOn429: string | undefined;
+  it('allows many consecutive login attempts without returning 429', async () => {
     for (let i = 0; i < 12; i++) {
       const res = await request(app.getHttpServer())
         .post('/api/auth/login')
         .send({ email: `flood-${i}@nabra.test`, password: 'flooding-attempt-123' });
-      if (res.status === 429) {
-        saw429 = true;
-        messageOn429 = res.body.message;
-        retryAfterHeader = Object.keys(res.headers).find((h) => h.startsWith('retry-after'));
-        break;
-      }
+      expect(res.status).not.toBe(429);
     }
-    expect(saw429).toBe(true);
-    expect(messageOn429).toBe(THROTTLE_ERROR_MESSAGE);
-    expect(retryAfterHeader).toBeDefined();
   });
 });

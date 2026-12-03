@@ -329,7 +329,7 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
     return (
       <PageSection title="التسجيلات والقياسات الصوتية">
         <Surface contentClassName="flex flex-col items-center gap-2 !p-[18px]">
-          <Icon name="progress-clock" size={22} color="#0037B0" />
+          <Icon name="progress-clock" size={22} color={dark ? '#60A5FA' : '#0037B0'} />
           <span className="text-[12px]">{t('جارٍ تحميل التسجيلات والقياسات من الخادم...')}</span>
         </Surface>
       </PageSection>
@@ -374,7 +374,7 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
     return (
       <PageSection title="التسجيلات الصوتية" subtitle="لا يوجد تسجيل لهذا التقييم بعد.">
         <Surface contentClassName="flex flex-col gap-2 !p-[18px]">
-          <Icon name="microphone-off" size={24} color="#0037B0" />
+          <Icon name="microphone-off" size={24} color={dark ? '#60A5FA' : '#0037B0'} />
           <span className="text-[12px] leading-[20px]">
             {t('لا توجد تسجيلات مرتبطة بهذا التقييم. القياسات الصوتية تظهر فقط بعد تسجيل فعلي.') }
           </span>
@@ -398,7 +398,7 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
     return (
       <PageSection title="التحليل الصوتي (DSP)">
         <Surface contentClassName="flex flex-col items-center gap-2 !p-[18px]">
-          <Icon name="progress-clock" size={24} color="#0037B0" />
+          <Icon name="progress-clock" size={24} color={dark ? '#60A5FA' : '#0037B0'} />
           <span className="text-[12px]">{t('التسجيل مرفوع والتحليل جارٍ أو في الانتظار على الخادم.')}</span>
           <span className="text-[11px] opacity-80">{t('أعد تحميل الصفحة بعد قليل لعرض القياسات عند اكتمال المعالجة.')}</span>
         </Surface>
@@ -450,8 +450,8 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
               <span
                 className="px-[9px] py-[3px] rounded-full border text-[10px] font-semibold"
                 style={{
-                  borderColor: result.qualityStatus === 'QUALITY_OK' ? '#0F766E55' : '#B4530955',
-                  color: result.qualityStatus === 'QUALITY_OK' ? '#0F766E' : '#B45309',
+                  borderColor: result.qualityStatus === 'QUALITY_OK' ? (dark ? '#2DD4BF55' : '#0F766E55') : dark ? '#FBBF2455' : '#B4530955',
+                  color: result.qualityStatus === 'QUALITY_OK' ? (dark ? '#2DD4BF' : '#0F766E') : dark ? '#FBBF24' : '#B45309',
                 }}
               >
                 {result.qualityStatus === 'QUALITY_OK' ? t('جودة صوتية مقبولة') : t('جودة منخفضة — تُقرأ بحذر')}
@@ -473,8 +473,18 @@ function DspAnalysisPanel({ assessmentId, patientHref }: { assessmentId: string;
                   <span
                     className="px-[9px] py-[3px] rounded-full border text-[10px] font-semibold"
                     style={{
-                      borderColor: praatStatus === 'ok' ? '#0F766E55' : praatStatus === 'unavailable' ? '#B4530955' : '#64748B55',
-                      color: praatStatus === 'ok' ? '#0F766E' : praatStatus === 'unavailable' ? '#B45309' : '#64748B',
+                      borderColor:
+                        praatStatus === 'ok'
+                          ? dark ? '#2DD4BF55' : '#0F766E55'
+                          : praatStatus === 'unavailable'
+                            ? dark ? '#FBBF2455' : '#B4530955'
+                            : dark ? '#94A3B855' : '#64748B55',
+                      color:
+                        praatStatus === 'ok'
+                          ? dark ? '#2DD4BF' : '#0F766E'
+                          : praatStatus === 'unavailable'
+                            ? dark ? '#FBBF24' : '#B45309'
+                            : dark ? '#CBD5E1' : '#64748B',
                     }}
                   >
                     {praatStatus === 'ok'
@@ -663,13 +673,15 @@ export function ResultsAnalysisScreen() {
               onClick={() => setTab(item.id)}
               className={`max-w-full min-w-0 shrink flex flex-row flex-wrap items-center gap-2 px-[13px] py-[11px] rounded-[11px] border cursor-pointer ${
                 active
-                  ? 'bg-[#0037B0] border-[#0037B0]'
+                  ? dark
+                    ? 'bg-[#2563EB] border-[#3B82F6]'
+                    : 'bg-[#0037B0] border-[#0037B0]'
                   : dark
                     ? 'bg-[#202D42] border-[#35445A]'
                     : 'bg-[rgba(238,244,253,0.8)] border-[rgba(196,197,215,0.4)]'
               }`}
             >
-              <Icon name={item.icon} size={17} color={active ? '#FFFFFF' : '#0037B0'} />
+              <Icon name={item.icon} size={17} color={active ? '#FFFFFF' : dark ? '#60A5FA' : '#0037B0'} />
               <span
                 className={`flex-1 min-w-0 font-medium text-[11px] leading-[18px] text-start ${
                   active ? 'text-white' : dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'
@@ -686,7 +698,7 @@ export function ResultsAnalysisScreen() {
         <>
           <PageSection title="التسجيلات الصوتية الموافق عليها">
             <Surface contentClassName="w-full min-w-0 flex flex-col items-center gap-[10px] !p-[18px]">
-              <Icon name="microphone-off" size={24} color="#0037B0" />
+              <Icon name="microphone-off" size={24} color={dark ? '#60A5FA' : '#0037B0'} />
               <span className={`max-w-full min-w-0 text-[12px] leading-[21px] text-center ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
                 {t('وضع العرض التجريبي: لا يوجد تسجيل صوتي فعلي. تسجيل العينة يتم من شاشة التسجيل في وضع الاتصال بالخادم.')}
               </span>
@@ -882,7 +894,7 @@ function ClinicalProfileComparisonContent({ assessmentId, compact }: { assessmen
                         {t('مراجعة يدوية')} · {t(hasNotes ? 'توجد ملاحظات' : 'لا توجد أدلة مسجلة')}
                       </span>
                     </div>
-                    <Icon name={openProfile === index ? 'chevron-up' : 'chevron-down'} size={20} color="#0037B0" />
+                    <Icon name={openProfile === index ? 'chevron-up' : 'chevron-down'} size={20} color={dark ? '#60A5FA' : '#0037B0'} />
                   </button>
                   {openProfile === index && (
                     <ProfileEvidenceEditor
@@ -1245,7 +1257,7 @@ export function ClinicalReportScreen() {
             dark && !printMode ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.35)]'
           }`}
         >
-          <span className="text-[#0037B0] font-bold text-[16px]">{t('نَبْرَة · NABRA')}</span>
+          <span className={`font-bold text-[16px] ${dark && !printMode ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>{t('نَبْرَة · NABRA')}</span>
           <span className={`font-bold text-[20px] text-center ${dark && !printMode ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
             {t('التقرير السريري — معاينة تجريبية')}
           </span>
@@ -1622,7 +1634,7 @@ function ReportData({ label, value, code = false }: { label: string; value: stri
       <span
         dir={code ? 'ltr' : undefined}
         className={`grow shrink basis-[56%] min-w-[120px] text-[11px] leading-[18px] ${
-          code ? 'text-[#0037B0] font-mono-code text-left' : `font-medium text-end ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`
+          code ? `${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'} font-mono-code text-left` : `font-medium text-end ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`
         }`}
       >
         {code ? value : t(value)}

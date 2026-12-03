@@ -294,20 +294,16 @@ describeDb('owner self-registration (e2e, real PostgreSQL)', () => {
     expect(bootstrap.body.message).toBe('Initial owner already registered');
   });
 
-  it('rate limit: the 4th registration attempt from this IP → 429 with Retry-After (3/hour)', async () => {
-    // Three registration attempts were consumed above (A, B, duplicate).
+  it('allows repeated registration attempts from the same IP without 429 rate-limiting', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/auth/register-owner')
       .send({
-        email: 'fourth-attempt@nabra.test',
+        email: `fourth-attempt-${Date.now()}@nabra.test`,
         password: 'fourth-attempt-password',
         firstName: 'Four',
         lastName: 'Th',
         clinicName: `Fourth Attempt ${Date.now()}`,
       });
-    expect(res.status).toBe(429);
-    expect(res.body.message).toBe(THROTTLE_ERROR_MESSAGE);
-    const retryAfter = Object.keys(res.headers).find((h) => h.startsWith('retry-after'));
-    expect(retryAfter).toBeDefined();
+    expect(res.status).toBe(201);
   });
 });

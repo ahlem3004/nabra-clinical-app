@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { translate } from '../../localization/messages';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 
@@ -19,6 +19,41 @@ export function useWindowWidth() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
   return width;
+}
+
+/**
+ * Closes an open menu/popover when clicking or tapping outside `ref`, or when
+ * pressing Escape. Applied uniformly across dropdowns, notification popovers,
+ * and profile menus.
+ */
+export function useDismissOnOutside(
+  open: boolean,
+  ref: RefObject<HTMLElement | null>,
+  onClose: () => void,
+) {
+  useEffect(() => {
+    if (!open) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (ref.current && target && !ref.current.contains(target)) {
+        onClose();
+      }
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, ref, onClose]);
 }
 
 /**

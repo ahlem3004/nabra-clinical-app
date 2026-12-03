@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BrandMark } from '../components/BrandMark';
-import { Icon, type IconName } from '../components/Icon';
+import { Icon } from '../components/Icon';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useTranslation } from '../components/LocaleHelpers';
 import { useAuth } from '../state/AuthStore';
 import { OwnerRegisterScreen } from './OwnerRegisterScreen';
@@ -65,15 +66,23 @@ function LoginForm({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
   return (
     <div
       dir="rtl"
-      className={`min-h-screen w-full flex items-center justify-center p-4 ${
+      className={`min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden ${
         dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
       }`}
+      style={{
+        background: dark
+          ? 'linear-gradient(225deg, #0E192E 0%, #0B1220 55%, #0D1628 100%)'
+          : 'linear-gradient(225deg, #E7F2FF 0%, #F7F9FF 50%, #EEF4FD 100%)',
+      }}
     >
+      <div className="fixed top-4 end-4 z-20">
+        <ThemeToggleButton compact />
+      </div>
       <div
-        className={`w-full max-w-[400px] rounded-[24px] border backdrop-blur-md p-7 ${
+        className={`w-full max-w-[400px] rounded-[24px] border backdrop-blur-md p-7 relative z-10 ${
           dark
-            ? 'bg-[#1D2B3F]/95 border-[#35445A] shadow-[0_8px_18px_rgba(0,0,0,0.28)]'
-            : 'bg-white/85 border-white/90 shadow-[0_8px_18px_rgba(15,23,42,0.06)]'
+            ? 'bg-[#1D2B3F]/95 border-[#35445A] shadow-[0_8px_24px_rgba(0,0,0,0.34)]'
+            : 'bg-white/88 border-white/95 shadow-[0_8px_20px_rgba(15,23,42,0.06)]'
         }`}
       >
         <div className="flex flex-col items-center gap-3 mb-6">
@@ -158,12 +167,14 @@ function LoginForm({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
         <button
           type="button"
           onClick={onSwitchToRegister}
-          className="mt-4 text-center text-[12px] font-medium text-[#0037B0] cursor-pointer hover:underline"
+          className={`mt-4 w-full text-center text-[12px] font-medium cursor-pointer hover:underline ${
+            dark ? 'text-[#93C5FD]' : 'text-[#0037B0]'
+          }`}
         >
           {t('إنشاء حساب مالك عيادة جديد')}
         </button>
 
-        <p className={`mt-5 text-center text-[10px] leading-[16px] ${dark ? 'text-[#596579]' : 'text-[#687488]'}`}>
+        <p className={`mt-5 text-center text-[10px] leading-[16px] ${dark ? 'text-[#94A3B8]' : 'text-[#687488]'}`}>
           {t('بيانات العرض تجريبية. تتطلب القياسات والتفسيرات مراجعة المختص، ولا تصدر المنصة تشخيصاً آلياً.')}
         </p>
       </div>

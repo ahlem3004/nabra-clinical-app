@@ -28,7 +28,7 @@ export function ThemeToggleButton({ compact = false }: { compact?: boolean }) {
       className={`${
         compact
           ? 'w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-[11px]'
-          : 'w-[43px] h-[43px] rounded-[11px]'
+          : 'w-[42px] h-[42px] rounded-[11px]'
       } shrink-0 border flex items-center justify-center cursor-pointer transition-all active:scale-[0.985] ${
         dark
           ? 'bg-[#202D42] border-[#35445A] hover:bg-[#273852] shadow-[0_2px_7px_rgba(0,0,0,0.2)]'

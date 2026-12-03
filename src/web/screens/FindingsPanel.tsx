@@ -45,11 +45,11 @@ const SIGN_STATUS_LABELS: Record<SignStatusValue, string> = {
   UNKNOWN: 'غير معروف',
 };
 
-const SIGN_STATUS_TONES: Record<SignStatusValue, string> = {
-  OBSERVED: '#0037B0',
-  ABSENT_AFTER_ASSESSMENT: '#687488',
-  NOT_EVALUATED: '#B45309',
-  UNKNOWN: '#B91C1C',
+const SIGN_STATUS_TONES: Record<SignStatusValue, { light: string; dark: string }> = {
+  OBSERVED: { light: '#0037B0', dark: '#60A5FA' },
+  ABSENT_AFTER_ASSESSMENT: { light: '#687488', dark: '#CBD5E1' },
+  NOT_EVALUATED: { light: '#B45309', dark: '#FBBF24' },
+  UNKNOWN: { light: '#B91C1C', dark: '#FCA5A5' },
 };
 
 /** Phase 3 badge pattern (same copy as the severity/comparison badges). */
@@ -250,19 +250,19 @@ export function StructuredFindingsPanel({
                 key={key}
                 className={`w-full min-w-0 flex flex-row flex-wrap items-start justify-between gap-[10px] py-3 border-b last:border-b-0 ${border}`}
               >
-                <span className="text-[#0037B0] font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px]">
+                <span className={`font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                   {t(domainTitleFor(parsed.domainCode, domainOptions))}
                   <span className={`block text-[10px] ${helperColor}`}>{parsed.signCode}</span>
                 </span>
                 <span className={`grow shrink basis-[42%] min-w-[128px] text-[11px] leading-[19px] text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
-                  <span className="font-semibold" style={{ color: SIGN_STATUS_TONES[entry.status] }}>
+                  <span className="font-semibold" style={{ color: dark ? SIGN_STATUS_TONES[entry.status].dark : SIGN_STATUS_TONES[entry.status].light }}>
                     {t(SIGN_STATUS_LABELS[entry.status])}
                   </span>
                   {entry.notes ? <span className="block">{t(entry.notes)}</span> : null}
                   <button
                     type="button"
                     onClick={() => editSign(key, entry)}
-                    className="mt-1 text-[10px] text-[#0037B0] underline cursor-pointer"
+                    className={`mt-1 text-[10px] underline cursor-pointer ${dark ? 'text-[#93C5FD]' : 'text-[#0037B0]'}`}
                   >
                     {t('تعديل')}
                   </button>
@@ -314,15 +314,15 @@ export function StructuredFindingsPanel({
                   key={key}
                   className={`w-full min-w-0 flex flex-row flex-wrap items-start justify-between gap-[10px] py-3 border-b last:border-b-0 ${border}`}
                 >
-                  <span className="text-[#0037B0] font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px]">
+                  <span className={`font-medium text-[11px] leading-[19px] text-start grow shrink basis-[42%] min-w-[128px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                     {t(domainTitleFor(entry.domainCode, domainOptions))}
                   </span>
                   <span className={`grow shrink basis-[42%] min-w-[128px] text-[11px] leading-[19px] text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
                     {t(entry.observation)}
                     {confirmed ? (
-                      <span className="block text-[10px] text-[#15803D]">{t('محفوظ على الخادم ✓')}</span>
+                      <span className={`block text-[10px] ${dark ? 'text-[#5EEAD4]' : 'text-[#15803D]'}`}>{t('محفوظ على الخادم ✓')}</span>
                     ) : observationsBadge === 'error' ? (
-                      <span className="block text-[10px] text-[#B91C1C]">{t('فشل الحفظ — أعد إدخال التغيير')}</span>
+                      <span className={`block text-[10px] ${dark ? 'text-[#FCA5A5]' : 'text-[#B91C1C]'}`}>{t('فشل الحفظ — أعد إدخال التغيير')}</span>
                     ) : (
                       <span className={`block text-[10px] ${helperColor}`}>{t('بانتظار التأكيد...')}</span>
                     )}

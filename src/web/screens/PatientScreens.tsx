@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_PATIENT_ID, DEMO_ASSESSMENT_ID, routePaths } from '../../navigation/routes';
 import type { ConsentRecord, ConsentType, PatientFormValues, PatientRecord } from '../../types/clinical';
@@ -7,7 +7,9 @@ import { patientSaveFailedFeedback } from '../state/uiFeedback';
 import { periodStartDate } from '../state/dashboardMetrics';
 import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { Icon } from '../components/Icon';
-import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
+import { useDismissOnOutside, useTranslation, useWindowWidth } from '../components/LocaleHelpers';
+import { NotificationsBell } from '../components/NotificationsBell';
+import { finalizeDateInput, formatDateInput, validateDateField } from '../state/dateValidation';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import { consentDateLabel, resolveConsentStatus } from '../state/consentState';
@@ -36,7 +38,7 @@ const EMPTY_FORM: PatientFormValues = {
 export function PatientDirectoryScreen() {
   const { patients, assessments } = useDemoClinicalStore();
   const width = useWindowWidth();
-  const { t } = useTranslation();
+  const { t, dark, isRtl } = useTranslation();
   const desktop = width >= 1200;
   const tablet = width >= 700;
   const navigate = useNavigate();
@@ -70,8 +72,43 @@ export function PatientDirectoryScreen() {
     [patients, assessments, period, query, status],
   );
 
+  const headerSearchAndNotifications = (
+    <div className="max-w-full flex flex-row items-center gap-[10px]">
+      <div
+        className={`w-[250px] max-w-[calc(100vw-88px)] min-w-0 h-[42px] flex flex-row items-center gap-[9px] px-3.5 rounded-full border ${
+          dark ? 'bg-[#172235]/85 border-[#35445A]' : 'bg-white/85 border-[rgba(116,118,134,0.3)]'
+        }`}
+      >
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={t('ابحث برمز المريض...')}
+          aria-label={t('البحث عن مريض أو تقييم')}
+          autoCapitalize="none"
+          className={`flex-1 min-w-0 p-0 bg-transparent border-0 outline-none text-[13px] ${
+            isRtl ? 'text-right' : 'text-left'
+          } ${dark ? 'text-[#F1F5F9] placeholder:text-[#91A0B4]' : 'text-[#0F172A] placeholder:text-[#778297]'}`}
+        />
+        <Icon name="magnify" size={20} color={dark ? '#94A3B8' : '#566276'} />
+        {query.length > 0 && (
+          <button type="button" onClick={() => setQuery('')} aria-label={t('إلغاء')} className="cursor-pointer">
+            <Icon name="close-circle" size={17} color="#8490A3" />
+          </button>
+        )}
+      </div>
+
+      <NotificationsBell />
+    </div>
+  );
+
   return (
-    <WorkspaceShell title="المرضى" subtitle="إدارة الملفات السريرية التجريبية والبحث فيها" activeKey="patients">
+    <WorkspaceShell
+      title="المرضى"
+      subtitle="إدارة الملفات السريرية التجريبية والبحث فيها"
+      activeKey="patients"
+      headerAccessory={headerSearchAndNotifications}
+    >
       {patients.every((p) => p.demo) && <DemoNotice>كل السجلات المعروضة بيانات تجريبية. لا تُدخل بيانات مرضى حقيقية في هذا النموذج المحلي.</DemoNotice>}
       {saved && (
         <InlineNotice
@@ -146,7 +183,7 @@ function DirectoryTable({ rows, onOpen }: { rows: PatientRecord[]; onOpen: (id: 
               dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.25)]'
             }`}
           >
-            <span dir="ltr" className="flex-[1.1] text-[#0037B0] font-mono-code text-[11px] leading-[17px] text-left">
+            <span dir="ltr" className={`flex-[1.1] font-mono-code text-[11px] leading-[17px] text-left ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
               {patient.code || patient.id}
             </span>
             <span className={`flex-[1.6] font-medium text-[12px] text-start truncate ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
@@ -158,11 +195,15 @@ function DirectoryTable({ rows, onOpen }: { rows: PatientRecord[]; onOpen: (id: 
             <span dir="ltr" className={`flex-[1.2] font-mono-code text-[10px] text-left ${dark ? 'text-[#CBD5E1]' : 'text-[#667287]'}`}>
               {last?.date ?? '—'}
             </span>
-            <span className={`flex-[0.8] font-medium text-[11px] text-start ${patient.active ? 'text-[#0F766E]' : 'text-[#475569]'}`}>
+            <span
+              className={`flex-[0.8] font-medium text-[11px] text-start ${
+                patient.active ? (dark ? 'text-[#2DD4BF]' : 'text-[#0F766E]') : dark ? 'text-[#94A3B8]' : 'text-[#475569]'
+              }`}
+            >
               {t(patient.active ? 'نشط' : 'غير نشط')}
             </span>
             <button type="button" onClick={() => onOpen(patient.id)} className="flex-[0.7] text-start cursor-pointer">
-              <span className="text-[#0037B0] font-semibold text-[11px]">{t('عرض الملف')}</span>
+              <span className={`font-semibold text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>{t('عرض الملف')}</span>
             </button>
           </div>
         );
@@ -186,10 +227,14 @@ function PatientDirectoryCard({
   return (
     <Surface className={tablet ? '!w-auto basis-[48%] grow min-w-[260px]' : ''} contentClassName="w-full min-w-0 flex flex-col gap-[11px] !p-[15px]">
       <div className="w-full min-w-0 flex flex-row flex-wrap justify-between items-center gap-2">
-        <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[17px]">
+        <span dir="ltr" className={`font-mono-code text-[11px] leading-[17px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
           {patient.code || patient.id}
         </span>
-        <span className={`font-medium text-[11px] ${patient.active ? 'text-[#0F766E]' : 'text-[#475569]'}`}>
+        <span
+          className={`font-medium text-[11px] ${
+            patient.active ? (dark ? 'text-[#2DD4BF]' : 'text-[#0F766E]') : dark ? 'text-[#94A3B8]' : 'text-[#475569]'
+          }`}
+        >
           {t(patient.active ? 'نشط' : 'غير نشط')}
         </span>
       </div>
@@ -284,8 +329,8 @@ export function PatientProfileScreen() {
     return (
       <WorkspaceShell title="الملف الطبي" translateTitle={false} activeKey="patients">
         <Surface contentClassName="flex flex-col items-center justify-center gap-[10px] !p-6">
-          <Icon name="account-multiple-outline" size={26} color="#0037B0" />
-          <span className="text-[13px] leading-[20px] text-[#161C22]">
+          <Icon name="account-multiple-outline" size={26} color={dark ? '#60A5FA' : '#0037B0'} />
+          <span className={`text-[13px] leading-[20px] ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
             {patients.length === 0
               ? 'جارٍ تحميل بيانات المرضى من الخادم…'
               : 'لم يتم العثور على ملف المريض المطلوب.'}
@@ -391,14 +436,14 @@ export function PatientProfileScreen() {
                 dark ? 'bg-[#172235]/80 border-[#35445A]' : 'bg-white/74 border-white/90'
               }`}
             >
-              <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[17px]">
+              <span dir="ltr" className={`font-mono-code text-[11px] leading-[17px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>
                 {assessment.id}
               </span>
               <span dir="ltr" className={`font-mono-code text-[10px] ${dark ? 'text-[#CBD5E1]' : 'text-[#667287]'}`}>
                 {assessment.date}
               </span>
               <ClinicalStatusBadge status={assessment.status} />
-              <span className="text-[#0037B0] font-semibold text-[11px]">{t('عرض التقييم')}</span>
+              <span className={`font-semibold text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>{t('عرض التقييم')}</span>
             </button>
           ))
         ) : (
@@ -701,7 +746,7 @@ function Detail({ label, value, code = false }: { label: string; value: string; 
       <span
         dir={code ? 'ltr' : undefined}
         className={`basis-[56%] grow shrink min-w-[120px] text-[12px] leading-[20px] ${
-          code ? 'text-[#0037B0] font-mono-code text-[11px] text-left' : `font-medium text-end ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`
+          code ? `${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'} font-mono-code text-[11px] text-left` : `font-medium text-end ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`
         }`}
       >
         {code ? value : t(value)}
@@ -728,6 +773,7 @@ export function AddPatientScreen() {
 
   const [step, setStep] = useState(0);
   const [values, setValues] = useState<PatientFormValues>(() => (oldPatient ? formFromPatient(oldPatient) : EMPTY_FORM));
+  const [birthDateTouched, setBirthDateTouched] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [saving, setSaving] = useState(false);
@@ -735,11 +781,21 @@ export function AddPatientScreen() {
   const patch = <K extends keyof PatientFormValues>(key: K, value: PatientFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
+  const birthDateFormatError = validateDateField(values.birthDate, { allowFuture: false });
+  const visibleBirthDateError = birthDateTouched ? birthDateFormatError : null;
+
   const steps = ['المعلومات الشخصية', 'المعلومات الطبية', 'المعلومات العصبية', 'الموافقة والخصوصية', 'مراجعة المعلومات'];
 
   const save = (asDraft: boolean) => {
     if (saving) return; // duplicate-submission guard: never double-POST a patient
+    if (values.birthDate.trim() && birthDateFormatError) {
+      setBirthDateTouched(true);
+      setStep(0);
+      setFeedback(birthDateFormatError);
+      return;
+    }
     if (step < 4 && !asDraft) {
+      if (!validStep()) return;
       setStep(4);
       return;
     }
@@ -747,6 +803,7 @@ export function AddPatientScreen() {
       !asDraft &&
       (!values.displayName.trim() ||
         !values.birthDate.trim() ||
+        Boolean(birthDateFormatError) ||
         values.sex === 'unspecified' ||
         !values.consultReason.trim() ||
         !values.clinicalDataConsent ||
@@ -819,6 +876,11 @@ export function AddPatientScreen() {
       setFeedback('أدخل الاسم وتاريخ الميلاد والجنس للمتابعة.');
       return false;
     }
+    if (step === 0 && birthDateFormatError) {
+      setBirthDateTouched(true);
+      setFeedback(birthDateFormatError);
+      return false;
+    }
     if (step === 1 && !values.consultReason.trim()) {
       setFeedback('أدخل سبب الاستشارة للمتابعة.');
       return false;
@@ -857,7 +919,9 @@ export function AddPatientScreen() {
               <span
                 className={`w-7 h-7 rounded-full flex items-center justify-center font-semibold text-[11px] ${
                   index === step
-                    ? 'bg-[#0037B0] text-white'
+                    ? dark
+                      ? 'bg-[#2563EB] text-white'
+                      : 'bg-[#0037B0] text-white'
                     : index < step
                       ? 'bg-[#0F766E] text-white'
                       : dark
@@ -870,7 +934,7 @@ export function AddPatientScreen() {
               {width >= 700 && (
                 <span
                   className={`font-medium text-[10px] ${
-                    index === step ? 'text-[#0037B0]' : dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'
+                    index === step ? (dark ? 'text-[#60A5FA]' : 'text-[#0037B0]') : dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'
                   }`}
                 >
                   {t(name)}
@@ -892,17 +956,19 @@ export function AddPatientScreen() {
               placeholder={IS_API_MODE ? 'مثال: كريم بن علي' : 'مثال: كريم بن علي (بيانات تجريبية)'}
             />
             <FormTextField
-              label="رمز المريض (تلقائي)"
-              value={editing ? patientId ?? '' : t('يُنشأ عند الحفظ')}
-              onChange={() => undefined}
-              editable={false}
-            />
-            <FormTextField
               label="تاريخ الميلاد"
               required
               value={values.birthDate}
-              onChange={(v) => patch('birthDate', v)}
+              onChange={(v) => patch('birthDate', formatDateInput(v, values.birthDate))}
+              onBlur={() => {
+                patch('birthDate', finalizeDateInput(values.birthDate));
+                setBirthDateTouched(true);
+              }}
               placeholder="YYYY-MM-DD"
+              helper="الصيغة المطلوبة: YYYY-MM-DD"
+              error={visibleBirthDateError}
+              maxLength={10}
+              dir="ltr"
             />
             <ChoiceField
               label="الجنس"
@@ -1076,7 +1142,7 @@ export function AddPatientScreen() {
                 <div className="w-full min-w-0 flex flex-row flex-wrap justify-between items-start gap-2">
                   <span className={`font-semibold text-[14px] leading-[22px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t(section)}</span>
                   <button type="button" onClick={() => setStep(index)} className="cursor-pointer">
-                    <span className="text-[#0037B0] font-semibold text-[11px]">{t('تعديل')}</span>
+                    <span className={`font-semibold text-[11px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>{t('تعديل')}</span>
                   </button>
                 </div>
                 <p className={`text-[11px] leading-[18px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>

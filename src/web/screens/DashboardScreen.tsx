@@ -11,8 +11,9 @@ import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { GlassCard } from '../components/GlassCard';
 import { Icon, type IconName } from '../components/Icon';
 import { InstallAppButton } from '../components/InstallAppButton';
+import { NotificationsBell } from '../components/NotificationsBell';
 import { ThemeToggleButton } from '../components/ThemeToggleButton';
-import { formatLongDate, useTranslation, useWindowWidth } from '../components/LocaleHelpers';
+import { formatLongDate, useDismissOnOutside, useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { MetricCard } from '../components/MetricCard';
 import { useAuthOptional } from '../state/AuthStore';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
@@ -134,13 +135,12 @@ export function DashboardScreen() {
     // and the audio-analysis landing exist as routes; reports live inside
     // each assessment's workspace/results. No more /patients workaround and
     // no more demo-id deep links (ASM-2026-104) from the API-mode chrome.
-    const crossRecordTarget = IS_API_MODE ? routePaths.assessmentsList : null;
     const routes: Record<string, string> = {
       [ar.dashboard]: routePaths.dashboard,
       [ar.patients]: routePaths.patients,
       [ar.assessments]: routePaths.assessmentsList,
       [ar.voiceAnalysis]: routePaths.audioAnalysis,
-      [ar.reports]: crossRecordTarget ?? routePaths.report(),
+      [ar.reports]: routePaths.reportsList,
       [ar.therapy]: routePaths.therapy,
       [ar.settings]: routePaths.settings,
     };
@@ -150,14 +150,19 @@ export function DashboardScreen() {
   return (
     <div
       dir={isRtl ? 'rtl' : 'ltr'}
-      className={`min-h-screen w-full min-w-0 flex flex-col relative ${dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'}`}
+      className={`${desktop ? 'h-screen overflow-hidden' : 'min-h-screen'} w-full min-w-0 flex flex-col relative ${
+        dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
+      }`}
     >
-      {!dark && <Atmosphere />}
+      {<Atmosphere dark={dark} />}
 
-      <div className={`flex-1 w-full min-w-0 flex ${desktop ? 'flex-row' : 'flex-col'} relative z-10`}>
-        {desktop && <Sidebar selected={selectedNav} onSelect={onSelectNav} onAction={handleDashboardAction} />}
+      <div className={`flex-1 min-h-0 w-full min-w-0 flex ${desktop ? 'flex-row' : 'flex-col'} relative z-10`}>
+        {desktop && <Sidebar selected={selectedNav} onSelect={onSelectNav} />}
 
-        <div className="flex-1 w-full min-w-0 flex flex-col">
+        <div
+          className={`flex-1 w-full min-w-0 flex flex-col ${desktop ? 'h-full min-h-0 overflow-y-auto' : ''}`}
+          style={desktop ? { scrollbarGutter: 'stable' } : undefined}
+        >
           {!desktop && (
             <MobileTopBar
               compact={compact}
@@ -171,6 +176,8 @@ export function DashboardScreen() {
                 setProfileOpen((open) => !open);
                 setNotificationsOpen(false);
               }}
+              onCloseNotifications={() => setNotificationsOpen(false)}
+              onCloseProfile={() => setProfileOpen(false)}
               onAction={handleDashboardAction}
               notificationsOpen={notificationsOpen}
               profileOpen={profileOpen}
@@ -198,6 +205,8 @@ export function DashboardScreen() {
                 setProfileOpen((open) => !open);
                 setNotificationsOpen(false);
               }}
+              onCloseNotifications={() => setNotificationsOpen(false)}
+              onCloseProfile={() => setProfileOpen(false)}
               onAction={handleDashboardAction}
               notificationsOpen={notificationsOpen}
               profileOpen={profileOpen}
@@ -276,7 +285,6 @@ export function DashboardScreen() {
           selected={selectedNav}
           onClose={() => setDrawerOpen(false)}
           onSelect={onSelectNav}
-          onAction={handleDashboardAction}
           locale={preferences.locale}
         />
       )}
@@ -284,7 +292,26 @@ export function DashboardScreen() {
   );
 }
 
-function Atmosphere() {
+function Atmosphere({ dark }: { dark: boolean }) {
+  if (dark) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0"
+        style={{ background: 'linear-gradient(225deg, #0E192E 0%, #0B1220 55%, #0D1628 100%)' }}
+      >
+        <div
+          className="absolute w-[120%] h-[165px] -top-[100px] -left-[40px] bg-[rgba(56,189,248,0.055)] rounded-[140px]"
+          style={{ transform: 'rotate(-7deg)' }}
+        />
+        <div
+          className="absolute w-[120%] h-[155px] bottom-[60px] -right-[90px] bg-[rgba(37,99,235,0.075)] rounded-[160px]"
+          style={{ transform: 'rotate(-9deg)' }}
+        />
+        <div className="absolute w-[270px] h-[270px] top-[50px] -right-[125px] rounded-[140px] bg-[rgba(56,189,248,0.045)]" />
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden="true"
@@ -308,19 +335,17 @@ function Atmosphere() {
 function Sidebar({
   selected,
   onSelect,
-  onAction,
 }: {
   selected: string;
   onSelect: (label: string) => void;
-  onAction: (message: string) => void;
 }) {
   const { locale, dark } = useTranslation();
   return (
     <aside
-      className={`w-[272px] shrink-0 px-6 pt-[27px] pb-6 flex flex-col justify-between backdrop-blur-md border-e ${
+      className={`w-[272px] h-full shrink-0 overflow-y-auto px-6 pt-[26px] pb-[22px] flex flex-col justify-between gap-6 backdrop-blur-md border-e ${
         dark
-          ? 'bg-[#172235]/80 border-[#35445A] shadow-[0_4px_18px_rgba(0,0,0,0.2)]'
-          : 'bg-white/73 border-white/90 shadow-[0_4px_18px_rgba(15,23,42,0.05)]'
+          ? 'bg-[#172235]/85 border-[#35445A] shadow-[0_4px_18px_rgba(0,0,0,0.22)]'
+          : 'bg-white/76 border-white/90 shadow-[0_4px_18px_rgba(15,23,42,0.05)]'
       }`}
     >
       <div>
@@ -340,13 +365,14 @@ function Sidebar({
           ))}
         </nav>
       </div>
-      <SidebarFooter onAction={onAction} />
+      <SidebarFooter />
     </aside>
   );
 }
 
-function SidebarFooter({ onAction }: { onAction: (message: string) => void }) {
+function SidebarFooter() {
   const { t, locale, dark } = useTranslation();
+  const { setPreference } = useDemoClinicalStore();
   const activeLanguage = locale.toUpperCase();
   const IS_API_MODE = APP_MODE === 'api';
   return (
@@ -358,7 +384,7 @@ function SidebarFooter({ onAction }: { onAction: (message: string) => void }) {
         }`}
       >
         <div className="flex flex-row items-center gap-2">
-          <Icon name="shield-check-outline" size={18} color="#0037B0" />
+          <Icon name="shield-check-outline" size={18} color={dark ? '#60A5FA' : '#0037B0'} />
           <span className={`font-semibold text-[12px] leading-[17px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
             {t('بيئة عرض تجريبية')}
           </span>
@@ -371,14 +397,18 @@ function SidebarFooter({ onAction }: { onAction: (message: string) => void }) {
       <div className="flex flex-row items-center justify-between px-[5px]">
         <span className={`font-medium text-[11px] ${dark ? 'text-[#C0CAD8]' : 'text-[#677388]'}`}>{t('اللغة المفعلة')}</span>
         <div className="flex flex-row gap-1">
-          {['AR', 'FR', 'EN'].map((lang) => {
+          {(['AR', 'FR', 'EN'] as const).map((lang) => {
             const active = lang === activeLanguage;
+            const targetLocale = lang.toLowerCase() as 'ar' | 'fr' | 'en';
             return (
               <button
                 type="button"
                 key={lang}
-                onClick={() => !active && onAction(routePaths.settings)}
-                className={`px-[7px] py-1 rounded-[5px] cursor-pointer ${active ? 'bg-[#0037B0]' : ''}`}
+                aria-pressed={active}
+                onClick={() => !active && void setPreference('locale', targetLocale)}
+                className={`px-[7px] py-1 rounded-[5px] cursor-pointer transition-colors ${
+                  active ? (dark ? 'bg-[#2563EB]' : 'bg-[#0037B0]') : dark ? 'hover:bg-white/[0.06]' : 'hover:bg-black/5'
+                }`}
               >
                 <span className={`font-mono-code text-[10px] ${active ? 'text-white' : dark ? 'text-[#C0CAD8]' : 'text-[#6C778A]'}`}>
                   {lang}
@@ -411,7 +441,11 @@ function NavigationRow({
       aria-label={t(item.label)}
       onClick={onPress}
       className={`w-full ${mobile ? 'min-h-[49px]' : 'min-h-[48px]'} px-[14px] rounded-[11px] overflow-hidden relative flex flex-row items-center gap-[14px] cursor-pointer transition-all active:scale-[0.985] ${
-        active ? 'shadow-[0_5px_9px_rgba(37,99,235,0.2)]' : 'hover:bg-black/5'
+        active
+          ? 'shadow-[0_5px_9px_rgba(37,99,235,0.24)]'
+          : dark
+            ? 'hover:bg-white/[0.05]'
+            : 'hover:bg-black/5'
       }`}
       style={active ? { background: 'linear-gradient(270deg, #0037B0 0%, #2563EB 100%)' } : undefined}
     >
@@ -432,6 +466,8 @@ function DashboardHeader({
   onQuery,
   onNotifications,
   onProfile,
+  onCloseNotifications,
+  onCloseProfile,
   onAction,
   notificationsOpen,
   profileOpen,
@@ -443,6 +479,8 @@ function DashboardHeader({
   onQuery: (value: string) => void;
   onNotifications: () => void;
   onProfile: () => void;
+  onCloseNotifications: () => void;
+  onCloseProfile: () => void;
   onAction: (message: string) => void;
   notificationsOpen: boolean;
   profileOpen: boolean;
@@ -454,6 +492,8 @@ function DashboardHeader({
   const sessionDisplayName = session
     ? [session.firstName, session.lastName].filter(Boolean).join(' ') || session.email
     : null;
+  const profileRef = useRef<HTMLDivElement>(null);
+  useDismissOnOutside(desktop && profileOpen, profileRef, onCloseProfile);
   return (
     <div
       className={`w-full min-w-0 flex justify-between gap-5 ${
@@ -478,7 +518,11 @@ function DashboardHeader({
             {formatLongDate(new Date(), locale)}
           </span>
           {!IS_API_MODE && (
-            <span className="bg-[rgba(37,99,235,0.08)] rounded-full px-[9px] py-[5px] font-medium text-[10px] leading-[15px] text-[#0037B0]">
+            <span
+              className={`rounded-full px-[9px] py-[5px] font-medium text-[10px] leading-[15px] ${
+                dark ? 'bg-[#1D2D45] text-[#93C5FD]' : 'bg-[rgba(37,99,235,0.08)] text-[#0037B0]'
+              }`}
+            >
               {t('بيانات تجريبية')}
             </span>
           )}
@@ -493,11 +537,12 @@ function DashboardHeader({
           <InstallAppButton variant="button" />
           <ThemeToggleButton />
           <SearchBox value={query} onChange={onQuery} compact={false} />
-          <div className="relative z-20">
-            <IconButton label={t('الإشعارات')} icon="bell-outline" onPress={onNotifications} />
-            {notificationsOpen && <NotificationPopover />}
-          </div>
-          <div className="relative z-20">
+          <NotificationsBell
+            open={notificationsOpen}
+            onOpenChange={(next) => (next ? onNotifications() : onCloseNotifications())}
+            onBeforeOpen={onCloseProfile}
+          />
+          <div ref={profileRef} className="relative z-20">
             <button
               type="button"
               onClick={onProfile}
@@ -531,6 +576,8 @@ function MobileTopBar({
   onSearch,
   onNotifications,
   onProfile,
+  onCloseNotifications,
+  onCloseProfile,
   onAction,
   notificationsOpen,
   profileOpen,
@@ -540,11 +587,15 @@ function MobileTopBar({
   onSearch: () => void;
   onNotifications: () => void;
   onProfile: () => void;
+  onCloseNotifications: () => void;
+  onCloseProfile: () => void;
   onAction: (message: string) => void;
   notificationsOpen: boolean;
   profileOpen: boolean;
 }) {
   const { t, dark } = useTranslation();
+  const profileRef = useRef<HTMLDivElement>(null);
+  useDismissOnOutside(profileOpen, profileRef, onCloseProfile);
   return (
     <header
       dir="ltr"
@@ -556,21 +607,24 @@ function MobileTopBar({
         <BrandMark compact />
         <span className={`font-semibold text-[16px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('نَبْرَة')}</span>
       </div>
-      <div dir="ltr" className="flex flex-row items-center gap-[7px] shrink-0">
+      <div dir="ltr" className="flex flex-row items-center gap-1 min-[400px]:gap-[6px] sm:gap-2 shrink-0">
         <InstallAppButton variant="compact" />
         <ThemeToggleButton compact />
-        <IconButton label={t('بحث')} icon="magnify" onPress={onSearch} />
-        <div className="relative z-20">
-          <IconButton label={t('الإشعارات')} icon="bell-outline" onPress={onNotifications} badge="3" />
-          {notificationsOpen && <NotificationPopover mobile />}
-        </div>
-        <div className="relative z-20">
-          <button type="button" onClick={onProfile} className="p-[3px] cursor-pointer">
+        <IconButton label={t('بحث')} icon="magnify" onPress={onSearch} mobile />
+        <NotificationsBell
+          mobile
+          compactButton
+          open={notificationsOpen}
+          onOpenChange={(next) => (next ? onNotifications() : onCloseNotifications())}
+          onBeforeOpen={onCloseProfile}
+        />
+        <div ref={profileRef} className="relative z-20">
+          <button type="button" onClick={onProfile} aria-label={t('الملف المهني')} className="cursor-pointer">
             <Avatar small />
           </button>
           {profileOpen && <ProfilePopover mobile onAction={onAction} />}
         </div>
-        <IconButton label={t('فتح القائمة')} icon="menu" onPress={onMenu} />
+        <IconButton label={t('فتح القائمة')} icon="menu" onPress={onMenu} mobile />
       </div>
     </header>
   );
@@ -580,7 +634,7 @@ function SearchBox({ value, onChange, compact }: { value: string; onChange: (val
   const { t, dark, isRtl } = useTranslation();
   return (
     <div
-      className={`${compact ? 'w-full h-[46px]' : 'w-[250px]'} max-w-full min-w-0 min-h-[46px] flex flex-row items-center gap-[9px] px-3 rounded-[11px] border ${
+      className={`${compact ? 'w-full h-[44px]' : 'w-[250px] h-[42px]'} max-w-full min-w-0 min-h-[42px] flex flex-row items-center gap-[9px] px-3 rounded-[11px] border ${
         dark ? 'bg-[#172235]/85 border-[#35445A]' : 'bg-white/75 border-[rgba(116,118,134,0.35)]'
       }`}
     >
@@ -595,7 +649,7 @@ function SearchBox({ value, onChange, compact }: { value: string; onChange: (val
           isRtl ? 'text-right' : 'text-left'
         } ${dark ? 'text-[#F1F5F9] placeholder:text-[#91A0B4]' : 'text-[#0F172A] placeholder:text-[#778297]'}`}
       />
-      <Icon name="magnify" size={21} color="#566276" />
+      <Icon name="magnify" size={20} color={dark ? '#94A3B8' : '#566276'} />
       {value.length > 0 && (
         <button type="button" onClick={() => onChange('')} className="cursor-pointer">
           <Icon name="close-circle" size={17} color="#8490A3" />
@@ -605,23 +659,37 @@ function SearchBox({ value, onChange, compact }: { value: string; onChange: (val
   );
 }
 
-function IconButton({ label, icon, onPress, badge }: { label: string; icon: IconName; onPress: () => void; badge?: string }) {
+function IconButton({
+  label,
+  icon,
+  onPress,
+  badge,
+  mobile = false,
+}: {
+  label: string;
+  icon: IconName;
+  onPress: () => void;
+  badge?: string;
+  mobile?: boolean;
+}) {
   const { dark } = useTranslation();
   return (
     <button
       type="button"
       aria-label={label}
       onClick={onPress}
-      className={`w-[44px] h-[44px] rounded-[11px] border flex items-center justify-center relative cursor-pointer transition-transform active:scale-[0.985] ${
+      className={`${
+        mobile ? 'w-[38px] h-[38px] sm:w-[42px] sm:h-[42px]' : 'w-[42px] h-[42px]'
+      } shrink-0 rounded-[11px] border flex items-center justify-center relative cursor-pointer transition-transform active:scale-[0.985] ${
         dark
-          ? 'bg-[#172235]/80 border-[#35445A] shadow-[0_2px_7px_rgba(0,0,0,0.2)]'
-          : 'bg-white/77 border-white/95 shadow-[0_2px_7px_rgba(15,23,42,0.04)]'
+          ? 'bg-[#172235]/80 border-[#35445A] hover:bg-[#202D42] shadow-[0_2px_7px_rgba(0,0,0,0.2)]'
+          : 'bg-white/77 border-white/95 hover:bg-white shadow-[0_2px_7px_rgba(15,23,42,0.04)]'
       }`}
     >
-      <Icon name={icon} size={21} color={dark ? '#F1F5F9' : '#0F172A'} />
+      <Icon name={icon} size={20} color={dark ? '#F1F5F9' : '#0F172A'} />
       {badge && (
         <span
-          className={`absolute -top-[5px] -left-[5px] min-w-[19px] h-[19px] rounded-full px-1 bg-[#2563EB] flex items-center justify-center border-2 text-white font-medium text-[9px] leading-[12px] ${
+          className={`absolute -top-[5px] -left-[5px] min-w-[18px] h-[18px] rounded-full px-1 bg-[#2563EB] flex items-center justify-center border-2 text-white font-medium text-[9px] leading-[12px] ${
             dark ? 'border-[#0B1220]' : 'border-[#F7F9FF]'
           }`}
         >
@@ -637,101 +705,36 @@ function Avatar({ small = false }: { small?: boolean }) {
   return (
     <div
       className={`${
-        small ? 'w-9 h-9 rounded-[13px]' : 'w-[42px] h-[42px] rounded-[15px]'
+        small ? 'w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-[11px]' : 'w-[38px] h-[38px] rounded-[13px]'
       } border flex items-center justify-center ${
         dark ? 'bg-[#1D2D45] border-[#35445A]' : 'bg-[#E8F0FF] border-white/90'
       }`}
     >
-      <Icon name="account" size={small ? 20 : 22} color="#0037B0" />
-    </div>
-  );
-}
-
-function NotificationPopover({ mobile = false }: { mobile?: boolean }) {
-  const { t, dark } = useTranslation();
-  const IS_API_MODE = APP_MODE === 'api';
-  if (IS_API_MODE) {
-    // Static-data elimination (S2): the fake demo notifications (ASM-2026-104,
-    // PAT-002 reminders) never render in API mode — no notifications system
-    // exists in the backend yet (documented missing capability).
-    return (
-      <div
-        className={`absolute top-[52px] ${mobile ? '-right-[62px] w-[min(275px,calc(100vw-56px))]' : 'right-0 w-[282px]'} rounded-[16px] p-[14px] border z-30 shadow-[0_10px_22px_rgba(15,23,42,0.12)] ${
-          dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[rgba(196,197,215,0.45)]'
-        }`}
-      >
-        <div className={`flex flex-row justify-between items-center pb-[10px] border-b ${dark ? 'border-[#35445A]' : 'border-[#E8EDF4]'}`}>
-          <span className={`font-semibold text-[14px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('التنبيهات')}</span>
-          <span className="text-[#0037B0] font-medium text-[11px]">0</span>
-        </div>
-        <span className={`block pt-[11px] text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
-          {t('التنبيهات غير متوفرة حالياً في هذا الإصدار. ستظهر هنا متابعة المهام والتذكيرات عند توفرها.')}
-        </span>
-      </div>
-    );
-  }
-  return (
-    <div
-      className={`absolute top-[52px] ${mobile ? '-right-[62px] w-[min(275px,calc(100vw-56px))]' : 'right-0 w-[282px]'} rounded-[16px] p-[14px] border z-30 shadow-[0_10px_22px_rgba(15,23,42,0.12)] ${
-        dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/97 border-[rgba(196,197,215,0.45)]'
-      }`}
-    >
-      <div className={`flex flex-row justify-between items-center pb-[10px] border-b ${dark ? 'border-[#35445A]' : 'border-[#E8EDF4]'}`}>
-        <span className={`font-semibold text-[14px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('تنبيهات عرض تجريبية')}</span>
-        <span className="text-[#0037B0] font-medium text-[11px]">{t('3 تجريبية')}</span>
-      </div>
-      <div className="flex flex-row items-center gap-[10px] pt-[11px]">
-        <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center ${dark ? 'bg-[#202D42]' : 'bg-[#EEF4FD]'}`}>
-          <Icon name="content-save-outline" size={17} color="#0037B0" />
-        </div>
-        <div className="flex-1 flex flex-col items-end">
-          <span className={`font-medium text-[12px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('تم حفظ مسودة التقييم')}</span>
-          <span dir="ltr" className="text-[#69768B] font-mono-code text-[10px]">
-            ASM-2026-104
-          </span>
-        </div>
-      </div>
-      <div className="flex flex-row items-center gap-[10px] pt-[11px]">
-        <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center ${dark ? 'bg-[#202D42]' : 'bg-[#EEF4FD]'}`}>
-          <Icon name="account-clock-outline" size={17} color="#B45309" />
-        </div>
-        <div className="flex-1 flex flex-col items-end">
-          <span className={`font-medium text-[12px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t('تذكير بمراجعة ملف')}</span>
-          <span dir="ltr" className="text-[#69768B] font-mono-code text-[10px]">
-            PAT-002
-          </span>
-        </div>
-      </div>
+      <Icon name="account" size={small ? 20 : 21} color={dark ? '#60A5FA' : '#0037B0'} />
     </div>
   );
 }
 
 function ProfilePopover({ onAction, mobile = false }: { onAction?: (message: string) => void; mobile?: boolean }) {
-  const { t, dark } = useTranslation();
+  const { t, dark, isRtl } = useTranslation();
+  const accentColor = dark ? '#60A5FA' : '#0037B0';
   return (
     <div
-      className={`absolute top-[52px] ${mobile ? '-right-[34px] w-[185px]' : 'right-0 w-[190px]'} rounded-[14px] p-[7px] border z-30 shadow-[0_8px_18px_rgba(15,23,42,0.1)] ${
+      dir={isRtl ? 'rtl' : 'ltr'}
+      className={`absolute top-[50px] ${mobile ? 'right-0 w-[190px]' : 'end-0 w-[196px]'} rounded-[14px] p-[7px] border z-30 shadow-[0_8px_18px_rgba(15,23,42,0.14)] ${
         dark ? 'bg-[#172235] border-[#35445A]' : 'bg-white/98 border-[#E5EAF2]'
       }`}
     >
       <button
         type="button"
         onClick={() => onAction?.(routePaths.settings)}
-        className="w-full flex flex-row items-center gap-[9px] px-[9px] py-[10px] cursor-pointer hover:bg-black/5 rounded-lg"
+        className={`w-full flex flex-row items-center gap-[9px] px-[9px] py-[10px] cursor-pointer rounded-lg transition-colors ${
+          dark ? 'hover:bg-white/[0.06]' : 'hover:bg-black/5'
+        }`}
       >
-        <Icon name="account-outline" size={18} color="#0037B0" />
+        <Icon name="account-outline" size={18} color={accentColor} />
         <span className={`font-medium text-[12px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
           {t('حسابي والإعدادات')}
-        </span>
-      </button>
-      <button
-        type="button"
-        onClick={() => onAction?.(routePaths.settings)}
-        className="w-full flex flex-row items-center gap-[9px] px-[9px] py-[10px] cursor-pointer hover:bg-black/5 rounded-lg"
-      >
-        <Icon name="cog-outline" size={18} color="#0037B0" />
-        <span className={`font-medium text-[12px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-          {t('معلومات الإعدادات')}
         </span>
       </button>
     </div>
@@ -761,9 +764,7 @@ function QuickActions({ desktop, compact, onAction }: { desktop: boolean; compac
       description: IS_API_MODE ? 'مراجعة تقارير المرضى المحفوظة على الخادم' : 'مراجعة معاينة تقرير سريري تجريبية',
       icon: 'file-chart-outline',
       primary: false,
-      // API mode: no cross-patient reports list exists yet — never deep-link
-      // the demo assessment id; route to the patients directory instead.
-      message: IS_API_MODE ? routePaths.patients : routePaths.report(),
+      message: routePaths.reportsList,
     },
   ];
 
@@ -801,9 +802,9 @@ function QuickActions({ desktop, compact, onAction }: { desktop: boolean; compac
               >
                 <div className="flex flex-row items-center justify-between w-full">
                   <div className={`w-[42px] h-[42px] rounded-[13px] flex items-center justify-center ${dark ? 'bg-[#1D2D45]' : 'bg-[#EAF1FF]'}`}>
-                    <Icon name={action.icon} size={22} color="#0037B0" />
+                    <Icon name={action.icon} size={22} color={dark ? '#60A5FA' : '#0037B0'} />
                   </div>
-                  <Icon name="arrow-left" size={19} color="#0037B0" />
+                  <Icon name="arrow-left" size={19} color={dark ? '#60A5FA' : '#0037B0'} />
                 </div>
                 <span className={`font-semibold text-[17px] leading-[24px] mt-3 text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
                   {t(action.title)}
@@ -832,6 +833,7 @@ function SectionHeading({
   onAction?: () => void;
 }) {
   const { t, dark } = useTranslation();
+  const accentColor = dark ? '#60A5FA' : '#0037B0';
   return (
     <div className="w-full min-w-0 flex flex-row flex-wrap items-start justify-between gap-[10px]">
       <div className="flex-1 min-w-0 flex flex-col items-start gap-1">
@@ -846,8 +848,8 @@ function SectionHeading({
       </div>
       {action && (
         <button type="button" onClick={onAction} className="flex flex-row items-center gap-[3px] px-[7px] py-[5px] rounded-[7px] cursor-pointer">
-          <span className="text-[#0037B0] font-medium text-[11px] leading-[16px]">{t(action)}</span>
-          <Icon name="arrow-left" size={16} color="#0037B0" />
+          <span className={`font-medium text-[11px] leading-[16px] ${dark ? 'text-[#60A5FA]' : 'text-[#0037B0]'}`}>{t(action)}</span>
+          <Icon name="arrow-left" size={16} color={accentColor} />
         </button>
       )}
     </div>
@@ -907,11 +909,12 @@ function PatientTableRow({ patient, onAction }: { patient: DemoPatient; onAction
   const { t, dark } = useTranslation();
   const navigate = useNavigate();
   const IS_API_MODE = APP_MODE === 'api';
+  const accentText = dark ? 'text-[#60A5FA]' : 'text-[#0037B0]';
   const openProfile = () =>
     IS_API_MODE ? navigate(routePaths.patient(patient.id)) : onAction(`ملف ${patient.id} تجريبي ولا يحتوي بيانات سريرية حقيقية.`);
   return (
     <div className={`flex flex-row items-center min-h-[57px] px-3 border-b last:border-b-0 ${dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.24)]'}`}>
-      <span dir="ltr" className="flex-[1.05] text-[#0037B0] font-mono-code text-[11px] leading-[16px] text-left">
+      <span dir="ltr" className={`flex-[1.05] ${accentText} font-mono-code text-[11px] leading-[16px] text-left`}>
         {patient.id}
       </span>
       <span className={`flex-[1.4] text-[12px] leading-[19px] text-start truncate ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>
@@ -928,7 +931,7 @@ function PatientTableRow({ patient, onAction }: { patient: DemoPatient; onAction
         onClick={openProfile}
         className="flex-[0.8] text-start cursor-pointer"
       >
-        <span className="text-[#0037B0] font-semibold text-[11px] leading-[17px]">{t('عرض الملف')}</span>
+        <span className={`${accentText} font-semibold text-[11px] leading-[17px]`}>{t('عرض الملف')}</span>
       </button>
     </div>
   );
@@ -938,6 +941,7 @@ function PatientMobileCard({ patient, onAction }: { patient: DemoPatient; onActi
   const { t, dark } = useTranslation();
   const navigate = useNavigate();
   const IS_API_MODE = APP_MODE === 'api';
+  const accentText = dark ? 'text-[#60A5FA]' : 'text-[#0037B0]';
   const openProfile = () =>
     IS_API_MODE ? navigate(routePaths.patient(patient.id)) : onAction(`ملف ${patient.id} تجريبي ولا يحتوي بيانات سريرية حقيقية.`);
   return (
@@ -948,7 +952,7 @@ function PatientMobileCard({ patient, onAction }: { patient: DemoPatient; onActi
     >
       <div className="w-full min-w-0 flex flex-row flex-wrap items-center justify-between gap-[6px]">
         <ClinicalStatusBadge status={patient.status} />
-        <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[16px]">
+        <span dir="ltr" className={`${accentText} font-mono-code text-[11px] leading-[16px]`}>
           {patient.id}
         </span>
       </div>
@@ -961,13 +965,13 @@ function PatientMobileCard({ patient, onAction }: { patient: DemoPatient; onActi
         }`}
       >
         <div className="flex flex-row items-center gap-[6px]">
-          <Icon name="calendar-blank-outline" size={15} color="#69768B" />
+          <Icon name="calendar-blank-outline" size={15} color={dark ? '#94A3B8' : '#69768B'} />
           <span dir="ltr" className={`font-mono-code text-[10px] leading-[15px] ${dark ? 'text-[#CBD5E1]' : 'text-[#657187]'}`}>
             {patient.lastActivity}
           </span>
         </div>
         <button type="button" onClick={openProfile} className="cursor-pointer">
-          <span className="text-[#0037B0] font-semibold text-[11px] leading-[17px]">{t('عرض الملف')}</span>
+          <span className={`${accentText} font-semibold text-[11px] leading-[17px]`}>{t('عرض الملف')}</span>
         </button>
       </div>
     </div>
@@ -1032,16 +1036,17 @@ function AssessmentTableRow({ assessment, onAction }: { assessment: DemoAssessme
   const { t, dark } = useTranslation();
   const navigate = useNavigate();
   const IS_API_MODE = APP_MODE === 'api';
+  const accentText = dark ? 'text-[#60A5FA]' : 'text-[#0037B0]';
   const openAssessment = () =>
     IS_API_MODE ? navigate(routePaths.assessment(assessment.id)) : onAction(`التقييم ${assessment.id} تجريبي ويحتاج إلى مراجعة الأخصائي.`);
   const { patients } = useDemoClinicalStore();
   const patientCode = (patients.find((p) => p.id === assessment.patientId)?.code) || assessment.patientId;
   return (
     <div className={`flex flex-row items-center min-h-[57px] px-3 border-b last:border-b-0 ${dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.24)]'}`}>
-      <span dir="ltr" className="flex-[1.45] text-[#0037B0] font-mono-code text-[11px] leading-[16px] text-left">
+      <span dir="ltr" className={`flex-[1.45] ${accentText} font-mono-code text-[11px] leading-[16px] text-left`}>
         {assessment.id}
       </span>
-      <span dir="ltr" className="flex-[0.9] text-[#0037B0] font-mono-code text-[11px] leading-[16px] text-left">
+      <span dir="ltr" className={`flex-[0.9] ${accentText} font-mono-code text-[11px] leading-[16px] text-left`}>
         {patientCode}
       </span>
       <span dir="ltr" className={`flex-[1.1] font-mono-code text-[10px] leading-[15px] text-left ${dark ? 'text-[#CBD5E1]' : 'text-[#657187]'}`}>
@@ -1055,7 +1060,7 @@ function AssessmentTableRow({ assessment, onAction }: { assessment: DemoAssessme
         onClick={openAssessment}
         className="flex-[0.9] text-start cursor-pointer"
       >
-        <span className="text-[#0037B0] font-semibold text-[11px] leading-[17px]">{t('فتح التقييم')}</span>
+        <span className={`${accentText} font-semibold text-[11px] leading-[17px]`}>{t('فتح التقييم')}</span>
       </button>
     </div>
   );
@@ -1065,6 +1070,8 @@ function AssessmentMobileCard({ assessment, onAction }: { assessment: DemoAssess
   const { t, dark } = useTranslation();
   const navigate = useNavigate();
   const IS_API_MODE = APP_MODE === 'api';
+  const accentText = dark ? 'text-[#60A5FA]' : 'text-[#0037B0]';
+  const accentColor = dark ? '#60A5FA' : '#0037B0';
   const openAssessment = () =>
     IS_API_MODE ? navigate(routePaths.assessment(assessment.id)) : onAction(`التقييم ${assessment.id} تجريبي ويحتاج إلى مراجعة الأخصائي.`);
   const { patients } = useDemoClinicalStore();
@@ -1077,18 +1084,18 @@ function AssessmentMobileCard({ assessment, onAction }: { assessment: DemoAssess
     >
       <div className="w-full min-w-0 flex flex-row flex-wrap items-center justify-between gap-[6px]">
         <ClinicalStatusBadge status={assessment.status} />
-        <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[16px]">
+        <span dir="ltr" className={`${accentText} font-mono-code text-[11px] leading-[16px]`}>
           {assessment.id}
         </span>
       </div>
       <div className="w-full min-w-0 flex flex-row flex-wrap justify-between gap-[10px]">
-        <div className="flex-1 min-w-[110px] flex flex-col gap-1 items-end">
+        <div className="flex-1 min-w-[110px] flex flex-col gap-1 items-start">
           <span className={`text-[10px] ${dark ? 'text-[#C0CAD8]' : 'text-[#6D788A]'}`}>{t('رمز المريض')}</span>
-          <span dir="ltr" className="text-[#0037B0] font-mono-code text-[11px] leading-[16px]">
+          <span dir="ltr" className={`${accentText} font-mono-code text-[11px] leading-[16px]`}>
             {patientCode}
           </span>
         </div>
-        <div className="flex-1 min-w-[110px] flex flex-col gap-1 items-end">
+        <div className="flex-1 min-w-[110px] flex flex-col gap-1 items-start">
           <span className={`text-[10px] ${dark ? 'text-[#C0CAD8]' : 'text-[#6D788A]'}`}>{t('تاريخ التقييم')}</span>
           <span dir="ltr" className={`font-mono-code text-[10px] leading-[15px] ${dark ? 'text-[#CBD5E1]' : 'text-[#657187]'}`}>
             {assessment.date}
@@ -1102,8 +1109,8 @@ function AssessmentMobileCard({ assessment, onAction }: { assessment: DemoAssess
           dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.35)]'
         }`}
       >
-        <span className="text-[#0037B0] font-semibold text-[11px] leading-[17px]">{t('فتح التقييم')}</span>
-        <Icon name="arrow-left" size={15} color="#0037B0" />
+        <span className={`${accentText} font-semibold text-[11px] leading-[17px]`}>{t('فتح التقييم')}</span>
+        <Icon name="arrow-left" size={15} color={accentColor} />
       </button>
     </div>
   );
@@ -1126,7 +1133,7 @@ function WorkflowOverview({ compact, counts }: { compact: boolean; counts: Workf
           </p>
         </div>
         <div className={`w-[42px] h-[42px] rounded-[13px] flex items-center justify-center shrink-0 ${dark ? 'bg-[#1D2D45]' : 'bg-[#E7F2FF]'}`}>
-          <Icon name="chart-donut" size={21} color="#0037B0" />
+          <Icon name="chart-donut" size={21} color={dark ? '#60A5FA' : '#0037B0'} />
         </div>
       </div>
 
@@ -1174,10 +1181,11 @@ function WorkflowOverview({ compact, counts }: { compact: boolean; counts: Workf
 
 function PrivacyReminder({ compact }: { compact: boolean }) {
   const { t, dark } = useTranslation();
+  const accentColor = dark ? '#60A5FA' : '#0037B0';
   return (
     <GlassCard tone="blue" className="w-full" contentClassName={compact ? '!p-[15px] flex flex-col gap-[10px]' : '!p-5 flex flex-col gap-[10px]'}>
       <div className="flex flex-row items-center gap-[9px]">
-        <Icon name="shield-lock-outline" size={21} color="#0037B0" />
+        <Icon name="shield-lock-outline" size={21} color={accentColor} />
         <span className={`font-semibold text-[15px] leading-[22px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
           {t(ar.privacyTitle)}
         </span>
@@ -1186,37 +1194,38 @@ function PrivacyReminder({ compact }: { compact: boolean }) {
         {t(ar.privacyBody)}
       </p>
       <div className={`flex flex-row items-center gap-[7px] pt-2 border-t ${dark ? 'border-[#35445A]' : 'border-[rgba(196,197,215,0.4)]'}`}>
-        <Icon name="account-check-outline" size={16} color="#0037B0" />
-        <span className="text-[#0037B0] font-medium text-[11px]">{t('التفسير النهائي للأخصائي فقط')}</span>
+        <Icon name="account-check-outline" size={16} color={accentColor} />
+        <span className={`font-medium text-[11px] ${dark ? 'text-[#93C5FD]' : 'text-[#0037B0]'}`}>{t('التفسير النهائي للأخصائي فقط')}</span>
       </div>
     </GlassCard>
   );
 }
 
 function EmptyState() {
-  const { t } = useTranslation();
+  const { t, dark } = useTranslation();
   return (
     <div className="flex flex-row items-center justify-center gap-[7px] py-5">
-      <Icon name="magnify" size={19} color="#738098" />
-      <span className="text-[#6A768A] text-[12px]">{t('لا توجد نتائج مطابقة')}</span>
+      <Icon name="magnify" size={19} color={dark ? '#94A3B8' : '#738098'} />
+      <span className={`text-[12px] ${dark ? 'text-[#94A3B8]' : 'text-[#6A768A]'}`}>{t('لا توجد نتائج مطابقة')}</span>
     </div>
   );
 }
 
 function NoticeBanner({ message, onDismiss }: { message: string; onDismiss: () => void }) {
   const { t, dark } = useTranslation();
+  const accentColor = dark ? '#93C5FD' : '#0037B0';
   return (
     <div
       className={`w-full min-w-0 flex flex-row items-start gap-[10px] px-[14px] py-[11px] rounded-[12px] border ${
         dark ? 'bg-[#1D2D45]/95 border-[#35445A]' : 'bg-[rgba(234,241,255,0.95)] border-[#CFDCFA]'
       }`}
     >
-      <Icon name="information-outline" size={18} color="#0037B0" />
+      <Icon name="information-outline" size={18} color={accentColor} />
       <span className={`flex-1 min-w-0 text-start font-medium text-[12px] leading-[20px] ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
         {t(message)}
       </span>
       <button type="button" onClick={onDismiss} aria-label={t('إغلاق الإشعار')} className="cursor-pointer">
-        <Icon name="close" size={18} color="#0037B0" />
+        <Icon name="close" size={18} color={accentColor} />
       </button>
     </div>
   );
@@ -1240,18 +1249,18 @@ function BottomNavigation({ selected, onSelect }: { selected: string; onSelect: 
             type="button"
             key={item.label}
             onClick={() => onSelect(item.label)}
-            className="flex-1 flex flex-col items-center justify-center gap-[2px] cursor-pointer"
+            className="flex-1 flex flex-col items-center justify-center gap-[3px] cursor-pointer"
           >
             <span
-              className={`min-w-[45px] h-[30px] rounded-[16px] flex items-center justify-center ${
-                active ? 'bg-[#0037B0]' : ''
+              className={`min-w-[46px] h-[30px] rounded-[14px] flex items-center justify-center transition-colors ${
+                active ? (dark ? 'bg-[#2563EB]' : 'bg-[#0037B0]') : ''
               }`}
             >
-              <Icon name={item.icon} size={20} color={active ? '#FFFFFF' : '#69768B'} />
+              <Icon name={item.icon} size={20} color={active ? '#FFFFFF' : dark ? '#94A3B8' : '#69768B'} />
             </span>
             <span
-              className={`font-medium text-[9px] leading-[13px] text-center truncate max-w-full ${
-                active ? 'text-[#0037B0]' : dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'
+              className={`font-medium text-[10px] leading-[13px] text-center truncate max-w-full ${
+                active ? (dark ? 'text-[#93C5FD] font-semibold' : 'text-[#0037B0] font-semibold') : dark ? 'text-[#C0CAD8]' : 'text-[#69768B]'
               }`}
             >
               {t(item.label === ar.assessments ? 'التقييم' : item.label)}
@@ -1267,22 +1276,19 @@ function DrawerOverlay({
   selected,
   onClose,
   onSelect,
-  onAction,
   locale,
 }: {
   selected: string;
   onClose: () => void;
   onSelect: (label: string) => void;
-  onAction: (message: string) => void;
   locale: 'ar' | 'fr' | 'en';
 }) {
   const { t, dark } = useTranslation();
   return (
-    <div className="fixed inset-0 z-40 flex flex-row">
-      <div className="fixed inset-0 bg-[#0F172A]/28" onClick={onClose} />
+    <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="fixed inset-0 z-40 flex flex-row">
+      <div className="fixed inset-0 bg-[#0F172A]/40 backdrop-blur-[1px]" onClick={onClose} />
       <aside
-        dir={locale === 'ar' ? 'rtl' : 'ltr'}
-        className={`fixed top-0 right-0 bottom-0 w-[300px] max-w-[84vw] h-full px-[22px] pt-[18px] pb-5 border-l flex flex-col z-50 shadow-[-8px_0_28px_rgba(15,23,42,0.18)] ${
+        className={`fixed top-0 start-0 bottom-0 w-[300px] max-w-[84vw] h-full px-[22px] pt-[18px] pb-5 border-e flex flex-col z-50 shadow-[0_0_28px_rgba(15,23,42,0.2)] overflow-y-auto ${
           dark ? 'bg-[#172235] border-[#35445A]' : 'bg-[rgba(250,252,255,0.98)] border-white/90'
         }`}
       >
@@ -1305,7 +1311,7 @@ function DrawerOverlay({
           ))}
         </div>
         <div className="mt-auto">
-          <SidebarFooter onAction={onAction} />
+          <SidebarFooter />
         </div>
       </aside>
     </div>

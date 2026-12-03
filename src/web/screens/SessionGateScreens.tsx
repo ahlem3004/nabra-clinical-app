@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BrandMark } from '../components/BrandMark';
 import { Icon } from '../components/Icon';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
 import { useTranslation } from '../components/LocaleHelpers';
 import { useAuth } from '../state/AuthStore';
 import { ApiError } from '../services/api';
@@ -11,15 +12,23 @@ function GateFrame({ children }: { children: React.ReactNode }) {
   return (
     <div
       dir="rtl"
-      className={`min-h-screen w-full flex items-center justify-center p-4 ${
+      className={`min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden ${
         dark ? 'bg-[#0B1220]' : 'bg-[#F7F9FF]'
       }`}
+      style={{
+        background: dark
+          ? 'linear-gradient(225deg, #0E192E 0%, #0B1220 55%, #0D1628 100%)'
+          : 'linear-gradient(225deg, #E7F2FF 0%, #F7F9FF 50%, #EEF4FD 100%)',
+      }}
     >
+      <div className="fixed top-4 end-4 z-20">
+        <ThemeToggleButton compact />
+      </div>
       <div
-        className={`w-full max-w-[440px] rounded-[24px] border backdrop-blur-md p-7 ${
+        className={`w-full max-w-[440px] rounded-[24px] border backdrop-blur-md p-7 relative z-10 ${
           dark
-            ? 'bg-[#1D2B3F]/95 border-[#35445A] shadow-[0_8px_18px_rgba(0,0,0,0.28)]'
-            : 'bg-white/85 border-white/90 shadow-[0_8px_18px_rgba(15,23,42,0.06)]'
+            ? 'bg-[#1D2B3F]/95 border-[#35445A] shadow-[0_8px_24px_rgba(0,0,0,0.34)]'
+            : 'bg-white/88 border-white/95 shadow-[0_8px_20px_rgba(15,23,42,0.06)]'
         }`}
       >
         {children}
