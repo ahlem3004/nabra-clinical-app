@@ -28,3 +28,6 @@ services/.venv-praat/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Local sandbox PostgreSQL cluster (test harness only, never committed)
+pgdata/

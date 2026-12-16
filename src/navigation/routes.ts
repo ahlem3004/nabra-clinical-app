@@ -14,6 +14,15 @@ export const routePaths = {
   reportsList: '/reports',
   addPatient: '/patients/new',
   patient: (patientId: string) => `/patients/${encodeURIComponent(patientId)}`,
+  /** V2 original 12-stage fiche (list + create) for a patient. */
+  ficheList: (patientId: string) => `/patients/${encodeURIComponent(patientId)}/fiche`,
+  /** V2 fiche runner (one fiche evaluation, 12 original stages). */
+  ficheRun: (patientId: string, ficheId: string) =>
+    `/patients/${encodeURIComponent(patientId)}/fiche/${encodeURIComponent(ficheId)}`,
+  /** V2 unified clinical-signs registry for a patient. */
+  patientSigns: (patientId: string) => `/patients/${encodeURIComponent(patientId)}/signes`,
+  /** V2 clinical profiling (analyze → proposal → human decision) for a patient. */
+  patientProfiling: (patientId: string) => `/patients/${encodeURIComponent(patientId)}/profiling`,
   assessment: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}`,
   module: (assessmentId: string, moduleId: string) => `/assessments/${encodeURIComponent(assessmentId)}/${moduleId}`,
   questionnaire: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}/questionnaire`,

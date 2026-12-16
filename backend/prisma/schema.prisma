@@ -828,3 +828,186 @@ model NotificationDismissal {
   @@unique([userId, clinicId, notificationKey])
   @@index([userId, clinicId])
 }
+
+// -------------------------
+// V2 CLINICAL PROFILING (Cahier des charges V2.0) — ADDITIVE ONLY.
+// New tables for the unified signs dictionary, the seven dysarthria types,
+// documented correspondences, patient sign registry, profiling rules,
+// profiling results, validation history and the original 12-stage
+// orthophonie fiche. No existing model is altered; all clinic-scoped data
+// carries clinicId for multi-clinic isolation. Status columns are VarChar
+// with values enforced at the application layer (DTO validation).
+// -------------------------
+
+model SourceScientifique {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique @db.VarChar(64)
+  citation  String
+  url       String?
+  annee     Int?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model TypeDysarthrie {
+  id                   String   @id @default(uuid()) @db.Uuid
+  typeId               String   @unique @db.VarChar(8)
+  nomFr                String   @db.VarChar(160)
+  nomAr                String   @db.VarChar(160)
+  descriptionFr        String?
+  descriptionAr        String?
+  deriveDeCombinaisons Boolean  @default(false)
+  actif                Boolean  @default(true)
+  createdAt            DateTime @default(now()) @db.Timestamptz(3)
+
+  correspondances CorrespondanceSigneType[]
+  regles          RegleProfilage[]
+}
+
+model SigneClinique {
+  id               String   @id @default(uuid()) @db.Uuid
+  signId           String   @unique @db.VarChar(16)
+  categorie        String   @db.VarChar(8)
+  nomFr            String   @db.VarChar(200)
+  nomAr            String?
+  definitionFr     String?
+  definitionAr     String?
+  typeObservation  String   @db.VarChar(32)
+  referenceId      String?
+  statutValidation String   @default("PENDING_VALIDATION") @db.VarChar(32)
+  actif            Boolean  @default(true)
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+
+  patientSignes PatientSigne[]
+
+  @@index([categorie])
+}
+
+model CorrespondanceSigneType {
+  id                    String    @id @default(uuid()) @db.Uuid
+  signId                String    @db.VarChar(16)
+  typeId                String    @db.VarChar(8)
+  natureAssociation     String    @default("documentee") @db.VarChar(32)
+  justification         String?
+  referenceKey          String    @db.VarChar(64)
+  statutValidation      String    @default("PENDING_VALIDATION") @db.VarChar(32)
+  version               Int       @default(1)
+  valideParMembershipId String?   @db.Uuid
+  valideAt              DateTime? @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+
+  signe SigneClinique   @relation(fields: [signId], references: [signId])
+  type  TypeDysarthrie  @relation(fields: [typeId], references: [typeId])
+
+  @@unique([signId, typeId])
+  @@index([typeId, statutValidation])
+}
+
+model PatientSigne {
+  id                    String    @id @default(uuid()) @db.Uuid
+  clinicId              String    @db.Uuid
+  patientId             String    @db.Uuid
+  signId                String    @db.VarChar(16)
+  statutClinique        String    @db.VarChar(16)
+  localisation          String?
+  lateralite            String?
+  temporalite           String?
+  contexte              String?
+  sourcesObservation    Json      @default("[]")
+  commentaire          String?
+  dateObservation       DateTime  @default(now()) @db.Timestamptz(3)
+  valideParMembershipId String?   @db.Uuid
+  valideAt              DateTime? @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([clinicId, patientId, signId])
+  @@index([clinicId, patientId])
+}
+
+model RegleProfilage {
+  id                    String  @id @default(uuid()) @db.Uuid
+  typeId                String  @db.VarChar(8)
+  signesRequis          Json    @default("[]")
+  signesCompatibles     Json    @default("[]")
+  signesContradictoires Json    @default("[]")
+  conditionsCliniques   Json    @default("{}")
+  referenceKey          String  @db.VarChar(64)
+  statutValidation      String  @default("PENDING_VALIDATION") @db.VarChar(32)
+  versionRegle          Int     @default(1)
+  createdAt             DateTime @default(now()) @db.Timestamptz(3)
+
+  type TypeDysarthrie @relation(fields: [typeId], references: [typeId])
+
+  @@unique([typeId, versionRegle])
+}
+
+model ResultatProfilage {
+  id                        String    @id @default(uuid()) @db.Uuid
+  clinicId                  String    @db.Uuid
+  patientId                 String    @db.Uuid
+  ficheEvaluationId         String?
+  typePropose               String?   @db.VarChar(8)
+  justification             Json
+  signesSoutenant           Json      @default("[]")
+  signesContradictoires     Json      @default("[]")
+  donneesManquantes         Json      @default("[]")
+  statutProfil              String    @default("PROPOSE") @db.VarChar(16)
+  typeFinal                 String?   @db.VarChar(8)
+  commentaire              String?
+  orthophonisteMembershipId String    @db.Uuid
+  engineAlgorithmVersion    String?
+  dateProfilage             DateTime  @default(now()) @db.Timestamptz(3)
+  decidedAt                 DateTime? @db.Timestamptz(3)
+  createdAt                 DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([clinicId, patientId, dateProfilage])
+}
+
+model HistoriqueValidation {
+  id                String   @id @default(uuid()) @db.Uuid
+  clinicId          String?  @db.Uuid
+  entityType        String   @db.VarChar(48)
+  entityId          String   @db.VarChar(64)
+  action            String   @db.VarChar(48)
+  fromStatut        String?  @db.VarChar(32)
+  toStatut          String?  @db.VarChar(32)
+  actorMembershipId String?  @db.Uuid
+  actorUserId       String?  @db.Uuid
+  commentaire       String?
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([entityType, entityId])
+}
+
+model FicheEvaluation {
+  id                    String    @id @default(uuid()) @db.Uuid
+  clinicId              String    @db.Uuid
+  patientId             String    @db.Uuid
+  clinicianMembershipId String    @db.Uuid
+  statut                String    @default("BROUILLON") @db.VarChar(16)
+  dateEvaluation        DateTime  @default(now()) @db.Timestamptz(3)
+  completedAt           DateTime?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  stages FicheStageReponse[]
+
+  @@index([clinicId, patientId, dateEvaluation])
+}
+
+model FicheStageReponse {
+  id        String   @id @default(uuid()) @db.Uuid
+  clinicId  String   @db.Uuid
+  ficheId   String   @db.Uuid
+  stageNo   Int
+  stageKey  String   @db.VarChar(48)
+  responses Json     @default("{}")
+  completed Boolean  @default(false)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  fiche FicheEvaluation @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+
+  @@unique([ficheId, stageNo])
+  @@index([clinicId, ficheId])
+}
