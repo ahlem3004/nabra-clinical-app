@@ -253,6 +253,18 @@ export function ClinicalWorkspaceScreen() {
             onPress={() => navigate(routePaths.fiche(assessmentId))}
           />
           <LaunchCard
+            title="السجل السريري الموحّد — 65 علامة"
+            icon="clipboard-list-outline"
+            description="طبقة الأدلة للمريض: توثيق الملاحظات وتأكيدها بأحداث غير قابلة للتغيير."
+            onPress={() => navigate(routePaths.clinicalSigns(patient.id))}
+          />
+          <LaunchCard
+            title="البروفيل D01–D07 — دعم القرار"
+            icon="chart-donut"
+            description="اقتراح شفاف من الأدلة المؤكدة فقط، وقرار المختص منفصل ونهائي."
+            onPress={() => navigate(routePaths.profiling(patient.id))}
+          />
+          <LaunchCard
             title="التقارير والتاريخ السريري"
             icon="file-document-outline"
             description="تاريخ كامل صادق: التقارير القديمة محفوظة كما هي والموحّدة تُميّز الاقتراح من القرار."

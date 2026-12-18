@@ -94,6 +94,14 @@ Branch state at completion (all local commits, NOT pushed — push/merge require
 
 Standing owner/clinical dependencies (unchanged, all documented in the ledger): D-3 correspondence validation + Chaimaa's client-source content, D-2 import assistant, D-12 write guard, D-17/D-18 sign-offs, D-8 role matrix, and the cutover/clinical-use authorization.
 
+### Phase 2.3 ledger additions (owner-testing environment — no clinical authorization)
+- Authorized scope honored: dedicated ISOLATED staging (DB `nabra_staging`, separate from any production data); unified flag enabled ONLY in staging (`UNIFIED_CLINICAL_WORKFLOW_ENABLED=true` in the staging process env) — the code default remains fail-closed; enabling authorizes testing, NOT clinical use; no production change or deployment.
+- Interfaces made visible WITHOUT bypassing safety: new read-only reference catalogue controller (GET signs/types/correspondences — 65/7/70 with true pending status; still NO activation endpoint anywhere); new UI screens: ClinicalSignsRegistryScreen (observe/confirm/timeline, statuses verbatim, 'non évalué' ≠ 'absent'), ProfilingScreen (run → immutable snapshot; BLOCKED state shown with exact reason; proposal ≠ diagnosis; single FINAL decision UI), ReferenceCatalogueScreen (pending labels everywhere); launch cards on patient + assessment screens; sidebar entry «المرجع السريري»; routes verified (25 registered paths; all nav targets covered; every SPA route HTTP 200).
+- Synthetic test data via REAL APIs only: owner registered via register-owner; ADMIN/ORTHOPHONIST/ASSISTANT accounts inserted with argon2 hashes (logins verified 200); 3 synthetic patients; assignments; assessments; legacy historical seed via legacy APIs (4 signs + observation + FINALIZED legacy report snapshotVersion=1); registry demo: observe→confirm→re-observe(equal status)→VALIDATION_CLEARED→re-confirm; profiling run → structured BLOCKED (reason recorded) + REFUSED decision (+ 409 on second); unified report draft v2 with legacy annex + provenance.
+- Honest roles mapping: system has OWNER/ADMIN/ORTHOPHONIST/ASSISTANT — ASSISTANT = secretary-equivalent (all clinical writes 403, verified); PARENT not applicable (no role/portal — stated, not faked).
+- Verification battery executed (real HTTP, not page renders): 4 logins 200; reference counts exact (65 pending signs, 70 correspondences 0 activated, 70 missing justifications, D07 derived-only); RBAC (assistant 403s; ortho cannot edit owner's assessment → 404; unauthenticated → 401); fiche (lazy create, draft save/complete, terminate gate with explicit missing list, stage-13 → 400); profiling (blocked reason, evidence=1, decision 409); reports (unified v2 snapshot provenance + annex + proposal/decision separation; legacy verbatim read; history kinds LEGACY/UNIFIED); suites green (web 23/228, backend 39 files/404P/3S).
+- Deliverable: docs/phase-2.3-owner-testing.md (URL, accounts, navigation guide, testing checklist, feature status report, exact deployment config).
+
 ## Progress
 
 | Phase | Status | Commits | Notes |
@@ -106,3 +114,4 @@ Standing owner/clinical dependencies (unchanged, all documented in the ledger): 
 | 2.2-E Reports & history | DONE | (this commit) | snapshotVersion 1/2 preserved+unified; proposal≠decision; e2e 7/7; unit 404P/3S; web 221/221 |
 | 2.2-F Legacy retirement | DONE (blocked as designed) | (this commit) | retirement NOT executed (3/8 gates unmet); dependency/migration report delivered; blockers documented |
 | 2.2-G Hardening | DONE | (this commit) | posture verified, minimal fixes, deployment guide, full regression green |
+| 2.3 Owner-testing staging | DONE | (this commit) | isolated staging live; all implemented interfaces visible; synthetic accounts+data; verified battery; docs delivered |
