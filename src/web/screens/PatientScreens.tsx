@@ -356,24 +356,6 @@ export function PatientProfileScreen() {
         <ActionButton label="تعديل الملف" icon="pencil-outline" variant="secondary" onPress={goEdit} />
         <ActionButton label="بدء تقييم سريري" icon="microphone-outline" onPress={startAssessment} disabled={starting} />
         <ActionButton
-          label="ورقة التقييم V2 (12 مرحلة)"
-          icon="clipboard-text-outline"
-          variant="secondary"
-          onPress={() => navigate(routePaths.ficheList(patient.id))}
-        />
-        <ActionButton
-          label="العلامات السريرية (V2)"
-          icon="clipboard-list-outline"
-          variant="secondary"
-          onPress={() => navigate(routePaths.patientSigns(patient.id))}
-        />
-        <ActionButton
-          label="التنميط V2"
-          icon="waveform"
-          variant="secondary"
-          onPress={() => navigate(routePaths.patientProfiling(patient.id))}
-        />
-        <ActionButton
           label={patient.active ? 'أرشفة الملف' : 'استعادة الملف'}
           icon={patient.active ? 'folder-multiple-outline' : 'folder-search-outline'}
           variant="secondary"

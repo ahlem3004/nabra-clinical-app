@@ -30,9 +30,6 @@ import {
 } from './screens/SessionGateScreens';
 import { LoginScreen } from './screens/LoginScreen';
 import { BootstrapOwnerScreen } from './screens/BootstrapOwnerScreen';
-import { FicheListScreen, FicheRunnerScreen } from './screens/FicheScreens';
-import { PatientSignsScreen } from './screens/PatientSignsScreen';
-import { ProfilingScreen } from './screens/ProfilingScreen';
 import { DemoClinicalStoreProvider } from './state/DemoClinicalStore';
 import { ApiClinicalStoreProvider } from './state/ApiClinicalStore';
 import { AuthProvider, useAuth } from './state/AuthStore';
@@ -56,10 +53,6 @@ function ClinicalRoutes() {
       <Route path="/audio-analysis" element={<AudioAnalysisScreen />} />
       <Route path="/patients/new" element={<AddPatientScreen />} />
       <Route path="/patients/:patientId" element={<PatientProfileScreen />} />
-      <Route path="/patients/:patientId/fiche" element={<FicheListScreen />} />
-      <Route path="/patients/:patientId/fiche/:ficheId" element={<FicheRunnerScreen />} />
-      <Route path="/patients/:patientId/signes" element={<PatientSignsScreen />} />
-      <Route path="/patients/:patientId/profiling" element={<ProfilingScreen />} />
       <Route path="/assessments/:assessmentId" element={<ClinicalWorkspaceScreen />} />
       <Route path="/assessments/:assessmentId/voice" element={<VoiceRecordingScreen />} />
       <Route path="/assessments/:assessmentId/questionnaire" element={<AdaptiveQuestionnaireScreen />} />
