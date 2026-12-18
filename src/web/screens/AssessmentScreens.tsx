@@ -247,30 +247,6 @@ export function ClinicalWorkspaceScreen() {
             onPress={() => navigate(routePaths.results(assessmentId))}
           />
           <LaunchCard
-            title="الاستمارة السريرية — 12 مرحلة"
-            icon="clipboard-text-outline"
-            description="الاستمارة الأصلية المرتبطة بهذا التقييم: مسودة لكل مرحلة وإنهاء صادق."
-            onPress={() => navigate(routePaths.fiche(assessmentId))}
-          />
-          <LaunchCard
-            title="السجل السريري الموحّد — 65 علامة"
-            icon="clipboard-list-outline"
-            description="طبقة الأدلة للمريض: توثيق الملاحظات وتأكيدها بأحداث غير قابلة للتغيير."
-            onPress={() => navigate(routePaths.clinicalSigns(patient.id))}
-          />
-          <LaunchCard
-            title="البروفيل D01–D07 — دعم القرار"
-            icon="chart-donut"
-            description="اقتراح شفاف من الأدلة المؤكدة فقط، وقرار المختص منفصل ونهائي."
-            onPress={() => navigate(routePaths.profiling(patient.id))}
-          />
-          <LaunchCard
-            title="التقارير والتاريخ السريري"
-            icon="file-document-outline"
-            description="تاريخ كامل صادق: التقارير القديمة محفوظة كما هي والموحّدة تُميّز الاقتراح من القرار."
-            onPress={() => navigate(routePaths.unifiedReports(patient.id))}
-          />
-          <LaunchCard
             title="تصنيف عسر النطق (دعم القرار)"
             icon="ear-hearing"
             description="وثّق الملاحظات، ولّد تصنيفاً داعماً للقرار وفق قواعد معلنة، ثم سجّل قرارك."
