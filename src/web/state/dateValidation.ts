@@ -129,3 +129,53 @@ export function validateDateField(
   }
   return null;
 }
+
+/**
+ * Computes a human-readable age label from an ISO `YYYY-MM-DD` birth date,
+ * relative to `today`. Pure and deterministic (the date comes from the
+ * caller) so it can be safely unit-tested and displayed live in the form.
+ *
+ * Rules:
+ * - Returns '' for empty or not-yet-complete input (never '0');
+ * - Full years plus the remaining months ("٤٢ سنة و 5 أشهر" rendered by the
+ *   caller via translation keys — this helper returns only the numbers);
+ * - Never invents an age: invalid or future dates return '' (the field's
+ *   format error already covers them).
+ */
+export interface AgeParts {
+  years: number;
+  months: number;
+}
+
+export function computeAgeParts(
+  birthDate: string,
+  today: Date = new Date(),
+): AgeParts | null {
+  const trimmed = birthDate.trim();
+  if (!ISO_DATE_PATTERN.test(trimmed)) return null;
+  const [yearStr, monthStr, dayStr] = trimmed.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  if (parsed.getTime() > Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) {
+    return null; // future birth date — no age shown (validation flags it)
+  }
+
+  let years = today.getFullYear() - year;
+  let months = today.getMonth() + 1 - month;
+  if (today.getDate() < day) months -= 1;
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  if (years < 0) return null;
+  return { years, months };
+}

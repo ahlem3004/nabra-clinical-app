@@ -235,6 +235,13 @@ export const PatientScalarFieldEnum = {
   knownCause: 'knownCause',
   specialistNotes: 'specialistNotes',
   status: 'status',
+  consultReasonOptions: 'consultReasonOptions',
+  medicalConditions: 'medicalConditions',
+  symptomOnsetDate: 'symptomOnsetDate',
+  medicalEvaluation: 'medicalEvaluation',
+  medicalExams: 'medicalExams',
+  imagingModalities: 'imagingModalities',
+  imagingReport: 'imagingReport',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

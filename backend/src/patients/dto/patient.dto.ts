@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  IsArray,
   IsDateString,
   IsEnum,
   IsNotEmpty,
@@ -7,8 +9,75 @@ import {
   MaxLength,
 } from 'class-validator';
 import { SexType } from '../../generated/prisma/client.js';
+import {
+  CONSULTATION_REASON_CODES,
+  filterKnownCodes,
+  IMAGING_MODALITY_CODES,
+  MEDICAL_CONDITION_CODES,
+} from '../patient-intake-options.js';
 
-export class CreatePatientDto {
+const INTAKE_FIELD_MAX_LENGTHS = { medicalEvaluation: 2000, medicalExams: 2000, imagingReport: 2000 };
+
+/**
+ * Structured intake selections (sections 2-4 of the original intake document).
+ * Serialized as `string[]` on the wire, persisted as JSON arrays of known
+ * codes; unknown codes are silently dropped server-side (filterKnownCodes)
+ * so no invented clinical category can ever be stored. Free-text fields
+ * ("Autre(s)", exam details, imaging report) keep the existing column
+ * conventions — the existing free-text columns are never overwritten here.
+ */
+export class PatientIntakeFieldsDto {
+  /** Section 2 — selected motif codes ('AUTRE' + consultReason for free text). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  consultReasonOptions?: unknown[];
+
+  /** Section 3 — selected antecedent codes ('AUTRES' + medicalHistory for free text). */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  medicalConditions?: unknown[];
+
+  /** Section 4 — symptom onset date (nullable when unknown; never guessed). */
+  @IsOptional()
+  @IsDateString()
+  symptomOnsetDate?: string | null;
+
+  /** Section 4 — Évaluation médicale (free text, max 2000). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(INTAKE_FIELD_MAX_LENGTHS.medicalEvaluation)
+  medicalEvaluation?: string;
+
+  /** Section 4 — Examens médicaux (free text, max 2000). */
+  @IsOptional()
+  @IsString()
+  @MaxLength(INTAKE_FIELD_MAX_LENGTHS.medicalExams)
+  medicalExams?: string;
+
+  /** Section 4 — imaging MODALITY selected (SCANNER | IRM), never the result. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  imagingModalities?: unknown[];
+
+  /** Section 4 — imaging RESULT/report as documented by the clinician. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(INTAKE_FIELD_MAX_LENGTHS.imagingReport)
+  imagingReport?: string;
+}
+
+// NOTE: the intake fields are INHERITED (extends), never redeclared here —
+// the global ValidationPipe (whitelist + forbidNonWhitelisted) builds its
+// property metadata from class-validator decorators, which do not survive a
+// bare redeclaration.
+export class CreatePatientDto extends PatientIntakeFieldsDto {
+
   @IsOptional()
   @IsString()
   @MaxLength(40)
@@ -98,7 +167,8 @@ export class CreatePatientDto {
   specialistNotes?: string;
 }
 
-export class UpdatePatientDto {
+// Same inheritance rule as CreatePatientDto (see note above).
+export class UpdatePatientDto extends PatientIntakeFieldsDto {
   @IsOptional()
   @IsString()
   @MaxLength(40)

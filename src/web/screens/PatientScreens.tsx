@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { DEFAULT_PATIENT_ID, DEMO_ASSESSMENT_ID, routePaths } from '../../navigation/routes';
 import type { ConsentRecord, ConsentType, PatientFormValues, PatientRecord } from '../../types/clinical';
@@ -7,9 +7,10 @@ import { patientSaveFailedFeedback } from '../state/uiFeedback';
 import { periodStartDate } from '../state/dashboardMetrics';
 import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { Icon } from '../components/Icon';
+import { useAuthOptional } from '../state/AuthStore';
 import { useDismissOnOutside, useTranslation, useWindowWidth } from '../components/LocaleHelpers';
 import { NotificationsBell } from '../components/NotificationsBell';
-import { finalizeDateInput, formatDateInput, validateDateField } from '../state/dateValidation';
+import { computeAgeParts, finalizeDateInput, formatDateInput, validateDateField } from '../state/dateValidation';
 import { DemoNotice, PageSection, Surface, WorkspaceShell } from '../components/WorkspaceShell';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
 import { consentDateLabel, resolveConsentStatus } from '../state/consentState';
@@ -30,10 +31,78 @@ const EMPTY_FORM: PatientFormValues = {
   neurologicalHistory: '',
   knownDiagnosis: '',
   knownLesionLocation: '',
+  knownCause: '',
   specialistNotes: '',
+  consultReasonOptions: [],
+  medicalConditions: [],
+  symptomOnsetDate: '',
+  medicalEvaluation: '',
+  medicalExams: '',
+  imagingModalities: [],
+  imagingReport: '',
+  clinicianName: '',
   audioConsent: false,
   clinicalDataConsent: false,
 };
+
+// ---- Section 2: Motif de consultation (owner-provided option wording) ----
+// Single selection (radio) per the original document; 'AUTRE' pairs with the
+// existing consultReason free-text column (no duplicate storage).
+const CONSULT_REASON_AUTRE = 'AUTRE';
+const CONSULTATION_REASON_OPTIONS = [
+  { code: 'TROUBLE_PAROLE', label: 'اضطراب الكلام' },
+  { code: 'PAROLE_ININTELLIGIBLE', label: 'كلام غير مفهوم' },
+  { code: 'RETARDS_NOTOIRES', label: 'تأخرات ملحوظة' },
+  { code: 'LENTEUR_PAROLE', label: 'بطء في الكلام' },
+  { code: 'DIFFICULTES_ARTICULATION', label: 'صعوبات في النطق' },
+] as const;
+
+// ---- Section 3: Antécédents médicaux (owner-provided option wording) ----
+// Multiple selection (checkbox); 'AUTRES' pairs with the existing
+// medicalHistory free-text column.
+const MEDICAL_CONDITION_AUTRES = 'AUTRES';
+const MEDICAL_CONDITION_OPTIONS = [
+  { code: 'AVC', label: 'AVC' },
+  { code: 'TRAUMATISME_CRANIEN', label: 'Traumatisme crânien' },
+  { code: 'MALADIE_NEURODEGENERATIVE', label: 'Maladie neurodégénérative' },
+  { code: 'PARKINSON', label: 'Parkinson' },
+  { code: 'ALZHEIMER', label: 'Alzheimer' },
+  { code: 'SLA', label: 'SLA/ALS' },
+  { code: 'TUMEUR', label: 'Tumeur' },
+  { code: 'MALADIE_NEUROMUSCULAIRE', label: 'Maladie neuromusculaire' },
+] as const;
+
+// ---- Section 4: Imagerie médicale — the MODALITY (Scanner/IRM), distinct
+// from the imaging RESULT/report (kept in its own free-text column).
+const IMAGING_MODALITY_OPTIONS = [
+  { code: 'SCANNER', label: 'Scanner' },
+  { code: 'IRM', label: 'IRM' },
+] as const;
+
+function toggleCode(list: string[], code: string): string[] {
+  return list.includes(code) ? list.filter((item) => item !== code) : [...list, code];
+}
+
+/** Section 2 rule: ≥1 option selected, and 'Autre' requires its free text. */
+function reasonSelected(values: Pick<PatientFormValues, 'consultReasonOptions' | 'consultReason'>): boolean {
+  if (values.consultReasonOptions.length === 0) return false;
+  if (values.consultReasonOptions.includes(CONSULT_REASON_AUTRE) && !values.consultReason.trim()) return false;
+  return true;
+}
+
+function reasonSummary(codes: string[]): string {
+  return codes
+    .map((code) => CONSULTATION_REASON_OPTIONS.find((option) => option.code === code)?.label ?? (code === CONSULT_REASON_AUTRE ? 'Autre' : code))
+    .join(' · ');
+}
+
+function conditionSummary(codes: string[]): string {
+  const labels = codes
+    .filter((code) => code !== MEDICAL_CONDITION_AUTRES)
+    .map((code) => MEDICAL_CONDITION_OPTIONS.find((option) => option.code === code)?.label ?? code);
+  if (codes.includes(MEDICAL_CONDITION_AUTRES)) labels.push('Autres');
+  return labels.join(' · ');
+}
 
 export function PatientDirectoryScreen() {
   const { patients, assessments } = useDemoClinicalStore();
@@ -774,12 +843,43 @@ export function AddPatientScreen() {
   const [confirmed, setConfirmed] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [saving, setSaving] = useState(false);
+  // Section 1: Date de l'évaluation — ASSESSMENT CONTEXT (the date of the
+  // consultation being recorded), explicitly distinct from the birth date.
+  // It is deliberately NOT persisted on the patient record (the backend
+  // patient model has no such column by design; assessments carry their own
+  // assessmentDate) — it lives only in this session and is shown in the
+  // review step for the clinician's reference.
+  const [assessmentDate, setAssessmentDate] = useState('');
+  const [assessmentDateTouched, setAssessmentDateTouched] = useState(false);
 
   const patch = <K extends keyof PatientFormValues>(key: K, value: PatientFormValues[K]) =>
     setValues((current) => ({ ...current, [key]: value }));
 
   const birthDateFormatError = validateDateField(values.birthDate, { allowFuture: false });
   const visibleBirthDateError = birthDateTouched ? birthDateFormatError : null;
+  const assessmentDateFormatError = validateDateField(assessmentDate, {
+    allowFuture: false,
+    futureMessage: 'تاريخ التقييم لا يمكن أن يكون في المستقبل.',
+  });
+  const visibleAssessmentDateError = assessmentDateTouched ? assessmentDateFormatError : null;
+
+  // Section 1: Âge — ALWAYS derived from the birth date (computed, never a
+  // stored or editable field). Empty/invalid/future dates render no age; the
+  // birth-date field shows its own format error instead of an invented age.
+  const ageParts = computeAgeParts(values.birthDate);
+  const ageLabel = !ageParts
+    ? ''
+    : ageParts.months > 0
+      ? `${ageParts.years} ${t('سنة')} · ${ageParts.months} ${t('أشهر')}`
+      : `${ageParts.years} ${t('سنة')}`;
+
+  // Section 1: Orthophoniste — the authenticated practitioner (API mode).
+  // The backend keeps the real source of truth (creator membership +
+  // assignment rows); the form displays it read-only and never lets the user
+  // type an arbitrary clinician name.
+  const auth = useAuthOptional();
+  const sessionClinician = auth?.session ? `${auth.session.firstName} ${auth.session.lastName}`.trim() : '';
+  const clinicianDisplay = values.clinicianName || sessionClinician;
 
   const steps = ['المعلومات الشخصية', 'المعلومات الطبية', 'المعلومات العصبية', 'الموافقة والخصوصية', 'مراجعة المعلومات'];
 
@@ -789,6 +889,12 @@ export function AddPatientScreen() {
       setBirthDateTouched(true);
       setStep(0);
       setFeedback(birthDateFormatError);
+      return;
+    }
+    if (assessmentDate.trim() && assessmentDateFormatError) {
+      setAssessmentDateTouched(true);
+      setStep(0);
+      setFeedback(assessmentDateFormatError);
       return;
     }
     if (step < 4 && !asDraft) {
@@ -802,7 +908,7 @@ export function AddPatientScreen() {
         !values.birthDate.trim() ||
         Boolean(birthDateFormatError) ||
         values.sex === 'unspecified' ||
-        !values.consultReason.trim() ||
+        !reasonSelected(values) ||
         !values.clinicalDataConsent ||
         !confirmed)
     ) {
@@ -878,9 +984,32 @@ export function AddPatientScreen() {
       setFeedback(birthDateFormatError);
       return false;
     }
-    if (step === 1 && !values.consultReason.trim()) {
-      setFeedback('أدخل سبب الاستشارة للمتابعة.');
+    if (step === 0 && assessmentDateFormatError) {
+      setAssessmentDateTouched(true);
+      setFeedback(assessmentDateFormatError);
       return false;
+    }
+    if (step === 1 && !reasonSelected(values)) {
+      setFeedback(
+        values.consultReasonOptions.includes(CONSULT_REASON_AUTRE) && !values.consultReason.trim()
+          ? 'لقد اخترت «Autre» — حدّد سبب الاستشارة نصياً للمتابعة.'
+          : 'اختر سبب الاستشارة من الخيارات للمتابعة (أو «Autre» مع تحديد النص).',
+      );
+      return false;
+    }
+    if (step === 1 && values.medicalConditions.includes(MEDICAL_CONDITION_AUTRES) && !values.medicalHistory.trim()) {
+      setFeedback('لقد اخترت «Autres» في الأمراض — حدّد التاريخ الطبي نصياً للمتابعة.');
+      return false;
+    }
+    if (step === 2 && values.symptomOnsetDate.trim()) {
+      const onsetError = validateDateField(values.symptomOnsetDate, {
+        allowFuture: false,
+        futureMessage: 'تاريخ ظهور الأعراض لا يمكن أن يكون في المستقبل.',
+      });
+      if (onsetError) {
+        setFeedback(onsetError);
+        return false;
+      }
     }
     setFeedback('');
     return true;
@@ -967,6 +1096,29 @@ export function AddPatientScreen() {
               maxLength={10}
               dir="ltr"
             />
+            <FormTextField
+              label="العمر (يُحسب تلقائياً من تاريخ الميلاد)"
+              value={ageLabel}
+              onChange={() => {}} // read-only: age is derived, never stored or typed
+              editable={false}
+              dir="ltr"
+              placeholder="—"
+              helper="يُحدَّث فور إدخال تاريخ ميلاد صحيح، ولا يُخزَّن كحقل مستقل."
+            />
+            <FormTextField
+              label="تاريخ التقييم (ليس تاريخ الميلاد)"
+              value={assessmentDate}
+              onChange={(v) => setAssessmentDate(formatDateInput(v, assessmentDate))}
+              onBlur={() => {
+                setAssessmentDate(finalizeDateInput(assessmentDate));
+                setAssessmentDateTouched(true);
+              }}
+              placeholder="YYYY-MM-DD"
+              helper="الصيغة: YYYY-MM-DD — تاريخ جلسة التقييم الحالية (سياق التقييم)، ولا يُحفظ في ملف المريض."
+              error={visibleAssessmentDateError}
+              maxLength={10}
+              dir="ltr"
+            />
             <ChoiceField
               label="الجنس"
               required
@@ -974,6 +1126,15 @@ export function AddPatientScreen() {
               options={['أنثى', 'ذكر']}
               onChange={(v) => patch('sex', v === 'أنثى' ? 'female' : 'male')}
             />
+            {IS_API_MODE && (
+              <FormTextField
+                label="الأخصائي المعالج (Orthophoniste)"
+                value={clinicianDisplay || '—'}
+                onChange={() => {}} // read-only: bound to the authenticated session
+                editable={false}
+                helper="يُربط الملف تلقائياً بالحساب المصادق عليه عند الحفظ؛ لا يمكن إدخال اسم يدوياً."
+              />
+            )}
             <FormTextField
               label="رقم الهاتف (اختياري)"
               value={values.phone}
@@ -998,50 +1159,169 @@ export function AddPatientScreen() {
         )}
 
         {step === 1 && (
-          <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormTextField
-              label="سبب الاستشارة"
-              required
-              value={values.consultReason}
-              onChange={(v) => patch('consultReason', v)}
-              multiline
-              placeholder="مثال: صعوبة في وضوح الكلام والتحكم بالنفس أثناء الحديث منذ ثلاثة أشهر."
-            />
-            <FormTextField
-              label="التاريخ الطبي"
-              value={values.medicalHistory}
-              onChange={(v) => patch('medicalHistory', v)}
-              multiline
-              placeholder="الحالات الصحية المزمنة أو المتابعات الطبية الحالية إن وجدت."
-            />
-            <FormTextField
-              label="الأمراض السابقة"
-              value={values.priorConditions}
-              onChange={(v) => patch('priorConditions', v)}
-              multiline
-              placeholder="الأمراض أو العمليات الجراحية السابقة ذات الصلة بالنطق أو البلع."
-            />
-            <FormTextField
-              label="الأدوية والمعلومات الطبية الإضافية (اختياري)"
-              value={values.medications}
-              onChange={(v) => patch('medications', v)}
-              multiline
-              placeholder="الأدوية المنتظمة، المعينات السمعية أو البصرية، أو أي حساسية موثقة."
-            />
+          <div className="w-full min-w-0 flex flex-col gap-2">
+            <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                className={`flex flex-col gap-2 p-[13px] rounded-[12px] border md:col-span-2 ${
+                  dark ? 'bg-[#202D42]/60 border-[#35445A]' : 'bg-[rgba(238,244,253,0.6)] border-white/90'
+                }`}
+              >
+                <span className={`font-semibold text-[13px] leading-[20px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('سبب الاستشارة')} *
+                </span>
+                <span className={`text-[10px] leading-[16px] text-start ${dark ? 'text-[#AAB8CB]' : 'text-[#738098]'}`}>
+                  {t('اختر خياراً واحداً (وفق الاستمارة الأصلية). إن اخترت «Autre» يجب تحديد النص.')}
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
+                  {[...CONSULTATION_REASON_OPTIONS, { code: CONSULT_REASON_AUTRE, label: 'Autre' }].map((option) => (
+                    <IntakeOptionRow
+                      key={option.code}
+                      mode="single"
+                      label={option.label}
+                      selected={values.consultReasonOptions.includes(option.code)}
+                      onToggle={() => patch('consultReasonOptions', [option.code])}
+                    />
+                  ))}
+                </div>
+                {(values.consultReasonOptions.includes(CONSULT_REASON_AUTRE) || values.consultReason.trim() !== '') && (
+                  <FormTextField
+                    label="Autre — حدّد سبب الاستشارة"
+                    required={values.consultReasonOptions.includes(CONSULT_REASON_AUTRE)}
+                    value={values.consultReason}
+                    onChange={(v) => patch('consultReason', v)}
+                    multiline
+                    placeholder="اكتب سبب الاستشارة كما ورد من المريض (تُحفظ في حقل سبب الاستشارة النصي)."
+                    helper="بيانات قديمة أو نص سابق يبقى محفوظاً كما هو — لا يُحذف أبداً."
+                  />
+                )}
+              </div>
+              <div
+                className={`flex flex-col gap-2 p-[13px] rounded-[12px] border md:col-span-2 ${
+                  dark ? 'bg-[#202D42]/60 border-[#35445A]' : 'bg-[rgba(238,244,253,0.6)] border-white/90'
+                }`}
+              >
+                <span className={`font-semibold text-[13px] leading-[20px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('Antécédents médicaux — الأمراض المرتبطة')}
+                </span>
+                <span className={`text-[10px] leading-[16px] text-start ${dark ? 'text-[#AAB8CB]' : 'text-[#738098]'}`}>
+                  {t('يمكن تحديد أكثر من مرض (وفق الاستمارة الأصلية). «Autres» تتطلب توضيحاً نصياً.')}
+                </span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-2">
+                  {MEDICAL_CONDITION_OPTIONS.map((option) => (
+                    <IntakeOptionRow
+                      key={option.code}
+                      mode="multi"
+                      label={option.label}
+                      selected={values.medicalConditions.includes(option.code)}
+                      onToggle={() => patch('medicalConditions', toggleCode(values.medicalConditions, option.code))}
+                    />
+                  ))}
+                  <IntakeOptionRow
+                    mode="multi"
+                    label="Autres"
+                    selected={values.medicalConditions.includes(MEDICAL_CONDITION_AUTRES)}
+                    onToggle={() => patch('medicalConditions', toggleCode(values.medicalConditions, MEDICAL_CONDITION_AUTRES))}
+                  />
+                </div>
+                {(values.medicalConditions.includes(MEDICAL_CONDITION_AUTRES) || values.medicalHistory.trim() !== '') && (
+                  <FormTextField
+                    label="Autres — حدّد التاريخ الطبي"
+                    required={values.medicalConditions.includes(MEDICAL_CONDITION_AUTRES)}
+                    value={values.medicalHistory}
+                    onChange={(v) => patch('medicalHistory', v)}
+                    multiline
+                    placeholder="الحالات الصحية المزمنة أو المتابعات الطبية الحالية إن وجدت."
+                    helper="بيانات قديمة أو نص سابق يبقى محفوظاً كما هو — لا يُحذف أبداً."
+                  />
+                )}
+              </div>
+              <FormTextField
+                label="الأمراض السابقة"
+                value={values.priorConditions}
+                onChange={(v) => patch('priorConditions', v)}
+                multiline
+                placeholder="الأمراض أو العمليات الجراحية السابقة ذات الصلة بالنطق أو البلع."
+              />
+              <FormTextField
+                label="الأدوية والمعلومات الطبية الإضافية (اختياري)"
+                value={values.medications}
+                onChange={(v) => patch('medications', v)}
+                multiline
+                placeholder="الأدوية المنتظمة، المعينات السمعية أو البصرية، أو أي حساسية موثقة."
+              />
+            </div>
           </div>
         )}
 
         {step === 2 && (
-          <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <FormTextField
-              label="سبب الإحالة"
-              value={values.referralReason}
-              onChange={(v) => patch('referralReason', v)}
-              placeholder="مثال: إحالة موثقة من الطبيب المحيل."
-            />
-            <FormTextField
-              label="التاريخ العصبي"
-              value={values.neurologicalHistory}
+          <div className="w-full min-w-0 flex flex-col gap-2">
+            <div className="w-full min-w-0 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormTextField
+                label="تاريخ ظهور الأعراض (اختياري)"
+                value={values.symptomOnsetDate}
+                onChange={(v) => patch('symptomOnsetDate', formatDateInput(v, values.symptomOnsetDate))}
+                onBlur={() => patch('symptomOnsetDate', finalizeDateInput(values.symptomOnsetDate))}
+                placeholder="YYYY-MM-DD"
+                helper="الصيغة المطلوبة: YYYY-MM-DD — يُدخل فقط ما وثّقه المريض أو الملف الطبي؛ لا يُستنتج أبداً."
+                maxLength={10}
+                dir="ltr"
+              />
+              <FormTextField
+                label="الإحالة الطبية (Évaluation médicale)"
+                value={values.medicalEvaluation}
+                onChange={(v) => patch('medicalEvaluation', v)}
+                placeholder="الطبيب المُحيل والتقييم الطبي الموثق إن وجد."
+              />
+              <FormTextField
+                label="الفحوصات الطبية (Examens médicaux)"
+                value={values.medicalExams}
+                onChange={(v) => patch('medicalExams', v)}
+                multiline
+                placeholder="الفحوصات المنجزة ونتائجها الموثقة كما وردت من الطبيب."
+              />
+              <FormTextField
+                label="سبب الإحالة"
+                value={values.referralReason}
+                onChange={(v) => patch('referralReason', v)}
+                placeholder="مثال: إحالة موثقة من الطبيب المحيل."
+              />
+              <div
+                className={`flex flex-col gap-2 p-[13px] rounded-[12px] border md:col-span-2 ${
+                  dark ? 'bg-[#202D42]/60 border-[#35445A]' : 'bg-[rgba(238,244,253,0.6)] border-white/90'
+                }`}
+              >
+                <span className={`font-semibold text-[13px] leading-[20px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('Imagerie médicale — التصوير الطبي')}
+                </span>
+                <span className={`text-[10px] leading-[16px] text-start ${dark ? 'text-[#AAB8CB]' : 'text-[#738098]'}`}>
+                  {t('حدد نوع التصوير المُنجز (اختيار متعدد). تحديد النوع لا يعني وجود نتيجة — النتيجة تُدخل نصياً فقط عند توفر تقرير موثق.')}
+                </span>
+                <div className="flex flex-row flex-wrap gap-x-6 gap-y-2">
+                  {IMAGING_MODALITY_OPTIONS.map((option) => (
+                    <div key={option.code} className="w-[150px]">
+                      <IntakeOptionRow
+                        mode="multi"
+                        label={option.label}
+                        selected={values.imagingModalities.includes(option.code)}
+                        onToggle={() => patch('imagingModalities', toggleCode(values.imagingModalities, option.code))}
+                      />
+                    </div>
+                  ))}
+                </div>
+                {values.imagingModalities.length > 0 && (
+                  <FormTextField
+                    label="نتائج التصوير (كما وردت في التقرير الطبي)"
+                    value={values.imagingReport}
+                    onChange={(v) => patch('imagingReport', v)}
+                    multiline
+                    placeholder="انسخ مضمون التقرير الطبي فقط (Scanner/IRM) — لا يُستنتج أي تشخيص أو موقع إصابة من التقييم الصوتي."
+                    helper="يُحفظ منفصلاً عن نوع التصوير؛ يبقى فارغاً إن لم يكن تقرير موثق متوفراً."
+                  />
+                )}
+              </div>
+              <FormTextField
+                label="التاريخ العصبي"
+                value={values.neurologicalHistory}
               onChange={(v) => patch('neurologicalHistory', v)}
               multiline
               placeholder="الأحداث العصبية الموثقة وتاريخ حدوثها إن توفرت."
@@ -1060,13 +1340,21 @@ export function AddPatientScreen() {
               placeholder="الموقع كما ورد في تقرير طبي موثق (إن وجد)"
               helper="لا تُستنتج مواضع الإصابة من التقييم الصوتي."
             />
-            <FormTextField
-              label="ملاحظات المختص"
-              value={values.specialistNotes}
-              onChange={(v) => patch('specialistNotes', v)}
-              multiline
-              placeholder="ملاحظات مهنية توثيقية..."
-            />
+              <FormTextField
+                label="السبب/الأسباب الموثقة (Étiologie/Cause)"
+                value={values.knownCause}
+                onChange={(v) => patch('knownCause', v)}
+                placeholder="السبب كما وثّقه الطبيب المحيل فقط (إن وجد)"
+                helper="لا تُستنتج الأسباب من التقييم الصوتي."
+              />
+              <FormTextField
+                label="ملاحظات المختص / Autres informations"
+                value={values.specialistNotes}
+                onChange={(v) => patch('specialistNotes', v)}
+                multiline
+                placeholder="ملاحظات مهنية توثيقية أو أي معلومات أخرى وردت في الاستمارة الأصلية."
+              />
+            </div>
           </div>
         )}
 
@@ -1144,11 +1432,20 @@ export function AddPatientScreen() {
                 </div>
                 <p className={`text-[11px] leading-[18px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#596579]'}`}>
                   {index === 0
-                    ? `${values.displayName || '—'} · ${values.birthDate || '—'} · ${t(sexLabel(values.sex))}`
+                    ? `${values.displayName || '—'} · ${values.birthDate || '—'} · ${t(sexLabel(values.sex))}${ageLabel ? ` · ${t('العمر')}: ${ageLabel}` : ''}${assessmentDate ? ` · ${t('تاريخ التقييم')}: ${assessmentDate}` : ''}${IS_API_MODE && clinicianDisplay ? ` · ${t('الأخصائي المعالج (Orthophoniste)')}: ${clinicianDisplay}` : ''}`
                     : index === 1
-                      ? `${values.consultReason || t('لا توجد معلومات')} · ${values.medicalHistory || t('لا يوجد تاريخ طبي')}`
+                      ? `${reasonSummary(values.consultReasonOptions) || t('لا توجد معلومات')}${values.consultReason.trim() ? ` · ${t('Autre')}: ${values.consultReason}` : ''} · ${conditionSummary(values.medicalConditions) || t('لا يوجد تاريخ طبي')}`
                       : index === 2
-                        ? values.neurologicalHistory || values.knownDiagnosis || t('لا توجد معلومات موثقة')
+                        ? [
+                            values.symptomOnsetDate ? `${t('تاريخ ظهور الأعراض')}: ${values.symptomOnsetDate}` : '',
+                            values.medicalEvaluation ? `${t('الإحالة الطبية (Évaluation médicale)')}: ${values.medicalEvaluation}` : '',
+                            values.medicalExams ? `${t('الفحوصات الطبية (Examens médicaux)')}: ${values.medicalExams}` : '',
+                            values.imagingModalities.length > 0 ? `${t('Imagerie médicale — التصوير الطبي')}: ${values.imagingModalities.map((code) => (code === 'SCANNER' ? 'Scanner' : 'IRM')).join(' · ')}` : '',
+                            values.imagingReport ? `${t('نتائج التصوير (كما وردت في التقرير الطبي)')}: ${values.imagingReport}` : '',
+                            values.neurologicalHistory || values.knownDiagnosis || values.knownCause || t('لا توجد معلومات موثقة'),
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')
                         : `${t('موافقة البيانات')}: ${values.clinicalDataConsent ? t('موثقة') : t('غير موثقة')} · ${t('موافقة الصوت')}: ${values.audioConsent ? t('موثقة') : t('غير ممنوحة')}`}
                 </p>
               </div>
@@ -1173,6 +1470,58 @@ export function AddPatientScreen() {
         </div>
       </Surface>
     </WorkspaceShell>
+  );
+}
+
+/**
+ * One selectable option row for the structured intake questions. `mode`
+ * mirrors the original document's control symbols: 'single' renders a RADIO
+ * (○, one answer at a time), 'multi' renders a CHECKBOX (□, several answers).
+ * The exact symbol-per-question could not be verified against the original
+ * PDF (not provided); the assignment is documented in the owner report.
+ */
+function IntakeOptionRow({
+  label,
+  selected,
+  mode,
+  onToggle,
+}: {
+  label: string;
+  selected: boolean;
+  mode: 'single' | 'multi';
+  onToggle: () => void;
+}) {
+  const { t, dark } = useTranslation();
+  const accent = dark ? '#60A5FA' : '#0037B0';
+  return (
+    <button
+      type="button"
+      role={mode === 'single' ? 'radio' : 'checkbox'}
+      aria-checked={selected}
+      onClick={onToggle}
+      className="w-full min-w-0 flex flex-row items-start gap-[10px] cursor-pointer text-start"
+    >
+      {mode === 'single' ? (
+        <span
+          className={`w-5 h-5 rounded-full border-[1.5px] flex items-center justify-center shrink-0 mt-[1px] transition-colors ${
+            selected ? '' : 'border-[#8E9AAF] bg-transparent'
+          }`}
+          style={selected ? { borderColor: accent } : undefined}
+        >
+          {selected && <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: accent }} />}
+        </span>
+      ) : (
+        <span
+          className={`w-5 h-5 rounded-[5px] border-[1.5px] flex items-center justify-center shrink-0 mt-[1px] transition-colors ${
+            selected ? '' : 'border-[#8E9AAF] bg-transparent'
+          }`}
+          style={selected ? { backgroundColor: accent, borderColor: accent } : undefined}
+        >
+          {selected && <Icon name="check" size={14} color="#FFFFFF" />}
+        </span>
+      )}
+      <span className={`flex-1 min-w-0 text-[12px] leading-[20px] ${dark ? 'text-[#E2E8F0]' : 'text-[#161C22]'}`}>{t(label)}</span>
+    </button>
   );
 }
 

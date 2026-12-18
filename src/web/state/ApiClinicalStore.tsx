@@ -89,7 +89,15 @@ interface BackendPatient {
   neurologicalHistory: string | null;
   knownDiagnosis: string | null;
   knownLesionLocation: string | null;
+  knownCause: string | null;
   specialistNotes: string | null;
+  consultReasonOptions: string[] | null;
+  medicalConditions: string[] | null;
+  symptomOnsetDate: string | null;
+  medicalEvaluation: string | null;
+  medicalExams: string | null;
+  imagingModalities: string[] | null;
+  imagingReport: string | null;
   status: string;
   updatedAt: string;
   consents?: { consentType: string; status: string }[];
@@ -154,7 +162,18 @@ function mapPatient(p: BackendPatient): PatientRecord {
     neurologicalHistory: p.neurologicalHistory ?? '',
     knownDiagnosis: p.knownDiagnosis ?? '',
     knownLesionLocation: p.knownLesionLocation ?? '',
+    knownCause: p.knownCause ?? '',
     specialistNotes: p.specialistNotes ?? '',
+    consultReasonOptions: Array.isArray(p.consultReasonOptions) ? p.consultReasonOptions : [],
+    medicalConditions: Array.isArray(p.medicalConditions) ? p.medicalConditions : [],
+    symptomOnsetDate: p.symptomOnsetDate ? p.symptomOnsetDate.slice(0, 10) : '',
+    medicalEvaluation: p.medicalEvaluation ?? '',
+    medicalExams: p.medicalExams ?? '',
+    imagingModalities: Array.isArray(p.imagingModalities) ? p.imagingModalities : [],
+    imagingReport: p.imagingReport ?? '',
+    // Resolved at creation from the auth session (see addPatient); the list
+    // endpoint payload carries no clinician identity, so edits keep it blank-safe.
+    clinicianName: '',
     audioConsent: consents.some(
       (c) => c.consentType === 'AUDIO_RECORDING' && c.status === 'GRANTED',
     ),
@@ -512,13 +531,30 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
         neurologicalHistory: values.neurologicalHistory,
         knownDiagnosis: values.knownDiagnosis,
         knownLesionLocation: values.knownLesionLocation,
+        knownCause: values.knownCause,
         specialistNotes: values.specialistNotes,
+        consultReasonOptions: values.consultReasonOptions,
+        medicalConditions: values.medicalConditions,
+        symptomOnsetDate: values.symptomOnsetDate || null,
+        medicalEvaluation: values.medicalEvaluation,
+        medicalExams: values.medicalExams,
+        imagingModalities: values.imagingModalities,
+        imagingReport: values.imagingReport,
       });
-      const record = mapPatient(created);
+      const record = { ...mapPatient(created) };
+      // Orthophoniste association: the creating user IS the authenticated
+      // session user (the backend assigns the file to the creator's
+      // membership). Kept on the local record for display; the backend
+      // remains the source of truth via the assignment rows.
+      const sessionUser = auth?.session;
+      if (sessionUser) {
+        record.clinicianName = `${sessionUser.firstName} ${sessionUser.lastName}`.trim();
+      }
       setPatients((current) => [record, ...current]);
       return record;
     },
-    [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [auth],
   );
 
   const updatePatient = useCallback(
@@ -541,7 +577,15 @@ export function ApiClinicalStoreProvider({ children }: PropsWithChildren) {
         neurologicalHistory: values.neurologicalHistory ?? current.neurologicalHistory,
         knownDiagnosis: values.knownDiagnosis ?? current.knownDiagnosis,
         knownLesionLocation: values.knownLesionLocation ?? current.knownLesionLocation,
+        knownCause: values.knownCause ?? current.knownCause,
         specialistNotes: values.specialistNotes ?? current.specialistNotes,
+        consultReasonOptions: values.consultReasonOptions ?? current.consultReasonOptions,
+        medicalConditions: values.medicalConditions ?? current.medicalConditions,
+        symptomOnsetDate: values.symptomOnsetDate ?? current.symptomOnsetDate,
+        medicalEvaluation: values.medicalEvaluation ?? current.medicalEvaluation,
+        medicalExams: values.medicalExams ?? current.medicalExams,
+        imagingModalities: values.imagingModalities ?? current.imagingModalities,
+        imagingReport: values.imagingReport ?? current.imagingReport,
         // Archive/restore integration: the backend PATCH accepts
         // status ACTIVE|ARCHIVED (UpdatePatientDto) — mapped from the
         // frontend's `active` flag. Omitted when unchanged.

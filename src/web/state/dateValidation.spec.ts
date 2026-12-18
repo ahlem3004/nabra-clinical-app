@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeAgeParts,
   finalizeDateInput,
   formatDateInput,
   isValidIsoDate,
@@ -48,5 +49,32 @@ describe('dateValidation — strict YYYY-MM-DD calendar format', () => {
     expect(formatDateInput('1990', '1990-')).toBe('1990');
     expect(finalizeDateInput('1990-5-4')).toBe('1990-05-04');
     expect(finalizeDateInput('1990-')).toBe('1990');
+  });
+});
+
+describe('computeAgeParts (§1 Âge — derived, never stored)', () => {
+  const today = new Date('2026-12-18T12:00:00Z');
+
+  it('returns null for empty or incomplete input (never shows 0)', () => {
+    expect(computeAgeParts('', today)).toBeNull();
+    expect(computeAgeParts('1990', today)).toBeNull();
+  });
+
+  it('computes exact years and months', () => {
+    expect(computeAgeParts('1984-05-10', today)).toEqual({ years: 42, months: 7 });
+  });
+
+  it('handles the not-yet-reached birthday of the current month', () => {
+    // Birthday on the 25th not yet reached on the 18th → 41y 11m.
+    expect(computeAgeParts('1984-12-25', today)).toEqual({ years: 41, months: 11 });
+  });
+
+  it('rejects future birth dates (no invented age)', () => {
+    expect(computeAgeParts('2027-01-01', today)).toBeNull();
+  });
+
+  it('rejects impossible calendar dates', () => {
+    expect(computeAgeParts('1990-02-30', today)).toBeNull();
+    expect(computeAgeParts('1990-13-01', today)).toBeNull();
   });
 });

@@ -47,6 +47,10 @@ export type PatientMinAggregateOutputType = {
   knownCause: string | null
   specialistNotes: string | null
   status: $Enums.PatientStatus | null
+  symptomOnsetDate: Date | null
+  medicalEvaluation: string | null
+  medicalExams: string | null
+  imagingReport: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -74,6 +78,10 @@ export type PatientMaxAggregateOutputType = {
   knownCause: string | null
   specialistNotes: string | null
   status: $Enums.PatientStatus | null
+  symptomOnsetDate: Date | null
+  medicalEvaluation: string | null
+  medicalExams: string | null
+  imagingReport: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -101,6 +109,13 @@ export type PatientCountAggregateOutputType = {
   knownCause: number
   specialistNotes: number
   status: number
+  consultReasonOptions: number
+  medicalConditions: number
+  symptomOnsetDate: number
+  medicalEvaluation: number
+  medicalExams: number
+  imagingModalities: number
+  imagingReport: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -130,6 +145,10 @@ export type PatientMinAggregateInputType = {
   knownCause?: true
   specialistNotes?: true
   status?: true
+  symptomOnsetDate?: true
+  medicalEvaluation?: true
+  medicalExams?: true
+  imagingReport?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -157,6 +176,10 @@ export type PatientMaxAggregateInputType = {
   knownCause?: true
   specialistNotes?: true
   status?: true
+  symptomOnsetDate?: true
+  medicalEvaluation?: true
+  medicalExams?: true
+  imagingReport?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -184,6 +207,13 @@ export type PatientCountAggregateInputType = {
   knownCause?: true
   specialistNotes?: true
   status?: true
+  consultReasonOptions?: true
+  medicalConditions?: true
+  symptomOnsetDate?: true
+  medicalEvaluation?: true
+  medicalExams?: true
+  imagingModalities?: true
+  imagingReport?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -284,6 +314,13 @@ export type PatientGroupByOutputType = {
   knownCause: string | null
   specialistNotes: string | null
   status: $Enums.PatientStatus
+  consultReasonOptions: runtime.JsonValue | null
+  medicalConditions: runtime.JsonValue | null
+  symptomOnsetDate: Date | null
+  medicalEvaluation: string | null
+  medicalExams: string | null
+  imagingModalities: runtime.JsonValue | null
+  imagingReport: string | null
   createdAt: Date
   updatedAt: Date
   _count: PatientCountAggregateOutputType | null
@@ -332,6 +369,13 @@ export type PatientWhereInput = {
   knownCause?: Prisma.StringNullableFilter<"Patient"> | string | null
   specialistNotes?: Prisma.StringNullableFilter<"Patient"> | string | null
   status?: Prisma.EnumPatientStatusFilter<"Patient"> | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.JsonNullableFilter<"Patient">
+  medicalConditions?: Prisma.JsonNullableFilter<"Patient">
+  symptomOnsetDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  medicalEvaluation?: Prisma.StringNullableFilter<"Patient"> | string | null
+  medicalExams?: Prisma.StringNullableFilter<"Patient"> | string | null
+  imagingModalities?: Prisma.JsonNullableFilter<"Patient">
+  imagingReport?: Prisma.StringNullableFilter<"Patient"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
@@ -366,6 +410,13 @@ export type PatientOrderByWithRelationInput = {
   knownCause?: Prisma.SortOrderInput | Prisma.SortOrder
   specialistNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  consultReasonOptions?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalConditions?: Prisma.SortOrderInput | Prisma.SortOrder
+  symptomOnsetDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalEvaluation?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalExams?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagingModalities?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagingReport?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   clinic?: Prisma.ClinicOrderByWithRelationInput
@@ -405,6 +456,13 @@ export type PatientWhereUniqueInput = Prisma.AtLeast<{
   knownCause?: Prisma.StringNullableFilter<"Patient"> | string | null
   specialistNotes?: Prisma.StringNullableFilter<"Patient"> | string | null
   status?: Prisma.EnumPatientStatusFilter<"Patient"> | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.JsonNullableFilter<"Patient">
+  medicalConditions?: Prisma.JsonNullableFilter<"Patient">
+  symptomOnsetDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  medicalEvaluation?: Prisma.StringNullableFilter<"Patient"> | string | null
+  medicalExams?: Prisma.StringNullableFilter<"Patient"> | string | null
+  imagingModalities?: Prisma.JsonNullableFilter<"Patient">
+  imagingReport?: Prisma.StringNullableFilter<"Patient"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   clinic?: Prisma.XOR<Prisma.ClinicScalarRelationFilter, Prisma.ClinicWhereInput>
@@ -439,6 +497,13 @@ export type PatientOrderByWithAggregationInput = {
   knownCause?: Prisma.SortOrderInput | Prisma.SortOrder
   specialistNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  consultReasonOptions?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalConditions?: Prisma.SortOrderInput | Prisma.SortOrder
+  symptomOnsetDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalEvaluation?: Prisma.SortOrderInput | Prisma.SortOrder
+  medicalExams?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagingModalities?: Prisma.SortOrderInput | Prisma.SortOrder
+  imagingReport?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PatientCountOrderByAggregateInput
@@ -472,6 +537,13 @@ export type PatientScalarWhereWithAggregatesInput = {
   knownCause?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   specialistNotes?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   status?: Prisma.EnumPatientStatusWithAggregatesFilter<"Patient"> | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.JsonNullableWithAggregatesFilter<"Patient">
+  medicalConditions?: Prisma.JsonNullableWithAggregatesFilter<"Patient">
+  symptomOnsetDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Patient"> | Date | string | null
+  medicalEvaluation?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  medicalExams?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
+  imagingModalities?: Prisma.JsonNullableWithAggregatesFilter<"Patient">
+  imagingReport?: Prisma.StringNullableWithAggregatesFilter<"Patient"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Patient"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Patient"> | Date | string
 }
@@ -497,6 +569,13 @@ export type PatientCreateInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
@@ -531,6 +610,13 @@ export type PatientUncheckedCreateInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
@@ -561,6 +647,13 @@ export type PatientUpdateInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
@@ -595,6 +688,13 @@ export type PatientUncheckedUpdateInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
@@ -627,6 +727,13 @@ export type PatientCreateManyInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -652,6 +759,13 @@ export type PatientUpdateManyMutationInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -679,6 +793,13 @@ export type PatientUncheckedUpdateManyInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -726,6 +847,13 @@ export type PatientCountOrderByAggregateInput = {
   knownCause?: Prisma.SortOrder
   specialistNotes?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  consultReasonOptions?: Prisma.SortOrder
+  medicalConditions?: Prisma.SortOrder
+  symptomOnsetDate?: Prisma.SortOrder
+  medicalEvaluation?: Prisma.SortOrder
+  medicalExams?: Prisma.SortOrder
+  imagingModalities?: Prisma.SortOrder
+  imagingReport?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -753,6 +881,10 @@ export type PatientMaxOrderByAggregateInput = {
   knownCause?: Prisma.SortOrder
   specialistNotes?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  symptomOnsetDate?: Prisma.SortOrder
+  medicalEvaluation?: Prisma.SortOrder
+  medicalExams?: Prisma.SortOrder
+  imagingReport?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -780,6 +912,10 @@ export type PatientMinOrderByAggregateInput = {
   knownCause?: Prisma.SortOrder
   specialistNotes?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  symptomOnsetDate?: Prisma.SortOrder
+  medicalEvaluation?: Prisma.SortOrder
+  medicalExams?: Prisma.SortOrder
+  imagingReport?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -972,6 +1108,13 @@ export type PatientCreateWithoutClinicInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdByMembership: Prisma.ClinicMembershipCreateNestedOneWithoutCreatedPatientsInput
@@ -1004,6 +1147,13 @@ export type PatientUncheckedCreateWithoutClinicInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
@@ -1065,6 +1215,13 @@ export type PatientScalarWhereInput = {
   knownCause?: Prisma.StringNullableFilter<"Patient"> | string | null
   specialistNotes?: Prisma.StringNullableFilter<"Patient"> | string | null
   status?: Prisma.EnumPatientStatusFilter<"Patient"> | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.JsonNullableFilter<"Patient">
+  medicalConditions?: Prisma.JsonNullableFilter<"Patient">
+  symptomOnsetDate?: Prisma.DateTimeNullableFilter<"Patient"> | Date | string | null
+  medicalEvaluation?: Prisma.StringNullableFilter<"Patient"> | string | null
+  medicalExams?: Prisma.StringNullableFilter<"Patient"> | string | null
+  imagingModalities?: Prisma.JsonNullableFilter<"Patient">
+  imagingReport?: Prisma.StringNullableFilter<"Patient"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Patient"> | Date | string
 }
@@ -1090,6 +1247,13 @@ export type PatientCreateWithoutCreatedByMembershipInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
@@ -1121,6 +1285,13 @@ export type PatientUncheckedCreateWithoutCreatedByMembershipInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
@@ -1177,6 +1348,13 @@ export type PatientCreateWithoutContactsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
@@ -1210,6 +1388,13 @@ export type PatientUncheckedCreateWithoutContactsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
@@ -1255,6 +1440,13 @@ export type PatientUpdateWithoutContactsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
@@ -1288,6 +1480,13 @@ export type PatientUncheckedUpdateWithoutContactsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
@@ -1317,6 +1516,13 @@ export type PatientCreateWithoutAssignmentsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
@@ -1350,6 +1556,13 @@ export type PatientUncheckedCreateWithoutAssignmentsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   contacts?: Prisma.PatientContactUncheckedCreateNestedManyWithoutPatientInput
@@ -1395,6 +1608,13 @@ export type PatientUpdateWithoutAssignmentsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
@@ -1428,6 +1648,13 @@ export type PatientUncheckedUpdateWithoutAssignmentsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   contacts?: Prisma.PatientContactUncheckedUpdateManyWithoutPatientNestedInput
@@ -1457,6 +1684,13 @@ export type PatientCreateWithoutConsentsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
@@ -1490,6 +1724,13 @@ export type PatientUncheckedCreateWithoutConsentsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
@@ -1535,6 +1776,13 @@ export type PatientUpdateWithoutConsentsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
@@ -1568,6 +1816,13 @@ export type PatientUncheckedUpdateWithoutConsentsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
@@ -1597,6 +1852,13 @@ export type PatientCreateWithoutAssessmentsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
@@ -1630,6 +1892,13 @@ export type PatientUncheckedCreateWithoutAssessmentsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
@@ -1675,6 +1944,13 @@ export type PatientUpdateWithoutAssessmentsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
@@ -1708,6 +1984,13 @@ export type PatientUncheckedUpdateWithoutAssessmentsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
@@ -1737,6 +2020,13 @@ export type PatientCreateWithoutTherapySessionsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
@@ -1770,6 +2060,13 @@ export type PatientUncheckedCreateWithoutTherapySessionsInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
@@ -1815,6 +2112,13 @@ export type PatientUpdateWithoutTherapySessionsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
@@ -1848,6 +2152,13 @@ export type PatientUncheckedUpdateWithoutTherapySessionsInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
@@ -1878,6 +2189,13 @@ export type PatientCreateManyClinicInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1903,6 +2221,13 @@ export type PatientUpdateWithoutClinicInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdByMembership?: Prisma.ClinicMembershipUpdateOneRequiredWithoutCreatedPatientsNestedInput
@@ -1935,6 +2260,13 @@ export type PatientUncheckedUpdateWithoutClinicInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
@@ -1966,6 +2298,13 @@ export type PatientUncheckedUpdateManyWithoutClinicInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1991,6 +2330,13 @@ export type PatientCreateManyCreatedByMembershipInput = {
   knownCause?: string | null
   specialistNotes?: string | null
   status?: $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Date | string | null
+  medicalEvaluation?: string | null
+  medicalExams?: string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -2016,6 +2362,13 @@ export type PatientUpdateWithoutCreatedByMembershipInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
@@ -2047,6 +2400,13 @@ export type PatientUncheckedUpdateWithoutCreatedByMembershipInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
@@ -2077,6 +2437,13 @@ export type PatientUncheckedUpdateManyWithoutCreatedByMembershipInput = {
   knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  consultReasonOptions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  medicalConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  symptomOnsetDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  medicalEvaluation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalExams?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imagingModalities?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  imagingReport?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -2171,6 +2538,13 @@ export type PatientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   knownCause?: boolean
   specialistNotes?: boolean
   status?: boolean
+  consultReasonOptions?: boolean
+  medicalConditions?: boolean
+  symptomOnsetDate?: boolean
+  medicalEvaluation?: boolean
+  medicalExams?: boolean
+  imagingModalities?: boolean
+  imagingReport?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
@@ -2206,6 +2580,13 @@ export type PatientSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   knownCause?: boolean
   specialistNotes?: boolean
   status?: boolean
+  consultReasonOptions?: boolean
+  medicalConditions?: boolean
+  symptomOnsetDate?: boolean
+  medicalEvaluation?: boolean
+  medicalExams?: boolean
+  imagingModalities?: boolean
+  imagingReport?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
@@ -2235,6 +2616,13 @@ export type PatientSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   knownCause?: boolean
   specialistNotes?: boolean
   status?: boolean
+  consultReasonOptions?: boolean
+  medicalConditions?: boolean
+  symptomOnsetDate?: boolean
+  medicalEvaluation?: boolean
+  medicalExams?: boolean
+  imagingModalities?: boolean
+  imagingReport?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
@@ -2264,11 +2652,18 @@ export type PatientSelectScalar = {
   knownCause?: boolean
   specialistNotes?: boolean
   status?: boolean
+  consultReasonOptions?: boolean
+  medicalConditions?: boolean
+  symptomOnsetDate?: boolean
+  medicalEvaluation?: boolean
+  medicalExams?: boolean
+  imagingModalities?: boolean
+  imagingReport?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PatientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "createdByMembershipId" | "patientCode" | "firstName" | "lastName" | "dateOfBirth" | "sex" | "phone" | "email" | "address" | "consultReason" | "referralReason" | "medicalHistory" | "priorConditions" | "medications" | "neurologicalHistory" | "knownDiagnosis" | "knownLesionLocation" | "knownCause" | "specialistNotes" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["patient"]>
+export type PatientOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "createdByMembershipId" | "patientCode" | "firstName" | "lastName" | "dateOfBirth" | "sex" | "phone" | "email" | "address" | "consultReason" | "referralReason" | "medicalHistory" | "priorConditions" | "medications" | "neurologicalHistory" | "knownDiagnosis" | "knownLesionLocation" | "knownCause" | "specialistNotes" | "status" | "consultReasonOptions" | "medicalConditions" | "symptomOnsetDate" | "medicalEvaluation" | "medicalExams" | "imagingModalities" | "imagingReport" | "createdAt" | "updatedAt", ExtArgs["result"]["patient"]>
 export type PatientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   clinic?: boolean | Prisma.ClinicDefaultArgs<ExtArgs>
   createdByMembership?: boolean | Prisma.ClinicMembershipDefaultArgs<ExtArgs>
@@ -2322,6 +2717,13 @@ export type $PatientPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     knownCause: string | null
     specialistNotes: string | null
     status: $Enums.PatientStatus
+    consultReasonOptions: runtime.JsonValue | null
+    medicalConditions: runtime.JsonValue | null
+    symptomOnsetDate: Date | null
+    medicalEvaluation: string | null
+    medicalExams: string | null
+    imagingModalities: runtime.JsonValue | null
+    imagingReport: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["patient"]>
@@ -2776,6 +3178,13 @@ export interface PatientFieldRefs {
   readonly knownCause: Prisma.FieldRef<"Patient", 'String'>
   readonly specialistNotes: Prisma.FieldRef<"Patient", 'String'>
   readonly status: Prisma.FieldRef<"Patient", 'PatientStatus'>
+  readonly consultReasonOptions: Prisma.FieldRef<"Patient", 'Json'>
+  readonly medicalConditions: Prisma.FieldRef<"Patient", 'Json'>
+  readonly symptomOnsetDate: Prisma.FieldRef<"Patient", 'DateTime'>
+  readonly medicalEvaluation: Prisma.FieldRef<"Patient", 'String'>
+  readonly medicalExams: Prisma.FieldRef<"Patient", 'String'>
+  readonly imagingModalities: Prisma.FieldRef<"Patient", 'Json'>
+  readonly imagingReport: Prisma.FieldRef<"Patient", 'String'>
   readonly createdAt: Prisma.FieldRef<"Patient", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Patient", 'DateTime'>
 }
