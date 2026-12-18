@@ -20,7 +20,20 @@ export interface PatientRecord {
   neurologicalHistory: string;
   knownDiagnosis: string;
   knownLesionLocation: string;
+  knownCause: string;
   specialistNotes: string;
+  // ---- Structured intake selections (sections 2-4 of the original intake
+  // document). Codes only; the Arabic/French labels live in the form.
+  consultReasonOptions: string[];
+  medicalConditions: string[];
+  symptomOnsetDate: string;
+  medicalEvaluation: string;
+  medicalExams: string;
+  imagingModalities: string[];
+  imagingReport: string;
+  // Orthophoniste associated with the file at creation (API mode only;
+  // '' in demo mode — the local model has no authenticated clinician).
+  clinicianName: string;
   audioConsent: boolean;
   clinicalDataConsent: boolean;
   active: boolean;

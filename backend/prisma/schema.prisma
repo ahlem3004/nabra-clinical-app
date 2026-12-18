@@ -340,6 +340,18 @@ model Patient {
   specialistNotes     String?
   status              PatientStatus @default(ACTIVE)
 
+  // Structured intake fields (sections 2-4 of the original intake document).
+  // All nullable and purely additive: existing rows keep their free-text
+  // history untouched; the free-text columns remain the source for "Autre(s)"
+  // details and legacy data (no data migration, no reinterpretation).
+  consultReasonOptions Json?     // selected motif codes + 'AUTRE'
+  medicalConditions    Json?     // selected condition codes + 'AUTRES'
+  symptomOnsetDate     DateTime? @db.Date
+  medicalEvaluation    String?
+  medicalExams         String?
+  imagingModalities    Json?     // SCANNER | IRM (modality, NOT the result)
+  imagingReport        String?
+
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 

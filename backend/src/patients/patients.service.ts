@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
+import { CONSULTATION_REASON_CODES, filterKnownCodes, IMAGING_MODALITY_CODES, MEDICAL_CONDITION_CODES } from './patient-intake-options.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuditService } from '../common/audit.service.js';
 import {
@@ -69,6 +70,15 @@ export class PatientsService {
           knownLesionLocation: dto.knownLesionLocation ?? null,
           knownCause: dto.knownCause ?? null,
           specialistNotes: dto.specialistNotes ?? null,
+          // Structured intake sections 2-4: sanitized against the known code
+          // vocabulary; unknown codes never reach the database.
+          consultReasonOptions: filterKnownCodes(CONSULTATION_REASON_CODES, dto.consultReasonOptions),
+          medicalConditions: filterKnownCodes(MEDICAL_CONDITION_CODES, dto.medicalConditions),
+          symptomOnsetDate: dto.symptomOnsetDate ? new Date(dto.symptomOnsetDate) : null,
+          medicalEvaluation: dto.medicalEvaluation ?? null,
+          medicalExams: dto.medicalExams ?? null,
+          imagingModalities: filterKnownCodes(IMAGING_MODALITY_CODES, dto.imagingModalities),
+          imagingReport: dto.imagingReport ?? null,
         },
       });
 
@@ -159,6 +169,21 @@ export class PatientsService {
     if (dto.knownCause !== undefined) data.knownCause = dto.knownCause;
     if (dto.specialistNotes !== undefined)
       data.specialistNotes = dto.specialistNotes;
+    // Structured intake sections 2-4 (same sanitization as create; each field
+    // patched only when explicitly present, matching the existing pattern).
+    if (dto.consultReasonOptions !== undefined)
+      data.consultReasonOptions = filterKnownCodes(CONSULTATION_REASON_CODES, dto.consultReasonOptions);
+    if (dto.medicalConditions !== undefined)
+      data.medicalConditions = filterKnownCodes(MEDICAL_CONDITION_CODES, dto.medicalConditions);
+    if (dto.symptomOnsetDate !== undefined)
+      data.symptomOnsetDate = dto.symptomOnsetDate ? new Date(dto.symptomOnsetDate) : null;
+    if (dto.medicalEvaluation !== undefined)
+      data.medicalEvaluation = dto.medicalEvaluation;
+    if (dto.medicalExams !== undefined) data.medicalExams = dto.medicalExams;
+    if (dto.imagingModalities !== undefined)
+      data.imagingModalities = filterKnownCodes(IMAGING_MODALITY_CODES, dto.imagingModalities);
+    if (dto.imagingReport !== undefined)
+      data.imagingReport = dto.imagingReport;
     if (dto.status !== undefined) {
       scalar.status = dto.status;
       data.status = dto.status;
