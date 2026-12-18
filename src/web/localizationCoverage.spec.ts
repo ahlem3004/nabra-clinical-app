@@ -12,6 +12,7 @@ import { frVoice, enVoice } from '../localization/voiceMessages';
 import { frUx, enUx } from '../localization/uxMessages';
 import { frRegister, enRegister } from '../localization/registerMessages';
 import { frFiche, enFiche } from '../localization/ficheMessages';
+import { frFichePart2, enFichePart2 } from '../localization/fichePart2Messages';
 
 const CRITICAL_UI_STRINGS = [
   // P2h authentication surface
@@ -71,6 +72,16 @@ describe('localization dictionaries (fr/en) — integrity', () => {
     for (const key of frKeys) {
       expect(frFiche[key]?.length ?? 0).toBeGreaterThan(0);
       expect(enFiche[key]?.length ?? 0).toBeGreaterThan(0);
+    }
+  });
+
+  it('fiche evaluation part 2 batch (pages 10–18) is in exact key parity and non-empty', () => {
+    const frKeys = Object.keys(frFichePart2).sort();
+    const enKeys = Object.keys(enFichePart2).sort();
+    expect(enKeys).toEqual(frKeys);
+    for (const key of frKeys) {
+      expect(frFichePart2[key]?.length ?? 0).toBeGreaterThan(0);
+      expect(enFichePart2[key]?.length ?? 0).toBeGreaterThan(0);
     }
   });
 

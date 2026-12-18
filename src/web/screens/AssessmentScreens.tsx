@@ -33,6 +33,20 @@ import {
   validatePhonationDuration,
   type FicheModuleId,
 } from '../state/ficheEvaluationSchema';
+import {
+  fichePart2QuestionIdsForModule,
+  hasFichePart2EntriesForModule,
+  isFichePart2Module,
+  type FichePart2ModuleId,
+} from '../state/ficheEvaluationPart2Schema';
+import {
+  ArticulationPages1011Section,
+  AutomaticSpeechPage16Section,
+  IntelligibilityPage18Section,
+  NonwordRepetitionSection,
+  ProsodyPage15Section,
+  SpontaneousSpeechPage17Section,
+} from './FichePart2Sections';
 import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { Icon, type IconName } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
@@ -89,21 +103,21 @@ export const MODULES: ModuleDef[] = [
     { title: 'عناصر التقييم السريري للرنين', fields: [{ id: 'hypernasality', label: 'فرط الأنفية (Hypernasalité)', kind: 'status' }, { id: 'hyper-note', label: 'ملاحظة فرط الأنفية', kind: 'note', placeholder: 'الملاحظة السريرية المباشرة لفرط الأنفية...' }, { id: 'hyponasality', label: 'نقص الأنفية (Hyponasalité)', kind: 'status' }, { id: 'hypo-note', label: 'ملاحظة نقص الأنفية', kind: 'note', placeholder: 'الملاحظة السريرية المباشرة لنقص الأنفية...' }, { id: 'nasal-emission', label: 'تسرب الهواء من الأنف (Échappement)', kind: 'status' }, { id: 'emission-note', label: 'ملاحظة تسرب الهواء الأنفي', kind: 'note', placeholder: 'الملاحظة السريرية لتسرب الهواء الأنفي أثناء الفحص...' }, { id: 'coordination', label: 'التنسيق بين الرنين والكلام', kind: 'status' }, { id: 'coordination-note', label: 'وصف التنسيق', kind: 'note', placeholder: 'توصيف التنسيق بين الرنين وإنتاج الكلام...' }, { id: 'professional-notes', label: 'ملاحظات مهنية إضافية للأخصائي', kind: 'note', placeholder: 'أدخل أي ملاحظات سريرية إضافية حول سلوك الرنين...' }] },
     { title: 'القياسات الآلية للرنين (اختياري)', fields: [{ id: 'nasometer', label: 'يتوفر جهاز Nasometer أو معدات متخصصة', kind: 'check' }, { id: 'oral-nasalance', label: 'مقطع فموي — Nasalance (%)', kind: 'number', placeholder: '—' }, { id: 'nasal-nasalance', label: 'مقطع أنفي — Nasalance (%)', kind: 'number', placeholder: '—' }, { id: 'device', label: 'الجهاز / المرجع المرفق', kind: 'text', placeholder: 'اسم الجهاز أو رقم الملف...' }] },
   ] },
-  { id: 'articulation', number: '05', title: 'النطق ومخارج الأصوات', french: 'Articulation', description: 'توثيق دقة إنتاج الحروف وأنواع الأخطاء كما لاحظها المختص.', audio: true, tabs: ['المجالات النطقية (8)', 'ملاحظات إنتاج الكلام', 'التسجيل الصوتي'], groups: [
+  { id: 'articulation', number: '05', title: 'النطق ومخارج الأصوات', french: 'Articulation', description: 'توثيق دقة إنتاج الحروف وأنواع الأخطاء كما لاحظها المختص.', audio: true, tabs: ['النطق والمقاطع (10–11)', 'تكرار اللا كلمات (12–14)', 'التسجيل الصوتي'], groups: [
     { title: 'أولاً: إنتاج الحروف المتحركة', fields: [{ id: 'vowel-accuracy', label: 'دقة نطق الحروف المتحركة', kind: 'status' }, { id: 'vowels-affected', label: 'الحروف المتحركة المتأثرة', kind: 'text', placeholder: 'أمثلة الحروف المتحركة أو الكلمات المتأثرة (اختياري)...' }] },
     { title: 'ثانياً: إنتاج الحروف الساكنة', fields: [{ id: 'consonant-accuracy', label: 'دقة نطق الحروف الساكنة', kind: 'status' }, { id: 'consonants-affected', label: 'الحروف الساكنة المتأثرة', kind: 'text', placeholder: 'أمثلة الحروف الساكنة أو الكلمات المتأثرة...' }] },
     { title: 'ثالثاً: أنواع الأخطاء النطقية', fields: [{ id: 'omissions', label: 'حذف الأصوات (Omissions)', kind: 'status' }, { id: 'omission-examples', label: 'الأصوات المحذوفة', kind: 'text', placeholder: 'الأصوات المحذوفة (Omissions)...' }, { id: 'substitutions', label: 'استبدال الأصوات (Substitutions)', kind: 'status' }, { id: 'substitution-examples', label: 'الأصوات المستبدلة', kind: 'text', placeholder: 'الأصوات المستبدلة (Substitutions)...' }, { id: 'distortions', label: 'تشويه الأصوات (Distorsions)', kind: 'status' }, { id: 'distortion-examples', label: 'الأصوات المشوهة', kind: 'text', placeholder: 'الأصوات المشوهة (Distorsions)...' }] },
     { title: 'رابعاً: ملاحظات الحركات النطقية', fields: [{ id: 'slow', label: 'بطء النطق', kind: 'status' }, { id: 'irregular', label: 'عدم انتظام النطق', kind: 'status' }, { id: 'motor-accuracy', label: 'دقة الحركات النطقية', kind: 'status' }, { id: 'articulation-notes', label: 'ملاحظات نطقية إضافية', kind: 'note', placeholder: 'ملاحظات نطقية إضافية...' }] },
     { title: 'تسجيل المهمة (اختياري)', fields: [{ id: 'recording-consent', label: 'تم التحقق من موافقة المريض على التسجيل الصوتي الاختياري', kind: 'check' }] },
   ] },
-  { id: 'prosody', number: '06', title: 'التنغيم والإيقاع', french: 'Prosodie', description: 'سجّل خصائص السرعة والإيقاع والتنغيم والوقفات دون استنتاجات آلية.', audio: true, tabs: ['المجالات السريرية (4)', 'أنماط الكلام', 'التسجيل و DSP'], groups: [
+  { id: 'prosody', number: '06', title: 'التنغيم والإيقاع', french: 'Prosodie', description: 'سجّل خصائص السرعة والإيقاع والتنغيم والوقفات دون استنتاجات آلية.', audio: true, tabs: ['التنغيم وDDK (15)', 'السلاسل الآلية (16)', 'التسجيل و DSP'], groups: [
     { title: '1. سرعة الكلام والإيقاع', fields: [{ id: 'speech-rate', label: 'سرعة الكلام', kind: 'status' }, { id: 'rhythm', label: 'الإيقاع', kind: 'status' }, { id: 'rate-notes', label: 'أمثلة أو ملاحظات أثناء الكلام', kind: 'text', placeholder: 'أمثلة ملاحظة أثناء الكلام (اختياري)...' }] },
     { title: '2. التنغيم والنبر والتشديد', fields: [{ id: 'intonation', label: 'التنغيم', kind: 'status' }, { id: 'stress', label: 'النبر والتشديد', kind: 'status' }, { id: 'intonation-low', label: 'انخفاض تنوع التنغيم', kind: 'status' }, { id: 'stress-pattern', label: 'نبر مفرط أو متساوٍ (عند الملاحظة)', kind: 'status' }] },
     { title: '3. الوقفات', fields: [{ id: 'pauses', label: 'الوقفات أثناء الكلام', kind: 'status' }, { id: 'pause-examples', label: 'مواضع الوقفات الملاحظة', kind: 'text', placeholder: 'أمثلة مواضع الوقفات الملاحظة...' }, { id: 'unusual-pauses', label: 'وقفات غير معتادة', kind: 'status' }] },
     { title: '4. الملخص السريري والملاحظات', fields: [{ id: 'prosody-disorder', label: 'اضطراب التنغيم', kind: 'status' }, { id: 'slow-rate', label: 'بطء سرعة الكلام', kind: 'status' }, { id: 'fast-rate', label: 'تسارع سرعة الكلام', kind: 'status' }, { id: 'irregular-rate', label: 'عدم انتظام سرعة الكلام', kind: 'status' }, { id: 'irregular-rhythm', label: 'عدم انتظام الإيقاع', kind: 'status' }, { id: 'summary', label: 'ملخص الملاحظات السريرية للتنغيم والإيقاع', kind: 'note', placeholder: 'ملخص الملاحظات السريرية...' }, { id: 'other', label: 'ملاحظات تنغيمية وإيقاعية أخرى', kind: 'note', placeholder: 'ملاحظات تنغيمية وإيقاعية أخرى...' }] },
     { title: 'التسجيل الصوتي المرتبط', fields: [{ id: 'recording-consent', label: 'موافقة التسجيل الصوتي موثقة', kind: 'check' }] },
   ] },
-  { id: 'intelligibility', number: '07', title: 'وضوح الكلام', french: 'Intelligibilité', description: 'توثيق إدراك المختص والمستمع، وربط أي توثيق كمي ببروتوكول محدد يختاره المختص.', audio: true, tabs: ['المجالات السريرية (5)', 'التوثيق الكمي الاختياري', 'مهمة التسجيل'], groups: [
+  { id: 'intelligibility', number: '07', title: 'وضوح الكلام', french: 'Intelligibilité', description: 'توثيق إدراك المختص والمستمع، وربط أي توثيق كمي ببروتوكول محدد يختاره المختص.', audio: true, tabs: ['وضوح الكلام (18)', 'الكلام التلقائي (17)', 'مهمة التسجيل'], groups: [
     { title: '1. الوضوح العام للكلام', fields: [{ id: 'global', label: 'الفهم العام للكلام', kind: 'status' }, { id: 'global-notes', label: 'أمثلة سهولة فهم الكلام', kind: 'text', placeholder: 'سهولة فهم كلام المريض والأمثلة السريرية الملاحظة...' }] },
     { title: '2. فهم الكلمات والجمل', fields: [{ id: 'words-understood', label: 'الكلمات المفهومة', kind: 'status' }, { id: 'word-notes', label: 'ملاحظات الكلمات المفردة', kind: 'text', placeholder: 'ملاحظات أو أمثلة حول فهم الكلمات المفردة...' }, { id: 'sentences-understood', label: 'الجمل المفهومة', kind: 'status' }, { id: 'sentence-notes', label: 'ملاحظات الجمل المتواصلة', kind: 'text', placeholder: 'ملاحظات أو أمثلة حول فهم الجمل المتواصلة...' }] },
     { title: '3. مجهود المستمع', fields: [{ id: 'listener-effort', label: 'المجهود اللازم لفهم الكلام', kind: 'status' }, { id: 'repetition', label: 'يحتاج المستمع إلى إعادة أو تكرار الكلام لفهمه', kind: 'status' }, { id: 'effort-notes', label: 'وصف المجهود الإضافي', kind: 'text', placeholder: 'توصيف المجهود الإضافي المطلوب من المستمع...' }] },
@@ -374,6 +388,8 @@ export function AssessmentModuleScreen({
   const desktop = width >= 1200;
   const isApiMode = APP_MODE === 'api';
   const structuredFiche = isFicheModule(module.id);
+  const structuredFichePart2 = isFichePart2Module(module.id);
+  const structuredFicheAny = structuredFiche || structuredFichePart2;
 
   const visibleGroups =
     module.id === 'phonation' && module.tabs
@@ -408,9 +424,12 @@ export function AssessmentModuleScreen({
     if (currentAssessment) saveAssessment({ ...currentAssessment, status });
   };
 
-  const fichePersistStatus = structuredFiche
+  const fichePersistStatus = structuredFicheAny
     ? (() => {
-        const states = ficheQuestionIdsForModule(module.id as FicheModuleId)
+        const qids = structuredFiche
+          ? ficheQuestionIdsForModule(module.id as FicheModuleId)
+          : fichePart2QuestionIdsForModule(module.id as FichePart2ModuleId);
+        const states = qids
           .map((qid) => persistState[`questionnaire:${assessmentId}:${qid}`])
           .filter(Boolean);
         if (states.includes('error')) return 'error';
@@ -424,7 +443,7 @@ export function AssessmentModuleScreen({
     setModuleStatus(assessmentId, module.id, currentStatus === 'completed' ? 'completed' : 'inProgress');
     saveOverallStatus('inProgress');
     setSavedMessage(
-      structuredFiche && isApiMode
+      structuredFicheAny && isApiMode
         ? 'حُفظ التقدم على الخادم.'
         : 'حُفظ التقدم في ذاكرة هذه الجلسة فقط.',
     );
@@ -433,7 +452,9 @@ export function AssessmentModuleScreen({
   const complete = () => {
     const hasEntries = structuredFiche
       ? hasFicheEntriesForModule(module.id as FicheModuleId, assessmentId, questionnaireAnswers)
-      : Object.entries(observations).some(([key, value]) => key.startsWith(`${assessmentId}:${module.id}:`) && value.trim().length > 0);
+      : structuredFichePart2
+        ? hasFichePart2EntriesForModule(module.id as FichePart2ModuleId, assessmentId, questionnaireAnswers)
+        : Object.entries(observations).some(([key, value]) => key.startsWith(`${assessmentId}:${module.id}:`) && value.trim().length > 0);
 
     if (!hasEntries) {
       setSavedMessage('أضف ملاحظة أو حدد إجابة واحدة على الأقل قبل إتمام القسم.');
@@ -489,7 +510,7 @@ export function AssessmentModuleScreen({
       activeKey="assessments"
       backHref={routePaths.assessment(assessmentId)}
     >
-      {structuredFiche && isApiMode ? (
+      {structuredFicheAny && isApiMode ? (
         <InlineNotice
           tone="info"
           text="تُحفظ الإجابات تلقائياً على الخادم وتُستعاد عند إعادة فتح التقييم."
@@ -797,7 +818,33 @@ export function AssessmentModuleScreen({
             </PageSection>
           )}
 
-          {(!structuredFiche || (module.id === 'phonation' && activeTab > 0)) && (
+          {module.id === 'articulation' && activeTab === 0 && (
+            <ArticulationPages1011Section assessmentId={assessmentId} qValue={qValue} setQ={setQ} />
+          )}
+
+          {module.id === 'articulation' && activeTab === 1 && (
+            <NonwordRepetitionSection />
+          )}
+
+          {module.id === 'prosody' && activeTab === 0 && (
+            <ProsodyPage15Section assessmentId={assessmentId} qValue={qValue} setQ={setQ} />
+          )}
+
+          {module.id === 'prosody' && activeTab === 1 && (
+            <AutomaticSpeechPage16Section assessmentId={assessmentId} qValue={qValue} setQ={setQ} />
+          )}
+
+          {module.id === 'intelligibility' && activeTab === 0 && (
+            <IntelligibilityPage18Section assessmentId={assessmentId} qValue={qValue} setQ={setQ} />
+          )}
+
+          {module.id === 'intelligibility' && activeTab === 1 && (
+            <SpontaneousSpeechPage17Section assessmentId={assessmentId} qValue={qValue} setQ={setQ} />
+          )}
+
+          {(!structuredFicheAny ||
+            (module.id === 'phonation' && activeTab > 0) ||
+            (structuredFichePart2 && activeTab === 2)) && (
             <PageSection
               title={visibleGroups[0]?.title ?? module.title}
             >
