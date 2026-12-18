@@ -26,12 +26,6 @@ export const routePaths = {
   fiche: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}/fiche`,
   /** Phase 2.2-E: honest reports history for a patient (legacy + unified, flag-gated). */
   unifiedReports: (patientId: string) => `/patients/${encodeURIComponent(patientId)}/reports`,
-  /** Phase 2.3: read-only reference catalogue browser (65 signs / D01–D07 / 70 correspondences). */
-  reference: '/reference',
-  /** Phase 2.3: the patient's unified clinical-sign registry (evidence layer, flag-gated). */
-  clinicalSigns: (patientId: string) => `/patients/${encodeURIComponent(patientId)}/clinical-signs`,
-  /** Phase 2.3: D01–D07 profiling decision support for a patient (flag-gated). */
-  profiling: (patientId: string) => `/patients/${encodeURIComponent(patientId)}/profiling`,
   report: (assessmentId = DEMO_ASSESSMENT_ID) => `/reports/${encodeURIComponent(assessmentId)}`,
   therapy: '/therapy',
   settings: '/settings',
@@ -44,7 +38,6 @@ export const primaryNav = [
   { key: 'assessments', label: 'التقييمات السريرية', icon: 'clipboard-text-outline', href: routePaths.assessmentsList },
   { key: 'voice', label: 'تحليل الصوت', icon: 'waveform', href: routePaths.audioAnalysis },
   { key: 'reports', label: 'الملفات والتقارير', icon: 'folder-multiple-outline', href: routePaths.reportsList },
-  { key: 'reference', label: 'المرجع السريري', icon: 'information-outline', href: routePaths.reference },
   { key: 'therapy', label: 'متابعة العلاج', icon: 'trending-up', href: routePaths.therapy },
   { key: 'settings', label: 'الإعدادات', icon: 'cog-outline', href: routePaths.settings },
 ] as const;

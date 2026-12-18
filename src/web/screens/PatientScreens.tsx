@@ -448,46 +448,6 @@ export function PatientProfileScreen() {
         )}
       </PageSection>
 
-      <PageSection title="النظام السريري الموحّد" subtitle="شاشات النظام الجديد لهذا الملف — تعمل فقط عندما يكون مسار التقطيع الموحّد مفعّلاً في النشر، وتعرض حالة صادقة دائماً.">
-        <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-          {[
-            {
-              title: 'السجل السريري الموحّد — 65 علامة',
-              icon: 'clipboard-list-outline' as const,
-              description: 'طبقة الأدلة: توثيق الملاحظات وتأكيدها بأحداث غير قابلة للتغيير.',
-              onPress: () => navigate(routePaths.clinicalSigns(patient.id)),
-            },
-            {
-              title: 'البروفيل D01–D07 — دعم القرار',
-              icon: 'chart-donut' as const,
-              description: 'اقتراح شفاف من الأدلة المؤكدة فقط، وقرار المختص منفصل ونهائي.',
-              onPress: () => navigate(routePaths.profiling(patient.id)),
-            },
-            {
-              title: 'التقارير والتاريخ السريري',
-              icon: 'file-document-outline' as const,
-              description: 'تاريخ كامل صادق: التقارير القديمة محفوظة كما هي والموحّدة لحظة غير قابلة للتغيير.',
-              onPress: () => navigate(routePaths.unifiedReports(patient.id)),
-            },
-          ].map((card) => (
-            <button
-              key={card.title}
-              type="button"
-              onClick={card.onPress}
-              className={`w-full min-w-0 cursor-pointer rounded-[14px] border px-[13px] py-[11px] text-start transition-colors ${
-                dark ? 'bg-[#172235]/80 border-[#35445A] hover:border-[#4A5C77]' : 'bg-white/74 border-white/90 hover:border-[#B9CBE7]'
-              }`}
-            >
-              <span className="flex flex-row items-center gap-2">
-                <Icon name={card.icon} size={20} color={dark ? '#7DD3FC' : '#0037B0'} />
-                <span className={`text-[13px] font-semibold ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>{t(card.title)}</span>
-              </span>
-              <span className={`mt-1 block text-[11px] leading-[18px] ${dark ? 'text-[#9DB2CC]' : 'text-[#687488]'}`}>{t(card.description)}</span>
-            </button>
-          ))}
-        </div>
-      </PageSection>
-
       <div className="flex flex-col gap-[14px]">
         <PageSection title="التسجيلات الصوتية">
           <Surface contentClassName="flex flex-col items-start gap-[10px] !p-4">

@@ -11,9 +11,6 @@ import {
 } from './screens/AssessmentScreens';
 import { UnifiedFicheScreen } from './screens/UnifiedFicheScreen';
 import { UnifiedReportsScreen } from './screens/UnifiedReportsScreen';
-import { ClinicalSignsRegistryScreen } from './screens/ClinicalSignsRegistryScreen';
-import { ProfilingScreen } from './screens/ProfilingScreen';
-import { ReferenceCatalogueScreen } from './screens/ReferenceCatalogueScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { VoiceRecordingScreen } from './screens/VoiceRecordingScreen';
 import { DysarthriaClassificationScreen } from './screens/DysarthriaClassificationScreen';
@@ -61,9 +58,6 @@ function ClinicalRoutes() {
       <Route path="/assessments/:assessmentId" element={<ClinicalWorkspaceScreen />} />
       <Route path="/assessments/:assessmentId/fiche" element={<UnifiedFicheScreen />} />
       <Route path="/patients/:patientId/reports" element={<UnifiedReportsScreen />} />
-      <Route path="/patients/:patientId/clinical-signs" element={<ClinicalSignsRegistryScreen />} />
-      <Route path="/patients/:patientId/profiling" element={<ProfilingScreen />} />
-      <Route path="/reference" element={<ReferenceCatalogueScreen />} />
       <Route path="/assessments/:assessmentId/voice" element={<VoiceRecordingScreen />} />
       <Route path="/assessments/:assessmentId/questionnaire" element={<AdaptiveQuestionnaireScreen />} />
       <Route path="/assessments/:assessmentId/questionnaire/breathy" element={<BreathinessFollowupScreen />} />
