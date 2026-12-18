@@ -441,6 +441,7 @@ export const ClinicalReportScalarFieldEnum = {
   finalizedByMembershipId: 'finalizedByMembershipId',
   version: 'version',
   status: 'status',
+  snapshotVersion: 'snapshotVersion',
   snapshot: 'snapshot',
   conclusion: 'conclusion',
   recommendations: 'recommendations',

@@ -6,6 +6,8 @@ import { FicheService } from './fiche/fiche.service.js';
 import { FicheController } from './fiche/fiche.controller.js';
 import { ProfilingService } from './profiling/profiling.service.js';
 import { ProfilingController } from './profiling/profiling.controller.js';
+import { UnifiedReportsService } from './reports/unified-reports.service.js';
+import { UnifiedReportsController } from './reports/unified-reports.controller.js';
 
 /**
  * NABRA — Unified clinical workflow module (Phase 2.2-B/C).
@@ -21,8 +23,8 @@ import { ProfilingController } from './profiling/profiling.controller.js';
  */
 @Module({
   imports: [CommonModule],
-  controllers: [UnifiedRegistryController, FicheController, ProfilingController],
-  providers: [RegistryService, FicheService, ProfilingService],
-  exports: [RegistryService, FicheService, ProfilingService],
+  controllers: [UnifiedRegistryController, FicheController, ProfilingController, UnifiedReportsController],
+  providers: [RegistryService, FicheService, ProfilingService, UnifiedReportsService],
+  exports: [RegistryService, FicheService, ProfilingService, UnifiedReportsService],
 })
 export class UnifiedClinicalModule {}

@@ -24,6 +24,8 @@ export const routePaths = {
   dysarthriaClassification: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}/dysarthria-classification`,
   /** Phase 2.2-C: the ONE 12-stage clinical fiche of the assessment (flag-gated). */
   fiche: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}/fiche`,
+  /** Phase 2.2-E: honest reports history for a patient (legacy + unified, flag-gated). */
+  unifiedReports: (patientId: string) => `/patients/${encodeURIComponent(patientId)}/reports`,
   report: (assessmentId = DEMO_ASSESSMENT_ID) => `/reports/${encodeURIComponent(assessmentId)}`,
   therapy: '/therapy',
   settings: '/settings',

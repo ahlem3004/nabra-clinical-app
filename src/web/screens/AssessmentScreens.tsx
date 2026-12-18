@@ -253,6 +253,12 @@ export function ClinicalWorkspaceScreen() {
             onPress={() => navigate(routePaths.fiche(assessmentId))}
           />
           <LaunchCard
+            title="التقارير والتاريخ السريري"
+            icon="file-document-outline"
+            description="تاريخ كامل صادق: التقارير القديمة محفوظة كما هي والموحّدة تُميّز الاقتراح من القرار."
+            onPress={() => navigate(routePaths.unifiedReports(patient.id))}
+          />
+          <LaunchCard
             title="تصنيف عسر النطق (دعم القرار)"
             icon="ear-hearing"
             description="وثّق الملاحظات، ولّد تصنيفاً داعماً للقرار وفق قواعد معلنة، ثم سجّل قرارك."

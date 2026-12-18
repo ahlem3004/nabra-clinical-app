@@ -639,6 +639,10 @@ model ClinicalReport {
   finalizedByMembershipId String?      @db.Uuid
   version                 Int
   status                  ReportStatus @default(DRAFT)
+  // 1 = legacy snapshot (historical reports — preserved verbatim, never
+  // reinterpreted); 2 = unified snapshot (assessment + unified registry +
+  // profiling proposal/decision state, Phase 2.2-E).
+  snapshotVersion         Int          @default(1)
   snapshot                Json         @default("{}")
   conclusion              String?
   recommendations         String?

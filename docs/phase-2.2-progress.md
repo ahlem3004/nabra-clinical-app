@@ -57,6 +57,16 @@ maintained per the owner's §15 reporting requirement. Updated after each phase.
 - CV-08/09 engine-rule alignment (minimum support / category diversity constants NOT applied).
 - D-6 retirement sign-off procedure; D-16/D-17/D-18 sign-offs.
 
+### Phase 2.2-E ledger additions (reports & history)
+- Historical preservation: existing ClinicalReport rows keep snapshotVersion=1 and their legacy snapshots are returned VERBATIM — legacy 42-sign classification vocabulary is NEVER reinterpreted as D01–D07, by any code path.
+- Unified reports (snapshotVersion=2, additive migration): immutable snapshot of assessment + unified registry + profiling state at generation time; provenance block (author membership, generation date, engine version, profiling result reference, immutability note); confirmed evidence carries EXACT observation+confirmation event references and sources.
+- Proposed vs approved: the snapshot stores the engine's PROPOSAL (labeled decision support, requiresClinicalReview=true) SEPARATELY from the orthophoniste's DECISION (labeled clinician-approved) — never merged; UI renders them in distinct, labeled blocks.
+- No silent change: snapshots are frozen at creation (e2e: registry writes + a NEW profiling run + a decision AFTER generation leave the stored snapshot byte-identical).
+- Legacy-structure data of an assessment is preserved verbatim under a clearly labeled 'ANNEXE SYSTÈME HISTORIQUE' with the explicit non-reinterpretation note; no annex is fabricated when no legacy data exists.
+- Finalization reuses the shared contract (clinician conclusion required, frozen forever); a finalized unified report blocks fiche reopen (shared table contract, verified in e2e with ConflictException).
+- History endpoint: full per-patient history (legacy + unified), newest first, honest kind labels, clinic isolation + patient assignment; draft creation ORTHOPHONIST-only; REPORT_DRAFT_CREATE audit carries snapshotVersion.
+- Frontend: UnifiedReportsScreen (/patients/:id/reports) — history with honest badges, unified snapshot rendering (provenance, registry, evidence count, proposal vs decision, annex notice), finalization gate (conclusion + explicit confirmation checkbox); legacy screen flows untouched; honest 404 'unavailable' state when the flag is off.
+
 ## Progress
 
 | Phase | Status | Commits | Notes |
@@ -66,6 +76,6 @@ maintained per the owner's §15 reporting requirement. Updated after each phase.
 | 2.2-B Unified workflow (registry) | DONE | `171db77` | registry log+projection, flag-gated, e2e 9/9 + dual-mode 5; D-17/D-18 deferred |
 | 2.2-C 12-stage fiche | DONE | `5125749` | verbatim content, assessment-scoped, honest gates; e2e 7/7; web 221/221 |
 | 2.2-D Profiling engine | DONE | (this commit) | pure decision-support; blocked w/o activation; evidence-traceable; e2e 8/8; unit 404P/3S |
-| 2.2-E Reports & history | PENDING | — | |
+| 2.2-E Reports & history | DONE | (this commit) | snapshotVersion 1/2 preserved+unified; proposal≠decision; e2e 7/7; unit 404P/3S; web 221/221 |
 | 2.2-F Legacy retirement | PENDING | — | prerequisites incomplete → dependency report + blockers expected |
 | 2.2-G Hardening | PENDING | — | |

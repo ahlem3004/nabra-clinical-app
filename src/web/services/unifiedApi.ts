@@ -123,3 +123,61 @@ export async function reopenFiche(
     `/assessments/${encodeURIComponent(assessmentId)}/fiche/reopen`,
   );
 }
+
+// ---------------------------------------------------------------------------
+// Phase 2.2-E — unified reports & history
+// ---------------------------------------------------------------------------
+
+export interface ReportHistoryRowDto {
+  id: string;
+  assessmentId: string;
+  version: number;
+  status: 'DRAFT' | 'FINALIZED';
+  /** 1 = legacy snapshot (historical, preserved verbatim); 2 = unified. */
+  snapshotVersion: number;
+  kind: 'LEGACY' | 'UNIFIED';
+  conclusion: string | null;
+  generatedAt: string;
+  finalizedAt: string | null;
+  finalizedByMembershipId: string | null;
+}
+
+export interface UnifiedReportDto {
+  id: string;
+  assessmentId: string;
+  version: number;
+  status: 'DRAFT' | 'FINALIZED';
+  snapshotVersion: number;
+  snapshot: Record<string, unknown>;
+  conclusion: string | null;
+  recommendations: string | null;
+  generatedAt: string;
+  finalizedAt: string | null;
+  finalizedByMembershipId: string | null;
+}
+
+export async function fetchReportHistory(patientId: string): Promise<ReportHistoryRowDto[]> {
+  return api.get<ReportHistoryRowDto[]>(
+    `/patients/${encodeURIComponent(patientId)}/reports/history`,
+  );
+}
+
+export async function createUnifiedReportDraft(
+  assessmentId: string,
+): Promise<UnifiedReportDto> {
+  return api.post<UnifiedReportDto>(
+    `/assessments/${encodeURIComponent(assessmentId)}/reports/unified-draft`,
+  );
+}
+
+export async function fetchReport(reportId: string): Promise<UnifiedReportDto> {
+  return api.get<UnifiedReportDto>(`/reports/${encodeURIComponent(reportId)}`);
+}
+
+/** Shared finalize contract (clinician conclusion required; frozen forever). */
+export async function finalizeReport(
+  reportId: string,
+  payload: { confirmed: boolean; conclusion: string; recommendations?: string },
+): Promise<UnifiedReportDto> {
+  return api.post<UnifiedReportDto>(`/reports/${encodeURIComponent(reportId)}/finalize`, payload);
+}

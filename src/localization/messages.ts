@@ -8,6 +8,7 @@ import { enCompletion, frCompletion } from './completionMessages';
 import { enVoice, frVoice } from './voiceMessages';
 import { enUx, frUx } from './uxMessages';
 import { enFiche, frFiche } from './ficheMessages';
+import { enReports, frReports } from './reportsMessages';
 import { enRegister, frRegister } from './registerMessages';
 
 const fr: Record<string, string> = {
@@ -26,7 +27,7 @@ const en: Record<string, string> = {
   'تم تحديث حالة المجال محلياً؛ راجع الخلاصة مهنياً.': 'Domain status updated locally; the clinician should review the summary.', 'حُفظ التقدم في ذاكرة هذه الجلسة فقط.': 'Progress saved locally for this session only.', 'حُفظت قراءة المختص في ذاكرة الجلسة فقط.': 'Clinician notes saved locally for this session only.', 'لا توجد ملفات مطابقة لمعايير البحث.': 'No records match the search criteria.', 'بيانات تجريبية — لا تمثل ملفاً أو نتيجة سريرية حقيقية.': 'Demo data — not a real patient record or clinical result.', 'فتح مقارنة الأنماط': 'Open profile comparison', 'فتح التقييم المرتبط': 'Open linked assessment', 'فتح متابعة سريرية تفرعية': 'Open conditional clinical follow-up', 'عرض متابعة العلاج': 'View therapy tracking',
 };
 
-Object.assign(fr, frFiche, {
+Object.assign(fr, frFiche, frReports, {
   'الإعدادات — Settings': 'Paramètres — Settings',
   'تفضيلات الحساب، اللغة، الخصوصية، والتسجيل الصوتي.': 'Préférences du compte, langue, confidentialité et enregistrement audio.',
   'حفظ الإعدادات': 'Enregistrer les paramètres',
@@ -59,7 +60,7 @@ Object.assign(fr, frFiche, {
   'تم حفظ التفضيلات على هذا الجهاز.': 'Préférences enregistrées sur cet appareil.',
   'تعذر حفظ التفضيل على هذا الجهاز.': 'Impossible d’enregistrer la préférence sur cet appareil.',
 });
-Object.assign(en, enFiche, {
+Object.assign(en, enFiche, enReports, {
   'الإعدادات — Settings': 'Settings',
   'تفضيلات الحساب، اللغة، الخصوصية، والتسجيل الصوتي.': 'Account, language, privacy, and audio recording preferences.',
   'حفظ الإعدادات': 'Save settings',
