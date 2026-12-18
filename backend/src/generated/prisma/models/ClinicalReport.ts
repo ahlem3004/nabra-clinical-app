@@ -28,10 +28,12 @@ export type AggregateClinicalReport = {
 
 export type ClinicalReportAvgAggregateOutputType = {
   version: number | null
+  snapshotVersion: number | null
 }
 
 export type ClinicalReportSumAggregateOutputType = {
   version: number | null
+  snapshotVersion: number | null
 }
 
 export type ClinicalReportMinAggregateOutputType = {
@@ -41,6 +43,7 @@ export type ClinicalReportMinAggregateOutputType = {
   finalizedByMembershipId: string | null
   version: number | null
   status: $Enums.ReportStatus | null
+  snapshotVersion: number | null
   conclusion: string | null
   recommendations: string | null
   generatedAt: Date | null
@@ -54,6 +57,7 @@ export type ClinicalReportMaxAggregateOutputType = {
   finalizedByMembershipId: string | null
   version: number | null
   status: $Enums.ReportStatus | null
+  snapshotVersion: number | null
   conclusion: string | null
   recommendations: string | null
   generatedAt: Date | null
@@ -67,6 +71,7 @@ export type ClinicalReportCountAggregateOutputType = {
   finalizedByMembershipId: number
   version: number
   status: number
+  snapshotVersion: number
   snapshot: number
   conclusion: number
   recommendations: number
@@ -78,10 +83,12 @@ export type ClinicalReportCountAggregateOutputType = {
 
 export type ClinicalReportAvgAggregateInputType = {
   version?: true
+  snapshotVersion?: true
 }
 
 export type ClinicalReportSumAggregateInputType = {
   version?: true
+  snapshotVersion?: true
 }
 
 export type ClinicalReportMinAggregateInputType = {
@@ -91,6 +98,7 @@ export type ClinicalReportMinAggregateInputType = {
   finalizedByMembershipId?: true
   version?: true
   status?: true
+  snapshotVersion?: true
   conclusion?: true
   recommendations?: true
   generatedAt?: true
@@ -104,6 +112,7 @@ export type ClinicalReportMaxAggregateInputType = {
   finalizedByMembershipId?: true
   version?: true
   status?: true
+  snapshotVersion?: true
   conclusion?: true
   recommendations?: true
   generatedAt?: true
@@ -117,6 +126,7 @@ export type ClinicalReportCountAggregateInputType = {
   finalizedByMembershipId?: true
   version?: true
   status?: true
+  snapshotVersion?: true
   snapshot?: true
   conclusion?: true
   recommendations?: true
@@ -218,6 +228,7 @@ export type ClinicalReportGroupByOutputType = {
   finalizedByMembershipId: string | null
   version: number
   status: $Enums.ReportStatus
+  snapshotVersion: number
   snapshot: runtime.JsonValue
   conclusion: string | null
   recommendations: string | null
@@ -255,6 +266,7 @@ export type ClinicalReportWhereInput = {
   finalizedByMembershipId?: Prisma.UuidNullableFilter<"ClinicalReport"> | string | null
   version?: Prisma.IntFilter<"ClinicalReport"> | number
   status?: Prisma.EnumReportStatusFilter<"ClinicalReport"> | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFilter<"ClinicalReport"> | number
   snapshot?: Prisma.JsonFilter<"ClinicalReport">
   conclusion?: Prisma.StringNullableFilter<"ClinicalReport"> | string | null
   recommendations?: Prisma.StringNullableFilter<"ClinicalReport"> | string | null
@@ -271,6 +283,7 @@ export type ClinicalReportOrderByWithRelationInput = {
   finalizedByMembershipId?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  snapshotVersion?: Prisma.SortOrder
   snapshot?: Prisma.SortOrder
   conclusion?: Prisma.SortOrderInput | Prisma.SortOrder
   recommendations?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -291,6 +304,7 @@ export type ClinicalReportWhereUniqueInput = Prisma.AtLeast<{
   finalizedByMembershipId?: Prisma.UuidNullableFilter<"ClinicalReport"> | string | null
   version?: Prisma.IntFilter<"ClinicalReport"> | number
   status?: Prisma.EnumReportStatusFilter<"ClinicalReport"> | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFilter<"ClinicalReport"> | number
   snapshot?: Prisma.JsonFilter<"ClinicalReport">
   conclusion?: Prisma.StringNullableFilter<"ClinicalReport"> | string | null
   recommendations?: Prisma.StringNullableFilter<"ClinicalReport"> | string | null
@@ -307,6 +321,7 @@ export type ClinicalReportOrderByWithAggregationInput = {
   finalizedByMembershipId?: Prisma.SortOrderInput | Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  snapshotVersion?: Prisma.SortOrder
   snapshot?: Prisma.SortOrder
   conclusion?: Prisma.SortOrderInput | Prisma.SortOrder
   recommendations?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -329,6 +344,7 @@ export type ClinicalReportScalarWhereWithAggregatesInput = {
   finalizedByMembershipId?: Prisma.UuidNullableWithAggregatesFilter<"ClinicalReport"> | string | null
   version?: Prisma.IntWithAggregatesFilter<"ClinicalReport"> | number
   status?: Prisma.EnumReportStatusWithAggregatesFilter<"ClinicalReport"> | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntWithAggregatesFilter<"ClinicalReport"> | number
   snapshot?: Prisma.JsonWithAggregatesFilter<"ClinicalReport">
   conclusion?: Prisma.StringNullableWithAggregatesFilter<"ClinicalReport"> | string | null
   recommendations?: Prisma.StringNullableWithAggregatesFilter<"ClinicalReport"> | string | null
@@ -340,6 +356,7 @@ export type ClinicalReportCreateInput = {
   id?: string
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -356,6 +373,7 @@ export type ClinicalReportUncheckedCreateInput = {
   finalizedByMembershipId?: string | null
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -367,6 +385,7 @@ export type ClinicalReportUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -383,6 +402,7 @@ export type ClinicalReportUncheckedUpdateInput = {
   finalizedByMembershipId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -397,6 +417,7 @@ export type ClinicalReportCreateManyInput = {
   finalizedByMembershipId?: string | null
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -408,6 +429,7 @@ export type ClinicalReportUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -422,6 +444,7 @@ export type ClinicalReportUncheckedUpdateManyInput = {
   finalizedByMembershipId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -451,6 +474,7 @@ export type ClinicalReportCountOrderByAggregateInput = {
   finalizedByMembershipId?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  snapshotVersion?: Prisma.SortOrder
   snapshot?: Prisma.SortOrder
   conclusion?: Prisma.SortOrder
   recommendations?: Prisma.SortOrder
@@ -460,6 +484,7 @@ export type ClinicalReportCountOrderByAggregateInput = {
 
 export type ClinicalReportAvgOrderByAggregateInput = {
   version?: Prisma.SortOrder
+  snapshotVersion?: Prisma.SortOrder
 }
 
 export type ClinicalReportMaxOrderByAggregateInput = {
@@ -469,6 +494,7 @@ export type ClinicalReportMaxOrderByAggregateInput = {
   finalizedByMembershipId?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  snapshotVersion?: Prisma.SortOrder
   conclusion?: Prisma.SortOrder
   recommendations?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
@@ -482,6 +508,7 @@ export type ClinicalReportMinOrderByAggregateInput = {
   finalizedByMembershipId?: Prisma.SortOrder
   version?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  snapshotVersion?: Prisma.SortOrder
   conclusion?: Prisma.SortOrder
   recommendations?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
@@ -490,6 +517,7 @@ export type ClinicalReportMinOrderByAggregateInput = {
 
 export type ClinicalReportSumOrderByAggregateInput = {
   version?: Prisma.SortOrder
+  snapshotVersion?: Prisma.SortOrder
 }
 
 export type ClinicalReportCreateNestedManyWithoutFinalizedByInput = {
@@ -584,6 +612,7 @@ export type ClinicalReportCreateWithoutFinalizedByInput = {
   id?: string
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -597,6 +626,7 @@ export type ClinicalReportUncheckedCreateWithoutFinalizedByInput = {
   assessmentId: string
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -640,6 +670,7 @@ export type ClinicalReportScalarWhereInput = {
   finalizedByMembershipId?: Prisma.UuidNullableFilter<"ClinicalReport"> | string | null
   version?: Prisma.IntFilter<"ClinicalReport"> | number
   status?: Prisma.EnumReportStatusFilter<"ClinicalReport"> | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFilter<"ClinicalReport"> | number
   snapshot?: Prisma.JsonFilter<"ClinicalReport">
   conclusion?: Prisma.StringNullableFilter<"ClinicalReport"> | string | null
   recommendations?: Prisma.StringNullableFilter<"ClinicalReport"> | string | null
@@ -651,6 +682,7 @@ export type ClinicalReportCreateWithoutAssessmentInput = {
   id?: string
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -664,6 +696,7 @@ export type ClinicalReportUncheckedCreateWithoutAssessmentInput = {
   finalizedByMembershipId?: string | null
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -702,6 +735,7 @@ export type ClinicalReportCreateManyFinalizedByInput = {
   assessmentId: string
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -713,6 +747,7 @@ export type ClinicalReportUpdateWithoutFinalizedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -726,6 +761,7 @@ export type ClinicalReportUncheckedUpdateWithoutFinalizedByInput = {
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -738,6 +774,7 @@ export type ClinicalReportUncheckedUpdateManyWithoutFinalizedByInput = {
   assessmentId?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -750,6 +787,7 @@ export type ClinicalReportCreateManyAssessmentInput = {
   finalizedByMembershipId?: string | null
   version: number
   status?: $Enums.ReportStatus
+  snapshotVersion?: number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: string | null
   recommendations?: string | null
@@ -761,6 +799,7 @@ export type ClinicalReportUpdateWithoutAssessmentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -774,6 +813,7 @@ export type ClinicalReportUncheckedUpdateWithoutAssessmentInput = {
   finalizedByMembershipId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -786,6 +826,7 @@ export type ClinicalReportUncheckedUpdateManyWithoutAssessmentInput = {
   finalizedByMembershipId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   version?: Prisma.IntFieldUpdateOperationsInput | number
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  snapshotVersion?: Prisma.IntFieldUpdateOperationsInput | number
   snapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   conclusion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   recommendations?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -802,6 +843,7 @@ export type ClinicalReportSelect<ExtArgs extends runtime.Types.Extensions.Intern
   finalizedByMembershipId?: boolean
   version?: boolean
   status?: boolean
+  snapshotVersion?: boolean
   snapshot?: boolean
   conclusion?: boolean
   recommendations?: boolean
@@ -818,6 +860,7 @@ export type ClinicalReportSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   finalizedByMembershipId?: boolean
   version?: boolean
   status?: boolean
+  snapshotVersion?: boolean
   snapshot?: boolean
   conclusion?: boolean
   recommendations?: boolean
@@ -834,6 +877,7 @@ export type ClinicalReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   finalizedByMembershipId?: boolean
   version?: boolean
   status?: boolean
+  snapshotVersion?: boolean
   snapshot?: boolean
   conclusion?: boolean
   recommendations?: boolean
@@ -850,6 +894,7 @@ export type ClinicalReportSelectScalar = {
   finalizedByMembershipId?: boolean
   version?: boolean
   status?: boolean
+  snapshotVersion?: boolean
   snapshot?: boolean
   conclusion?: boolean
   recommendations?: boolean
@@ -857,7 +902,7 @@ export type ClinicalReportSelectScalar = {
   finalizedAt?: boolean
 }
 
-export type ClinicalReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "assessmentId" | "finalizedByMembershipId" | "version" | "status" | "snapshot" | "conclusion" | "recommendations" | "generatedAt" | "finalizedAt", ExtArgs["result"]["clinicalReport"]>
+export type ClinicalReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "clinicId" | "assessmentId" | "finalizedByMembershipId" | "version" | "status" | "snapshotVersion" | "snapshot" | "conclusion" | "recommendations" | "generatedAt" | "finalizedAt", ExtArgs["result"]["clinicalReport"]>
 export type ClinicalReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assessment?: boolean | Prisma.AssessmentDefaultArgs<ExtArgs>
   finalizedBy?: boolean | Prisma.ClinicalReport$finalizedByArgs<ExtArgs>
@@ -884,6 +929,7 @@ export type $ClinicalReportPayload<ExtArgs extends runtime.Types.Extensions.Inte
     finalizedByMembershipId: string | null
     version: number
     status: $Enums.ReportStatus
+    snapshotVersion: number
     snapshot: runtime.JsonValue
     conclusion: string | null
     recommendations: string | null
@@ -1320,6 +1366,7 @@ export interface ClinicalReportFieldRefs {
   readonly finalizedByMembershipId: Prisma.FieldRef<"ClinicalReport", 'String'>
   readonly version: Prisma.FieldRef<"ClinicalReport", 'Int'>
   readonly status: Prisma.FieldRef<"ClinicalReport", 'ReportStatus'>
+  readonly snapshotVersion: Prisma.FieldRef<"ClinicalReport", 'Int'>
   readonly snapshot: Prisma.FieldRef<"ClinicalReport", 'Json'>
   readonly conclusion: Prisma.FieldRef<"ClinicalReport", 'String'>
   readonly recommendations: Prisma.FieldRef<"ClinicalReport", 'String'>

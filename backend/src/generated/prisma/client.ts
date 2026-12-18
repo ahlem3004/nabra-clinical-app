@@ -215,3 +215,58 @@ export type NotificationRead = Prisma.NotificationReadModel
  * 
  */
 export type NotificationDismissal = Prisma.NotificationDismissalModel
+/**
+ * Model ReferenceSource
+ * 
+ */
+export type ReferenceSource = Prisma.ReferenceSourceModel
+/**
+ * Model ClinicalSignDefinition
+ * 
+ */
+export type ClinicalSignDefinition = Prisma.ClinicalSignDefinitionModel
+/**
+ * Model ClinicalTypeDefinition
+ * 
+ */
+export type ClinicalTypeDefinition = Prisma.ClinicalTypeDefinitionModel
+/**
+ * Model ClinicalSignTypeCorrespondence
+ * 
+ */
+export type ClinicalSignTypeCorrespondence = Prisma.ClinicalSignTypeCorrespondenceModel
+/**
+ * Model ClinicalTypeCorrespondenceActivation
+ * 
+ */
+export type ClinicalTypeCorrespondenceActivation = Prisma.ClinicalTypeCorrespondenceActivationModel
+/**
+ * Model PatientClinicalSign
+ * 
+ */
+export type PatientClinicalSign = Prisma.PatientClinicalSignModel
+/**
+ * Model PatientClinicalSignObservation
+ * 
+ */
+export type PatientClinicalSignObservation = Prisma.PatientClinicalSignObservationModel
+/**
+ * Model FicheEvaluation
+ * 
+ */
+export type FicheEvaluation = Prisma.FicheEvaluationModel
+/**
+ * Model FicheStageRow
+ * 
+ */
+export type FicheStageRow = Prisma.FicheStageRowModel
+/**
+ * Model ProfilingResult
+ * 
+ */
+export type ProfilingResult = Prisma.ProfilingResultModel
+/**
+ * Model ProfilingDecision
+ * 
+ */
+export type ProfilingDecision = Prisma.ProfilingDecisionModel
