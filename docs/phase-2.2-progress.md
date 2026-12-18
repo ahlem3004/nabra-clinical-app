@@ -67,6 +67,11 @@ maintained per the owner's §15 reporting requirement. Updated after each phase.
 - History endpoint: full per-patient history (legacy + unified), newest first, honest kind labels, clinic isolation + patient assignment; draft creation ORTHOPHONIST-only; REPORT_DRAFT_CREATE audit carries snapshotVersion.
 - Frontend: UnifiedReportsScreen (/patients/:id/reports) — history with honest badges, unified snapshot rendering (provenance, registry, evidence count, proposal vs decision, annex notice), finalization gate (conclusion + explicit confirmation checkbox); legacy screen flows untouched; honest 404 'unavailable' state when the flag is off.
 
+### Phase 2.2-F ledger additions (legacy retirement)
+- **Retirement NOT executed** — 3 of 8 prerequisite gates unmet: clinical validation (D-3 + Chaimaa sources), owner decisions (D-2/D-12/D-17/D-18/D-8/cutover), and clinical-use authorization (flag fail-closed OFF). All are explicit owner/clinical decisions; none chosen for the owner.
+- Deliverable produced FIRST as required: docs/legacy-retirement-report.md — complete legacy inventory (backend routes/services/tables, frontend screens/routes, shared components), migration mapping from the 2.1 matrix (21 EXACT/7 PARTIAL/14 ABSENT; 9 category shifts; 39/65 no legacy equivalent; NEU001 excluded), historical-preservation guarantees, DRAFT retirement procedure (9 reversible gated steps, none executed), and the exact blocker list.
+- No legacy route, screen, service, or table disabled/deleted/weakened; historical clinical data untouched and readable (2.2-E e2e-verified); no auto-conversion performed (D-2 import remains unimplemented pending decision).
+
 ## Progress
 
 | Phase | Status | Commits | Notes |
@@ -77,5 +82,5 @@ maintained per the owner's §15 reporting requirement. Updated after each phase.
 | 2.2-C 12-stage fiche | DONE | `5125749` | verbatim content, assessment-scoped, honest gates; e2e 7/7; web 221/221 |
 | 2.2-D Profiling engine | DONE | (this commit) | pure decision-support; blocked w/o activation; evidence-traceable; e2e 8/8; unit 404P/3S |
 | 2.2-E Reports & history | DONE | (this commit) | snapshotVersion 1/2 preserved+unified; proposal≠decision; e2e 7/7; unit 404P/3S; web 221/221 |
-| 2.2-F Legacy retirement | PENDING | — | prerequisites incomplete → dependency report + blockers expected |
+| 2.2-F Legacy retirement | DONE (blocked as designed) | (this commit) | retirement NOT executed (3/8 gates unmet); dependency/migration report delivered; blockers documented |
 | 2.2-G Hardening | PENDING | — | |
