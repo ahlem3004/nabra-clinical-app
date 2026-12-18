@@ -356,17 +356,3 @@ export function readOnboardingVerificationConfig(
   }
   return true;
 }
-
-/**
- * Phase 2.2-B feature flag (fail closed): the unified clinical-sign workflow
- * (65-sign registry, 12-stage fiche, D01–D07 profiling) is registered ONLY
- * when UNIFIED_CLINICAL_WORKFLOW_ENABLED === 'true'. In a default deployment
- * the routes do not exist at all. Clinical use additionally requires the
- * activation/validation gates of later phases; enabling the flag alone makes
- * the technical workflow reachable, it never validates any clinical content.
- */
-export function readUnifiedClinicalWorkflowConfig(
-  env: NodeJS.ProcessEnv = process.env,
-): boolean {
-  return env.UNIFIED_CLINICAL_WORKFLOW_ENABLED?.trim() === 'true';
-}

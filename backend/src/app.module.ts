@@ -22,8 +22,6 @@ import { TemplatesModule } from './templates/templates.module.js';
 import { HealthModule } from './health/health.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { OnboardingModule } from './onboarding/onboarding.module.js';
-import { UnifiedClinicalModule } from './clinical/unified/unified.module.js';
-import { readUnifiedClinicalWorkflowConfig } from './config/env.js';
 import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter.js';
 import {
   hasObserveCredentials,
@@ -63,15 +61,6 @@ const observeImports = hasObserveCredentials()
 // do not exist at all.
 const onboardingImports = readOnboardingVerificationConfig() ? [OnboardingModule] : [];
 
-// Phase 2.2-B: unified clinical workflow routes are REGISTERED ONLY when the
-// feature flag is enabled (config/env.ts — fail closed, disabled by default).
-// In a default deployment the /api/patients/:id/clinical-signs routes do not
-// exist at all; enabling the flag never validates clinical content or
-// activates correspondences (clinical gates stay enforced).
-const unifiedClinicalImports = readUnifiedClinicalWorkflowConfig()
-  ? [UnifiedClinicalModule]
-  : [];
-
 @Module({
   imports: [
     PrismaModule,
@@ -91,7 +80,6 @@ const unifiedClinicalImports = readUnifiedClinicalWorkflowConfig()
     HealthModule,
     MailModule,
     ...onboardingImports,
-    ...unifiedClinicalImports,
     ScheduleModule.forRoot(),
     // Rate limiting — three independent NAMED throttlers. Object form is
     // required for `errorMessage` to be honored. TTL values are milliseconds.
