@@ -430,7 +430,12 @@ export const ModelName = {
   DspMeasurement: 'DspMeasurement',
   TherapyNote: 'TherapyNote',
   NotificationRead: 'NotificationRead',
-  NotificationDismissal: 'NotificationDismissal'
+  NotificationDismissal: 'NotificationDismissal',
+  ReferenceSource: 'ReferenceSource',
+  ClinicalSignDefinition: 'ClinicalSignDefinition',
+  ClinicalTypeDefinition: 'ClinicalTypeDefinition',
+  ClinicalSignTypeCorrespondence: 'ClinicalSignTypeCorrespondence',
+  ClinicalTypeCorrespondenceActivation: 'ClinicalTypeCorrespondenceActivation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -446,7 +451,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "dysarthriaClassification" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote" | "notificationRead" | "notificationDismissal"
+    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "dysarthriaClassification" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote" | "notificationRead" | "notificationDismissal" | "referenceSource" | "clinicalSignDefinition" | "clinicalTypeDefinition" | "clinicalSignTypeCorrespondence" | "clinicalTypeCorrespondenceActivation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2966,6 +2971,376 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReferenceSource: {
+      payload: Prisma.$ReferenceSourcePayload<ExtArgs>
+      fields: Prisma.ReferenceSourceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReferenceSourceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReferenceSourceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>
+        }
+        findFirst: {
+          args: Prisma.ReferenceSourceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReferenceSourceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>
+        }
+        findMany: {
+          args: Prisma.ReferenceSourceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>[]
+        }
+        create: {
+          args: Prisma.ReferenceSourceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>
+        }
+        createMany: {
+          args: Prisma.ReferenceSourceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReferenceSourceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>[]
+        }
+        delete: {
+          args: Prisma.ReferenceSourceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>
+        }
+        update: {
+          args: Prisma.ReferenceSourceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>
+        }
+        deleteMany: {
+          args: Prisma.ReferenceSourceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReferenceSourceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReferenceSourceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>[]
+        }
+        upsert: {
+          args: Prisma.ReferenceSourceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReferenceSourcePayload>
+        }
+        aggregate: {
+          args: Prisma.ReferenceSourceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReferenceSource>
+        }
+        groupBy: {
+          args: Prisma.ReferenceSourceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReferenceSourceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReferenceSourceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReferenceSourceCountAggregateOutputType> | number
+        }
+      }
+    }
+    ClinicalSignDefinition: {
+      payload: Prisma.$ClinicalSignDefinitionPayload<ExtArgs>
+      fields: Prisma.ClinicalSignDefinitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClinicalSignDefinitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClinicalSignDefinitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>
+        }
+        findFirst: {
+          args: Prisma.ClinicalSignDefinitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClinicalSignDefinitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>
+        }
+        findMany: {
+          args: Prisma.ClinicalSignDefinitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>[]
+        }
+        create: {
+          args: Prisma.ClinicalSignDefinitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>
+        }
+        createMany: {
+          args: Prisma.ClinicalSignDefinitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClinicalSignDefinitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>[]
+        }
+        delete: {
+          args: Prisma.ClinicalSignDefinitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>
+        }
+        update: {
+          args: Prisma.ClinicalSignDefinitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ClinicalSignDefinitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClinicalSignDefinitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClinicalSignDefinitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ClinicalSignDefinitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignDefinitionPayload>
+        }
+        aggregate: {
+          args: Prisma.ClinicalSignDefinitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClinicalSignDefinition>
+        }
+        groupBy: {
+          args: Prisma.ClinicalSignDefinitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalSignDefinitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClinicalSignDefinitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalSignDefinitionCountAggregateOutputType> | number
+        }
+      }
+    }
+    ClinicalTypeDefinition: {
+      payload: Prisma.$ClinicalTypeDefinitionPayload<ExtArgs>
+      fields: Prisma.ClinicalTypeDefinitionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClinicalTypeDefinitionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClinicalTypeDefinitionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>
+        }
+        findFirst: {
+          args: Prisma.ClinicalTypeDefinitionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClinicalTypeDefinitionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>
+        }
+        findMany: {
+          args: Prisma.ClinicalTypeDefinitionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>[]
+        }
+        create: {
+          args: Prisma.ClinicalTypeDefinitionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>
+        }
+        createMany: {
+          args: Prisma.ClinicalTypeDefinitionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClinicalTypeDefinitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>[]
+        }
+        delete: {
+          args: Prisma.ClinicalTypeDefinitionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>
+        }
+        update: {
+          args: Prisma.ClinicalTypeDefinitionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ClinicalTypeDefinitionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClinicalTypeDefinitionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClinicalTypeDefinitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ClinicalTypeDefinitionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeDefinitionPayload>
+        }
+        aggregate: {
+          args: Prisma.ClinicalTypeDefinitionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClinicalTypeDefinition>
+        }
+        groupBy: {
+          args: Prisma.ClinicalTypeDefinitionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalTypeDefinitionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClinicalTypeDefinitionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalTypeDefinitionCountAggregateOutputType> | number
+        }
+      }
+    }
+    ClinicalSignTypeCorrespondence: {
+      payload: Prisma.$ClinicalSignTypeCorrespondencePayload<ExtArgs>
+      fields: Prisma.ClinicalSignTypeCorrespondenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClinicalSignTypeCorrespondenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClinicalSignTypeCorrespondenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>
+        }
+        findFirst: {
+          args: Prisma.ClinicalSignTypeCorrespondenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClinicalSignTypeCorrespondenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>
+        }
+        findMany: {
+          args: Prisma.ClinicalSignTypeCorrespondenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>[]
+        }
+        create: {
+          args: Prisma.ClinicalSignTypeCorrespondenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>
+        }
+        createMany: {
+          args: Prisma.ClinicalSignTypeCorrespondenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClinicalSignTypeCorrespondenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>[]
+        }
+        delete: {
+          args: Prisma.ClinicalSignTypeCorrespondenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>
+        }
+        update: {
+          args: Prisma.ClinicalSignTypeCorrespondenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>
+        }
+        deleteMany: {
+          args: Prisma.ClinicalSignTypeCorrespondenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClinicalSignTypeCorrespondenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClinicalSignTypeCorrespondenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>[]
+        }
+        upsert: {
+          args: Prisma.ClinicalSignTypeCorrespondenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalSignTypeCorrespondencePayload>
+        }
+        aggregate: {
+          args: Prisma.ClinicalSignTypeCorrespondenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClinicalSignTypeCorrespondence>
+        }
+        groupBy: {
+          args: Prisma.ClinicalSignTypeCorrespondenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalSignTypeCorrespondenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClinicalSignTypeCorrespondenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalSignTypeCorrespondenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    ClinicalTypeCorrespondenceActivation: {
+      payload: Prisma.$ClinicalTypeCorrespondenceActivationPayload<ExtArgs>
+      fields: Prisma.ClinicalTypeCorrespondenceActivationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>
+        }
+        findFirst: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>
+        }
+        findMany: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>[]
+        }
+        create: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>
+        }
+        createMany: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>[]
+        }
+        delete: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>
+        }
+        update: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>
+        }
+        deleteMany: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>[]
+        }
+        upsert: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload>
+        }
+        aggregate: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateClinicalTypeCorrespondenceActivation>
+        }
+        groupBy: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalTypeCorrespondenceActivationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ClinicalTypeCorrespondenceActivationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ClinicalTypeCorrespondenceActivationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3503,6 +3878,84 @@ export const NotificationDismissalScalarFieldEnum = {
 export type NotificationDismissalScalarFieldEnum = (typeof NotificationDismissalScalarFieldEnum)[keyof typeof NotificationDismissalScalarFieldEnum]
 
 
+export const ReferenceSourceScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  citation: 'citation',
+  url: 'url',
+  annee: 'annee',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReferenceSourceScalarFieldEnum = (typeof ReferenceSourceScalarFieldEnum)[keyof typeof ReferenceSourceScalarFieldEnum]
+
+
+export const ClinicalSignDefinitionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  category: 'category',
+  nomFr: 'nomFr',
+  nomAr: 'nomAr',
+  definitionFr: 'definitionFr',
+  definitionAr: 'definitionAr',
+  observationType: 'observationType',
+  validationStatus: 'validationStatus',
+  sourceKey: 'sourceKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalSignDefinitionScalarFieldEnum = (typeof ClinicalSignDefinitionScalarFieldEnum)[keyof typeof ClinicalSignDefinitionScalarFieldEnum]
+
+
+export const ClinicalTypeDefinitionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  nomFr: 'nomFr',
+  nomAr: 'nomAr',
+  descriptionFr: 'descriptionFr',
+  descriptionAr: 'descriptionAr',
+  derivesFromCombinations: 'derivesFromCombinations',
+  validationStatus: 'validationStatus',
+  sourceKey: 'sourceKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalTypeDefinitionScalarFieldEnum = (typeof ClinicalTypeDefinitionScalarFieldEnum)[keyof typeof ClinicalTypeDefinitionScalarFieldEnum]
+
+
+export const ClinicalSignTypeCorrespondenceScalarFieldEnum = {
+  id: 'id',
+  signDefinitionId: 'signDefinitionId',
+  typeDefinitionId: 'typeDefinitionId',
+  nature: 'nature',
+  justification: 'justification',
+  version: 'version',
+  validationStatus: 'validationStatus',
+  sourceKey: 'sourceKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalSignTypeCorrespondenceScalarFieldEnum = (typeof ClinicalSignTypeCorrespondenceScalarFieldEnum)[keyof typeof ClinicalSignTypeCorrespondenceScalarFieldEnum]
+
+
+export const ClinicalTypeCorrespondenceActivationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  correspondenceId: 'correspondenceId',
+  status: 'status',
+  activatedAt: 'activatedAt',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalTypeCorrespondenceActivationScalarFieldEnum = (typeof ClinicalTypeCorrespondenceActivationScalarFieldEnum)[keyof typeof ClinicalTypeCorrespondenceActivationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -3941,6 +4394,62 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
 export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
+
+/**
+ * Reference to a field of type 'SignCategory'
+ */
+export type EnumSignCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SignCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'SignCategory[]'
+ */
+export type ListEnumSignCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SignCategory[]'>
+    
+
+
+/**
+ * Reference to a field of type 'SignObservationType'
+ */
+export type EnumSignObservationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SignObservationType'>
+    
+
+
+/**
+ * Reference to a field of type 'SignObservationType[]'
+ */
+export type ListEnumSignObservationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SignObservationType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ReferenceValidationStatus'
+ */
+export type EnumReferenceValidationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReferenceValidationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ReferenceValidationStatus[]'
+ */
+export type ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReferenceValidationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'CorrespondenceNature'
+ */
+export type EnumCorrespondenceNatureFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CorrespondenceNature'>
+    
+
+
+/**
+ * Reference to a field of type 'CorrespondenceNature[]'
+ */
+export type ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CorrespondenceNature[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -4126,6 +4635,11 @@ export type GlobalOmitConfig = {
   therapyNote?: Prisma.TherapyNoteOmit
   notificationRead?: Prisma.NotificationReadOmit
   notificationDismissal?: Prisma.NotificationDismissalOmit
+  referenceSource?: Prisma.ReferenceSourceOmit
+  clinicalSignDefinition?: Prisma.ClinicalSignDefinitionOmit
+  clinicalTypeDefinition?: Prisma.ClinicalTypeDefinitionOmit
+  clinicalSignTypeCorrespondence?: Prisma.ClinicalSignTypeCorrespondenceOmit
+  clinicalTypeCorrespondenceActivation?: Prisma.ClinicalTypeCorrespondenceActivationOmit
 }
 
 /* Types for Logging */

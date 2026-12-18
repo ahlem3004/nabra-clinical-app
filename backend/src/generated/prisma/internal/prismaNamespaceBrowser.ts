@@ -84,7 +84,12 @@ export const ModelName = {
   DspMeasurement: 'DspMeasurement',
   TherapyNote: 'TherapyNote',
   NotificationRead: 'NotificationRead',
-  NotificationDismissal: 'NotificationDismissal'
+  NotificationDismissal: 'NotificationDismissal',
+  ReferenceSource: 'ReferenceSource',
+  ClinicalSignDefinition: 'ClinicalSignDefinition',
+  ClinicalTypeDefinition: 'ClinicalTypeDefinition',
+  ClinicalSignTypeCorrespondence: 'ClinicalSignTypeCorrespondence',
+  ClinicalTypeCorrespondenceActivation: 'ClinicalTypeCorrespondenceActivation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -599,6 +604,84 @@ export const NotificationDismissalScalarFieldEnum = {
 } as const
 
 export type NotificationDismissalScalarFieldEnum = (typeof NotificationDismissalScalarFieldEnum)[keyof typeof NotificationDismissalScalarFieldEnum]
+
+
+export const ReferenceSourceScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  citation: 'citation',
+  url: 'url',
+  annee: 'annee',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReferenceSourceScalarFieldEnum = (typeof ReferenceSourceScalarFieldEnum)[keyof typeof ReferenceSourceScalarFieldEnum]
+
+
+export const ClinicalSignDefinitionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  category: 'category',
+  nomFr: 'nomFr',
+  nomAr: 'nomAr',
+  definitionFr: 'definitionFr',
+  definitionAr: 'definitionAr',
+  observationType: 'observationType',
+  validationStatus: 'validationStatus',
+  sourceKey: 'sourceKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalSignDefinitionScalarFieldEnum = (typeof ClinicalSignDefinitionScalarFieldEnum)[keyof typeof ClinicalSignDefinitionScalarFieldEnum]
+
+
+export const ClinicalTypeDefinitionScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  nomFr: 'nomFr',
+  nomAr: 'nomAr',
+  descriptionFr: 'descriptionFr',
+  descriptionAr: 'descriptionAr',
+  derivesFromCombinations: 'derivesFromCombinations',
+  validationStatus: 'validationStatus',
+  sourceKey: 'sourceKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalTypeDefinitionScalarFieldEnum = (typeof ClinicalTypeDefinitionScalarFieldEnum)[keyof typeof ClinicalTypeDefinitionScalarFieldEnum]
+
+
+export const ClinicalSignTypeCorrespondenceScalarFieldEnum = {
+  id: 'id',
+  signDefinitionId: 'signDefinitionId',
+  typeDefinitionId: 'typeDefinitionId',
+  nature: 'nature',
+  justification: 'justification',
+  version: 'version',
+  validationStatus: 'validationStatus',
+  sourceKey: 'sourceKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalSignTypeCorrespondenceScalarFieldEnum = (typeof ClinicalSignTypeCorrespondenceScalarFieldEnum)[keyof typeof ClinicalSignTypeCorrespondenceScalarFieldEnum]
+
+
+export const ClinicalTypeCorrespondenceActivationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  correspondenceId: 'correspondenceId',
+  status: 'status',
+  activatedAt: 'activatedAt',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ClinicalTypeCorrespondenceActivationScalarFieldEnum = (typeof ClinicalTypeCorrespondenceActivationScalarFieldEnum)[keyof typeof ClinicalTypeCorrespondenceActivationScalarFieldEnum]
 
 
 export const SortOrder = {

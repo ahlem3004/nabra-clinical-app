@@ -215,3 +215,28 @@ export type NotificationRead = Prisma.NotificationReadModel
  * 
  */
 export type NotificationDismissal = Prisma.NotificationDismissalModel
+/**
+ * Model ReferenceSource
+ * 
+ */
+export type ReferenceSource = Prisma.ReferenceSourceModel
+/**
+ * Model ClinicalSignDefinition
+ * 
+ */
+export type ClinicalSignDefinition = Prisma.ClinicalSignDefinitionModel
+/**
+ * Model ClinicalTypeDefinition
+ * 
+ */
+export type ClinicalTypeDefinition = Prisma.ClinicalTypeDefinitionModel
+/**
+ * Model ClinicalSignTypeCorrespondence
+ * 
+ */
+export type ClinicalSignTypeCorrespondence = Prisma.ClinicalSignTypeCorrespondenceModel
+/**
+ * Model ClinicalTypeCorrespondenceActivation
+ * 
+ */
+export type ClinicalTypeCorrespondenceActivation = Prisma.ClinicalTypeCorrespondenceActivationModel

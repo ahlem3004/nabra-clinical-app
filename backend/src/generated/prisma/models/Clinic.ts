@@ -211,6 +211,7 @@ export type ClinicWhereInput = {
   setting?: Prisma.XOR<Prisma.ClinicSettingNullableScalarRelationFilter, Prisma.ClinicSettingWhereInput> | null
   invitations?: Prisma.InvitationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationListRelationFilter
 }
 
 export type ClinicOrderByWithRelationInput = {
@@ -227,6 +228,7 @@ export type ClinicOrderByWithRelationInput = {
   setting?: Prisma.ClinicSettingOrderByWithRelationInput
   invitations?: Prisma.InvitationOrderByRelationAggregateInput
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationOrderByRelationAggregateInput
 }
 
 export type ClinicWhereUniqueInput = Prisma.AtLeast<{
@@ -246,6 +248,7 @@ export type ClinicWhereUniqueInput = Prisma.AtLeast<{
   setting?: Prisma.XOR<Prisma.ClinicSettingNullableScalarRelationFilter, Prisma.ClinicSettingWhereInput> | null
   invitations?: Prisma.InvitationListRelationFilter
   auditLogs?: Prisma.AuditLogListRelationFilter
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationListRelationFilter
 }, "id" | "slug">
 
 export type ClinicOrderByWithAggregationInput = {
@@ -290,6 +293,7 @@ export type ClinicCreateInput = {
   setting?: Prisma.ClinicSettingCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicUncheckedCreateInput = {
@@ -306,6 +310,7 @@ export type ClinicUncheckedCreateInput = {
   setting?: Prisma.ClinicSettingUncheckedCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicUpdateInput = {
@@ -322,6 +327,7 @@ export type ClinicUpdateInput = {
   setting?: Prisma.ClinicSettingUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicUncheckedUpdateInput = {
@@ -338,6 +344,7 @@ export type ClinicUncheckedUpdateInput = {
   setting?: Prisma.ClinicSettingUncheckedUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicCreateManyInput = {
@@ -492,6 +499,20 @@ export type ClinicUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.ClinicUpdateWithoutAuditLogsInput>, Prisma.ClinicUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type ClinicCreateNestedOneWithoutClinicalTypeCorrespondenceActivationsInput = {
+  create?: Prisma.XOR<Prisma.ClinicCreateWithoutClinicalTypeCorrespondenceActivationsInput, Prisma.ClinicUncheckedCreateWithoutClinicalTypeCorrespondenceActivationsInput>
+  connectOrCreate?: Prisma.ClinicCreateOrConnectWithoutClinicalTypeCorrespondenceActivationsInput
+  connect?: Prisma.ClinicWhereUniqueInput
+}
+
+export type ClinicUpdateOneRequiredWithoutClinicalTypeCorrespondenceActivationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClinicCreateWithoutClinicalTypeCorrespondenceActivationsInput, Prisma.ClinicUncheckedCreateWithoutClinicalTypeCorrespondenceActivationsInput>
+  connectOrCreate?: Prisma.ClinicCreateOrConnectWithoutClinicalTypeCorrespondenceActivationsInput
+  upsert?: Prisma.ClinicUpsertWithoutClinicalTypeCorrespondenceActivationsInput
+  connect?: Prisma.ClinicWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicUpdateToOneWithWhereWithoutClinicalTypeCorrespondenceActivationsInput, Prisma.ClinicUpdateWithoutClinicalTypeCorrespondenceActivationsInput>, Prisma.ClinicUncheckedUpdateWithoutClinicalTypeCorrespondenceActivationsInput>
+}
+
 export type ClinicCreateWithoutSettingInput = {
   id?: string
   name: string
@@ -505,6 +526,7 @@ export type ClinicCreateWithoutSettingInput = {
   patients?: Prisma.PatientCreateNestedManyWithoutClinicInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicUncheckedCreateWithoutSettingInput = {
@@ -520,6 +542,7 @@ export type ClinicUncheckedCreateWithoutSettingInput = {
   patients?: Prisma.PatientUncheckedCreateNestedManyWithoutClinicInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicCreateOrConnectWithoutSettingInput = {
@@ -551,6 +574,7 @@ export type ClinicUpdateWithoutSettingInput = {
   patients?: Prisma.PatientUpdateManyWithoutClinicNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicUncheckedUpdateWithoutSettingInput = {
@@ -566,6 +590,7 @@ export type ClinicUncheckedUpdateWithoutSettingInput = {
   patients?: Prisma.PatientUncheckedUpdateManyWithoutClinicNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicCreateWithoutMembershipsInput = {
@@ -581,6 +606,7 @@ export type ClinicCreateWithoutMembershipsInput = {
   setting?: Prisma.ClinicSettingCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicUncheckedCreateWithoutMembershipsInput = {
@@ -596,6 +622,7 @@ export type ClinicUncheckedCreateWithoutMembershipsInput = {
   setting?: Prisma.ClinicSettingUncheckedCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicCreateOrConnectWithoutMembershipsInput = {
@@ -627,6 +654,7 @@ export type ClinicUpdateWithoutMembershipsInput = {
   setting?: Prisma.ClinicSettingUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicUncheckedUpdateWithoutMembershipsInput = {
@@ -642,6 +670,7 @@ export type ClinicUncheckedUpdateWithoutMembershipsInput = {
   setting?: Prisma.ClinicSettingUncheckedUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicCreateWithoutInvitationsInput = {
@@ -657,6 +686,7 @@ export type ClinicCreateWithoutInvitationsInput = {
   patients?: Prisma.PatientCreateNestedManyWithoutClinicInput
   setting?: Prisma.ClinicSettingCreateNestedOneWithoutClinicInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicUncheckedCreateWithoutInvitationsInput = {
@@ -672,6 +702,7 @@ export type ClinicUncheckedCreateWithoutInvitationsInput = {
   patients?: Prisma.PatientUncheckedCreateNestedManyWithoutClinicInput
   setting?: Prisma.ClinicSettingUncheckedCreateNestedOneWithoutClinicInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicCreateOrConnectWithoutInvitationsInput = {
@@ -703,6 +734,7 @@ export type ClinicUpdateWithoutInvitationsInput = {
   patients?: Prisma.PatientUpdateManyWithoutClinicNestedInput
   setting?: Prisma.ClinicSettingUpdateOneWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicUncheckedUpdateWithoutInvitationsInput = {
@@ -718,6 +750,7 @@ export type ClinicUncheckedUpdateWithoutInvitationsInput = {
   patients?: Prisma.PatientUncheckedUpdateManyWithoutClinicNestedInput
   setting?: Prisma.ClinicSettingUncheckedUpdateOneWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicCreateWithoutPatientsInput = {
@@ -733,6 +766,7 @@ export type ClinicCreateWithoutPatientsInput = {
   setting?: Prisma.ClinicSettingCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicUncheckedCreateWithoutPatientsInput = {
@@ -748,6 +782,7 @@ export type ClinicUncheckedCreateWithoutPatientsInput = {
   setting?: Prisma.ClinicSettingUncheckedCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutClinicInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicCreateOrConnectWithoutPatientsInput = {
@@ -779,6 +814,7 @@ export type ClinicUpdateWithoutPatientsInput = {
   setting?: Prisma.ClinicSettingUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicUncheckedUpdateWithoutPatientsInput = {
@@ -794,6 +830,7 @@ export type ClinicUncheckedUpdateWithoutPatientsInput = {
   setting?: Prisma.ClinicSettingUncheckedUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutClinicNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicCreateWithoutAuditLogsInput = {
@@ -809,6 +846,7 @@ export type ClinicCreateWithoutAuditLogsInput = {
   patients?: Prisma.PatientCreateNestedManyWithoutClinicInput
   setting?: Prisma.ClinicSettingCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicUncheckedCreateWithoutAuditLogsInput = {
@@ -824,6 +862,7 @@ export type ClinicUncheckedCreateWithoutAuditLogsInput = {
   patients?: Prisma.PatientUncheckedCreateNestedManyWithoutClinicInput
   setting?: Prisma.ClinicSettingUncheckedCreateNestedOneWithoutClinicInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutClinicInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedCreateNestedManyWithoutClinicInput
 }
 
 export type ClinicCreateOrConnectWithoutAuditLogsInput = {
@@ -855,6 +894,7 @@ export type ClinicUpdateWithoutAuditLogsInput = {
   patients?: Prisma.PatientUpdateManyWithoutClinicNestedInput
   setting?: Prisma.ClinicSettingUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUpdateManyWithoutClinicNestedInput
 }
 
 export type ClinicUncheckedUpdateWithoutAuditLogsInput = {
@@ -870,6 +910,87 @@ export type ClinicUncheckedUpdateWithoutAuditLogsInput = {
   patients?: Prisma.PatientUncheckedUpdateManyWithoutClinicNestedInput
   setting?: Prisma.ClinicSettingUncheckedUpdateOneWithoutClinicNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutClinicNestedInput
+  clinicalTypeCorrespondenceActivations?: Prisma.ClinicalTypeCorrespondenceActivationUncheckedUpdateManyWithoutClinicNestedInput
+}
+
+export type ClinicCreateWithoutClinicalTypeCorrespondenceActivationsInput = {
+  id?: string
+  name: string
+  slug?: string | null
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.ClinicStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.ClinicMembershipCreateNestedManyWithoutClinicInput
+  patients?: Prisma.PatientCreateNestedManyWithoutClinicInput
+  setting?: Prisma.ClinicSettingCreateNestedOneWithoutClinicInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutClinicInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutClinicInput
+}
+
+export type ClinicUncheckedCreateWithoutClinicalTypeCorrespondenceActivationsInput = {
+  id?: string
+  name: string
+  slug?: string | null
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.ClinicStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.ClinicMembershipUncheckedCreateNestedManyWithoutClinicInput
+  patients?: Prisma.PatientUncheckedCreateNestedManyWithoutClinicInput
+  setting?: Prisma.ClinicSettingUncheckedCreateNestedOneWithoutClinicInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutClinicInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutClinicInput
+}
+
+export type ClinicCreateOrConnectWithoutClinicalTypeCorrespondenceActivationsInput = {
+  where: Prisma.ClinicWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClinicCreateWithoutClinicalTypeCorrespondenceActivationsInput, Prisma.ClinicUncheckedCreateWithoutClinicalTypeCorrespondenceActivationsInput>
+}
+
+export type ClinicUpsertWithoutClinicalTypeCorrespondenceActivationsInput = {
+  update: Prisma.XOR<Prisma.ClinicUpdateWithoutClinicalTypeCorrespondenceActivationsInput, Prisma.ClinicUncheckedUpdateWithoutClinicalTypeCorrespondenceActivationsInput>
+  create: Prisma.XOR<Prisma.ClinicCreateWithoutClinicalTypeCorrespondenceActivationsInput, Prisma.ClinicUncheckedCreateWithoutClinicalTypeCorrespondenceActivationsInput>
+  where?: Prisma.ClinicWhereInput
+}
+
+export type ClinicUpdateToOneWithWhereWithoutClinicalTypeCorrespondenceActivationsInput = {
+  where?: Prisma.ClinicWhereInput
+  data: Prisma.XOR<Prisma.ClinicUpdateWithoutClinicalTypeCorrespondenceActivationsInput, Prisma.ClinicUncheckedUpdateWithoutClinicalTypeCorrespondenceActivationsInput>
+}
+
+export type ClinicUpdateWithoutClinicalTypeCorrespondenceActivationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumClinicStatusFieldUpdateOperationsInput | $Enums.ClinicStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.ClinicMembershipUpdateManyWithoutClinicNestedInput
+  patients?: Prisma.PatientUpdateManyWithoutClinicNestedInput
+  setting?: Prisma.ClinicSettingUpdateOneWithoutClinicNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutClinicNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutClinicNestedInput
+}
+
+export type ClinicUncheckedUpdateWithoutClinicalTypeCorrespondenceActivationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumClinicStatusFieldUpdateOperationsInput | $Enums.ClinicStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.ClinicMembershipUncheckedUpdateManyWithoutClinicNestedInput
+  patients?: Prisma.PatientUncheckedUpdateManyWithoutClinicNestedInput
+  setting?: Prisma.ClinicSettingUncheckedUpdateOneWithoutClinicNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutClinicNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutClinicNestedInput
 }
 
 
@@ -882,6 +1003,7 @@ export type ClinicCountOutputType = {
   patients: number
   invitations: number
   auditLogs: number
+  clinicalTypeCorrespondenceActivations: number
 }
 
 export type ClinicCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -889,6 +1011,7 @@ export type ClinicCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   patients?: boolean | ClinicCountOutputTypeCountPatientsArgs
   invitations?: boolean | ClinicCountOutputTypeCountInvitationsArgs
   auditLogs?: boolean | ClinicCountOutputTypeCountAuditLogsArgs
+  clinicalTypeCorrespondenceActivations?: boolean | ClinicCountOutputTypeCountClinicalTypeCorrespondenceActivationsArgs
 }
 
 /**
@@ -929,6 +1052,13 @@ export type ClinicCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Type
   where?: Prisma.AuditLogWhereInput
 }
 
+/**
+ * ClinicCountOutputType without action
+ */
+export type ClinicCountOutputTypeCountClinicalTypeCorrespondenceActivationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ClinicalTypeCorrespondenceActivationWhereInput
+}
+
 
 export type ClinicSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -944,6 +1074,7 @@ export type ClinicSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   setting?: boolean | Prisma.Clinic$settingArgs<ExtArgs>
   invitations?: boolean | Prisma.Clinic$invitationsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Clinic$auditLogsArgs<ExtArgs>
+  clinicalTypeCorrespondenceActivations?: boolean | Prisma.Clinic$clinicalTypeCorrespondenceActivationsArgs<ExtArgs>
   _count?: boolean | Prisma.ClinicCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clinic"]>
 
@@ -987,6 +1118,7 @@ export type ClinicInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   setting?: boolean | Prisma.Clinic$settingArgs<ExtArgs>
   invitations?: boolean | Prisma.Clinic$invitationsArgs<ExtArgs>
   auditLogs?: boolean | Prisma.Clinic$auditLogsArgs<ExtArgs>
+  clinicalTypeCorrespondenceActivations?: boolean | Prisma.Clinic$clinicalTypeCorrespondenceActivationsArgs<ExtArgs>
   _count?: boolean | Prisma.ClinicCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClinicIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1000,6 +1132,7 @@ export type $ClinicPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     setting: Prisma.$ClinicSettingPayload<ExtArgs> | null
     invitations: Prisma.$InvitationPayload<ExtArgs>[]
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
+    clinicalTypeCorrespondenceActivations: Prisma.$ClinicalTypeCorrespondenceActivationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1409,6 +1542,7 @@ export interface Prisma__ClinicClient<T, Null = never, ExtArgs extends runtime.T
   setting<T extends Prisma.Clinic$settingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Clinic$settingArgs<ExtArgs>>): Prisma.Prisma__ClinicSettingClient<runtime.Types.Result.GetResult<Prisma.$ClinicSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   invitations<T extends Prisma.Clinic$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Clinic$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.Clinic$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Clinic$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  clinicalTypeCorrespondenceActivations<T extends Prisma.Clinic$clinicalTypeCorrespondenceActivationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Clinic$clinicalTypeCorrespondenceActivationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalTypeCorrespondenceActivationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1951,6 +2085,30 @@ export type Clinic$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.AuditLogScalarFieldEnum | Prisma.AuditLogScalarFieldEnum[]
+}
+
+/**
+ * Clinic.clinicalTypeCorrespondenceActivations
+ */
+export type Clinic$clinicalTypeCorrespondenceActivationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ClinicalTypeCorrespondenceActivation
+   */
+  select?: Prisma.ClinicalTypeCorrespondenceActivationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ClinicalTypeCorrespondenceActivation
+   */
+  omit?: Prisma.ClinicalTypeCorrespondenceActivationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ClinicalTypeCorrespondenceActivationInclude<ExtArgs> | null
+  where?: Prisma.ClinicalTypeCorrespondenceActivationWhereInput
+  orderBy?: Prisma.ClinicalTypeCorrespondenceActivationOrderByWithRelationInput | Prisma.ClinicalTypeCorrespondenceActivationOrderByWithRelationInput[]
+  cursor?: Prisma.ClinicalTypeCorrespondenceActivationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ClinicalTypeCorrespondenceActivationScalarFieldEnum | Prisma.ClinicalTypeCorrespondenceActivationScalarFieldEnum[]
 }
 
 /**

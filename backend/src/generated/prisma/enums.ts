@@ -200,3 +200,39 @@ export const DspQualityStatus = {
 } as const
 
 export type DspQualityStatus = (typeof DspQualityStatus)[keyof typeof DspQualityStatus]
+
+
+export const ReferenceValidationStatus = {
+  PENDING_CLINICAL_VALIDATION: 'PENDING_CLINICAL_VALIDATION',
+  VALIDATED: 'VALIDATED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type ReferenceValidationStatus = (typeof ReferenceValidationStatus)[keyof typeof ReferenceValidationStatus]
+
+
+export const SignCategory = {
+  RESP: 'RESP',
+  PHO: 'PHO',
+  REZ: 'REZ',
+  ART: 'ART',
+  PRO: 'PRO',
+  NEU: 'NEU'
+} as const
+
+export type SignCategory = (typeof SignCategory)[keyof typeof SignCategory]
+
+
+export const SignObservationType = {
+  PERCEPTUEL: 'PERCEPTUEL',
+  PHYSIQUE_NEUROMOTEUR: 'PHYSIQUE_NEUROMOTEUR'
+} as const
+
+export type SignObservationType = (typeof SignObservationType)[keyof typeof SignObservationType]
+
+
+export const CorrespondenceNature = {
+  DOCUMENTEE: 'DOCUMENTEE'
+} as const
+
+export type CorrespondenceNature = (typeof CorrespondenceNature)[keyof typeof CorrespondenceNature]

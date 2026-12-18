@@ -223,6 +223,10 @@ model Clinic {
   setting     ClinicSetting?
   invitations Invitation[]
   auditLogs   AuditLog[]
+
+  // Phase 2.2-A: clinic-scoped validation/activation decisions on proposed
+  // sign→type correspondences (see ClinicalTypeCorrespondenceActivation).
+  clinicalTypeCorrespondenceActivations ClinicalTypeCorrespondenceActivation[]
 }
 
 model ClinicSetting {
@@ -827,4 +831,137 @@ model NotificationDismissal {
 
   @@unique([userId, clinicId, notificationKey])
   @@index([userId, clinicId])
+}
+
+// -------------------------
+// CLINICAL REFERENCE CATALOGUE (Phase 2.2-A — global reference data only)
+//
+// Global, clinic-independent definitions for the future unified clinical
+// system (65 signs / 7 types D01–D07 / 70 proposed correspondences),
+// imported verbatim from the client specification (Cahier des charges V2.0)
+// as preserved in the historical V2 reference commit. Provenance is kept in
+// ReferenceSource. Arabic names, definitions, descriptions and per-
+// correspondence justifications are NOT provided by the validated source
+// material: they stay NULL = pending client source document (never
+// fabricated). Every correspondence seeds as PENDING_CLINICAL_VALIDATION and
+// nothing here is clinically active by default: clinic-specific validation /
+// activation decisions live in ClinicalTypeCorrespondenceActivation (empty
+// until a clinic performs the clinical act in a later phase).
+//
+// Phase 2.2-A boundary: reference data ONLY — no patient-level registry, no
+// profiling, no fiche, no legacy (42-sign) workflow modification.
+// -------------------------
+
+enum ReferenceValidationStatus {
+  PENDING_CLINICAL_VALIDATION
+  VALIDATED
+  REJECTED
+}
+
+enum SignCategory {
+  RESP
+  PHO
+  REZ
+  ART
+  PRO
+  NEU
+}
+
+enum SignObservationType {
+  PERCEPTUEL
+  PHYSIQUE_NEUROMOTEUR
+}
+
+enum CorrespondenceNature {
+  DOCUMENTEE
+}
+
+model ReferenceSource {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique
+  citation  String
+  url       String?
+  annee     Int?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  signDefinitions         ClinicalSignDefinition[]
+  typeDefinitions         ClinicalTypeDefinition[]
+  signTypeCorrespondences ClinicalSignTypeCorrespondence[]
+}
+
+model ClinicalSignDefinition {
+  id               String                    @id @default(uuid()) @db.Uuid
+  code             String                    @unique @db.VarChar(16)
+  category         SignCategory
+  nomFr            String                    @db.VarChar(200)
+  nomAr            String?
+  definitionFr     String?
+  definitionAr     String?
+  observationType  SignObservationType
+  validationStatus ReferenceValidationStatus @default(PENDING_CLINICAL_VALIDATION)
+  sourceKey        String
+  createdAt        DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                  @updatedAt @db.Timestamptz(3)
+
+  source          ReferenceSource                  @relation(fields: [sourceKey], references: [key], onDelete: Restrict)
+  correspondences ClinicalSignTypeCorrespondence[]
+
+  @@index([category])
+}
+
+model ClinicalTypeDefinition {
+  id                      String                    @id @default(uuid()) @db.Uuid
+  code                    String                    @unique @db.VarChar(8)
+  nomFr                   String                    @db.VarChar(200)
+  nomAr                   String?
+  descriptionFr           String?
+  descriptionAr           String?
+  derivesFromCombinations Boolean                   @default(false)
+  validationStatus        ReferenceValidationStatus @default(PENDING_CLINICAL_VALIDATION)
+  sourceKey               String
+  createdAt               DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime                  @updatedAt @db.Timestamptz(3)
+
+  source          ReferenceSource                  @relation(fields: [sourceKey], references: [key], onDelete: Restrict)
+  correspondences ClinicalSignTypeCorrespondence[]
+}
+
+model ClinicalSignTypeCorrespondence {
+  id               String                    @id @default(uuid()) @db.Uuid
+  signDefinitionId String                    @db.Uuid
+  typeDefinitionId String                    @db.Uuid
+  nature           CorrespondenceNature      @default(DOCUMENTEE)
+  justification    String?
+  version          Int                       @default(1)
+  validationStatus ReferenceValidationStatus @default(PENDING_CLINICAL_VALIDATION)
+  sourceKey        String
+  createdAt        DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                  @updatedAt @db.Timestamptz(3)
+
+  signDefinition ClinicalSignDefinition @relation(fields: [signDefinitionId], references: [id], onDelete: Restrict)
+  typeDefinition ClinicalTypeDefinition @relation(fields: [typeDefinitionId], references: [id], onDelete: Restrict)
+  source         ReferenceSource        @relation(fields: [sourceKey], references: [key], onDelete: Restrict)
+
+  activations ClinicalTypeCorrespondenceActivation[]
+
+  @@unique([signDefinitionId, typeDefinitionId])
+  @@index([typeDefinitionId])
+}
+
+model ClinicalTypeCorrespondenceActivation {
+  id               String                    @id @default(uuid()) @db.Uuid
+  clinicId         String                    @db.Uuid
+  correspondenceId String                    @db.Uuid
+  status           ReferenceValidationStatus
+  activatedAt      DateTime?                 @db.Timestamptz(3)
+  note             String?
+  createdAt        DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime                  @updatedAt @db.Timestamptz(3)
+
+  clinic         Clinic                         @relation(fields: [clinicId], references: [id], onDelete: Cascade)
+  correspondence ClinicalSignTypeCorrespondence @relation(fields: [correspondenceId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, correspondenceId])
+  @@index([clinicId])
 }

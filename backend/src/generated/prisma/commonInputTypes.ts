@@ -769,6 +769,74 @@ export type FloatWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
 }
 
+export type EnumSignCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignCategory | Prisma.EnumSignCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignCategoryFilter<$PrismaModel> | $Enums.SignCategory
+}
+
+export type EnumSignObservationTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignObservationType | Prisma.EnumSignObservationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignObservationTypeFilter<$PrismaModel> | $Enums.SignObservationType
+}
+
+export type EnumReferenceValidationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferenceValidationStatus | Prisma.EnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferenceValidationStatusFilter<$PrismaModel> | $Enums.ReferenceValidationStatus
+}
+
+export type EnumSignCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignCategory | Prisma.EnumSignCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignCategoryWithAggregatesFilter<$PrismaModel> | $Enums.SignCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSignCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSignCategoryFilter<$PrismaModel>
+}
+
+export type EnumSignObservationTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignObservationType | Prisma.EnumSignObservationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignObservationTypeWithAggregatesFilter<$PrismaModel> | $Enums.SignObservationType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSignObservationTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSignObservationTypeFilter<$PrismaModel>
+}
+
+export type EnumReferenceValidationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferenceValidationStatus | Prisma.EnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferenceValidationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ReferenceValidationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReferenceValidationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReferenceValidationStatusFilter<$PrismaModel>
+}
+
+export type EnumCorrespondenceNatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.CorrespondenceNature | Prisma.EnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  in?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel> | $Enums.CorrespondenceNature
+}
+
+export type EnumCorrespondenceNatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CorrespondenceNature | Prisma.EnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  in?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCorrespondenceNatureWithAggregatesFilter<$PrismaModel> | $Enums.CorrespondenceNature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1466,6 +1534,74 @@ export type NestedFloatWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedFloatFilter<$PrismaModel>
   _min?: Prisma.NestedFloatFilter<$PrismaModel>
   _max?: Prisma.NestedFloatFilter<$PrismaModel>
+}
+
+export type NestedEnumSignCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignCategory | Prisma.EnumSignCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignCategoryFilter<$PrismaModel> | $Enums.SignCategory
+}
+
+export type NestedEnumSignObservationTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignObservationType | Prisma.EnumSignObservationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignObservationTypeFilter<$PrismaModel> | $Enums.SignObservationType
+}
+
+export type NestedEnumReferenceValidationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferenceValidationStatus | Prisma.EnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferenceValidationStatusFilter<$PrismaModel> | $Enums.ReferenceValidationStatus
+}
+
+export type NestedEnumSignCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignCategory | Prisma.EnumSignCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignCategory[] | Prisma.ListEnumSignCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignCategoryWithAggregatesFilter<$PrismaModel> | $Enums.SignCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSignCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSignCategoryFilter<$PrismaModel>
+}
+
+export type NestedEnumSignObservationTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SignObservationType | Prisma.EnumSignObservationTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SignObservationType[] | Prisma.ListEnumSignObservationTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSignObservationTypeWithAggregatesFilter<$PrismaModel> | $Enums.SignObservationType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSignObservationTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSignObservationTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumReferenceValidationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ReferenceValidationStatus | Prisma.EnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ReferenceValidationStatus[] | Prisma.ListEnumReferenceValidationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumReferenceValidationStatusWithAggregatesFilter<$PrismaModel> | $Enums.ReferenceValidationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumReferenceValidationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumReferenceValidationStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumCorrespondenceNatureFilter<$PrismaModel = never> = {
+  equals?: $Enums.CorrespondenceNature | Prisma.EnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  in?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel> | $Enums.CorrespondenceNature
+}
+
+export type NestedEnumCorrespondenceNatureWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CorrespondenceNature | Prisma.EnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  in?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CorrespondenceNature[] | Prisma.ListEnumCorrespondenceNatureFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCorrespondenceNatureWithAggregatesFilter<$PrismaModel> | $Enums.CorrespondenceNature
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel>
 }
 
 
