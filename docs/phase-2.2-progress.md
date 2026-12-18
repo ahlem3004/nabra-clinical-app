@@ -1,0 +1,71 @@
+# NABRA — Phase 2.2 Implementation Progress & Decision Ledger
+
+Persistent tracker for the master implementation program (Phases 2.2-B…G),
+maintained per the owner's §15 reporting requirement. Updated after each phase.
+
+## Decision ledger (classes: [C] owner-approved · [D] technical proposal · [P] clinical validation pending)
+
+### [C] Owner-approved decisions
+- ONE unified clinical-sign system: 65 signs / D01–D07 replace the legacy 42-sign + six-subtype workflow after safe retirement; no parallel active clinical workflows.
+- Historical data: never deleted, never automatically converted/reinterpreted; finalized reports unchanged; legacy rendered as legacy.
+- Never invent clinical content (definitions, Arabic names, thresholds, justifications, approvals, equivalences).
+- Missing source information stays explicitly pending.
+- Fiche↔assessment: every fiche belongs to exactly one assessment (`assessmentId NOT NULL`, one fiche per assessment) — owner-directed architectural correction (formal approval of D-1 wording still pending).
+- Evidence rules stated for the profiling engine (master brief §8): only confirmed PRESENT observations contribute; a newer status-bearing observation supersedes prior confirmation even at equal status value; a confirmation identifies the exact observation it confirms.
+- AMR/SMR stays examination context (no clinical interpretation without an explicitly approved rule).
+- Phase gating: work sequentially; stop at unresolved owner decisions; never activate unvalidated mappings.
+
+### [D] Technical proposals implemented or pending
+- D-1 fiche dependence: implemented as `FicheEvaluation.assessmentId NOT NULL` + unique-per-assessment (pending formal owner sign-off of wording).
+- D-2 historical import assistant: NOT implemented (pending).
+- D-5 global definitions + clinic-scoped activation: implemented (2.2-A).
+- D-7 legacy API disposition (read-only then remove): pending.
+- D-8 clinical acts restricted to ORTHOPHONISTE: conservative default applied (confirmations/decisions = ORTHOPHONISTE only); final role matrix pending.
+- D-9 two-layer registry (immutable event log + projection): implemented (2.2-B).
+- D-12 three-state write guard / rollback machine: NOT implemented (pending).
+- D-13 sources-on-event + read-time union: implemented (2.2-B).
+- D-14 fiche creation timing: lazy-on-first-access chosen (conservative default; pending).
+- D-14 fiche creation timing: **implemented** — lazy-on-first-access within the assessment lifecycle (conservative default chosen at 2.2-C build time; explicit sign-off still pending).
+- D-15 withdrawn (superseded by observation-scoped coverage).
+- D-16 evidence = sources of the current confirmed observation only: implemented as stated in master brief §8 (evidence tracing); explicit sign-off still pending.
+- D-17 duplicate-confirmation policy: NOT implemented — multiple confirmations of the same observation are stored as distinct immutable events; effectiveness = newest confirmation covering the current status-bearing observation (mechanically deterministic). Same-actor idempotency convenience deferred pending D-17.
+- D-18 ConfirmationLifecycle metadata separation: NOT implemented — effective-confirmation state is derived from the immutable event log at read time (single source of truth); metadata-cache optimization deferred pending D-18.
+
+### Phase 2.2-C ledger additions (12-stage fiche)
+- Fiche content: transplanted VERBATIM from the verified clinical source document (Cahier des charges V2.0; content-only import of the historical V2 reference commit) — original Arabic/French wording untouched; nothing invented; 12 stages; stage keys are kebab-case French (1 informations-patient … 12 intelligibilite); AMR/SMR live INSIDE stage 9 'ddk' as examination context only.
+- Pending-source items (PDF-only lists p10–p15, stage-11 images, AMR [ra-ra-ra] notation) stay explicitly marked pending — never fabricated; 'non évalué' never equals 'absent'.
+- One fiche per assessment (assessmentId NOT NULL + unique + composite (assessmentId, clinicId)); NO standalone fiche creation endpoint; fiche lifecycle strictly inside the assessment workflow; RESTRICT on clinical history.
+- Lifecycle: sanitized per-stage drafts (original item ids only, 64 KiB cap, nothing defaulted), explicit per-stage completion, termination requires ALL 12 stages explicitly completed (no inference), reopen flips the SAME row (audited + counted) and is blocked once a report is finalized (2.2-E contract).
+- Item-id uniqueness: 157 unique ids / 158 references — 'monotonie' legitimately reused across stages 3+8 (answers stored per-stage row); documented, not a defect.
+- Fiche answers are NOT auto-propagated into the registry (item→sign mapping needs clinical validation; FICHE_STAGE origin reserved for 2.2-D evidence rules pending approval).
+- Frontend: UnifiedFicheScreen (Arabic RTL default; FR/EN interface chrome via ficheMessages.ts; original bilingual item wording per locale), launch card in ClinicalWorkspaceScreen, honest 404 'unavailable' state when the unified flag is off — never a simulated fiche.
+
+### Phase 2.2-D ledger additions (profiling engine)
+- Engine = PURE decision support: no scores, no thresholds, no severity, no minimum-evidence/category-diversity rules (CV-08/09 NOT applied — pending clinical validation).
+- Evidence = ONLY confirmed-PRESENT current observations; each entry traceable to the EXACT observation event (id + sources + documentation date) and the EXACT CONFIRMED event covering it; sources read from the observed event (confirmation rows carry none by design); unconfirmed / superseded / non-PRESENT signs never contribute; new observations never inherit confirmation (re-observation at equal status auto-clears via VALIDATION_CLEARED — proven in e2e).
+- Proposals = transparent matched/missing sign lists per type; only clinic-activated correspondences (ClinicalTypeCorrespondenceActivation status=VALIDATED + activatedAt) are considered; with no activation → structured BLOCKED result (never a guessed proposal).
+- D07 derived-only: zero correspondences in reference data (asserted in e2e); engine refuses direct D07 proposals; no derivation rule approved or invented.
+- Decision = orthophoniste's separate single FINAL clinical act: one decision per result (409 on second attempt); VALIDATED/MODIFIED require retained type code (D01–D07 validated); REFUSED allows comment; decision NEVER edits the immutable proposal snapshot; proposal ≠ diagnosis (requiresClinicalReview=true always).
+- Engine inputs collected SERVER-SIDE (registry evidence + clinic activations) — the run endpoint takes no body; the client can never inject or fabricate evidence.
+- Immutable snapshot: ProfilingResult stores engineVersion ('nabra-profiling-2.2-D'), evidenceSnapshot, activatedTypesSnapshot, proposals, blockedReason; written once, never updated; PROFILING_PROPOSED / PROFILING_DECIDED audit rows in-tx; clinic isolation + patient assignment on every operation; writes ORTHOPHONIST-only.
+- D-16 evidence semantics implemented as stated in master brief §8 (exact-observation confirmation coverage); explicit sign-off still pending.
+
+### [P] Clinical validation dependencies (blocked operations)
+- Chaimaa's client source document: Arabic sign names, definitions, type descriptions, per-mapping justifications, PDF-only fiche items (p10–p15), stage-11 images/sequences.
+- D-3 clinical approval of the 70 correspondences (all PENDING_CLINICAL_VALIDATION).
+- D-4 structural sign-offs (no normal-signs; AMR→context semantics).
+- CV-08/09 engine-rule alignment (minimum support / category diversity constants NOT applied).
+- D-6 retirement sign-off procedure; D-16/D-17/D-18 sign-offs.
+
+## Progress
+
+| Phase | Status | Commits | Notes |
+|---|---|---|---|
+| 2.2-A Reference data layer | DONE | `8c41731` | 65/7/70 seeded, all pending; additive migration; 9+9 tests |
+| Pre-B verification (§2, §3) | DONE | — | baseline verified; test-count discrepancy reconciled (V2-tree files); migration parity: 39 models / 349 checks / 0 real mismatches; Prisma CLI migrate = documented deployment blocker |
+| 2.2-B Unified workflow (registry) | DONE | `171db77` | registry log+projection, flag-gated, e2e 9/9 + dual-mode 5; D-17/D-18 deferred |
+| 2.2-C 12-stage fiche | DONE | `5125749` | verbatim content, assessment-scoped, honest gates; e2e 7/7; web 221/221 |
+| 2.2-D Profiling engine | DONE | (this commit) | pure decision-support; blocked w/o activation; evidence-traceable; e2e 8/8; unit 404P/3S |
+| 2.2-E Reports & history | PENDING | — | |
+| 2.2-F Legacy retirement | PENDING | — | prerequisites incomplete → dependency report + blockers expected |
+| 2.2-G Hardening | PENDING | — | |

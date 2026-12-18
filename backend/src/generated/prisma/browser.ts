@@ -236,3 +236,13 @@ export type FicheEvaluation = Prisma.FicheEvaluationModel
  * 
  */
 export type FicheStageRow = Prisma.FicheStageRowModel
+/**
+ * Model ProfilingResult
+ * 
+ */
+export type ProfilingResult = Prisma.ProfilingResultModel
+/**
+ * Model ProfilingDecision
+ * 
+ */
+export type ProfilingDecision = Prisma.ProfilingDecisionModel

@@ -275,3 +275,12 @@ export const FicheStatus = {
 } as const
 
 export type FicheStatus = (typeof FicheStatus)[keyof typeof FicheStatus]
+
+
+export const ProfilingDecisionType = {
+  VALIDATED: 'VALIDATED',
+  MODIFIED: 'MODIFIED',
+  REFUSED: 'REFUSED'
+} as const
+
+export type ProfilingDecisionType = (typeof ProfilingDecisionType)[keyof typeof ProfilingDecisionType]

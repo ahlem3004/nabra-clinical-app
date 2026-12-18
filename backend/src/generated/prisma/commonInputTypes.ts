@@ -905,6 +905,23 @@ export type EnumFicheStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel>
 }
 
+export type EnumProfilingDecisionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfilingDecisionType | Prisma.EnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfilingDecisionTypeFilter<$PrismaModel> | $Enums.ProfilingDecisionType
+}
+
+export type EnumProfilingDecisionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfilingDecisionType | Prisma.EnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfilingDecisionTypeWithAggregatesFilter<$PrismaModel> | $Enums.ProfilingDecisionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProfilingDecisionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProfilingDecisionTypeFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1738,6 +1755,23 @@ export type NestedEnumFicheStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumProfilingDecisionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfilingDecisionType | Prisma.EnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfilingDecisionTypeFilter<$PrismaModel> | $Enums.ProfilingDecisionType
+}
+
+export type NestedEnumProfilingDecisionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProfilingDecisionType | Prisma.EnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProfilingDecisionType[] | Prisma.ListEnumProfilingDecisionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProfilingDecisionTypeWithAggregatesFilter<$PrismaModel> | $Enums.ProfilingDecisionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProfilingDecisionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProfilingDecisionTypeFilter<$PrismaModel>
 }
 
 

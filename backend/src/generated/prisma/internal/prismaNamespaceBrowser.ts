@@ -93,7 +93,9 @@ export const ModelName = {
   PatientClinicalSign: 'PatientClinicalSign',
   PatientClinicalSignObservation: 'PatientClinicalSignObservation',
   FicheEvaluation: 'FicheEvaluation',
-  FicheStageRow: 'FicheStageRow'
+  FicheStageRow: 'FicheStageRow',
+  ProfilingResult: 'ProfilingResult',
+  ProfilingDecision: 'ProfilingDecision'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -763,6 +765,41 @@ export const FicheStageRowScalarFieldEnum = {
 } as const
 
 export type FicheStageRowScalarFieldEnum = (typeof FicheStageRowScalarFieldEnum)[keyof typeof FicheStageRowScalarFieldEnum]
+
+
+export const ProfilingResultScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  patientId: 'patientId',
+  engineVersion: 'engineVersion',
+  evidenceSnapshot: 'evidenceSnapshot',
+  activatedTypesSnapshot: 'activatedTypesSnapshot',
+  proposals: 'proposals',
+  blockedReason: 'blockedReason',
+  requiresClinicalReview: 'requiresClinicalReview',
+  computedByMembershipId: 'computedByMembershipId',
+  computedAt: 'computedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfilingResultScalarFieldEnum = (typeof ProfilingResultScalarFieldEnum)[keyof typeof ProfilingResultScalarFieldEnum]
+
+
+export const ProfilingDecisionScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  resultId: 'resultId',
+  decision: 'decision',
+  decidedTypeCode: 'decidedTypeCode',
+  comment: 'comment',
+  decidedByMembershipId: 'decidedByMembershipId',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfilingDecisionScalarFieldEnum = (typeof ProfilingDecisionScalarFieldEnum)[keyof typeof ProfilingDecisionScalarFieldEnum]
 
 
 export const SortOrder = {

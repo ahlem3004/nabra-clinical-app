@@ -269,6 +269,8 @@ model ClinicMembership {
   // Phase 2.2-C: fiche terminations and stage edits authored by this member.
   ficheTerminations FicheEvaluation[] @relation("FicheTerminatedBy")
   ficheStageEdits   FicheStageRow[]   @relation("FicheStageUpdatedBy")
+  profilingComputations ProfilingResult[]   @relation("ProfilingComputedBy")
+  profilingDecisions    ProfilingDecision[] @relation("ProfilingDecidedBy")
 
   @@unique([clinicId, userId])
   @@unique([id, clinicId])
@@ -372,6 +374,9 @@ model Patient {
 
   // Phase 2.2-C: 12-stage clinical fiches of this patient.
   ficheEvaluations FicheEvaluation[]
+
+  // Phase 2.2-D: profiling proposal snapshots for this patient.
+  profilingResults ProfilingResult[]
 
   @@unique([id, clinicId])
   @@unique([clinicId, patientCode])
@@ -1170,4 +1175,73 @@ model FicheStageRow {
 
   @@unique([ficheId, stageNo])
   @@index([clinicId, ficheId])
+}
+
+// -------------------------
+// D01–D07 PROFILING — proposals and clinical decisions (Phase 2.2-D)
+//
+// The profiling engine is decision SUPPORT, never a diagnosis:
+//   * A ProfilingResult is an immutable PROPOSAL snapshot: the exact
+//     eligible evidence used (confirmed-PRESENT current observations with
+//     their sources and confirmation references), the activated
+//     correspondences considered, and the engine version. Nothing is scored,
+//     no thresholds are applied, and minimum-evidence / category-diversity
+//     rules are NOT applied (pending clinical validation, CV-08/09) — the
+//     engine outputs transparent matched/missing sign lists per activated
+//     type only.
+//   * Only correspondences VALIDATED+activated by the clinic for the
+//     clinical act (ClinicalTypeCorrespondenceActivation) are considered;
+//     with no activation the engine returns a structured BLOCKED state.
+//   * D07 (Dysarthrie mixte) is derived-only: no direct correspondences
+//     exist, therefore it is never proposed (no derivation rule is approved
+//     or invented).
+//   * A ProfilingDecision is the orthophoniste's separate, single, FINAL
+//     clinical decision on a result (one decision per result — any further
+//     attempt is refused). Proposals and decisions are never merged.
+// -------------------------
+
+enum ProfilingDecisionType {
+  VALIDATED
+  MODIFIED
+  REFUSED
+}
+
+model ProfilingResult {
+  id                       String   @id @default(uuid()) @db.Uuid
+  clinicId                 String   @db.Uuid
+  patientId                String   @db.Uuid
+  engineVersion            String   @db.VarChar(40)
+  evidenceSnapshot         Json
+  activatedTypesSnapshot   Json
+  proposals                Json
+  blockedReason            String?
+  requiresClinicalReview   Boolean  @default(true)
+  computedByMembershipId   String   @db.Uuid
+  computedAt               DateTime @default(now()) @db.Timestamptz(3)
+  createdAt                DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @db.Timestamptz(3)
+
+  patient    Patient          @relation(fields: [patientId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  computedBy ClinicMembership @relation("ProfilingComputedBy", fields: [computedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  decision   ProfilingDecision?
+
+  @@index([clinicId, patientId])
+}
+
+model ProfilingDecision {
+  id                    String                @id @default(uuid()) @db.Uuid
+  clinicId              String                @db.Uuid
+  resultId              String                @unique @db.Uuid
+  decision              ProfilingDecisionType
+  decidedTypeCode       String?               @db.VarChar(8)
+  comment               String?
+  decidedByMembershipId String                @db.Uuid
+  decidedAt             DateTime              @default(now()) @db.Timestamptz(3)
+  createdAt             DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime              @updatedAt @db.Timestamptz(3)
+
+  result     ProfilingResult  @relation(fields: [resultId], references: [id], onDelete: Restrict)
+  decidedBy ClinicMembership @relation("ProfilingDecidedBy", fields: [decidedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
+
+  @@index([clinicId])
 }

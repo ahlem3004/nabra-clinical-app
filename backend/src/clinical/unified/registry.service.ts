@@ -42,6 +42,10 @@ import {
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../../common/audit.service.js';
 import { patientAccessWhere } from '../../common/access.js';
+import type {
+  ProfilingActivatedType,
+  ProfilingEvidenceSign,
+} from './profiling/profiling-engine.js';
 import type { SessionPayload } from '../../common/decorators/current-user.decorator.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import {
@@ -142,6 +146,130 @@ export class RegistryService {
         confirmedByMembershipId: s.lastConfirmedByMembershipId,
       })),
     };
+  }
+
+  /**
+   * Phase 2.2-D — collect the ELIGIBLE profiling evidence for one patient:
+   * the patient's CURRENT confirmed-PRESENT signs only (projection rows with
+   * currentStatus='PRESENT' AND an effective confirmation), each traced to
+   * the EXACT observation event and the EXACT confirmation event covering it
+   * (observation-scoped confirmation — registry invariant). Unconfirmed,
+   * superseded, or non-PRESENT signs are never evidence; new observations
+   * never inherit a prior confirmation (the projection is rebuilt by the
+   * reducer on every registry write). Purely read-only.
+   */
+  async collectProfilingEvidence(
+    session: SessionPayload,
+    patientId: string,
+  ): Promise<ProfilingEvidenceSign[]> {
+    const patient = await this.prisma.patient.findFirst({
+      where: patientAccessWhere(session, patientId),
+      select: { id: true },
+    });
+    if (!patient) throw new NotFoundException('Patient not found');
+
+    const rows = await this.prisma.patientClinicalSign.findMany({
+      where: {
+        clinicId: session.clinicId,
+        patientId,
+        currentStatus: 'PRESENT',
+        lastConfirmedEventId: { not: null },
+      },
+      include: { signDefinition: { select: { code: true } } },
+    });
+
+    const confirmIds = rows
+      .map((r) => r.lastConfirmedEventId)
+      .filter((id): id is string => Boolean(id));
+    const confirmations = confirmIds.length
+      ? await this.prisma.patientClinicalSignObservation.findMany({
+          where: { clinicId: session.clinicId, patientId, id: { in: confirmIds } },
+        })
+      : [];
+    const confirmationById = new Map(confirmations.map((c) => [c.id, c]));
+
+    // The confirmation covers an EXACT observation: load those observations —
+    // the sources and documentation date live on the OBSERVED event (the
+    // confirmation row itself carries no sources by design).
+    const observationIds = confirmations
+      .map((c) => c.confirmsEventId)
+      .filter((id): id is string => Boolean(id));
+    const observations = observationIds.length
+      ? await this.prisma.patientClinicalSignObservation.findMany({
+          where: { clinicId: session.clinicId, patientId, id: { in: observationIds } },
+        })
+      : [];
+    const observationById = new Map(observations.map((o) => [o.id, o]));
+
+    const evidence: ProfilingEvidenceSign[] = [];
+    for (const row of rows) {
+      const confirmed = row.lastConfirmedEventId
+        ? confirmationById.get(row.lastConfirmedEventId)
+        : undefined;
+      // Defensive: only a confirmation that covers an EXACT, loadable
+      // observation is eligible evidence (structural re-verification at the
+      // engine boundary).
+      if (!confirmed || !confirmed.confirmsEventId) continue;
+      const observation = observationById.get(confirmed.confirmsEventId);
+      if (!observation) continue;
+      evidence.push({
+        signCode: row.signDefinition.code,
+        observationEventId: observation.id,
+        confirmedEventId: confirmed.id,
+        status: 'PRESENT',
+        sources: observation.sourcesObservation ?? [],
+        documentedAt: observation.documentedAt.toISOString(),
+        confirmedAt: confirmed.documentedAt.toISOString(),
+        confirmedByMembershipId:
+          row.lastConfirmedByMembershipId ?? confirmed.documentedByMembershipId,
+      });
+    }
+    evidence.sort((a, b) => a.signCode.localeCompare(b.signCode));
+    return evidence;
+  }
+
+  /**
+   * Phase 2.2-D — collect the correspondences the CLINIC has clinically
+   * activated (status VALIDATED with an activation date). This is the
+   * clinic's clinical-validation act on the reference correspondences; with
+   * no activation the profiling engine returns a structured BLOCKED state
+   * (nothing is proposed). Purely read-only.
+   */
+  async collectActivatedTypes(session: SessionPayload): Promise<ProfilingActivatedType[]> {
+    const activations = await this.prisma.clinicalTypeCorrespondenceActivation.findMany({
+      where: {
+        clinicId: session.clinicId,
+        status: 'VALIDATED',
+        activatedAt: { not: null },
+      },
+      include: {
+        correspondence: {
+          include: {
+            typeDefinition: { select: { code: true } },
+            signDefinition: { select: { code: true } },
+          },
+        },
+      },
+    });
+
+    const byType = new Map<string, ProfilingActivatedType>();
+    for (const activation of activations) {
+      const typeCode = activation.correspondence.typeDefinition.code;
+      const signCode = activation.correspondence.signDefinition.code;
+      const existing = byType.get(typeCode);
+      if (existing) {
+        existing.correspondenceSignCodes.push(signCode);
+        existing.activationIds.push(activation.id);
+      } else {
+        byType.set(typeCode, {
+          typeCode,
+          correspondenceSignCodes: [signCode],
+          activationIds: [activation.id],
+          activatedAt: (activation.activatedAt ?? activation.createdAt).toISOString(),
+        });
+      }
+    }
+    return [...byType.values()].sort((a, b) => a.typeCode.localeCompare(b.typeCode));
   }
 
   /** Immutable event timeline for one sign of one patient. */
