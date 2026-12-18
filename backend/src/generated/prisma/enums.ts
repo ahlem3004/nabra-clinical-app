@@ -236,3 +236,34 @@ export const CorrespondenceNature = {
 } as const
 
 export type CorrespondenceNature = (typeof CorrespondenceNature)[keyof typeof CorrespondenceNature]
+
+
+export const ClinicalSignStatus = {
+  PRESENT: 'PRESENT',
+  ABSENT_AFTER_ASSESSMENT: 'ABSENT_AFTER_ASSESSMENT',
+  NOT_EVALUATED: 'NOT_EVALUATED',
+  UNKNOWN: 'UNKNOWN'
+} as const
+
+export type ClinicalSignStatus = (typeof ClinicalSignStatus)[keyof typeof ClinicalSignStatus]
+
+
+export const ClinicalSignEventType = {
+  STATUS_OBSERVED: 'STATUS_OBSERVED',
+  STATUS_CORRECTION: 'STATUS_CORRECTION',
+  CONFIRMED: 'CONFIRMED',
+  VALIDATION_CLEARED: 'VALIDATION_CLEARED'
+} as const
+
+export type ClinicalSignEventType = (typeof ClinicalSignEventType)[keyof typeof ClinicalSignEventType]
+
+
+export const ClinicalSignObservationOrigin = {
+  ASSESSMENT_TASK: 'ASSESSMENT_TASK',
+  ASSESSMENT_OBSERVATION: 'ASSESSMENT_OBSERVATION',
+  FICHE_STAGE: 'FICHE_STAGE',
+  DIRECT_ENTRY: 'DIRECT_ENTRY',
+  CLINICIAN_IMPORT: 'CLINICIAN_IMPORT'
+} as const
+
+export type ClinicalSignObservationOrigin = (typeof ClinicalSignObservationOrigin)[keyof typeof ClinicalSignObservationOrigin]

@@ -216,3 +216,13 @@ export type ClinicalSignTypeCorrespondence = Prisma.ClinicalSignTypeCorresponden
  * 
  */
 export type ClinicalTypeCorrespondenceActivation = Prisma.ClinicalTypeCorrespondenceActivationModel
+/**
+ * Model PatientClinicalSign
+ * 
+ */
+export type PatientClinicalSign = Prisma.PatientClinicalSignModel
+/**
+ * Model PatientClinicalSignObservation
+ * 
+ */
+export type PatientClinicalSignObservation = Prisma.PatientClinicalSignObservationModel

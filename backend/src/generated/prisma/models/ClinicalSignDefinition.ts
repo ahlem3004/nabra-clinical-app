@@ -240,6 +240,8 @@ export type ClinicalSignDefinitionWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ClinicalSignDefinition"> | Date | string
   source?: Prisma.XOR<Prisma.ReferenceSourceScalarRelationFilter, Prisma.ReferenceSourceWhereInput>
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceListRelationFilter
+  patientSigns?: Prisma.PatientClinicalSignListRelationFilter
+  observations?: Prisma.PatientClinicalSignObservationListRelationFilter
 }
 
 export type ClinicalSignDefinitionOrderByWithRelationInput = {
@@ -257,6 +259,8 @@ export type ClinicalSignDefinitionOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   source?: Prisma.ReferenceSourceOrderByWithRelationInput
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceOrderByRelationAggregateInput
+  patientSigns?: Prisma.PatientClinicalSignOrderByRelationAggregateInput
+  observations?: Prisma.PatientClinicalSignObservationOrderByRelationAggregateInput
 }
 
 export type ClinicalSignDefinitionWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +281,8 @@ export type ClinicalSignDefinitionWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ClinicalSignDefinition"> | Date | string
   source?: Prisma.XOR<Prisma.ReferenceSourceScalarRelationFilter, Prisma.ReferenceSourceWhereInput>
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceListRelationFilter
+  patientSigns?: Prisma.PatientClinicalSignListRelationFilter
+  observations?: Prisma.PatientClinicalSignObservationListRelationFilter
 }, "id" | "code">
 
 export type ClinicalSignDefinitionOrderByWithAggregationInput = {
@@ -329,6 +335,8 @@ export type ClinicalSignDefinitionCreateInput = {
   updatedAt?: Date | string
   source: Prisma.ReferenceSourceCreateNestedOneWithoutSignDefinitionsInput
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceCreateNestedManyWithoutSignDefinitionInput
+  patientSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutSignDefinitionInput
 }
 
 export type ClinicalSignDefinitionUncheckedCreateInput = {
@@ -345,6 +353,8 @@ export type ClinicalSignDefinitionUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedCreateNestedManyWithoutSignDefinitionInput
+  patientSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutSignDefinitionInput
 }
 
 export type ClinicalSignDefinitionUpdateInput = {
@@ -361,6 +371,8 @@ export type ClinicalSignDefinitionUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   source?: Prisma.ReferenceSourceUpdateOneRequiredWithoutSignDefinitionsNestedInput
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceUpdateManyWithoutSignDefinitionNestedInput
+  patientSigns?: Prisma.PatientClinicalSignUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutSignDefinitionNestedInput
 }
 
 export type ClinicalSignDefinitionUncheckedUpdateInput = {
@@ -377,6 +389,8 @@ export type ClinicalSignDefinitionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedUpdateManyWithoutSignDefinitionNestedInput
+  patientSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutSignDefinitionNestedInput
 }
 
 export type ClinicalSignDefinitionCreateManyInput = {
@@ -551,6 +565,34 @@ export type ClinicalSignDefinitionUpdateOneRequiredWithoutCorrespondencesNestedI
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicalSignDefinitionUpdateToOneWithWhereWithoutCorrespondencesInput, Prisma.ClinicalSignDefinitionUpdateWithoutCorrespondencesInput>, Prisma.ClinicalSignDefinitionUncheckedUpdateWithoutCorrespondencesInput>
 }
 
+export type ClinicalSignDefinitionCreateNestedOneWithoutPatientSignsInput = {
+  create?: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutPatientSignsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutPatientSignsInput>
+  connectOrCreate?: Prisma.ClinicalSignDefinitionCreateOrConnectWithoutPatientSignsInput
+  connect?: Prisma.ClinicalSignDefinitionWhereUniqueInput
+}
+
+export type ClinicalSignDefinitionUpdateOneRequiredWithoutPatientSignsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutPatientSignsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutPatientSignsInput>
+  connectOrCreate?: Prisma.ClinicalSignDefinitionCreateOrConnectWithoutPatientSignsInput
+  upsert?: Prisma.ClinicalSignDefinitionUpsertWithoutPatientSignsInput
+  connect?: Prisma.ClinicalSignDefinitionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicalSignDefinitionUpdateToOneWithWhereWithoutPatientSignsInput, Prisma.ClinicalSignDefinitionUpdateWithoutPatientSignsInput>, Prisma.ClinicalSignDefinitionUncheckedUpdateWithoutPatientSignsInput>
+}
+
+export type ClinicalSignDefinitionCreateNestedOneWithoutObservationsInput = {
+  create?: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutObservationsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutObservationsInput>
+  connectOrCreate?: Prisma.ClinicalSignDefinitionCreateOrConnectWithoutObservationsInput
+  connect?: Prisma.ClinicalSignDefinitionWhereUniqueInput
+}
+
+export type ClinicalSignDefinitionUpdateOneRequiredWithoutObservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutObservationsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutObservationsInput>
+  connectOrCreate?: Prisma.ClinicalSignDefinitionCreateOrConnectWithoutObservationsInput
+  upsert?: Prisma.ClinicalSignDefinitionUpsertWithoutObservationsInput
+  connect?: Prisma.ClinicalSignDefinitionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicalSignDefinitionUpdateToOneWithWhereWithoutObservationsInput, Prisma.ClinicalSignDefinitionUpdateWithoutObservationsInput>, Prisma.ClinicalSignDefinitionUncheckedUpdateWithoutObservationsInput>
+}
+
 export type ClinicalSignDefinitionCreateWithoutSourceInput = {
   id?: string
   code: string
@@ -564,6 +606,8 @@ export type ClinicalSignDefinitionCreateWithoutSourceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceCreateNestedManyWithoutSignDefinitionInput
+  patientSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutSignDefinitionInput
 }
 
 export type ClinicalSignDefinitionUncheckedCreateWithoutSourceInput = {
@@ -579,6 +623,8 @@ export type ClinicalSignDefinitionUncheckedCreateWithoutSourceInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedCreateNestedManyWithoutSignDefinitionInput
+  patientSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutSignDefinitionInput
 }
 
 export type ClinicalSignDefinitionCreateOrConnectWithoutSourceInput = {
@@ -638,6 +684,8 @@ export type ClinicalSignDefinitionCreateWithoutCorrespondencesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   source: Prisma.ReferenceSourceCreateNestedOneWithoutSignDefinitionsInput
+  patientSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutSignDefinitionInput
 }
 
 export type ClinicalSignDefinitionUncheckedCreateWithoutCorrespondencesInput = {
@@ -653,6 +701,8 @@ export type ClinicalSignDefinitionUncheckedCreateWithoutCorrespondencesInput = {
   sourceKey: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  patientSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutSignDefinitionInput
 }
 
 export type ClinicalSignDefinitionCreateOrConnectWithoutCorrespondencesInput = {
@@ -684,6 +734,8 @@ export type ClinicalSignDefinitionUpdateWithoutCorrespondencesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   source?: Prisma.ReferenceSourceUpdateOneRequiredWithoutSignDefinitionsNestedInput
+  patientSigns?: Prisma.PatientClinicalSignUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutSignDefinitionNestedInput
 }
 
 export type ClinicalSignDefinitionUncheckedUpdateWithoutCorrespondencesInput = {
@@ -699,6 +751,176 @@ export type ClinicalSignDefinitionUncheckedUpdateWithoutCorrespondencesInput = {
   sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  patientSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutSignDefinitionNestedInput
+}
+
+export type ClinicalSignDefinitionCreateWithoutPatientSignsInput = {
+  id?: string
+  code: string
+  category: $Enums.SignCategory
+  nomFr: string
+  nomAr?: string | null
+  definitionFr?: string | null
+  definitionAr?: string | null
+  observationType: $Enums.SignObservationType
+  validationStatus?: $Enums.ReferenceValidationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  source: Prisma.ReferenceSourceCreateNestedOneWithoutSignDefinitionsInput
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutSignDefinitionInput
+}
+
+export type ClinicalSignDefinitionUncheckedCreateWithoutPatientSignsInput = {
+  id?: string
+  code: string
+  category: $Enums.SignCategory
+  nomFr: string
+  nomAr?: string | null
+  definitionFr?: string | null
+  definitionAr?: string | null
+  observationType: $Enums.SignObservationType
+  validationStatus?: $Enums.ReferenceValidationStatus
+  sourceKey: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedCreateNestedManyWithoutSignDefinitionInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutSignDefinitionInput
+}
+
+export type ClinicalSignDefinitionCreateOrConnectWithoutPatientSignsInput = {
+  where: Prisma.ClinicalSignDefinitionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutPatientSignsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutPatientSignsInput>
+}
+
+export type ClinicalSignDefinitionUpsertWithoutPatientSignsInput = {
+  update: Prisma.XOR<Prisma.ClinicalSignDefinitionUpdateWithoutPatientSignsInput, Prisma.ClinicalSignDefinitionUncheckedUpdateWithoutPatientSignsInput>
+  create: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutPatientSignsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutPatientSignsInput>
+  where?: Prisma.ClinicalSignDefinitionWhereInput
+}
+
+export type ClinicalSignDefinitionUpdateToOneWithWhereWithoutPatientSignsInput = {
+  where?: Prisma.ClinicalSignDefinitionWhereInput
+  data: Prisma.XOR<Prisma.ClinicalSignDefinitionUpdateWithoutPatientSignsInput, Prisma.ClinicalSignDefinitionUncheckedUpdateWithoutPatientSignsInput>
+}
+
+export type ClinicalSignDefinitionUpdateWithoutPatientSignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumSignCategoryFieldUpdateOperationsInput | $Enums.SignCategory
+  nomFr?: Prisma.StringFieldUpdateOperationsInput | string
+  nomAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionFr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observationType?: Prisma.EnumSignObservationTypeFieldUpdateOperationsInput | $Enums.SignObservationType
+  validationStatus?: Prisma.EnumReferenceValidationStatusFieldUpdateOperationsInput | $Enums.ReferenceValidationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  source?: Prisma.ReferenceSourceUpdateOneRequiredWithoutSignDefinitionsNestedInput
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutSignDefinitionNestedInput
+}
+
+export type ClinicalSignDefinitionUncheckedUpdateWithoutPatientSignsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumSignCategoryFieldUpdateOperationsInput | $Enums.SignCategory
+  nomFr?: Prisma.StringFieldUpdateOperationsInput | string
+  nomAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionFr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observationType?: Prisma.EnumSignObservationTypeFieldUpdateOperationsInput | $Enums.SignObservationType
+  validationStatus?: Prisma.EnumReferenceValidationStatusFieldUpdateOperationsInput | $Enums.ReferenceValidationStatus
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutSignDefinitionNestedInput
+}
+
+export type ClinicalSignDefinitionCreateWithoutObservationsInput = {
+  id?: string
+  code: string
+  category: $Enums.SignCategory
+  nomFr: string
+  nomAr?: string | null
+  definitionFr?: string | null
+  definitionAr?: string | null
+  observationType: $Enums.SignObservationType
+  validationStatus?: $Enums.ReferenceValidationStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  source: Prisma.ReferenceSourceCreateNestedOneWithoutSignDefinitionsInput
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceCreateNestedManyWithoutSignDefinitionInput
+  patientSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutSignDefinitionInput
+}
+
+export type ClinicalSignDefinitionUncheckedCreateWithoutObservationsInput = {
+  id?: string
+  code: string
+  category: $Enums.SignCategory
+  nomFr: string
+  nomAr?: string | null
+  definitionFr?: string | null
+  definitionAr?: string | null
+  observationType: $Enums.SignObservationType
+  validationStatus?: $Enums.ReferenceValidationStatus
+  sourceKey: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedCreateNestedManyWithoutSignDefinitionInput
+  patientSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutSignDefinitionInput
+}
+
+export type ClinicalSignDefinitionCreateOrConnectWithoutObservationsInput = {
+  where: Prisma.ClinicalSignDefinitionWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutObservationsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutObservationsInput>
+}
+
+export type ClinicalSignDefinitionUpsertWithoutObservationsInput = {
+  update: Prisma.XOR<Prisma.ClinicalSignDefinitionUpdateWithoutObservationsInput, Prisma.ClinicalSignDefinitionUncheckedUpdateWithoutObservationsInput>
+  create: Prisma.XOR<Prisma.ClinicalSignDefinitionCreateWithoutObservationsInput, Prisma.ClinicalSignDefinitionUncheckedCreateWithoutObservationsInput>
+  where?: Prisma.ClinicalSignDefinitionWhereInput
+}
+
+export type ClinicalSignDefinitionUpdateToOneWithWhereWithoutObservationsInput = {
+  where?: Prisma.ClinicalSignDefinitionWhereInput
+  data: Prisma.XOR<Prisma.ClinicalSignDefinitionUpdateWithoutObservationsInput, Prisma.ClinicalSignDefinitionUncheckedUpdateWithoutObservationsInput>
+}
+
+export type ClinicalSignDefinitionUpdateWithoutObservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumSignCategoryFieldUpdateOperationsInput | $Enums.SignCategory
+  nomFr?: Prisma.StringFieldUpdateOperationsInput | string
+  nomAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionFr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observationType?: Prisma.EnumSignObservationTypeFieldUpdateOperationsInput | $Enums.SignObservationType
+  validationStatus?: Prisma.EnumReferenceValidationStatusFieldUpdateOperationsInput | $Enums.ReferenceValidationStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  source?: Prisma.ReferenceSourceUpdateOneRequiredWithoutSignDefinitionsNestedInput
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceUpdateManyWithoutSignDefinitionNestedInput
+  patientSigns?: Prisma.PatientClinicalSignUpdateManyWithoutSignDefinitionNestedInput
+}
+
+export type ClinicalSignDefinitionUncheckedUpdateWithoutObservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumSignCategoryFieldUpdateOperationsInput | $Enums.SignCategory
+  nomFr?: Prisma.StringFieldUpdateOperationsInput | string
+  nomAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionFr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  definitionAr?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  observationType?: Prisma.EnumSignObservationTypeFieldUpdateOperationsInput | $Enums.SignObservationType
+  validationStatus?: Prisma.EnumReferenceValidationStatusFieldUpdateOperationsInput | $Enums.ReferenceValidationStatus
+  sourceKey?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedUpdateManyWithoutSignDefinitionNestedInput
+  patientSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutSignDefinitionNestedInput
 }
 
 export type ClinicalSignDefinitionCreateManySourceInput = {
@@ -728,6 +950,8 @@ export type ClinicalSignDefinitionUpdateWithoutSourceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceUpdateManyWithoutSignDefinitionNestedInput
+  patientSigns?: Prisma.PatientClinicalSignUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutSignDefinitionNestedInput
 }
 
 export type ClinicalSignDefinitionUncheckedUpdateWithoutSourceInput = {
@@ -743,6 +967,8 @@ export type ClinicalSignDefinitionUncheckedUpdateWithoutSourceInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   correspondences?: Prisma.ClinicalSignTypeCorrespondenceUncheckedUpdateManyWithoutSignDefinitionNestedInput
+  patientSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutSignDefinitionNestedInput
+  observations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutSignDefinitionNestedInput
 }
 
 export type ClinicalSignDefinitionUncheckedUpdateManyWithoutSourceInput = {
@@ -766,10 +992,14 @@ export type ClinicalSignDefinitionUncheckedUpdateManyWithoutSourceInput = {
 
 export type ClinicalSignDefinitionCountOutputType = {
   correspondences: number
+  patientSigns: number
+  observations: number
 }
 
 export type ClinicalSignDefinitionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   correspondences?: boolean | ClinicalSignDefinitionCountOutputTypeCountCorrespondencesArgs
+  patientSigns?: boolean | ClinicalSignDefinitionCountOutputTypeCountPatientSignsArgs
+  observations?: boolean | ClinicalSignDefinitionCountOutputTypeCountObservationsArgs
 }
 
 /**
@@ -789,6 +1019,20 @@ export type ClinicalSignDefinitionCountOutputTypeCountCorrespondencesArgs<ExtArg
   where?: Prisma.ClinicalSignTypeCorrespondenceWhereInput
 }
 
+/**
+ * ClinicalSignDefinitionCountOutputType without action
+ */
+export type ClinicalSignDefinitionCountOutputTypeCountPatientSignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PatientClinicalSignWhereInput
+}
+
+/**
+ * ClinicalSignDefinitionCountOutputType without action
+ */
+export type ClinicalSignDefinitionCountOutputTypeCountObservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PatientClinicalSignObservationWhereInput
+}
+
 
 export type ClinicalSignDefinitionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -805,6 +1049,8 @@ export type ClinicalSignDefinitionSelect<ExtArgs extends runtime.Types.Extension
   updatedAt?: boolean
   source?: boolean | Prisma.ReferenceSourceDefaultArgs<ExtArgs>
   correspondences?: boolean | Prisma.ClinicalSignDefinition$correspondencesArgs<ExtArgs>
+  patientSigns?: boolean | Prisma.ClinicalSignDefinition$patientSignsArgs<ExtArgs>
+  observations?: boolean | Prisma.ClinicalSignDefinition$observationsArgs<ExtArgs>
   _count?: boolean | Prisma.ClinicalSignDefinitionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clinicalSignDefinition"]>
 
@@ -859,6 +1105,8 @@ export type ClinicalSignDefinitionOmit<ExtArgs extends runtime.Types.Extensions.
 export type ClinicalSignDefinitionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   source?: boolean | Prisma.ReferenceSourceDefaultArgs<ExtArgs>
   correspondences?: boolean | Prisma.ClinicalSignDefinition$correspondencesArgs<ExtArgs>
+  patientSigns?: boolean | Prisma.ClinicalSignDefinition$patientSignsArgs<ExtArgs>
+  observations?: boolean | Prisma.ClinicalSignDefinition$observationsArgs<ExtArgs>
   _count?: boolean | Prisma.ClinicalSignDefinitionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClinicalSignDefinitionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -873,6 +1121,8 @@ export type $ClinicalSignDefinitionPayload<ExtArgs extends runtime.Types.Extensi
   objects: {
     source: Prisma.$ReferenceSourcePayload<ExtArgs>
     correspondences: Prisma.$ClinicalSignTypeCorrespondencePayload<ExtArgs>[]
+    patientSigns: Prisma.$PatientClinicalSignPayload<ExtArgs>[]
+    observations: Prisma.$PatientClinicalSignObservationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1283,6 +1533,8 @@ export interface Prisma__ClinicalSignDefinitionClient<T, Null = never, ExtArgs e
   readonly [Symbol.toStringTag]: "PrismaPromise"
   source<T extends Prisma.ReferenceSourceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ReferenceSourceDefaultArgs<ExtArgs>>): Prisma.Prisma__ReferenceSourceClient<runtime.Types.Result.GetResult<Prisma.$ReferenceSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   correspondences<T extends Prisma.ClinicalSignDefinition$correspondencesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicalSignDefinition$correspondencesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ClinicalSignTypeCorrespondencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  patientSigns<T extends Prisma.ClinicalSignDefinition$patientSignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicalSignDefinition$patientSignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PatientClinicalSignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  observations<T extends Prisma.ClinicalSignDefinition$observationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicalSignDefinition$observationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PatientClinicalSignObservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1746,6 +1998,54 @@ export type ClinicalSignDefinition$correspondencesArgs<ExtArgs extends runtime.T
   take?: number
   skip?: number
   distinct?: Prisma.ClinicalSignTypeCorrespondenceScalarFieldEnum | Prisma.ClinicalSignTypeCorrespondenceScalarFieldEnum[]
+}
+
+/**
+ * ClinicalSignDefinition.patientSigns
+ */
+export type ClinicalSignDefinition$patientSignsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PatientClinicalSign
+   */
+  select?: Prisma.PatientClinicalSignSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PatientClinicalSign
+   */
+  omit?: Prisma.PatientClinicalSignOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PatientClinicalSignInclude<ExtArgs> | null
+  where?: Prisma.PatientClinicalSignWhereInput
+  orderBy?: Prisma.PatientClinicalSignOrderByWithRelationInput | Prisma.PatientClinicalSignOrderByWithRelationInput[]
+  cursor?: Prisma.PatientClinicalSignWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PatientClinicalSignScalarFieldEnum | Prisma.PatientClinicalSignScalarFieldEnum[]
+}
+
+/**
+ * ClinicalSignDefinition.observations
+ */
+export type ClinicalSignDefinition$observationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PatientClinicalSignObservation
+   */
+  select?: Prisma.PatientClinicalSignObservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PatientClinicalSignObservation
+   */
+  omit?: Prisma.PatientClinicalSignObservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PatientClinicalSignObservationInclude<ExtArgs> | null
+  where?: Prisma.PatientClinicalSignObservationWhereInput
+  orderBy?: Prisma.PatientClinicalSignObservationOrderByWithRelationInput | Prisma.PatientClinicalSignObservationOrderByWithRelationInput[]
+  cursor?: Prisma.PatientClinicalSignObservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PatientClinicalSignObservationScalarFieldEnum | Prisma.PatientClinicalSignObservationScalarFieldEnum[]
 }
 
 /**

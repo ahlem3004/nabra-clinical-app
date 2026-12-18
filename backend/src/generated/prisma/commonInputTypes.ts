@@ -837,6 +837,57 @@ export type EnumCorrespondenceNatureWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel>
 }
 
+export type EnumClinicalSignStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignStatus | Prisma.EnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClinicalSignStatusNullableFilter<$PrismaModel> | $Enums.ClinicalSignStatus | null
+}
+
+export type EnumClinicalSignStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignStatus | Prisma.EnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClinicalSignStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.ClinicalSignStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClinicalSignStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClinicalSignStatusNullableFilter<$PrismaModel>
+}
+
+export type EnumClinicalSignEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignEventType | Prisma.EnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignEventTypeFilter<$PrismaModel> | $Enums.ClinicalSignEventType
+}
+
+export type EnumClinicalSignObservationOriginFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignObservationOrigin | Prisma.EnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel> | $Enums.ClinicalSignObservationOrigin
+}
+
+export type EnumClinicalSignEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignEventType | Prisma.EnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.ClinicalSignEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClinicalSignEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClinicalSignEventTypeFilter<$PrismaModel>
+}
+
+export type EnumClinicalSignObservationOriginWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignObservationOrigin | Prisma.EnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignObservationOriginWithAggregatesFilter<$PrismaModel> | $Enums.ClinicalSignObservationOrigin
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1602,6 +1653,57 @@ export type NestedEnumCorrespondenceNatureWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel>
   _max?: Prisma.NestedEnumCorrespondenceNatureFilter<$PrismaModel>
+}
+
+export type NestedEnumClinicalSignStatusNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignStatus | Prisma.EnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClinicalSignStatusNullableFilter<$PrismaModel> | $Enums.ClinicalSignStatus | null
+}
+
+export type NestedEnumClinicalSignStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignStatus | Prisma.EnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  in?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.ClinicalSignStatus[] | Prisma.ListEnumClinicalSignStatusFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumClinicalSignStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.ClinicalSignStatus | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClinicalSignStatusNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClinicalSignStatusNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumClinicalSignEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignEventType | Prisma.EnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignEventTypeFilter<$PrismaModel> | $Enums.ClinicalSignEventType
+}
+
+export type NestedEnumClinicalSignObservationOriginFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignObservationOrigin | Prisma.EnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel> | $Enums.ClinicalSignObservationOrigin
+}
+
+export type NestedEnumClinicalSignEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignEventType | Prisma.EnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignEventType[] | Prisma.ListEnumClinicalSignEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.ClinicalSignEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClinicalSignEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClinicalSignEventTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumClinicalSignObservationOriginWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ClinicalSignObservationOrigin | Prisma.EnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  in?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ClinicalSignObservationOrigin[] | Prisma.ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumClinicalSignObservationOriginWithAggregatesFilter<$PrismaModel> | $Enums.ClinicalSignObservationOrigin
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel>
 }
 
 

@@ -89,7 +89,9 @@ export const ModelName = {
   ClinicalSignDefinition: 'ClinicalSignDefinition',
   ClinicalTypeDefinition: 'ClinicalTypeDefinition',
   ClinicalSignTypeCorrespondence: 'ClinicalSignTypeCorrespondence',
-  ClinicalTypeCorrespondenceActivation: 'ClinicalTypeCorrespondenceActivation'
+  ClinicalTypeCorrespondenceActivation: 'ClinicalTypeCorrespondenceActivation',
+  PatientClinicalSign: 'PatientClinicalSign',
+  PatientClinicalSignObservation: 'PatientClinicalSignObservation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -682,6 +684,50 @@ export const ClinicalTypeCorrespondenceActivationScalarFieldEnum = {
 } as const
 
 export type ClinicalTypeCorrespondenceActivationScalarFieldEnum = (typeof ClinicalTypeCorrespondenceActivationScalarFieldEnum)[keyof typeof ClinicalTypeCorrespondenceActivationScalarFieldEnum]
+
+
+export const PatientClinicalSignScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  patientId: 'patientId',
+  signDefinitionId: 'signDefinitionId',
+  currentStatus: 'currentStatus',
+  statusAsOf: 'statusAsOf',
+  lastEventSeq: 'lastEventSeq',
+  lastStatusEventSeq: 'lastStatusEventSeq',
+  lastConfirmedEventId: 'lastConfirmedEventId',
+  lastConfirmedByMembershipId: 'lastConfirmedByMembershipId',
+  lastConfirmedAt: 'lastConfirmedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PatientClinicalSignScalarFieldEnum = (typeof PatientClinicalSignScalarFieldEnum)[keyof typeof PatientClinicalSignScalarFieldEnum]
+
+
+export const PatientClinicalSignObservationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  patientId: 'patientId',
+  signDefinitionId: 'signDefinitionId',
+  eventType: 'eventType',
+  observedStatus: 'observedStatus',
+  sourcesObservation: 'sourcesObservation',
+  originType: 'originType',
+  originRef: 'originRef',
+  documentedByMembershipId: 'documentedByMembershipId',
+  documentedAt: 'documentedAt',
+  note: 'note',
+  eventSeq: 'eventSeq',
+  supersedesEventId: 'supersedesEventId',
+  confirmsEventId: 'confirmsEventId',
+  clearsEventId: 'clearsEventId',
+  reasonEventId: 'reasonEventId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PatientClinicalSignObservationScalarFieldEnum = (typeof PatientClinicalSignObservationScalarFieldEnum)[keyof typeof PatientClinicalSignObservationScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1,0 +1,24 @@
+/**
+ * NABRA — Unified clinical workflow module (Phase 2.2-B).
+ *
+ * Imported into AppModule ONLY when UNIFIED_CLINICAL_WORKFLOW_ENABLED ===
+ * 'true' (config/env.ts — fail closed, disabled by default), following the
+ * repository's feature-flag pattern. In a default deployment the routes do
+ * not exist at all: the unified workflow is not clinically active until the
+ * deployment owner explicitly enables it (and, for profiling, until the
+ * clinic's correspondences are clinically activated).
+ *
+ * The legacy 42-sign classification workflow is untouched by this module.
+ */
+import { Module } from '@nestjs/common';
+import { CommonModule } from '../../common/common.module.js';
+import { RegistryService } from './registry.service.js';
+import { UnifiedRegistryController } from './unified-registry.controller.js';
+
+@Module({
+  imports: [CommonModule],
+  controllers: [UnifiedRegistryController],
+  providers: [RegistryService],
+  exports: [RegistryService],
+})
+export class UnifiedClinicalModule {}

@@ -261,6 +261,11 @@ model ClinicMembership {
   therapySessions       TherapySession[]
   auditLogs             AuditLog[]
 
+  // Phase 2.2-B: registry authorship (documented observations) and clinical
+  // confirmations authored by this member.
+  documentedObservations PatientClinicalSignObservation[] @relation("ObservationDocumentedBy")
+  signConfirmations      PatientClinicalSign[]            @relation("SignConfirmedBy")
+
   @@unique([clinicId, userId])
   @@unique([id, clinicId])
   @@index([userId, status])
@@ -355,6 +360,11 @@ model Patient {
   consents        Consent[]
   assessments     Assessment[]
   therapySessions TherapySession[]
+
+  // Phase 2.2-B: unified clinical-sign registry (projection + immutable
+  // observation events) — see PatientClinicalSign / PatientClinicalSignObservation.
+  clinicalSigns           PatientClinicalSign[]
+  clinicalSignObservations PatientClinicalSignObservation[]
 
   @@unique([id, clinicId])
   @@unique([clinicId, patientCode])
@@ -907,6 +917,10 @@ model ClinicalSignDefinition {
   source          ReferenceSource                  @relation(fields: [sourceKey], references: [key], onDelete: Restrict)
   correspondences ClinicalSignTypeCorrespondence[]
 
+  // Phase 2.2-B: registry usage of this global definition.
+  patientSigns  PatientClinicalSign[]
+  observations  PatientClinicalSignObservation[]
+
   @@index([category])
 }
 
@@ -964,4 +978,117 @@ model ClinicalTypeCorrespondenceActivation {
 
   @@unique([clinicId, correspondenceId])
   @@index([clinicId])
+}
+
+// -------------------------
+// PATIENT CLINICAL-SIGN REGISTRY (Phase 2.2-B — unified workflow foundation)
+//
+// Two-layer model approved in the Phase 2.1 architecture chain:
+//   1. PatientClinicalSignObservation — APPEND-ONLY, IMMUTABLE event log.
+//      Every documentation/confirmation act inserts one event; existing
+//      events are never updated or deleted (Restrict everywhere). Sources
+//      are frozen per event (D-13); union is computed at read time.
+//      A CONFIRMED event covers EXACTLY the status-bearing event referenced
+//      by confirmsEventId (observation-scoped confirmation — equal status
+//      values never inherit confirmation). A newer status-bearing event
+//      supersedes prior confirmation even at equal status value (master
+//      brief §8); supersession is recorded with an explicit
+//      VALIDATION_CLEARED event in the same transaction.
+//   2. PatientClinicalSign — current-state projection, unique per
+//      (clinic, patient, sign). Transactionally maintained cache of the
+//      log-derived state; rebuildable from the log (log = source of truth).
+//
+// Pending owner decisions deliberately NOT implemented here: D-17
+// (duplicate-confirmation policy — multiple confirmations are stored as
+// distinct events, newest covering the current observation is effective),
+// D-18 (separate ConfirmationLifecycle metadata table — effectiveness is
+// derived from the log; the projection cache is maintained transactionally).
+//
+// This phase adds NO automatic clinical conclusions: the registry is
+// documentation state. Profiling (Phase 2.2-D) consumes it only under the
+// activation/validation gates, and a profiling proposal is never a diagnosis.
+// -------------------------
+
+enum ClinicalSignStatus {
+  PRESENT
+  ABSENT_AFTER_ASSESSMENT
+  NOT_EVALUATED
+  UNKNOWN
+}
+
+enum ClinicalSignEventType {
+  STATUS_OBSERVED
+  STATUS_CORRECTION
+  CONFIRMED
+  VALIDATION_CLEARED
+}
+
+enum ClinicalSignObservationOrigin {
+  ASSESSMENT_TASK
+  ASSESSMENT_OBSERVATION
+  FICHE_STAGE
+  DIRECT_ENTRY
+  CLINICIAN_IMPORT
+}
+
+model PatientClinicalSign {
+  id                          String              @id @default(uuid()) @db.Uuid
+  clinicId                    String              @db.Uuid
+  patientId                   String              @db.Uuid
+  signDefinitionId            String              @db.Uuid
+  currentStatus               ClinicalSignStatus?
+  statusAsOf                  DateTime?           @db.Timestamptz(3)
+  lastEventSeq                Int                 @default(0)
+  lastStatusEventSeq          Int?
+  lastConfirmedEventId        String?             @db.Uuid
+  lastConfirmedByMembershipId String?             @db.Uuid
+  lastConfirmedAt             DateTime?           @db.Timestamptz(3)
+  createdAt                   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt                   DateTime            @updatedAt @db.Timestamptz(3)
+
+  patient        Patient                 @relation(fields: [patientId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  signDefinition ClinicalSignDefinition  @relation(fields: [signDefinitionId], references: [id], onDelete: Restrict)
+  lastConfirmedBy ClinicMembership?      @relation("SignConfirmedBy", fields: [lastConfirmedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
+
+  @@unique([clinicId, patientId, signDefinitionId])
+  @@index([clinicId, patientId])
+}
+
+model PatientClinicalSignObservation {
+  id                        String                          @id @default(uuid()) @db.Uuid
+  clinicId                  String                          @db.Uuid
+  patientId                 String                          @db.Uuid
+  signDefinitionId          String                          @db.Uuid
+  eventType                 ClinicalSignEventType
+  observedStatus            ClinicalSignStatus?
+  sourcesObservation        String[]
+  originType                ClinicalSignObservationOrigin
+  originRef                 String?                         @db.VarChar(160)
+  documentedByMembershipId  String                          @db.Uuid
+  documentedAt              DateTime                        @default(now()) @db.Timestamptz(3)
+  note                      String?
+  eventSeq                  Int
+  supersedesEventId         String?                         @db.Uuid
+  confirmsEventId           String?                         @db.Uuid
+  clearsEventId             String?                         @db.Uuid
+  reasonEventId             String?                         @db.Uuid
+  createdAt                 DateTime                        @default(now()) @db.Timestamptz(3)
+  updatedAt                 DateTime                        @updatedAt @db.Timestamptz(3)
+
+  patient        Patient                @relation(fields: [patientId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  signDefinition ClinicalSignDefinition @relation(fields: [signDefinitionId], references: [id], onDelete: Restrict)
+  documentedBy   ClinicMembership       @relation("ObservationDocumentedBy", fields: [documentedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
+
+  supersedesEvent PatientClinicalSignObservation?  @relation("ObservationSupersedes", fields: [supersedesEventId], references: [id], onDelete: Restrict)
+  supersededBy    PatientClinicalSignObservation[] @relation("ObservationSupersedes")
+  confirmsEvent   PatientClinicalSignObservation?  @relation("ObservationConfirms", fields: [confirmsEventId], references: [id], onDelete: Restrict)
+  confirming      PatientClinicalSignObservation[] @relation("ObservationConfirms")
+  clearsEvent     PatientClinicalSignObservation?  @relation("ObservationClears", fields: [clearsEventId], references: [id], onDelete: Restrict)
+  clearedBy       PatientClinicalSignObservation[] @relation("ObservationClears")
+  reasonEvent     PatientClinicalSignObservation?  @relation("ObservationClearReason", fields: [reasonEventId], references: [id], onDelete: Restrict)
+  clearingReason  PatientClinicalSignObservation[] @relation("ObservationClearReason")
+
+  @@unique([clinicId, patientId, signDefinitionId, eventSeq])
+  @@index([clinicId, patientId, signDefinitionId])
+  @@index([clinicId, patientId, eventType])
 }
