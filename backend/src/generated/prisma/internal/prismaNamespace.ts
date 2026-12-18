@@ -437,7 +437,9 @@ export const ModelName = {
   ClinicalSignTypeCorrespondence: 'ClinicalSignTypeCorrespondence',
   ClinicalTypeCorrespondenceActivation: 'ClinicalTypeCorrespondenceActivation',
   PatientClinicalSign: 'PatientClinicalSign',
-  PatientClinicalSignObservation: 'PatientClinicalSignObservation'
+  PatientClinicalSignObservation: 'PatientClinicalSignObservation',
+  FicheEvaluation: 'FicheEvaluation',
+  FicheStageRow: 'FicheStageRow'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -453,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "dysarthriaClassification" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote" | "notificationRead" | "notificationDismissal" | "referenceSource" | "clinicalSignDefinition" | "clinicalTypeDefinition" | "clinicalSignTypeCorrespondence" | "clinicalTypeCorrespondenceActivation" | "patientClinicalSign" | "patientClinicalSignObservation"
+    modelProps: "user" | "userSession" | "userPreference" | "clinic" | "clinicSetting" | "clinicMembership" | "invitation" | "onboardingVerification" | "patient" | "patientContact" | "patientAssignment" | "consent" | "assessment" | "assessmentDomain" | "assessmentTask" | "questionnaireResponse" | "clinicalSign" | "dysarthriaClassification" | "clinicalObservation" | "clinicalComparison" | "severityAssessment" | "clinicalReport" | "therapySession" | "auditLog" | "bootstrapState" | "assessmentTemplate" | "assessmentTemplateVersion" | "audioRecording" | "dspJob" | "dspResult" | "dspMeasurement" | "therapyNote" | "notificationRead" | "notificationDismissal" | "referenceSource" | "clinicalSignDefinition" | "clinicalTypeDefinition" | "clinicalSignTypeCorrespondence" | "clinicalTypeCorrespondenceActivation" | "patientClinicalSign" | "patientClinicalSignObservation" | "ficheEvaluation" | "ficheStageRow"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3491,6 +3493,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    FicheEvaluation: {
+      payload: Prisma.$FicheEvaluationPayload<ExtArgs>
+      fields: Prisma.FicheEvaluationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FicheEvaluationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FicheEvaluationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>
+        }
+        findFirst: {
+          args: Prisma.FicheEvaluationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FicheEvaluationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>
+        }
+        findMany: {
+          args: Prisma.FicheEvaluationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>[]
+        }
+        create: {
+          args: Prisma.FicheEvaluationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>
+        }
+        createMany: {
+          args: Prisma.FicheEvaluationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FicheEvaluationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>[]
+        }
+        delete: {
+          args: Prisma.FicheEvaluationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>
+        }
+        update: {
+          args: Prisma.FicheEvaluationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>
+        }
+        deleteMany: {
+          args: Prisma.FicheEvaluationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FicheEvaluationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FicheEvaluationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>[]
+        }
+        upsert: {
+          args: Prisma.FicheEvaluationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheEvaluationPayload>
+        }
+        aggregate: {
+          args: Prisma.FicheEvaluationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFicheEvaluation>
+        }
+        groupBy: {
+          args: Prisma.FicheEvaluationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FicheEvaluationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FicheEvaluationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FicheEvaluationCountAggregateOutputType> | number
+        }
+      }
+    }
+    FicheStageRow: {
+      payload: Prisma.$FicheStageRowPayload<ExtArgs>
+      fields: Prisma.FicheStageRowFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FicheStageRowFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FicheStageRowFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>
+        }
+        findFirst: {
+          args: Prisma.FicheStageRowFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FicheStageRowFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>
+        }
+        findMany: {
+          args: Prisma.FicheStageRowFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>[]
+        }
+        create: {
+          args: Prisma.FicheStageRowCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>
+        }
+        createMany: {
+          args: Prisma.FicheStageRowCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FicheStageRowCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>[]
+        }
+        delete: {
+          args: Prisma.FicheStageRowDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>
+        }
+        update: {
+          args: Prisma.FicheStageRowUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>
+        }
+        deleteMany: {
+          args: Prisma.FicheStageRowDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FicheStageRowUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FicheStageRowUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>[]
+        }
+        upsert: {
+          args: Prisma.FicheStageRowUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FicheStageRowPayload>
+        }
+        aggregate: {
+          args: Prisma.FicheStageRowAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFicheStageRow>
+        }
+        groupBy: {
+          args: Prisma.FicheStageRowGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FicheStageRowGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FicheStageRowCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FicheStageRowCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4150,6 +4300,39 @@ export const PatientClinicalSignObservationScalarFieldEnum = {
 export type PatientClinicalSignObservationScalarFieldEnum = (typeof PatientClinicalSignObservationScalarFieldEnum)[keyof typeof PatientClinicalSignObservationScalarFieldEnum]
 
 
+export const FicheEvaluationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  patientId: 'patientId',
+  assessmentId: 'assessmentId',
+  status: 'status',
+  openedAt: 'openedAt',
+  terminatedAt: 'terminatedAt',
+  terminatedByMembershipId: 'terminatedByMembershipId',
+  reopenedAt: 'reopenedAt',
+  reopenCount: 'reopenCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FicheEvaluationScalarFieldEnum = (typeof FicheEvaluationScalarFieldEnum)[keyof typeof FicheEvaluationScalarFieldEnum]
+
+
+export const FicheStageRowScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  ficheId: 'ficheId',
+  stageNo: 'stageNo',
+  completed: 'completed',
+  responses: 'responses',
+  updatedByMembershipId: 'updatedByMembershipId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FicheStageRowScalarFieldEnum = (typeof FicheStageRowScalarFieldEnum)[keyof typeof FicheStageRowScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4686,6 +4869,20 @@ export type EnumClinicalSignObservationOriginFieldRefInput<$PrismaModel> = Field
 export type ListEnumClinicalSignObservationOriginFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ClinicalSignObservationOrigin[]'>
     
 
+
+/**
+ * Reference to a field of type 'FicheStatus'
+ */
+export type EnumFicheStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FicheStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'FicheStatus[]'
+ */
+export type ListEnumFicheStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FicheStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -4878,6 +5075,8 @@ export type GlobalOmitConfig = {
   clinicalTypeCorrespondenceActivation?: Prisma.ClinicalTypeCorrespondenceActivationOmit
   patientClinicalSign?: Prisma.PatientClinicalSignOmit
   patientClinicalSignObservation?: Prisma.PatientClinicalSignObservationOmit
+  ficheEvaluation?: Prisma.FicheEvaluationOmit
+  ficheStageRow?: Prisma.FicheStageRowOmit
 }
 
 /* Types for Logging */

@@ -211,6 +211,8 @@ export type ClinicMembershipWhereInput = {
   auditLogs?: Prisma.AuditLogListRelationFilter
   documentedObservations?: Prisma.PatientClinicalSignObservationListRelationFilter
   signConfirmations?: Prisma.PatientClinicalSignListRelationFilter
+  ficheTerminations?: Prisma.FicheEvaluationListRelationFilter
+  ficheStageEdits?: Prisma.FicheStageRowListRelationFilter
 }
 
 export type ClinicMembershipOrderByWithRelationInput = {
@@ -234,6 +236,8 @@ export type ClinicMembershipOrderByWithRelationInput = {
   auditLogs?: Prisma.AuditLogOrderByRelationAggregateInput
   documentedObservations?: Prisma.PatientClinicalSignObservationOrderByRelationAggregateInput
   signConfirmations?: Prisma.PatientClinicalSignOrderByRelationAggregateInput
+  ficheTerminations?: Prisma.FicheEvaluationOrderByRelationAggregateInput
+  ficheStageEdits?: Prisma.FicheStageRowOrderByRelationAggregateInput
 }
 
 export type ClinicMembershipWhereUniqueInput = Prisma.AtLeast<{
@@ -262,6 +266,8 @@ export type ClinicMembershipWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.AuditLogListRelationFilter
   documentedObservations?: Prisma.PatientClinicalSignObservationListRelationFilter
   signConfirmations?: Prisma.PatientClinicalSignListRelationFilter
+  ficheTerminations?: Prisma.FicheEvaluationListRelationFilter
+  ficheStageEdits?: Prisma.FicheStageRowListRelationFilter
 }, "id" | "clinicId_userId" | "id_clinicId">
 
 export type ClinicMembershipOrderByWithAggregationInput = {
@@ -309,6 +315,8 @@ export type ClinicMembershipCreateInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateInput = {
@@ -330,6 +338,8 @@ export type ClinicMembershipUncheckedCreateInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUpdateInput = {
@@ -351,6 +361,8 @@ export type ClinicMembershipUpdateInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateInput = {
@@ -372,6 +384,8 @@ export type ClinicMembershipUncheckedUpdateInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateManyInput = {
@@ -714,6 +728,36 @@ export type ClinicMembershipUpdateOneRequiredWithoutDocumentedObservationsNested
   update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicMembershipUpdateToOneWithWhereWithoutDocumentedObservationsInput, Prisma.ClinicMembershipUpdateWithoutDocumentedObservationsInput>, Prisma.ClinicMembershipUncheckedUpdateWithoutDocumentedObservationsInput>
 }
 
+export type ClinicMembershipCreateNestedOneWithoutFicheTerminationsInput = {
+  create?: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheTerminationsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheTerminationsInput>
+  connectOrCreate?: Prisma.ClinicMembershipCreateOrConnectWithoutFicheTerminationsInput
+  connect?: Prisma.ClinicMembershipWhereUniqueInput
+}
+
+export type ClinicMembershipUpdateOneWithoutFicheTerminationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheTerminationsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheTerminationsInput>
+  connectOrCreate?: Prisma.ClinicMembershipCreateOrConnectWithoutFicheTerminationsInput
+  upsert?: Prisma.ClinicMembershipUpsertWithoutFicheTerminationsInput
+  disconnect?: Prisma.ClinicMembershipWhereInput | boolean
+  delete?: Prisma.ClinicMembershipWhereInput | boolean
+  connect?: Prisma.ClinicMembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicMembershipUpdateToOneWithWhereWithoutFicheTerminationsInput, Prisma.ClinicMembershipUpdateWithoutFicheTerminationsInput>, Prisma.ClinicMembershipUncheckedUpdateWithoutFicheTerminationsInput>
+}
+
+export type ClinicMembershipCreateNestedOneWithoutFicheStageEditsInput = {
+  create?: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheStageEditsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheStageEditsInput>
+  connectOrCreate?: Prisma.ClinicMembershipCreateOrConnectWithoutFicheStageEditsInput
+  connect?: Prisma.ClinicMembershipWhereUniqueInput
+}
+
+export type ClinicMembershipUpdateOneRequiredWithoutFicheStageEditsNestedInput = {
+  create?: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheStageEditsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheStageEditsInput>
+  connectOrCreate?: Prisma.ClinicMembershipCreateOrConnectWithoutFicheStageEditsInput
+  upsert?: Prisma.ClinicMembershipUpsertWithoutFicheStageEditsInput
+  connect?: Prisma.ClinicMembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ClinicMembershipUpdateToOneWithWhereWithoutFicheStageEditsInput, Prisma.ClinicMembershipUpdateWithoutFicheStageEditsInput>, Prisma.ClinicMembershipUncheckedUpdateWithoutFicheStageEditsInput>
+}
+
 export type ClinicMembershipCreateWithoutUserInput = {
   id?: string
   role: $Enums.ClinicRole
@@ -732,6 +776,8 @@ export type ClinicMembershipCreateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutUserInput = {
@@ -752,6 +798,8 @@ export type ClinicMembershipUncheckedCreateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutUserInput = {
@@ -811,6 +859,8 @@ export type ClinicMembershipCreateWithoutClinicInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutClinicInput = {
@@ -831,6 +881,8 @@ export type ClinicMembershipUncheckedCreateWithoutClinicInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutClinicInput = {
@@ -877,6 +929,8 @@ export type ClinicMembershipCreateWithoutInvitationsSentInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutInvitationsSentInput = {
@@ -897,6 +951,8 @@ export type ClinicMembershipUncheckedCreateWithoutInvitationsSentInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutInvitationsSentInput = {
@@ -933,6 +989,8 @@ export type ClinicMembershipUpdateWithoutInvitationsSentInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutInvitationsSentInput = {
@@ -953,6 +1011,8 @@ export type ClinicMembershipUncheckedUpdateWithoutInvitationsSentInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutCreatedPatientsInput = {
@@ -973,6 +1033,8 @@ export type ClinicMembershipCreateWithoutCreatedPatientsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutCreatedPatientsInput = {
@@ -993,6 +1055,8 @@ export type ClinicMembershipUncheckedCreateWithoutCreatedPatientsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutCreatedPatientsInput = {
@@ -1029,6 +1093,8 @@ export type ClinicMembershipUpdateWithoutCreatedPatientsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutCreatedPatientsInput = {
@@ -1049,6 +1115,8 @@ export type ClinicMembershipUncheckedUpdateWithoutCreatedPatientsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutAssignmentsAsAssigneeInput = {
@@ -1069,6 +1137,8 @@ export type ClinicMembershipCreateWithoutAssignmentsAsAssigneeInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutAssignmentsAsAssigneeInput = {
@@ -1089,6 +1159,8 @@ export type ClinicMembershipUncheckedCreateWithoutAssignmentsAsAssigneeInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutAssignmentsAsAssigneeInput = {
@@ -1114,6 +1186,8 @@ export type ClinicMembershipCreateWithoutAssignmentsCreatedInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutAssignmentsCreatedInput = {
@@ -1134,6 +1208,8 @@ export type ClinicMembershipUncheckedCreateWithoutAssignmentsCreatedInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutAssignmentsCreatedInput = {
@@ -1170,6 +1246,8 @@ export type ClinicMembershipUpdateWithoutAssignmentsAsAssigneeInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutAssignmentsAsAssigneeInput = {
@@ -1190,6 +1268,8 @@ export type ClinicMembershipUncheckedUpdateWithoutAssignmentsAsAssigneeInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUpsertWithoutAssignmentsCreatedInput = {
@@ -1221,6 +1301,8 @@ export type ClinicMembershipUpdateWithoutAssignmentsCreatedInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutAssignmentsCreatedInput = {
@@ -1241,6 +1323,8 @@ export type ClinicMembershipUncheckedUpdateWithoutAssignmentsCreatedInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutConsentsRecordedInput = {
@@ -1261,6 +1345,8 @@ export type ClinicMembershipCreateWithoutConsentsRecordedInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutConsentsRecordedInput = {
@@ -1281,6 +1367,8 @@ export type ClinicMembershipUncheckedCreateWithoutConsentsRecordedInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutConsentsRecordedInput = {
@@ -1317,6 +1405,8 @@ export type ClinicMembershipUpdateWithoutConsentsRecordedInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutConsentsRecordedInput = {
@@ -1337,6 +1427,8 @@ export type ClinicMembershipUncheckedUpdateWithoutConsentsRecordedInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutAssessmentsInput = {
@@ -1357,6 +1449,8 @@ export type ClinicMembershipCreateWithoutAssessmentsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutAssessmentsInput = {
@@ -1377,6 +1471,8 @@ export type ClinicMembershipUncheckedCreateWithoutAssessmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutAssessmentsInput = {
@@ -1413,6 +1509,8 @@ export type ClinicMembershipUpdateWithoutAssessmentsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutAssessmentsInput = {
@@ -1433,6 +1531,8 @@ export type ClinicMembershipUncheckedUpdateWithoutAssessmentsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutFinalizedReportsInput = {
@@ -1453,6 +1553,8 @@ export type ClinicMembershipCreateWithoutFinalizedReportsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutFinalizedReportsInput = {
@@ -1473,6 +1575,8 @@ export type ClinicMembershipUncheckedCreateWithoutFinalizedReportsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutFinalizedReportsInput = {
@@ -1509,6 +1613,8 @@ export type ClinicMembershipUpdateWithoutFinalizedReportsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutFinalizedReportsInput = {
@@ -1529,6 +1635,8 @@ export type ClinicMembershipUncheckedUpdateWithoutFinalizedReportsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutTherapySessionsInput = {
@@ -1549,6 +1657,8 @@ export type ClinicMembershipCreateWithoutTherapySessionsInput = {
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutTherapySessionsInput = {
@@ -1569,6 +1679,8 @@ export type ClinicMembershipUncheckedCreateWithoutTherapySessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutTherapySessionsInput = {
@@ -1605,6 +1717,8 @@ export type ClinicMembershipUpdateWithoutTherapySessionsInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutTherapySessionsInput = {
@@ -1625,6 +1739,8 @@ export type ClinicMembershipUncheckedUpdateWithoutTherapySessionsInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutAuditLogsInput = {
@@ -1645,6 +1761,8 @@ export type ClinicMembershipCreateWithoutAuditLogsInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutClinicianInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutAuditLogsInput = {
@@ -1665,6 +1783,8 @@ export type ClinicMembershipUncheckedCreateWithoutAuditLogsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutClinicianInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutAuditLogsInput = {
@@ -1701,6 +1821,8 @@ export type ClinicMembershipUpdateWithoutAuditLogsInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutClinicianNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutAuditLogsInput = {
@@ -1721,6 +1843,8 @@ export type ClinicMembershipUncheckedUpdateWithoutAuditLogsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutClinicianNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutSignConfirmationsInput = {
@@ -1741,6 +1865,8 @@ export type ClinicMembershipCreateWithoutSignConfirmationsInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutClinicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutSignConfirmationsInput = {
@@ -1761,6 +1887,8 @@ export type ClinicMembershipUncheckedCreateWithoutSignConfirmationsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutClinicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutSignConfirmationsInput = {
@@ -1797,6 +1925,8 @@ export type ClinicMembershipUpdateWithoutSignConfirmationsInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutClinicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutSignConfirmationsInput = {
@@ -1817,6 +1947,8 @@ export type ClinicMembershipUncheckedUpdateWithoutSignConfirmationsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutClinicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipCreateWithoutDocumentedObservationsInput = {
@@ -1837,6 +1969,8 @@ export type ClinicMembershipCreateWithoutDocumentedObservationsInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutClinicianInput
   auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
   signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipUncheckedCreateWithoutDocumentedObservationsInput = {
@@ -1857,6 +1991,8 @@ export type ClinicMembershipUncheckedCreateWithoutDocumentedObservationsInput = 
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutClinicianInput
   auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
 }
 
 export type ClinicMembershipCreateOrConnectWithoutDocumentedObservationsInput = {
@@ -1893,6 +2029,8 @@ export type ClinicMembershipUpdateWithoutDocumentedObservationsInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutClinicianNestedInput
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutDocumentedObservationsInput = {
@@ -1913,6 +2051,216 @@ export type ClinicMembershipUncheckedUpdateWithoutDocumentedObservationsInput = 
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutClinicianNestedInput
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type ClinicMembershipCreateWithoutFicheTerminationsInput = {
+  id?: string
+  role: $Enums.ClinicRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  createdPatients?: Prisma.PatientCreateNestedManyWithoutCreatedByMembershipInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentCreateNestedManyWithoutAssigneeMembershipInput
+  assignmentsCreated?: Prisma.PatientAssignmentCreateNestedManyWithoutAssignedByMembershipInput
+  invitationsSent?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  consentsRecorded?: Prisma.ConsentCreateNestedManyWithoutRecordedByInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClinicianInput
+  finalizedReports?: Prisma.ClinicalReportCreateNestedManyWithoutFinalizedByInput
+  therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutClinicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
+  signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheStageEdits?: Prisma.FicheStageRowCreateNestedManyWithoutUpdatedByInput
+}
+
+export type ClinicMembershipUncheckedCreateWithoutFicheTerminationsInput = {
+  id?: string
+  clinicId: string
+  userId: string
+  role: $Enums.ClinicRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdPatients?: Prisma.PatientUncheckedCreateNestedManyWithoutCreatedByMembershipInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutAssigneeMembershipInput
+  assignmentsCreated?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutAssignedByMembershipInput
+  invitationsSent?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  consentsRecorded?: Prisma.ConsentUncheckedCreateNestedManyWithoutRecordedByInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClinicianInput
+  finalizedReports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutFinalizedByInput
+  therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutClinicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
+  signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedCreateNestedManyWithoutUpdatedByInput
+}
+
+export type ClinicMembershipCreateOrConnectWithoutFicheTerminationsInput = {
+  where: Prisma.ClinicMembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheTerminationsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheTerminationsInput>
+}
+
+export type ClinicMembershipUpsertWithoutFicheTerminationsInput = {
+  update: Prisma.XOR<Prisma.ClinicMembershipUpdateWithoutFicheTerminationsInput, Prisma.ClinicMembershipUncheckedUpdateWithoutFicheTerminationsInput>
+  create: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheTerminationsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheTerminationsInput>
+  where?: Prisma.ClinicMembershipWhereInput
+}
+
+export type ClinicMembershipUpdateToOneWithWhereWithoutFicheTerminationsInput = {
+  where?: Prisma.ClinicMembershipWhereInput
+  data: Prisma.XOR<Prisma.ClinicMembershipUpdateWithoutFicheTerminationsInput, Prisma.ClinicMembershipUncheckedUpdateWithoutFicheTerminationsInput>
+}
+
+export type ClinicMembershipUpdateWithoutFicheTerminationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumClinicRoleFieldUpdateOperationsInput | $Enums.ClinicRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  createdPatients?: Prisma.PatientUpdateManyWithoutCreatedByMembershipNestedInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentUpdateManyWithoutAssigneeMembershipNestedInput
+  assignmentsCreated?: Prisma.PatientAssignmentUpdateManyWithoutAssignedByMembershipNestedInput
+  invitationsSent?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  consentsRecorded?: Prisma.ConsentUpdateManyWithoutRecordedByNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClinicianNestedInput
+  finalizedReports?: Prisma.ClinicalReportUpdateManyWithoutFinalizedByNestedInput
+  therapySessions?: Prisma.TherapySessionUpdateManyWithoutClinicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
+  signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type ClinicMembershipUncheckedUpdateWithoutFicheTerminationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumClinicRoleFieldUpdateOperationsInput | $Enums.ClinicRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdPatients?: Prisma.PatientUncheckedUpdateManyWithoutCreatedByMembershipNestedInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutAssigneeMembershipNestedInput
+  assignmentsCreated?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutAssignedByMembershipNestedInput
+  invitationsSent?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  consentsRecorded?: Prisma.ConsentUncheckedUpdateManyWithoutRecordedByNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClinicianNestedInput
+  finalizedReports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutFinalizedByNestedInput
+  therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutClinicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
+  signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
+}
+
+export type ClinicMembershipCreateWithoutFicheStageEditsInput = {
+  id?: string
+  role: $Enums.ClinicRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  createdPatients?: Prisma.PatientCreateNestedManyWithoutCreatedByMembershipInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentCreateNestedManyWithoutAssigneeMembershipInput
+  assignmentsCreated?: Prisma.PatientAssignmentCreateNestedManyWithoutAssignedByMembershipInput
+  invitationsSent?: Prisma.InvitationCreateNestedManyWithoutInvitedByInput
+  consentsRecorded?: Prisma.ConsentCreateNestedManyWithoutRecordedByInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutClinicianInput
+  finalizedReports?: Prisma.ClinicalReportCreateNestedManyWithoutFinalizedByInput
+  therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutClinicianInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutActorMembershipInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutDocumentedByInput
+  signConfirmations?: Prisma.PatientClinicalSignCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationCreateNestedManyWithoutTerminatedByInput
+}
+
+export type ClinicMembershipUncheckedCreateWithoutFicheStageEditsInput = {
+  id?: string
+  clinicId: string
+  userId: string
+  role: $Enums.ClinicRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdPatients?: Prisma.PatientUncheckedCreateNestedManyWithoutCreatedByMembershipInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutAssigneeMembershipInput
+  assignmentsCreated?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutAssignedByMembershipInput
+  invitationsSent?: Prisma.InvitationUncheckedCreateNestedManyWithoutInvitedByInput
+  consentsRecorded?: Prisma.ConsentUncheckedCreateNestedManyWithoutRecordedByInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutClinicianInput
+  finalizedReports?: Prisma.ClinicalReportUncheckedCreateNestedManyWithoutFinalizedByInput
+  therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutClinicianInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutActorMembershipInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutDocumentedByInput
+  signConfirmations?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutLastConfirmedByInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutTerminatedByInput
+}
+
+export type ClinicMembershipCreateOrConnectWithoutFicheStageEditsInput = {
+  where: Prisma.ClinicMembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheStageEditsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheStageEditsInput>
+}
+
+export type ClinicMembershipUpsertWithoutFicheStageEditsInput = {
+  update: Prisma.XOR<Prisma.ClinicMembershipUpdateWithoutFicheStageEditsInput, Prisma.ClinicMembershipUncheckedUpdateWithoutFicheStageEditsInput>
+  create: Prisma.XOR<Prisma.ClinicMembershipCreateWithoutFicheStageEditsInput, Prisma.ClinicMembershipUncheckedCreateWithoutFicheStageEditsInput>
+  where?: Prisma.ClinicMembershipWhereInput
+}
+
+export type ClinicMembershipUpdateToOneWithWhereWithoutFicheStageEditsInput = {
+  where?: Prisma.ClinicMembershipWhereInput
+  data: Prisma.XOR<Prisma.ClinicMembershipUpdateWithoutFicheStageEditsInput, Prisma.ClinicMembershipUncheckedUpdateWithoutFicheStageEditsInput>
+}
+
+export type ClinicMembershipUpdateWithoutFicheStageEditsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumClinicRoleFieldUpdateOperationsInput | $Enums.ClinicRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  createdPatients?: Prisma.PatientUpdateManyWithoutCreatedByMembershipNestedInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentUpdateManyWithoutAssigneeMembershipNestedInput
+  assignmentsCreated?: Prisma.PatientAssignmentUpdateManyWithoutAssignedByMembershipNestedInput
+  invitationsSent?: Prisma.InvitationUpdateManyWithoutInvitedByNestedInput
+  consentsRecorded?: Prisma.ConsentUpdateManyWithoutRecordedByNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutClinicianNestedInput
+  finalizedReports?: Prisma.ClinicalReportUpdateManyWithoutFinalizedByNestedInput
+  therapySessions?: Prisma.TherapySessionUpdateManyWithoutClinicianNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
+  signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+}
+
+export type ClinicMembershipUncheckedUpdateWithoutFicheStageEditsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumClinicRoleFieldUpdateOperationsInput | $Enums.ClinicRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdPatients?: Prisma.PatientUncheckedUpdateManyWithoutCreatedByMembershipNestedInput
+  assignmentsAsAssignee?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutAssigneeMembershipNestedInput
+  assignmentsCreated?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutAssignedByMembershipNestedInput
+  invitationsSent?: Prisma.InvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+  consentsRecorded?: Prisma.ConsentUncheckedUpdateManyWithoutRecordedByNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutClinicianNestedInput
+  finalizedReports?: Prisma.ClinicalReportUncheckedUpdateManyWithoutFinalizedByNestedInput
+  therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutClinicianNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
+  documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
+  signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
 }
 
 export type ClinicMembershipCreateManyUserInput = {
@@ -1942,6 +2290,8 @@ export type ClinicMembershipUpdateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutUserInput = {
@@ -1962,6 +2312,8 @@ export type ClinicMembershipUncheckedUpdateWithoutUserInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateManyWithoutUserInput = {
@@ -2000,6 +2352,8 @@ export type ClinicMembershipUpdateWithoutClinicInput = {
   auditLogs?: Prisma.AuditLogUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateWithoutClinicInput = {
@@ -2020,6 +2374,8 @@ export type ClinicMembershipUncheckedUpdateWithoutClinicInput = {
   auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutActorMembershipNestedInput
   documentedObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutDocumentedByNestedInput
   signConfirmations?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutLastConfirmedByNestedInput
+  ficheTerminations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutTerminatedByNestedInput
+  ficheStageEdits?: Prisma.FicheStageRowUncheckedUpdateManyWithoutUpdatedByNestedInput
 }
 
 export type ClinicMembershipUncheckedUpdateManyWithoutClinicInput = {
@@ -2048,6 +2404,8 @@ export type ClinicMembershipCountOutputType = {
   auditLogs: number
   documentedObservations: number
   signConfirmations: number
+  ficheTerminations: number
+  ficheStageEdits: number
 }
 
 export type ClinicMembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2062,6 +2420,8 @@ export type ClinicMembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.
   auditLogs?: boolean | ClinicMembershipCountOutputTypeCountAuditLogsArgs
   documentedObservations?: boolean | ClinicMembershipCountOutputTypeCountDocumentedObservationsArgs
   signConfirmations?: boolean | ClinicMembershipCountOutputTypeCountSignConfirmationsArgs
+  ficheTerminations?: boolean | ClinicMembershipCountOutputTypeCountFicheTerminationsArgs
+  ficheStageEdits?: boolean | ClinicMembershipCountOutputTypeCountFicheStageEditsArgs
 }
 
 /**
@@ -2151,6 +2511,20 @@ export type ClinicMembershipCountOutputTypeCountSignConfirmationsArgs<ExtArgs ex
   where?: Prisma.PatientClinicalSignWhereInput
 }
 
+/**
+ * ClinicMembershipCountOutputType without action
+ */
+export type ClinicMembershipCountOutputTypeCountFicheTerminationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FicheEvaluationWhereInput
+}
+
+/**
+ * ClinicMembershipCountOutputType without action
+ */
+export type ClinicMembershipCountOutputTypeCountFicheStageEditsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FicheStageRowWhereInput
+}
+
 
 export type ClinicMembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2173,6 +2547,8 @@ export type ClinicMembershipSelect<ExtArgs extends runtime.Types.Extensions.Inte
   auditLogs?: boolean | Prisma.ClinicMembership$auditLogsArgs<ExtArgs>
   documentedObservations?: boolean | Prisma.ClinicMembership$documentedObservationsArgs<ExtArgs>
   signConfirmations?: boolean | Prisma.ClinicMembership$signConfirmationsArgs<ExtArgs>
+  ficheTerminations?: boolean | Prisma.ClinicMembership$ficheTerminationsArgs<ExtArgs>
+  ficheStageEdits?: boolean | Prisma.ClinicMembership$ficheStageEditsArgs<ExtArgs>
   _count?: boolean | Prisma.ClinicMembershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["clinicMembership"]>
 
@@ -2225,6 +2601,8 @@ export type ClinicMembershipInclude<ExtArgs extends runtime.Types.Extensions.Int
   auditLogs?: boolean | Prisma.ClinicMembership$auditLogsArgs<ExtArgs>
   documentedObservations?: boolean | Prisma.ClinicMembership$documentedObservationsArgs<ExtArgs>
   signConfirmations?: boolean | Prisma.ClinicMembership$signConfirmationsArgs<ExtArgs>
+  ficheTerminations?: boolean | Prisma.ClinicMembership$ficheTerminationsArgs<ExtArgs>
+  ficheStageEdits?: boolean | Prisma.ClinicMembership$ficheStageEditsArgs<ExtArgs>
   _count?: boolean | Prisma.ClinicMembershipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ClinicMembershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2252,6 +2630,8 @@ export type $ClinicMembershipPayload<ExtArgs extends runtime.Types.Extensions.In
     auditLogs: Prisma.$AuditLogPayload<ExtArgs>[]
     documentedObservations: Prisma.$PatientClinicalSignObservationPayload<ExtArgs>[]
     signConfirmations: Prisma.$PatientClinicalSignPayload<ExtArgs>[]
+    ficheTerminations: Prisma.$FicheEvaluationPayload<ExtArgs>[]
+    ficheStageEdits: Prisma.$FicheStageRowPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2668,6 +3048,8 @@ export interface Prisma__ClinicMembershipClient<T, Null = never, ExtArgs extends
   auditLogs<T extends Prisma.ClinicMembership$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembership$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documentedObservations<T extends Prisma.ClinicMembership$documentedObservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembership$documentedObservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PatientClinicalSignObservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   signConfirmations<T extends Prisma.ClinicMembership$signConfirmationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembership$signConfirmationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PatientClinicalSignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ficheTerminations<T extends Prisma.ClinicMembership$ficheTerminationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembership$ficheTerminationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FicheEvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ficheStageEdits<T extends Prisma.ClinicMembership$ficheStageEditsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ClinicMembership$ficheStageEditsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FicheStageRowPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3366,6 +3748,54 @@ export type ClinicMembership$signConfirmationsArgs<ExtArgs extends runtime.Types
   take?: number
   skip?: number
   distinct?: Prisma.PatientClinicalSignScalarFieldEnum | Prisma.PatientClinicalSignScalarFieldEnum[]
+}
+
+/**
+ * ClinicMembership.ficheTerminations
+ */
+export type ClinicMembership$ficheTerminationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FicheEvaluation
+   */
+  select?: Prisma.FicheEvaluationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FicheEvaluation
+   */
+  omit?: Prisma.FicheEvaluationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FicheEvaluationInclude<ExtArgs> | null
+  where?: Prisma.FicheEvaluationWhereInput
+  orderBy?: Prisma.FicheEvaluationOrderByWithRelationInput | Prisma.FicheEvaluationOrderByWithRelationInput[]
+  cursor?: Prisma.FicheEvaluationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FicheEvaluationScalarFieldEnum | Prisma.FicheEvaluationScalarFieldEnum[]
+}
+
+/**
+ * ClinicMembership.ficheStageEdits
+ */
+export type ClinicMembership$ficheStageEditsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FicheStageRow
+   */
+  select?: Prisma.FicheStageRowSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FicheStageRow
+   */
+  omit?: Prisma.FicheStageRowOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FicheStageRowInclude<ExtArgs> | null
+  where?: Prisma.FicheStageRowWhereInput
+  orderBy?: Prisma.FicheStageRowOrderByWithRelationInput | Prisma.FicheStageRowOrderByWithRelationInput[]
+  cursor?: Prisma.FicheStageRowWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FicheStageRowScalarFieldEnum | Prisma.FicheStageRowScalarFieldEnum[]
 }
 
 /**

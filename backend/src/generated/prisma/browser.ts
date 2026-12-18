@@ -226,3 +226,13 @@ export type PatientClinicalSign = Prisma.PatientClinicalSignModel
  * 
  */
 export type PatientClinicalSignObservation = Prisma.PatientClinicalSignObservationModel
+/**
+ * Model FicheEvaluation
+ * 
+ */
+export type FicheEvaluation = Prisma.FicheEvaluationModel
+/**
+ * Model FicheStageRow
+ * 
+ */
+export type FicheStageRow = Prisma.FicheStageRowModel

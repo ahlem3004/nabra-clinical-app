@@ -91,7 +91,9 @@ export const ModelName = {
   ClinicalSignTypeCorrespondence: 'ClinicalSignTypeCorrespondence',
   ClinicalTypeCorrespondenceActivation: 'ClinicalTypeCorrespondenceActivation',
   PatientClinicalSign: 'PatientClinicalSign',
-  PatientClinicalSignObservation: 'PatientClinicalSignObservation'
+  PatientClinicalSignObservation: 'PatientClinicalSignObservation',
+  FicheEvaluation: 'FicheEvaluation',
+  FicheStageRow: 'FicheStageRow'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -728,6 +730,39 @@ export const PatientClinicalSignObservationScalarFieldEnum = {
 } as const
 
 export type PatientClinicalSignObservationScalarFieldEnum = (typeof PatientClinicalSignObservationScalarFieldEnum)[keyof typeof PatientClinicalSignObservationScalarFieldEnum]
+
+
+export const FicheEvaluationScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  patientId: 'patientId',
+  assessmentId: 'assessmentId',
+  status: 'status',
+  openedAt: 'openedAt',
+  terminatedAt: 'terminatedAt',
+  terminatedByMembershipId: 'terminatedByMembershipId',
+  reopenedAt: 'reopenedAt',
+  reopenCount: 'reopenCount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FicheEvaluationScalarFieldEnum = (typeof FicheEvaluationScalarFieldEnum)[keyof typeof FicheEvaluationScalarFieldEnum]
+
+
+export const FicheStageRowScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  ficheId: 'ficheId',
+  stageNo: 'stageNo',
+  completed: 'completed',
+  responses: 'responses',
+  updatedByMembershipId: 'updatedByMembershipId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type FicheStageRowScalarFieldEnum = (typeof FicheStageRowScalarFieldEnum)[keyof typeof FicheStageRowScalarFieldEnum]
 
 
 export const SortOrder = {

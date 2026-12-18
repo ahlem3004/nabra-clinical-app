@@ -267,3 +267,11 @@ export const ClinicalSignObservationOrigin = {
 } as const
 
 export type ClinicalSignObservationOrigin = (typeof ClinicalSignObservationOrigin)[keyof typeof ClinicalSignObservationOrigin]
+
+
+export const FicheStatus = {
+  BROUILLON: 'BROUILLON',
+  TERMINEE: 'TERMINEE'
+} as const
+
+export type FicheStatus = (typeof FicheStatus)[keyof typeof FicheStatus]

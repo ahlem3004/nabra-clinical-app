@@ -1,5 +1,12 @@
+import { Module } from '@nestjs/common';
+import { CommonModule } from '../../common/common.module.js';
+import { RegistryService } from './registry.service.js';
+import { UnifiedRegistryController } from './unified-registry.controller.js';
+import { FicheService } from './fiche/fiche.service.js';
+import { FicheController } from './fiche/fiche.controller.js';
+
 /**
- * NABRA — Unified clinical workflow module (Phase 2.2-B).
+ * NABRA — Unified clinical workflow module (Phase 2.2-B/C).
  *
  * Imported into AppModule ONLY when UNIFIED_CLINICAL_WORKFLOW_ENABLED ===
  * 'true' (config/env.ts — fail closed, disabled by default), following the
@@ -10,15 +17,10 @@
  *
  * The legacy 42-sign classification workflow is untouched by this module.
  */
-import { Module } from '@nestjs/common';
-import { CommonModule } from '../../common/common.module.js';
-import { RegistryService } from './registry.service.js';
-import { UnifiedRegistryController } from './unified-registry.controller.js';
-
 @Module({
   imports: [CommonModule],
-  controllers: [UnifiedRegistryController],
-  providers: [RegistryService],
-  exports: [RegistryService],
+  controllers: [UnifiedRegistryController, FicheController],
+  providers: [RegistryService, FicheService],
+  exports: [RegistryService, FicheService],
 })
 export class UnifiedClinicalModule {}

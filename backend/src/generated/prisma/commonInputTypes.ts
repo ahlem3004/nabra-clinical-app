@@ -888,6 +888,23 @@ export type EnumClinicalSignObservationOriginWithAggregatesFilter<$PrismaModel =
   _max?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel>
 }
 
+export type EnumFicheStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.FicheStatus | Prisma.EnumFicheStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel> | $Enums.FicheStatus
+}
+
+export type EnumFicheStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FicheStatus | Prisma.EnumFicheStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFicheStatusWithAggregatesFilter<$PrismaModel> | $Enums.FicheStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1704,6 +1721,23 @@ export type NestedEnumClinicalSignObservationOriginWithAggregatesFilter<$PrismaM
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel>
   _max?: Prisma.NestedEnumClinicalSignObservationOriginFilter<$PrismaModel>
+}
+
+export type NestedEnumFicheStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.FicheStatus | Prisma.EnumFicheStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel> | $Enums.FicheStatus
+}
+
+export type NestedEnumFicheStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FicheStatus | Prisma.EnumFicheStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FicheStatus[] | Prisma.ListEnumFicheStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFicheStatusWithAggregatesFilter<$PrismaModel> | $Enums.FicheStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFicheStatusFilter<$PrismaModel>
 }
 
 

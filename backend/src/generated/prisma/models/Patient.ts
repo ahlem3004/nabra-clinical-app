@@ -343,6 +343,7 @@ export type PatientWhereInput = {
   therapySessions?: Prisma.TherapySessionListRelationFilter
   clinicalSigns?: Prisma.PatientClinicalSignListRelationFilter
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationListRelationFilter
+  ficheEvaluations?: Prisma.FicheEvaluationListRelationFilter
 }
 
 export type PatientOrderByWithRelationInput = {
@@ -379,6 +380,7 @@ export type PatientOrderByWithRelationInput = {
   therapySessions?: Prisma.TherapySessionOrderByRelationAggregateInput
   clinicalSigns?: Prisma.PatientClinicalSignOrderByRelationAggregateInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationOrderByRelationAggregateInput
+  ficheEvaluations?: Prisma.FicheEvaluationOrderByRelationAggregateInput
 }
 
 export type PatientWhereUniqueInput = Prisma.AtLeast<{
@@ -420,6 +422,7 @@ export type PatientWhereUniqueInput = Prisma.AtLeast<{
   therapySessions?: Prisma.TherapySessionListRelationFilter
   clinicalSigns?: Prisma.PatientClinicalSignListRelationFilter
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationListRelationFilter
+  ficheEvaluations?: Prisma.FicheEvaluationListRelationFilter
 }, "id" | "id_clinicId" | "clinicId_patientCode">
 
 export type PatientOrderByWithAggregationInput = {
@@ -514,6 +517,7 @@ export type PatientCreateInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateInput = {
@@ -548,6 +552,7 @@ export type PatientUncheckedCreateInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUpdateInput = {
@@ -582,6 +587,7 @@ export type PatientUpdateInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateInput = {
@@ -616,6 +622,7 @@ export type PatientUncheckedUpdateInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateManyInput = {
@@ -993,6 +1000,20 @@ export type PatientUpdateOneRequiredWithoutClinicalSignObservationsNestedInput =
   update?: Prisma.XOR<Prisma.XOR<Prisma.PatientUpdateToOneWithWhereWithoutClinicalSignObservationsInput, Prisma.PatientUpdateWithoutClinicalSignObservationsInput>, Prisma.PatientUncheckedUpdateWithoutClinicalSignObservationsInput>
 }
 
+export type PatientCreateNestedOneWithoutFicheEvaluationsInput = {
+  create?: Prisma.XOR<Prisma.PatientCreateWithoutFicheEvaluationsInput, Prisma.PatientUncheckedCreateWithoutFicheEvaluationsInput>
+  connectOrCreate?: Prisma.PatientCreateOrConnectWithoutFicheEvaluationsInput
+  connect?: Prisma.PatientWhereUniqueInput
+}
+
+export type PatientUpdateOneRequiredWithoutFicheEvaluationsNestedInput = {
+  create?: Prisma.XOR<Prisma.PatientCreateWithoutFicheEvaluationsInput, Prisma.PatientUncheckedCreateWithoutFicheEvaluationsInput>
+  connectOrCreate?: Prisma.PatientCreateOrConnectWithoutFicheEvaluationsInput
+  upsert?: Prisma.PatientUpsertWithoutFicheEvaluationsInput
+  connect?: Prisma.PatientWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PatientUpdateToOneWithWhereWithoutFicheEvaluationsInput, Prisma.PatientUpdateWithoutFicheEvaluationsInput>, Prisma.PatientUncheckedUpdateWithoutFicheEvaluationsInput>
+}
+
 export type PatientCreateWithoutClinicInput = {
   id?: string
   patientCode?: string | null
@@ -1024,6 +1045,7 @@ export type PatientCreateWithoutClinicInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutClinicInput = {
@@ -1057,6 +1079,7 @@ export type PatientUncheckedCreateWithoutClinicInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutClinicInput = {
@@ -1146,6 +1169,7 @@ export type PatientCreateWithoutCreatedByMembershipInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutCreatedByMembershipInput = {
@@ -1178,6 +1202,7 @@ export type PatientUncheckedCreateWithoutCreatedByMembershipInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutCreatedByMembershipInput = {
@@ -1237,6 +1262,7 @@ export type PatientCreateWithoutContactsInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutContactsInput = {
@@ -1270,6 +1296,7 @@ export type PatientUncheckedCreateWithoutContactsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutContactsInput = {
@@ -1319,6 +1346,7 @@ export type PatientUpdateWithoutContactsInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutContactsInput = {
@@ -1352,6 +1380,7 @@ export type PatientUncheckedUpdateWithoutContactsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateWithoutAssignmentsInput = {
@@ -1385,6 +1414,7 @@ export type PatientCreateWithoutAssignmentsInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutAssignmentsInput = {
@@ -1418,6 +1448,7 @@ export type PatientUncheckedCreateWithoutAssignmentsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutAssignmentsInput = {
@@ -1467,6 +1498,7 @@ export type PatientUpdateWithoutAssignmentsInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutAssignmentsInput = {
@@ -1500,6 +1532,7 @@ export type PatientUncheckedUpdateWithoutAssignmentsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateWithoutConsentsInput = {
@@ -1533,6 +1566,7 @@ export type PatientCreateWithoutConsentsInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutConsentsInput = {
@@ -1566,6 +1600,7 @@ export type PatientUncheckedCreateWithoutConsentsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutConsentsInput = {
@@ -1615,6 +1650,7 @@ export type PatientUpdateWithoutConsentsInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutConsentsInput = {
@@ -1648,6 +1684,7 @@ export type PatientUncheckedUpdateWithoutConsentsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateWithoutAssessmentsInput = {
@@ -1681,6 +1718,7 @@ export type PatientCreateWithoutAssessmentsInput = {
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutAssessmentsInput = {
@@ -1714,6 +1752,7 @@ export type PatientUncheckedCreateWithoutAssessmentsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutAssessmentsInput = {
@@ -1763,6 +1802,7 @@ export type PatientUpdateWithoutAssessmentsInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutAssessmentsInput = {
@@ -1796,6 +1836,7 @@ export type PatientUncheckedUpdateWithoutAssessmentsInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateWithoutTherapySessionsInput = {
@@ -1829,6 +1870,7 @@ export type PatientCreateWithoutTherapySessionsInput = {
   assessments?: Prisma.AssessmentCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutTherapySessionsInput = {
@@ -1862,6 +1904,7 @@ export type PatientUncheckedCreateWithoutTherapySessionsInput = {
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutTherapySessionsInput = {
@@ -1911,6 +1954,7 @@ export type PatientUpdateWithoutTherapySessionsInput = {
   assessments?: Prisma.AssessmentUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutTherapySessionsInput = {
@@ -1944,6 +1988,7 @@ export type PatientUncheckedUpdateWithoutTherapySessionsInput = {
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateWithoutClinicalSignsInput = {
@@ -1977,6 +2022,7 @@ export type PatientCreateWithoutClinicalSignsInput = {
   assessments?: Prisma.AssessmentCreateNestedManyWithoutPatientInput
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutClinicalSignsInput = {
@@ -2010,6 +2056,7 @@ export type PatientUncheckedCreateWithoutClinicalSignsInput = {
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutPatientInput
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutClinicalSignsInput = {
@@ -2059,6 +2106,7 @@ export type PatientUpdateWithoutClinicalSignsInput = {
   assessments?: Prisma.AssessmentUpdateManyWithoutPatientNestedInput
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutClinicalSignsInput = {
@@ -2092,6 +2140,7 @@ export type PatientUncheckedUpdateWithoutClinicalSignsInput = {
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutPatientNestedInput
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateWithoutClinicalSignObservationsInput = {
@@ -2125,6 +2174,7 @@ export type PatientCreateWithoutClinicalSignObservationsInput = {
   assessments?: Prisma.AssessmentCreateNestedManyWithoutPatientInput
   therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationCreateNestedManyWithoutPatientInput
 }
 
 export type PatientUncheckedCreateWithoutClinicalSignObservationsInput = {
@@ -2158,6 +2208,7 @@ export type PatientUncheckedCreateWithoutClinicalSignObservationsInput = {
   assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutPatientInput
   therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedCreateNestedManyWithoutPatientInput
 }
 
 export type PatientCreateOrConnectWithoutClinicalSignObservationsInput = {
@@ -2207,6 +2258,7 @@ export type PatientUpdateWithoutClinicalSignObservationsInput = {
   assessments?: Prisma.AssessmentUpdateManyWithoutPatientNestedInput
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutClinicalSignObservationsInput = {
@@ -2240,6 +2292,159 @@ export type PatientUncheckedUpdateWithoutClinicalSignObservationsInput = {
   assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutPatientNestedInput
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
+}
+
+export type PatientCreateWithoutFicheEvaluationsInput = {
+  id?: string
+  patientCode?: string | null
+  firstName: string
+  lastName: string
+  dateOfBirth?: Date | string | null
+  sex?: $Enums.SexType
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  consultReason?: string | null
+  referralReason?: string | null
+  medicalHistory?: string | null
+  priorConditions?: string | null
+  medications?: string | null
+  neurologicalHistory?: string | null
+  knownDiagnosis?: string | null
+  knownLesionLocation?: string | null
+  knownCause?: string | null
+  specialistNotes?: string | null
+  status?: $Enums.PatientStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  clinic: Prisma.ClinicCreateNestedOneWithoutPatientsInput
+  createdByMembership: Prisma.ClinicMembershipCreateNestedOneWithoutCreatedPatientsInput
+  assignments?: Prisma.PatientAssignmentCreateNestedManyWithoutPatientInput
+  contacts?: Prisma.PatientContactCreateNestedManyWithoutPatientInput
+  consents?: Prisma.ConsentCreateNestedManyWithoutPatientInput
+  assessments?: Prisma.AssessmentCreateNestedManyWithoutPatientInput
+  therapySessions?: Prisma.TherapySessionCreateNestedManyWithoutPatientInput
+  clinicalSigns?: Prisma.PatientClinicalSignCreateNestedManyWithoutPatientInput
+  clinicalSignObservations?: Prisma.PatientClinicalSignObservationCreateNestedManyWithoutPatientInput
+}
+
+export type PatientUncheckedCreateWithoutFicheEvaluationsInput = {
+  id?: string
+  clinicId: string
+  createdByMembershipId: string
+  patientCode?: string | null
+  firstName: string
+  lastName: string
+  dateOfBirth?: Date | string | null
+  sex?: $Enums.SexType
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  consultReason?: string | null
+  referralReason?: string | null
+  medicalHistory?: string | null
+  priorConditions?: string | null
+  medications?: string | null
+  neurologicalHistory?: string | null
+  knownDiagnosis?: string | null
+  knownLesionLocation?: string | null
+  knownCause?: string | null
+  specialistNotes?: string | null
+  status?: $Enums.PatientStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.PatientAssignmentUncheckedCreateNestedManyWithoutPatientInput
+  contacts?: Prisma.PatientContactUncheckedCreateNestedManyWithoutPatientInput
+  consents?: Prisma.ConsentUncheckedCreateNestedManyWithoutPatientInput
+  assessments?: Prisma.AssessmentUncheckedCreateNestedManyWithoutPatientInput
+  therapySessions?: Prisma.TherapySessionUncheckedCreateNestedManyWithoutPatientInput
+  clinicalSigns?: Prisma.PatientClinicalSignUncheckedCreateNestedManyWithoutPatientInput
+  clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedCreateNestedManyWithoutPatientInput
+}
+
+export type PatientCreateOrConnectWithoutFicheEvaluationsInput = {
+  where: Prisma.PatientWhereUniqueInput
+  create: Prisma.XOR<Prisma.PatientCreateWithoutFicheEvaluationsInput, Prisma.PatientUncheckedCreateWithoutFicheEvaluationsInput>
+}
+
+export type PatientUpsertWithoutFicheEvaluationsInput = {
+  update: Prisma.XOR<Prisma.PatientUpdateWithoutFicheEvaluationsInput, Prisma.PatientUncheckedUpdateWithoutFicheEvaluationsInput>
+  create: Prisma.XOR<Prisma.PatientCreateWithoutFicheEvaluationsInput, Prisma.PatientUncheckedCreateWithoutFicheEvaluationsInput>
+  where?: Prisma.PatientWhereInput
+}
+
+export type PatientUpdateToOneWithWhereWithoutFicheEvaluationsInput = {
+  where?: Prisma.PatientWhereInput
+  data: Prisma.XOR<Prisma.PatientUpdateWithoutFicheEvaluationsInput, Prisma.PatientUncheckedUpdateWithoutFicheEvaluationsInput>
+}
+
+export type PatientUpdateWithoutFicheEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sex?: Prisma.EnumSexTypeFieldUpdateOperationsInput | $Enums.SexType
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consultReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priorConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neurologicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knownDiagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knownLesionLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  clinic?: Prisma.ClinicUpdateOneRequiredWithoutPatientsNestedInput
+  createdByMembership?: Prisma.ClinicMembershipUpdateOneRequiredWithoutCreatedPatientsNestedInput
+  assignments?: Prisma.PatientAssignmentUpdateManyWithoutPatientNestedInput
+  contacts?: Prisma.PatientContactUpdateManyWithoutPatientNestedInput
+  consents?: Prisma.ConsentUpdateManyWithoutPatientNestedInput
+  assessments?: Prisma.AssessmentUpdateManyWithoutPatientNestedInput
+  therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
+  clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
+  clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+}
+
+export type PatientUncheckedUpdateWithoutFicheEvaluationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  clinicId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByMembershipId?: Prisma.StringFieldUpdateOperationsInput | string
+  patientCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sex?: Prisma.EnumSexTypeFieldUpdateOperationsInput | $Enums.SexType
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consultReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  referralReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  priorConditions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  medications?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  neurologicalHistory?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knownDiagnosis?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knownLesionLocation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  knownCause?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  specialistNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumPatientStatusFieldUpdateOperationsInput | $Enums.PatientStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.PatientAssignmentUncheckedUpdateManyWithoutPatientNestedInput
+  contacts?: Prisma.PatientContactUncheckedUpdateManyWithoutPatientNestedInput
+  consents?: Prisma.ConsentUncheckedUpdateManyWithoutPatientNestedInput
+  assessments?: Prisma.AssessmentUncheckedUpdateManyWithoutPatientNestedInput
+  therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
+  clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
+  clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientCreateManyClinicInput = {
@@ -2299,6 +2504,7 @@ export type PatientUpdateWithoutClinicInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutClinicInput = {
@@ -2332,6 +2538,7 @@ export type PatientUncheckedUpdateWithoutClinicInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateManyWithoutClinicInput = {
@@ -2416,6 +2623,7 @@ export type PatientUpdateWithoutCreatedByMembershipInput = {
   therapySessions?: Prisma.TherapySessionUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateWithoutCreatedByMembershipInput = {
@@ -2448,6 +2656,7 @@ export type PatientUncheckedUpdateWithoutCreatedByMembershipInput = {
   therapySessions?: Prisma.TherapySessionUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSigns?: Prisma.PatientClinicalSignUncheckedUpdateManyWithoutPatientNestedInput
   clinicalSignObservations?: Prisma.PatientClinicalSignObservationUncheckedUpdateManyWithoutPatientNestedInput
+  ficheEvaluations?: Prisma.FicheEvaluationUncheckedUpdateManyWithoutPatientNestedInput
 }
 
 export type PatientUncheckedUpdateManyWithoutCreatedByMembershipInput = {
@@ -2488,6 +2697,7 @@ export type PatientCountOutputType = {
   therapySessions: number
   clinicalSigns: number
   clinicalSignObservations: number
+  ficheEvaluations: number
 }
 
 export type PatientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2498,6 +2708,7 @@ export type PatientCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   therapySessions?: boolean | PatientCountOutputTypeCountTherapySessionsArgs
   clinicalSigns?: boolean | PatientCountOutputTypeCountClinicalSignsArgs
   clinicalSignObservations?: boolean | PatientCountOutputTypeCountClinicalSignObservationsArgs
+  ficheEvaluations?: boolean | PatientCountOutputTypeCountFicheEvaluationsArgs
 }
 
 /**
@@ -2559,6 +2770,13 @@ export type PatientCountOutputTypeCountClinicalSignObservationsArgs<ExtArgs exte
   where?: Prisma.PatientClinicalSignObservationWhereInput
 }
 
+/**
+ * PatientCountOutputType without action
+ */
+export type PatientCountOutputTypeCountFicheEvaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FicheEvaluationWhereInput
+}
+
 
 export type PatientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2594,6 +2812,7 @@ export type PatientSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   therapySessions?: boolean | Prisma.Patient$therapySessionsArgs<ExtArgs>
   clinicalSigns?: boolean | Prisma.Patient$clinicalSignsArgs<ExtArgs>
   clinicalSignObservations?: boolean | Prisma.Patient$clinicalSignObservationsArgs<ExtArgs>
+  ficheEvaluations?: boolean | Prisma.Patient$ficheEvaluationsArgs<ExtArgs>
   _count?: boolean | Prisma.PatientCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["patient"]>
 
@@ -2693,6 +2912,7 @@ export type PatientInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   therapySessions?: boolean | Prisma.Patient$therapySessionsArgs<ExtArgs>
   clinicalSigns?: boolean | Prisma.Patient$clinicalSignsArgs<ExtArgs>
   clinicalSignObservations?: boolean | Prisma.Patient$clinicalSignObservationsArgs<ExtArgs>
+  ficheEvaluations?: boolean | Prisma.Patient$ficheEvaluationsArgs<ExtArgs>
   _count?: boolean | Prisma.PatientCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PatientIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2716,6 +2936,7 @@ export type $PatientPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     therapySessions: Prisma.$TherapySessionPayload<ExtArgs>[]
     clinicalSigns: Prisma.$PatientClinicalSignPayload<ExtArgs>[]
     clinicalSignObservations: Prisma.$PatientClinicalSignObservationPayload<ExtArgs>[]
+    ficheEvaluations: Prisma.$FicheEvaluationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3145,6 +3366,7 @@ export interface Prisma__PatientClient<T, Null = never, ExtArgs extends runtime.
   therapySessions<T extends Prisma.Patient$therapySessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Patient$therapySessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TherapySessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   clinicalSigns<T extends Prisma.Patient$clinicalSignsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Patient$clinicalSignsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PatientClinicalSignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   clinicalSignObservations<T extends Prisma.Patient$clinicalSignObservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Patient$clinicalSignObservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PatientClinicalSignObservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  ficheEvaluations<T extends Prisma.Patient$ficheEvaluationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Patient$ficheEvaluationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FicheEvaluationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3764,6 +3986,30 @@ export type Patient$clinicalSignObservationsArgs<ExtArgs extends runtime.Types.E
   take?: number
   skip?: number
   distinct?: Prisma.PatientClinicalSignObservationScalarFieldEnum | Prisma.PatientClinicalSignObservationScalarFieldEnum[]
+}
+
+/**
+ * Patient.ficheEvaluations
+ */
+export type Patient$ficheEvaluationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FicheEvaluation
+   */
+  select?: Prisma.FicheEvaluationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FicheEvaluation
+   */
+  omit?: Prisma.FicheEvaluationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FicheEvaluationInclude<ExtArgs> | null
+  where?: Prisma.FicheEvaluationWhereInput
+  orderBy?: Prisma.FicheEvaluationOrderByWithRelationInput | Prisma.FicheEvaluationOrderByWithRelationInput[]
+  cursor?: Prisma.FicheEvaluationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FicheEvaluationScalarFieldEnum | Prisma.FicheEvaluationScalarFieldEnum[]
 }
 
 /**

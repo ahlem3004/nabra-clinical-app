@@ -266,6 +266,10 @@ model ClinicMembership {
   documentedObservations PatientClinicalSignObservation[] @relation("ObservationDocumentedBy")
   signConfirmations      PatientClinicalSign[]            @relation("SignConfirmedBy")
 
+  // Phase 2.2-C: fiche terminations and stage edits authored by this member.
+  ficheTerminations FicheEvaluation[] @relation("FicheTerminatedBy")
+  ficheStageEdits   FicheStageRow[]   @relation("FicheStageUpdatedBy")
+
   @@unique([clinicId, userId])
   @@unique([id, clinicId])
   @@index([userId, status])
@@ -366,6 +370,9 @@ model Patient {
   clinicalSigns           PatientClinicalSign[]
   clinicalSignObservations PatientClinicalSignObservation[]
 
+  // Phase 2.2-C: 12-stage clinical fiches of this patient.
+  ficheEvaluations FicheEvaluation[]
+
   @@unique([id, clinicId])
   @@unique([clinicId, patientCode])
   @@index([clinicId, status])
@@ -458,6 +465,10 @@ model Assessment {
   severity               SeverityAssessment?
   reports                ClinicalReport[]
   recordings             AudioRecording[]
+
+  // Phase 2.2-C: the ONE 12-stage fiche of this assessment (unique per
+  // assessment; strictly dependent child — no independent fiche lifecycle).
+  ficheEvaluation FicheEvaluation?
 
   @@unique([id, clinicId])
   @@index([clinicId, patientId, assessmentDate])
@@ -1091,4 +1102,72 @@ model PatientClinicalSignObservation {
   @@unique([clinicId, patientId, signDefinitionId, eventSeq])
   @@index([clinicId, patientId, signDefinitionId])
   @@index([clinicId, patientId, eventType])
+}
+
+// -------------------------
+// 12-STAGE CLINICAL FICHE (Phase 2.2-C — integrated into the assessment)
+//
+// The original orthophonie evaluation fiche (Cahier des charges V2.0) as ONE
+// fiche strictly dependent on its assessment: FicheEvaluation.assessmentId
+// is NOT NULL and unique — every fiche belongs to exactly one assessment and
+// there is never more than one fiche per assessment (no independent fiche
+// lifecycle, no competing documentation workflow). Stage answers are stored
+// per stage (FicheStageRow) with honest draft/completion state; termination
+// requires every stage to be explicitly completed; reopening is an
+// assessment-level transition on the SAME fiche row (audited), never a
+// second lifecycle. AMR/SMR stage answers are examination context only.
+//
+// Deliberately NOT implemented: automatic propagation of fiche answers into
+// the clinical-sign registry — the item→sign clinical mapping requires
+// clinical validation (pending); observations are documented through the
+// registry explicitly (originType FICHE_STAGE is reserved for the future
+// validated linkage).
+// -------------------------
+
+enum FicheStatus {
+  BROUILLON
+  TERMINEE
+}
+
+model FicheEvaluation {
+  id                      String      @id @default(uuid()) @db.Uuid
+  clinicId                String      @db.Uuid
+  patientId               String      @db.Uuid
+  assessmentId            String      @db.Uuid
+  status                  FicheStatus @default(BROUILLON)
+  openedAt                DateTime    @default(now()) @db.Timestamptz(3)
+  terminatedAt            DateTime?   @db.Timestamptz(3)
+  terminatedByMembershipId String?    @db.Uuid
+  reopenedAt              DateTime?   @db.Timestamptz(3)
+  reopenCount             Int         @default(0)
+  createdAt               DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime    @updatedAt @db.Timestamptz(3)
+
+  assessment Assessment      @relation(fields: [assessmentId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  patient    Patient         @relation(fields: [patientId, clinicId], references: [id, clinicId], onDelete: Restrict)
+  terminatedBy ClinicMembership? @relation("FicheTerminatedBy", fields: [terminatedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
+
+  stages FicheStageRow[]
+
+  @@unique([assessmentId])
+  @@unique([assessmentId, clinicId])
+  @@index([clinicId, patientId])
+}
+
+model FicheStageRow {
+  id                     String      @id @default(uuid()) @db.Uuid
+  clinicId               String      @db.Uuid
+  ficheId                String      @db.Uuid
+  stageNo                Int
+  completed              Boolean     @default(false)
+  responses              Json?
+  updatedByMembershipId  String      @db.Uuid
+  createdAt              DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime    @updatedAt @db.Timestamptz(3)
+
+  fiche FicheEvaluation @relation(fields: [ficheId], references: [id], onDelete: Cascade)
+  updatedBy ClinicMembership @relation("FicheStageUpdatedBy", fields: [updatedByMembershipId, clinicId], references: [id, clinicId], onDelete: Restrict)
+
+  @@unique([ficheId, stageNo])
+  @@index([clinicId, ficheId])
 }
