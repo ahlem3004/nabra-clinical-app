@@ -72,6 +72,28 @@ maintained per the owner's §15 reporting requirement. Updated after each phase.
 - Deliverable produced FIRST as required: docs/legacy-retirement-report.md — complete legacy inventory (backend routes/services/tables, frontend screens/routes, shared components), migration mapping from the 2.1 matrix (21 EXACT/7 PARTIAL/14 ABSENT; 9 category shifts; 39/65 no legacy equivalent; NEU001 excluded), historical-preservation guarantees, DRAFT retirement procedure (9 reversible gated steps, none executed), and the exact blocker list.
 - No legacy route, screen, service, or table disabled/deleted/weakened; historical clinical data untouched and readable (2.2-E e2e-verified); no auto-conversion performed (D-2 import remains unimplemented pending decision).
 
+### Phase 2.2-G ledger additions (final hardening)
+- Verified, not rewritten: auth/session (fail-fast validated env, HttpOnly+Secure cookies, SameSite policy, proxy-trust hardening, global ValidationPipe whitelist+forbidNonWhitelisted), RBAC (ORTHOPHONIST-only clinical acts with conservative D-8 default), clinic isolation + patient assignment on every unified read/write, audit-in-transaction everywhere, immutable history/snapshots (RESTRICT FKs + append-only log), no demo/auth-bypass in API mode, no sensitive logging (only non-secret startup hints).
+- Concrete fixes applied (minimal, no behavior change): removed an unused constant in unified-reports.service.ts and an unused import in registry.service.ts (lint 11→7 pre-existing warnings, 0 errors; remaining warnings are in untouched legacy files and intentionally left to avoid untested changes).
+- docs/deployment.md delivered: env matrix, offline migration loop (psql fallback for the documented Prisma CLI TLS blocker), offline client-generate recipe, backup rules (never delete clinical history), clinical-safety deployment gates (fail-closed flag; enabling ≠ validation), logging posture, verified test batteries.
+- Final regression on the hardened tree: backend unit 39 files / 404 passed / 3 skipped; web 22 files / 221 passed; web typecheck + web build + nest build + tsc clean; e2e suites all green earlier on fresh DBs (registry 9/9, flag 5, fiche 7/7, profiling 8/8, reports 7/7).
+
+## §16 — Final deliverable (master implementation summary)
+
+Branch state at completion (all local commits, NOT pushed — push/merge require separate authorization):
+
+| Phase | Commit | Outcome |
+|---|---|---|
+| 2.2-A Reference data | `8c41731` | 65 signs / 7 types / 70 correspondences, all PENDING_CLINICAL_VALIDATION |
+| 2.2-B Registry | `171db77` | Immutable event log + reducer projection, flag-gated routes, D-17/D-18 safely deferred |
+| 2.2-C Fiche | `5125749` | ONE assessment-scoped 12-stage fiche, verbatim source content, honest gates, pending items never invented |
+| 2.2-D Profiling | `47adc24` | Pure decision-support engine; server-side evidence collection; blocked without clinical activation; single FINAL decision; D07 derived-only |
+| 2.2-E Reports | `2753f10` | snapshotVersion 1 (legacy, verbatim) / 2 (unified, immutable, provenance); proposal ≠ decision; no silent change |
+| 2.2-F Retirement | `3a0d330` | NOT executed (3/8 gates unmet by design); dependency/migration report + blockers delivered |
+| 2.2-G Hardening | (this commit) | Verified security/config posture; minimal fixes; deployment guide; full regression green |
+
+Standing owner/clinical dependencies (unchanged, all documented in the ledger): D-3 correspondence validation + Chaimaa's client-source content, D-2 import assistant, D-12 write guard, D-17/D-18 sign-offs, D-8 role matrix, and the cutover/clinical-use authorization.
+
 ## Progress
 
 | Phase | Status | Commits | Notes |
@@ -83,4 +105,4 @@ maintained per the owner's §15 reporting requirement. Updated after each phase.
 | 2.2-D Profiling engine | DONE | (this commit) | pure decision-support; blocked w/o activation; evidence-traceable; e2e 8/8; unit 404P/3S |
 | 2.2-E Reports & history | DONE | (this commit) | snapshotVersion 1/2 preserved+unified; proposal≠decision; e2e 7/7; unit 404P/3S; web 221/221 |
 | 2.2-F Legacy retirement | DONE (blocked as designed) | (this commit) | retirement NOT executed (3/8 gates unmet); dependency/migration report delivered; blockers documented |
-| 2.2-G Hardening | PENDING | — | |
+| 2.2-G Hardening | DONE | (this commit) | posture verified, minimal fixes, deployment guide, full regression green |

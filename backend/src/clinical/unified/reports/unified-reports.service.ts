@@ -28,7 +28,6 @@ import { PrismaService } from '../../../prisma/prisma.service.js';
 import { RegistryService } from '../registry.service.js';
 import type { Prisma } from '../../../generated/prisma/client.js';
 
-const SNAPSHOT_VERSION_LEGACY = 1;
 const SNAPSHOT_VERSION_UNIFIED = 2;
 
 export interface UnifiedReportHistoryRow {
