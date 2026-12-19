@@ -3,7 +3,36 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { StructuredFindingsPanel } from './FindingsPanel';
 import { DEMO_ASSESSMENT_ID, routePaths, statusText } from '../../navigation/routes';
 import type { ClinicalStatus } from '../../types/clinical';
-import { ActionButton, CheckField, ChoiceField, FormTextField, InlineNotice, StatusChoices } from '../components/ClinicalControls';
+import {
+  ActionButton,
+  CheckField,
+  CheckboxGroupField,
+  ChoiceField,
+  FormTextField,
+  InlineNotice,
+  RadioGroupField,
+  StatusChoices,
+} from '../components/ClinicalControls';
+import {
+  FICHE_QUESTION_IDS,
+  ORAL_MOTOR_CRITERIA,
+  ORAL_MOTOR_EXERCISES,
+  ORAL_MOTOR_SEQUENCES,
+  PHONATION_INTENSITY_OPTIONS,
+  PHONATION_PITCH_OPTIONS,
+  PHONATION_QUALITY_OPTIONS,
+  RESPIRATION_COORDINATION_QUESTIONS,
+  RESPIRATION_REST_OPTIONS,
+  RESONANCE_EMISSION_OPTIONS,
+  RESONANCE_NASALITY_OPTIONS,
+  ficheQuestionIdsForModule,
+  hasFicheEntriesForModule,
+  isFicheModule,
+  parseMultiSelection,
+  toggleMultiSelection,
+  validatePhonationDuration,
+  type FicheModuleId,
+} from '../state/ficheEvaluationSchema';
 import { ClinicalStatusBadge } from '../components/ClinicalStatusBadge';
 import { Icon, type IconName } from '../components/Icon';
 import { useTranslation, useWindowWidth } from '../components/LocaleHelpers';
@@ -83,14 +112,6 @@ export const MODULES: ModuleDef[] = [
     { title: 'ربط عينة صوتية بالمهمة', fields: [{ id: 'recording-consent', label: 'موافقة التسجيل الصوتي موثقة', kind: 'check' }, { id: 'record-ref', label: 'مرجع التسجيل أو وصف المهمة', kind: 'text', placeholder: 'مرجع التسجيل أو وصف المهمة...' }] },
   ] },
   { id: 'clinical-signs', number: '08', title: 'ملخص العلامات السريرية', french: 'Synthèse des signes cliniques', description: 'مراجعة العناصر الموثقة والناقصة مع مصدر كل ملاحظة؛ الخلاصة المهنية تُكتب يدوياً.', groups: [{ title: 'مراجعة العلامات السريرية', fields: [{ id: 'summary-note', label: 'ملخص وصفي للمشاهدات السريرية', kind: 'note', placeholder: 'اكتب ملخصاً وصفياً مع الإشارة إلى مصادر الملاحظة...' }, { id: 'missing-items', label: 'عناصر لم يتم تقييمها أو معلومات ناقصة', kind: 'note', placeholder: 'دوّن العناصر غير المقيّمة أو التي تحتاج متابعة...' }, { id: 'professional-conclusion', label: 'قراءة المختص المهنية (اختياري)', kind: 'note', placeholder: 'قراءة مهنية مستقلة بعد مراجعة الملف، دون توليد آلي...' }] }] },
-];
-
-const REGIONS = [
-  'الشفاه • Lèvres',
-  'اللسان • Langue',
-  'الفك • Mâchoire',
-  'الحنك الرخو • Voile du palais',
-  'الوجه والتناظر • Face et symétrie',
 ];
 
 const initialDemoStatus: Record<ModuleId, 'completed' | 'inProgress' | 'notStarted' | 'notAssessed'> = {
@@ -334,26 +355,25 @@ export function AssessmentModuleScreen({
   const width = useWindowWidth();
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
-  const { assessments, observations, moduleStatuses, setObservation, setModuleStatus, saveAssessment } = useDemoClinicalStore();
+  const {
+    assessments,
+    observations,
+    questionnaireAnswers,
+    persistState,
+    moduleStatuses,
+    setObservation,
+    setQuestionnaireAnswer,
+    setModuleStatus,
+    saveAssessment,
+  } = useDemoClinicalStore();
   const module = MODULES.find((item) => item.id === moduleId) ?? MODULES[0];
-  const [regionIndex, setRegionIndex] = useState(0);
   const [activeTab, setActiveTab] = useState(0);
   const [savedMessage, setSavedMessage] = useState('');
+  const [durationDraft, setDurationDraft] = useState<string | null>(null);
+  const [durationError, setDurationError] = useState<string | null>(null);
   const desktop = width >= 1200;
-
-  const groups =
-    module.id === 'oral-motor'
-      ? [
-          {
-            ...module.groups[0],
-            title: REGIONS[regionIndex],
-            fields: module.groups[0].fields.map((field) => ({
-              ...field,
-              id: `${REGIONS[regionIndex].split(' ')[0]}-${field.id}`,
-            })),
-          },
-        ]
-      : module.groups;
+  const isApiMode = APP_MODE === 'api';
+  const structuredFiche = isFicheModule(module.id);
 
   const visibleGroups =
     module.id === 'phonation' && module.tabs
@@ -376,7 +396,7 @@ export function AssessmentModuleScreen({
               : activeTab === 1
                 ? module.groups.slice(4, 5)
                 : module.groups.slice(5)
-            : groups;
+            : module.groups;
 
   const previous = MODULES[Math.max(0, MODULES.findIndex((item) => item.id === module.id) - 1)];
   const next = MODULES[Math.min(MODULES.length - 1, MODULES.findIndex((item) => item.id === module.id) + 1)];
@@ -388,24 +408,35 @@ export function AssessmentModuleScreen({
     if (currentAssessment) saveAssessment({ ...currentAssessment, status });
   };
 
+  const fichePersistStatus = structuredFiche
+    ? (() => {
+        const states = ficheQuestionIdsForModule(module.id as FicheModuleId)
+          .map((qid) => persistState[`questionnaire:${assessmentId}:${qid}`])
+          .filter(Boolean);
+        if (states.includes('error')) return 'error';
+        if (states.includes('saving')) return 'saving';
+        if (states.includes('saved')) return 'saved';
+        return undefined;
+      })()
+    : undefined;
+
   const saveProgress = () => {
     setModuleStatus(assessmentId, module.id, currentStatus === 'completed' ? 'completed' : 'inProgress');
     saveOverallStatus('inProgress');
-    setSavedMessage('حُفظ التقدم في ذاكرة هذه الجلسة فقط.');
+    setSavedMessage(
+      structuredFiche && isApiMode
+        ? 'حُفظ التقدم على الخادم.'
+        : 'حُفظ التقدم في ذاكرة هذه الجلسة فقط.',
+    );
   };
 
   const complete = () => {
-    const hasEntries =
-      module.id === 'oral-motor'
-        ? REGIONS.every((region) => observations[`${assessmentId}:oral-motor:${region.split(' ')[0]}-region-status`] === 'مكتمل')
-        : Object.entries(observations).some(([key, value]) => key.startsWith(`${assessmentId}:${module.id}:`) && value.trim().length > 0);
+    const hasEntries = structuredFiche
+      ? hasFicheEntriesForModule(module.id as FicheModuleId, assessmentId, questionnaireAnswers)
+      : Object.entries(observations).some(([key, value]) => key.startsWith(`${assessmentId}:${module.id}:`) && value.trim().length > 0);
 
     if (!hasEntries) {
-      setSavedMessage(
-        module.id === 'oral-motor'
-          ? 'حدّد كل منطقة تشريحية كمكتملة بعد توثيق ملاحظاتها.'
-          : 'أضف ملاحظة أو حدد استجابة واحدة على الأقل قبل إتمام القسم.',
-      );
+      setSavedMessage('أضف ملاحظة أو حدد إجابة واحدة على الأقل قبل إتمام القسم.');
       return;
     }
 
@@ -416,24 +447,80 @@ export function AssessmentModuleScreen({
     saveOverallStatus(allOtherComplete ? 'completed' : 'inProgress');
     setSavedMessage(
       allOtherComplete
-        ? 'اكتملت كل الأقسام المسجلة محلياً؛ راجعها مهنياً قبل اعتماد التقييم.'
-        : 'تم إتمام القسم محلياً؛ تبقى أقسام أخرى قيد المراجعة.',
+        ? 'اكتملت كل الأقسام المسجلة؛ راجعها مهنياً قبل اعتماد التقييم.'
+        : 'تم إتمام القسم؛ تبقى أقسام أخرى قيد المراجعة.',
     );
   };
 
   const fieldValue = (fieldId: string) => observations[`${assessmentId}:${module.id}:${fieldId}`] ?? '';
   const setField = (fieldId: string, value: string) => setObservation(assessmentId, module.id, fieldId, value);
+  const qValue = (questionId: string) => questionnaireAnswers[`${assessmentId}:${questionId}`] ?? '';
+  const setQ = (questionId: string, value: string) => setQuestionnaireAnswer(assessmentId, questionId, value);
   const go = (id: ModuleId) => navigate(routePaths.module(assessmentId, id));
+
+  const storedDuration = qValue(FICHE_QUESTION_IDS.phonationDurationSec);
+  const displayedDuration = durationDraft !== null ? durationDraft : storedDuration;
+  const handleDurationChange = (raw: string) => {
+    setDurationDraft(raw);
+    const result = validatePhonationDuration(raw);
+    if (result.valid) {
+      setDurationError(null);
+      setQ(FICHE_QUESTION_IDS.phonationDurationSec, result.normalized ?? '');
+    } else {
+      setDurationError(result.error ?? null);
+    }
+  };
+  const handleDurationBlur = () => {
+    const result = validatePhonationDuration(displayedDuration);
+    if (result.valid) {
+      setDurationError(null);
+      setDurationDraft(null);
+      setQ(FICHE_QUESTION_IDS.phonationDurationSec, result.normalized ?? '');
+    } else {
+      setDurationError(result.error ?? null);
+    }
+  };
 
   return (
     <WorkspaceShell
       title={`${module.number} — ${t(module.title)}`}
       translateTitle={false}
-      subtitle={`${module.french ?? ''} · ${assessmentId} · ${t('بيانات تجريبية')}`}
+      subtitle={`${module.french ?? ''} · ${assessmentId}${isApiMode ? '' : ` · ${t('بيانات تجريبية')}`}`}
       activeKey="assessments"
       backHref={routePaths.assessment(assessmentId)}
     >
-      <DemoNotice>{`${t(module.description)} ${t('لا تُحوّل القياسات إلى تشخيص، ولا تُعرض نتائج مُصطنعة.')}`}</DemoNotice>
+      {structuredFiche && isApiMode ? (
+        <InlineNotice
+          tone="info"
+          text="تُحفظ الإجابات تلقائياً على الخادم وتُستعاد عند إعادة فتح التقييم."
+        />
+      ) : (
+        <DemoNotice>{`${t(module.description)} ${t('لا تُحوّل القياسات إلى تشخيص، ولا تُعرض نتائج مُصطنعة.')}`}</DemoNotice>
+      )}
+      {fichePersistStatus && (
+        <div className="flex flex-row items-center gap-2">
+          <span
+            role="status"
+            className="text-[11px] font-medium"
+            style={{
+              color:
+                fichePersistStatus === 'error'
+                  ? '#B91C1C'
+                  : fichePersistStatus === 'saving'
+                    ? '#687488'
+                    : '#15803D',
+            }}
+          >
+            {t(
+              fichePersistStatus === 'error'
+                ? 'تعذر الحفظ'
+                : fichePersistStatus === 'saving'
+                  ? 'جارٍ الحفظ...'
+                  : 'محفوظ',
+            )}
+          </span>
+        </div>
+      )}
       {!desktop && <MobileAssessmentNavigation assessmentId={assessmentId} current={module.id} />}
       <div className={`w-full min-w-0 flex ${desktop ? 'flex-row items-start' : 'flex-col'} gap-5`}>
         <div className={`${desktop ? 'flex-1' : 'w-full'} min-w-0 flex flex-col gap-[18px]`}>
@@ -466,60 +553,268 @@ export function AssessmentModuleScreen({
             </div>
           )}
 
-          {module.id === 'oral-motor' && (
-            <div className="w-full min-w-0 flex flex-row flex-wrap gap-[7px]">
-              {REGIONS.map((region, index) => (
-                <button
-                  type="button"
-                  key={region}
-                  onClick={() => setRegionIndex(index)}
-                  className={`max-w-full min-w-0 shrink flex items-center px-3 py-[9px] rounded-[10px] border cursor-pointer ${
-                    regionIndex === index
-                      ? dark
-                        ? 'bg-[#2563EB] border-[#3B82F6]'
-                        : 'bg-[#0037B0] border-[#0037B0]'
-                      : dark
-                        ? 'bg-[#202D42] border-[#35445A]'
-                        : 'bg-[rgba(238,244,253,0.8)] border-[rgba(196,197,215,0.4)]'
-                  }`}
-                >
-                  <span
-                    className={`font-medium text-[11px] leading-[17px] text-center ${
-                      regionIndex === index ? 'text-white' : dark ? 'text-[#CBD5E1]' : 'text-[#596579]'
-                    }`}
-                  >
-                    {t(region)}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-
-          <PageSection
-            title={groups[0]?.title ?? module.title}
-            subtitle={module.id === 'oral-motor' ? 'قيّم العناصر التشريحية كلّاً على حدة.' : undefined}
-          >
-            {visibleGroups.map((group) => (
-              <Surface key={group.title} contentClassName="w-full min-w-0 flex flex-col gap-4 !p-[18px]">
+          {module.id === 'respiration' && (
+            <PageSection title={module.title} subtitle={module.description}>
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
                 <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
-                  {t(group.title)}
+                  {t('أ. الملاحظة أثناء الراحة')}
                 </h3>
+                <CheckboxGroupField
+                  helper="يمكن للأخصائي تحديد أكثر من ملاحظة."
+                  options={RESPIRATION_REST_OPTIONS}
+                  selectedCodes={parseMultiSelection(qValue(FICHE_QUESTION_IDS.respirationRest), RESPIRATION_REST_OPTIONS)}
+                  onToggle={(code) =>
+                    setQ(
+                      FICHE_QUESTION_IDS.respirationRest,
+                      toggleMultiSelection(qValue(FICHE_QUESTION_IDS.respirationRest), code, RESPIRATION_REST_OPTIONS),
+                    )
+                  }
+                  columns={2}
+                />
+              </Surface>
+
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-4 !p-[18px]">
+                <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('ب. التنسيق التنفسي الصوتي (Coordination pneumo-phonique)')}
+                </h3>
+                <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#B6C3D3]' : 'text-[#667287]'}`}>
+                  {t('حدد إجابة واحدة لكل سؤال.')}
+                </span>
                 <div className="w-full min-w-0 flex flex-col gap-4">
-                  {group.fields.map((field) => (
-                    <ModuleField key={field.id} field={field} value={fieldValue(field.id)} onChange={(value) => setField(field.id, value)} />
+                  {RESPIRATION_COORDINATION_QUESTIONS.map((q, idx) => (
+                    <div
+                      key={q.questionId}
+                      className={`w-full min-w-0 pb-3 ${idx < RESPIRATION_COORDINATION_QUESTIONS.length - 1 ? `border-b ${dark ? 'border-[#35445A]/60' : 'border-[rgba(196,197,215,0.4)]'}` : ''}`}
+                    >
+                      <RadioGroupField
+                        name={`${assessmentId}-${q.questionId}`}
+                        label={q.label}
+                        options={q.options}
+                        value={qValue(q.questionId)}
+                        onChange={(val) => setQ(q.questionId, val)}
+                      />
+                    </div>
                   ))}
                 </div>
-                {module.id === 'oral-motor' && (
-                  <ActionButton
-                    label="تحديد المنطقة كمكتملة"
-                    icon="check-circle-outline"
-                    variant="secondary"
-                    onPress={() => setField(`${REGIONS[regionIndex].split(' ')[0]}-region-status`, 'مكتمل')}
-                  />
-                )}
               </Surface>
-            ))}
-          </PageSection>
+            </PageSection>
+          )}
+
+          {module.id === 'phonation' && activeTab === 0 && (
+            <PageSection title={module.title} subtitle={module.description}>
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
+                <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('أ. جودة الصوت (Qualité vocale)')}
+                </h3>
+                <CheckboxGroupField
+                  helper="يمكن للأخصائي تحديد أكثر من ملاحظة."
+                  options={PHONATION_QUALITY_OPTIONS}
+                  selectedCodes={parseMultiSelection(qValue(FICHE_QUESTION_IDS.phonationQuality), PHONATION_QUALITY_OPTIONS)}
+                  onToggle={(code) =>
+                    setQ(
+                      FICHE_QUESTION_IDS.phonationQuality,
+                      toggleMultiSelection(qValue(FICHE_QUESTION_IDS.phonationQuality), code, PHONATION_QUALITY_OPTIONS),
+                    )
+                  }
+                  columns={2}
+                />
+              </Surface>
+
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
+                <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('ب. الشدة (Intensité)')}
+                </h3>
+                <CheckboxGroupField
+                  helper="يمكن للأخصائي تحديد أكثر من ملاحظة."
+                  options={PHONATION_INTENSITY_OPTIONS}
+                  selectedCodes={parseMultiSelection(qValue(FICHE_QUESTION_IDS.phonationIntensity), PHONATION_INTENSITY_OPTIONS)}
+                  onToggle={(code) =>
+                    setQ(
+                      FICHE_QUESTION_IDS.phonationIntensity,
+                      toggleMultiSelection(qValue(FICHE_QUESTION_IDS.phonationIntensity), code, PHONATION_INTENSITY_OPTIONS),
+                    )
+                  }
+                  columns={2}
+                />
+              </Surface>
+
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
+                <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('ج. الطبقة الصوتية (Hauteur)')}
+                </h3>
+                <CheckboxGroupField
+                  helper="يمكن للأخصائي تحديد أكثر من ملاحظة."
+                  options={PHONATION_PITCH_OPTIONS}
+                  selectedCodes={parseMultiSelection(qValue(FICHE_QUESTION_IDS.phonationPitch), PHONATION_PITCH_OPTIONS)}
+                  onToggle={(code) =>
+                    setQ(
+                      FICHE_QUESTION_IDS.phonationPitch,
+                      toggleMultiSelection(qValue(FICHE_QUESTION_IDS.phonationPitch), code, PHONATION_PITCH_OPTIONS),
+                    )
+                  }
+                  columns={2}
+                />
+              </Surface>
+
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
+                <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                  {t('د. المهمة الصوتية (Tâche vocale)')}
+                </h3>
+                <InlineNotice tone="info" text="اطلب من المريض إنتاج صوت /a/ ممتد ومتواصل." />
+                <div className="w-full min-w-0 flex flex-row flex-wrap items-end gap-3">
+                  <div className="flex-1 min-w-[200px]">
+                    <FormTextField
+                      label="مدة التصويت (ثانية)"
+                      value={displayedDuration}
+                      onChange={handleDurationChange}
+                      onBlur={handleDurationBlur}
+                      inputType="number"
+                      placeholder="مثال: 12.5"
+                      dir="ltr"
+                      error={durationError}
+                      helper="تقبل القيم العشرية الموجبة فقط، وتُعرض الوحدة بالثواني."
+                    />
+                  </div>
+                  <div
+                    className={`min-h-[46px] px-3.5 rounded-[10px] border flex items-center justify-center text-[12px] font-semibold shrink-0 ${
+                      durationError ? 'mb-[26px]' : 'mb-[26px]'
+                    } ${
+                      dark
+                        ? 'bg-[#202D42] border-[#35445A] text-[#CBD5E1]'
+                        : 'bg-[#EEF4FD] border-[rgba(196,197,215,0.5)] text-[#0037B0]'
+                    }`}
+                  >
+                    {t('ثانية')}
+                  </div>
+                </div>
+              </Surface>
+            </PageSection>
+          )}
+
+          {module.id === 'resonance' && (
+            <PageSection title={module.title} subtitle={module.description}>
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
+                <RadioGroupField
+                  name={`${assessmentId}-${FICHE_QUESTION_IDS.resonanceNasality}`}
+                  label="أ. الأنفية (Nasalité)"
+                  helper="اختيار واحد"
+                  options={RESONANCE_NASALITY_OPTIONS}
+                  value={qValue(FICHE_QUESTION_IDS.resonanceNasality)}
+                  onChange={(val) => setQ(FICHE_QUESTION_IDS.resonanceNasality, val)}
+                />
+              </Surface>
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
+                <RadioGroupField
+                  name={`${assessmentId}-${FICHE_QUESTION_IDS.resonanceEmission}`}
+                  label="ب. التسرب الأنفي (Émission nasale)"
+                  helper="اختيار واحد"
+                  options={RESONANCE_EMISSION_OPTIONS}
+                  value={qValue(FICHE_QUESTION_IDS.resonanceEmission)}
+                  onChange={(val) => setQ(FICHE_QUESTION_IDS.resonanceEmission, val)}
+                />
+              </Surface>
+            </PageSection>
+          )}
+
+          {module.id === 'oral-motor' && (
+            <PageSection title={module.title} subtitle={module.description}>
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-4 !p-[18px]">
+                <div className="flex flex-col gap-1">
+                  <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                    {t('الحركات والتمارين الفموية اللسانية الوجهية')}
+                  </h3>
+                  <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#B6C3D3]' : 'text-[#667287]'}`}>
+                    {t('حدد نتيجة واحدة لكل تمرين.')}
+                  </span>
+                </div>
+                <div className="w-full min-w-0 flex flex-col gap-3">
+                  {ORAL_MOTOR_EXERCISES.map((ex, idx) => (
+                    <div
+                      key={ex.questionId}
+                      className={`w-full min-w-0 p-3 rounded-[12px] border flex flex-col gap-2.5 ${
+                        dark
+                          ? 'bg-[#172235]/65 border-[#35445A]'
+                          : 'bg-white/70 border-[rgba(196,197,215,0.45)]'
+                      }`}
+                    >
+                      <div className="w-full min-w-0 flex flex-row flex-wrap items-center gap-2">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                            dark ? 'bg-[#1D2D45] text-[#93C5FD]' : 'bg-[#E7F2FF] text-[#0037B0]'
+                          }`}
+                        >
+                          {t(ex.region)}
+                        </span>
+                        <span className={`flex-1 min-w-0 font-semibold text-[13px] leading-[20px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                          {idx + 1}. {t(ex.label)}
+                        </span>
+                      </div>
+                      <RadioGroupField
+                        name={`${assessmentId}-${ex.questionId}`}
+                        options={ORAL_MOTOR_CRITERIA}
+                        value={qValue(ex.questionId)}
+                        onChange={(val) => setQ(ex.questionId, val)}
+                        compact
+                      />
+                    </div>
+                  ))}
+                </div>
+              </Surface>
+
+              <Surface contentClassName="w-full min-w-0 flex flex-col gap-4 !p-[18px]">
+                <div className="flex flex-col gap-1">
+                  <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                    {t('التسلسلات الحركية (Séquences motrices)')}
+                  </h3>
+                  <span className={`text-[11px] leading-[17px] text-start ${dark ? 'text-[#B6C3D3]' : 'text-[#667287]'}`}>
+                    {t('حدد معيار الأداء لكل تسلسل حركي.')}
+                  </span>
+                </div>
+                <div className="w-full min-w-0 flex flex-col gap-3">
+                  {ORAL_MOTOR_SEQUENCES.map((seq) => (
+                    <div
+                      key={seq.questionId}
+                      className={`w-full min-w-0 p-3 rounded-[12px] border flex flex-col gap-2.5 ${
+                        dark
+                          ? 'bg-[#172235]/65 border-[#35445A]'
+                          : 'bg-white/70 border-[rgba(196,197,215,0.45)]'
+                      }`}
+                    >
+                      <span className={`w-full min-w-0 font-semibold text-[13px] leading-[20px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                        {seq.index}. {t(seq.label)}
+                      </span>
+                      <RadioGroupField
+                        name={`${assessmentId}-${seq.questionId}`}
+                        options={ORAL_MOTOR_CRITERIA}
+                        value={qValue(seq.questionId)}
+                        onChange={(val) => setQ(seq.questionId, val)}
+                        compact
+                      />
+                    </div>
+                  ))}
+                </div>
+              </Surface>
+            </PageSection>
+          )}
+
+          {(!structuredFiche || (module.id === 'phonation' && activeTab > 0)) && (
+            <PageSection
+              title={visibleGroups[0]?.title ?? module.title}
+            >
+              {visibleGroups.map((group) => (
+                <Surface key={group.title} contentClassName="w-full min-w-0 flex flex-col gap-4 !p-[18px]">
+                  <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+                    {t(group.title)}
+                  </h3>
+                  <div className="w-full min-w-0 flex flex-col gap-4">
+                    {group.fields.map((field) => (
+                      <ModuleField key={field.id} field={field} value={fieldValue(field.id)} onChange={(value) => setField(field.id, value)} />
+                    ))}
+                  </div>
+                </Surface>
+              ))}
+            </PageSection>
+          )}
 
           {module.audio && (!module.tabs || activeTab === module.tabs.length - 1 || (module.id === 'phonation' && activeTab === 1)) && (
             <PageSection

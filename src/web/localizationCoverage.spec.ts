@@ -11,6 +11,7 @@ import { frCompletion, enCompletion } from '../localization/completionMessages';
 import { frVoice, enVoice } from '../localization/voiceMessages';
 import { frUx, enUx } from '../localization/uxMessages';
 import { frRegister, enRegister } from '../localization/registerMessages';
+import { frFiche, enFiche } from '../localization/ficheMessages';
 
 const CRITICAL_UI_STRINGS = [
   // P2h authentication surface
@@ -61,6 +62,16 @@ describe('localization dictionaries (fr/en) — integrity', () => {
     const frKeys = Object.keys(frCompletion).sort();
     const enKeys = Object.keys(enCompletion).sort();
     expect(enKeys).toEqual(frKeys);
+  });
+
+  it('fiche evaluation batch (pages 3–8) is in exact key parity and non-empty', () => {
+    const frKeys = Object.keys(frFiche).sort();
+    const enKeys = Object.keys(enFiche).sort();
+    expect(enKeys).toEqual(frKeys);
+    for (const key of frKeys) {
+      expect(frFiche[key]?.length ?? 0).toBeGreaterThan(0);
+      expect(enFiche[key]?.length ?? 0).toBeGreaterThan(0);
+    }
   });
 
   it('every critical UI string translates in BOTH fr and en (no Arabic fallback)', () => {

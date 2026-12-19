@@ -391,3 +391,203 @@ export function InlineNotice({ text, tone = 'info' }: { text: string; tone?: 'in
     </div>
   );
 }
+
+export interface OptionItem {
+  code: string;
+  label: string;
+}
+
+/**
+ * Accessible multi-select checkbox group (matches existing light medical card
+ * styling and supports RTL Arabic, French, and English).
+ */
+export function CheckboxGroupField({
+  label,
+  helper,
+  options,
+  selectedCodes,
+  onToggle,
+  columns = 2,
+}: {
+  label?: string;
+  helper?: string;
+  options: readonly OptionItem[];
+  selectedCodes: readonly string[];
+  onToggle: (code: string) => void;
+  columns?: 1 | 2 | 3;
+}) {
+  const { t, dark } = useTranslation();
+  const gridClass =
+    columns === 1
+      ? 'grid-cols-1'
+      : columns === 3
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+        : 'grid-cols-1 sm:grid-cols-2';
+  const selectedSet = new Set(selectedCodes);
+
+  return (
+    <div className="w-full min-w-0 flex flex-col gap-2">
+      {label ? (
+        <span className={`w-full min-w-0 font-semibold text-[13px] leading-[21px] text-start ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+          {t(label)}
+        </span>
+      ) : null}
+      {helper ? (
+        <span className={`w-full min-w-0 text-[11px] leading-[17px] text-start ${dark ? 'text-[#B6C3D3]' : 'text-[#667287]'}`}>
+          {t(helper)}
+        </span>
+      ) : null}
+      <div className={`w-full min-w-0 grid ${gridClass} gap-2`}>
+        {options.map((opt) => {
+          const checked = selectedSet.has(opt.code);
+          return (
+            <label
+              key={opt.code}
+              className={`w-full min-w-0 min-h-[44px] px-3 py-2.5 rounded-[10px] border flex flex-row items-center gap-2.5 cursor-pointer transition-colors ${
+                checked
+                  ? dark
+                    ? 'bg-[#1D2D45] border-[#3B82F6]'
+                    : 'bg-[#E7F2FF] border-[#0037B0]'
+                  : dark
+                    ? 'bg-[#172235]/70 border-[#35445A] hover:border-[#4B6180]'
+                    : 'bg-white/75 border-[rgba(196,197,215,0.55)] hover:border-[#0037B0]/50'
+              }`}
+            >
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={() => onToggle(opt.code)}
+                className="sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className={`w-5 h-5 rounded-[5px] border-[1.5px] flex items-center justify-center shrink-0 transition-colors ${
+                  checked
+                    ? dark
+                      ? 'bg-[#2563EB] border-[#3B82F6]'
+                      : 'bg-[#0037B0] border-[#0037B0]'
+                    : 'border-[#8E9AAF] bg-transparent'
+                }`}
+              >
+                {checked && <Icon name="check" size={14} color="#FFFFFF" />}
+              </span>
+              <span
+                className={`flex-1 min-w-0 text-[12px] leading-[19px] text-start ${
+                  checked
+                    ? dark
+                      ? 'text-[#E2E8F0] font-semibold'
+                      : 'text-[#0037B0] font-semibold'
+                    : dark
+                      ? 'text-[#CBD5E1]'
+                      : 'text-[#161C22]'
+                }`}
+              >
+                {t(opt.label)}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Accessible single-choice radio group (mutually exclusive — impossible to
+ * retain conflicting answers). Uses native `<input type="radio">` semantics.
+ */
+export function RadioGroupField({
+  name,
+  label,
+  helper,
+  options,
+  value,
+  onChange,
+  compact = false,
+}: {
+  name: string;
+  label?: string;
+  helper?: string;
+  options: readonly OptionItem[];
+  value: string;
+  onChange: (code: string) => void;
+  compact?: boolean;
+}) {
+  const { t, dark } = useTranslation();
+
+  return (
+    <fieldset className="w-full min-w-0 flex flex-col gap-2 border-0 p-0 m-0">
+      {label ? (
+        <legend className={`w-full min-w-0 font-semibold text-[13px] leading-[21px] text-start p-0 mb-0.5 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
+          {t(label)}
+        </legend>
+      ) : null}
+      {helper ? (
+        <span className={`w-full min-w-0 text-[11px] leading-[17px] text-start ${dark ? 'text-[#B6C3D3]' : 'text-[#667287]'}`}>
+          {t(helper)}
+        </span>
+      ) : null}
+      <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
+        {options.map((opt) => {
+          const selected = value === opt.code;
+          return (
+            <label
+              key={opt.code}
+              className={`max-w-full min-w-0 shrink inline-flex flex-row items-center gap-2 rounded-full border cursor-pointer transition-colors ${
+                compact ? 'px-3 py-1.5 min-h-[36px]' : 'px-3.5 py-2 min-h-[40px]'
+              } ${
+                selected
+                  ? dark
+                    ? 'bg-[#1D2D45] border-[#38BDF8]'
+                    : 'bg-[#E7F2FF] border-[#0037B0]'
+                  : dark
+                    ? 'bg-[#202D42] border-[#35445A] hover:border-[#4B6180]'
+                    : 'bg-white/75 border-[rgba(196,197,215,0.6)] hover:border-[#0037B0]/50'
+              }`}
+            >
+              <input
+                type="radio"
+                name={name}
+                value={opt.code}
+                checked={selected}
+                onChange={() => onChange(opt.code)}
+                className="sr-only"
+              />
+              <span
+                aria-hidden="true"
+                className={`w-4 h-4 rounded-full border-[1.5px] flex items-center justify-center shrink-0 ${
+                  selected
+                    ? dark
+                      ? 'border-[#38BDF8]'
+                      : 'border-[#0037B0]'
+                    : 'border-[#8E9AAF]'
+                }`}
+              >
+                {selected && (
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      dark ? 'bg-[#38BDF8]' : 'bg-[#0037B0]'
+                    }`}
+                  />
+                )}
+              </span>
+              <span
+                className={`min-w-0 text-[12px] leading-[18px] text-start ${
+                  selected
+                    ? dark
+                      ? 'text-[#38BDF8] font-semibold'
+                      : 'text-[#0037B0] font-semibold'
+                    : dark
+                      ? 'text-[#CBD5E1]'
+                      : 'text-[#475569]'
+                }`}
+              >
+                {t(opt.label)}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
