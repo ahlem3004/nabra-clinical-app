@@ -18,7 +18,6 @@ import { ReportsListScreen } from './screens/ReportsListScreen';
 import { SettingsScreen } from './screens/OperationalScreens';
 import { AddPatientScreen, PatientDirectoryScreen, PatientProfileScreen } from './screens/PatientScreens';
 import {
-  ClinicalProfileComparisonScreen,
   ClinicalReportScreen,
   ResultsAnalysisScreen,
   SeverityAssessmentScreen,
@@ -58,7 +57,6 @@ function ClinicalRoutes() {
       <Route path="/assessments/:assessmentId/questionnaire" element={<AdaptiveQuestionnaireScreen />} />
       <Route path="/assessments/:assessmentId/questionnaire/breathy" element={<BreathinessFollowupScreen />} />
       <Route path="/assessments/:assessmentId/results" element={<ResultsAnalysisScreen />} />
-      <Route path="/assessments/:assessmentId/comparison" element={<ClinicalProfileComparisonScreen />} />
       <Route path="/assessments/:assessmentId/severity" element={<SeverityAssessmentScreen />} />
       <Route path="/assessments/:assessmentId/dysarthria-classification" element={<DysarthriaClassificationScreen />} />
       <Route path="/assessments/:assessmentId/:moduleId" element={<AssessmentModuleRouteScreen />} />

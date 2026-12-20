@@ -518,17 +518,6 @@ export function PatientProfileScreen() {
       </PageSection>
 
       <div className="flex flex-col gap-[14px]">
-        <PageSection title="التسجيلات الصوتية">
-          <Surface contentClassName="flex flex-col items-start gap-[10px] !p-4">
-            <Icon name="microphone-off" size={23} color="#7A8799" />
-            <span className={`text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
-              {t('لا توجد تسجيلات صوتية مرتبطة بهذا الملف.')}
-            </span>
-            <span className={`text-[10px] leading-[16px] ${dark ? 'text-[#AAB8CB]' : 'text-[#738098]'}`}>
-              {t('التسجيل الصوتي الفعلي متاح في شاشة التسجيل داخل التقييم، بعد توثيق موافقة صوتية سارية من قسم الموافقات أعلاه.')}
-            </span>
-          </Surface>
-        </PageSection>
         <PageSection title="التقارير السريرية">
           <Surface contentClassName="flex flex-col items-start gap-[10px] !p-4">
             {(() => {

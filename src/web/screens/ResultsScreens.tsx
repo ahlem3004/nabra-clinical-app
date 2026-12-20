@@ -625,8 +625,7 @@ export function ResultsAnalysisScreen() {
 
   const tabs: { id: ResultTab; title: string; icon: IconName }[] = [
     { id: 'dsp', title: '1. Analyse vocale — DSP', icon: 'waveform' },
-    { id: 'profiles', title: '2. مقارنة الأنماط السريرية', icon: 'compare-horizontal' },
-    { id: 'severity', title: '3. تقييم الشدة', icon: 'tune-variant' },
+    { id: 'severity', title: '2. تقييم الشدة', icon: 'tune-variant' },
   ];
 
   const currentQ = questionnaireAnswers[`${assessmentId}:q3`] ?? '';
@@ -727,16 +726,15 @@ export function ResultsAnalysisScreen() {
                 {t('هذه إجابة مقابلة منفصلة عن القياس الصوتي؛ راجعها المختص مع بقية الملاحظات.')}
               </span>
               <ActionButton
-                label="فتح مقارنة الأنماط"
-                icon="compare-horizontal"
+                label="التصنيف السريري (D01–D07)"
+                icon="waves"
                 variant="secondary"
-                onPress={() => navigate(routePaths.comparison(assessmentId))}
+                onPress={() => navigate(routePaths.dysarthriaClassification(assessmentId))}
               />
             </Surface>
           </PageSection>
       )}
 
-      {tab === 'profiles' && <ClinicalProfileComparisonContent assessmentId={assessmentId} compact={!desktop} />}
       {tab === 'severity' && <SeverityAssessmentContent assessmentId={assessmentId} compact={!desktop} />}
 
       <PageSection title="استنتاج وقراءة المختص (Orthophoniste)" subtitle="تفسير مهني مستقل بعد مراجعة الملف كاملاً.">
@@ -760,23 +758,6 @@ export function ResultsAnalysisScreen() {
           onPress={() => navigate(routePaths.report(assessmentId))}
         />
       </div>
-    </WorkspaceShell>
-  );
-}
-
-export function ClinicalProfileComparisonScreen() {
-  const { assessmentId = DEMO_ASSESSMENT_ID } = useParams<{ assessmentId: string }>();
-  const width = useWindowWidth();
-  const compact = width < 1200;
-  return (
-    <WorkspaceShell
-      title="مقارنة الأنماط السريرية"
-      subtitle={`مراجعة مهنية وصفية · ${assessmentId}`}
-      activeKey="voice"
-      backHref={routePaths.results(assessmentId)}
-    >
-      <DemoNotice>المقارنة في هذه النسخة ليست أداة تشخيص مُتحققاً من صلاحيتها. لا تُحسب احتمالات؛ الاختيار المهني مستقل.</DemoNotice>
-      <ClinicalProfileComparisonContent assessmentId={assessmentId} compact={compact} />
     </WorkspaceShell>
   );
 }
@@ -1087,7 +1068,6 @@ function SeverityAssessmentContent({ assessmentId, compact }: { assessmentId: st
       </div>
 
       {message ? <InlineNotice text={message} tone="warning" /> : null}
-      <InlineNotice text={compact ? 'حفظ تلقائي على الخادم — شارة الحالة أعلى النموذج' : 'الحفظ تلقائي على الخادم بعد كل اختيار؛ شارة الحالة أعلى النموذج تؤكد التخزين.'} />
     </>
   );
 }
@@ -1099,6 +1079,7 @@ export function ClinicalReportScreen() {
     assessments,
     observations,
     professionalNotes,
+    setProfessionalNote,
     severityForms,
     reportReview,
     reportConfirmed,
@@ -1118,6 +1099,29 @@ export function ClinicalReportScreen() {
     (IS_RESULTS_API_MODE ? undefined : assessments[0]);
   const [message, setMessage] = useState('');
   const [printMode, setPrintMode] = useState(false);
+  const [reportLocked, setReportLocked] = useState(false);
+
+  useEffect(() => {
+    if (!IS_RESULTS_API_MODE || !assessmentId) return;
+    let cancelled = false;
+    void api
+      .get<{ questionId: string; answerValue: string | null }[]>(
+        `/assessments/${encodeURIComponent(assessmentId)}/questionnaire/responses`,
+      )
+      .then((rows) => {
+        if (cancelled || !Array.isArray(rows)) return;
+        const saved = rows.find((r) => r.questionId === 'report:conclusion');
+        if (saved?.answerValue) {
+          setProfessionalNote(assessmentId, saved.answerValue);
+        }
+      })
+      .catch(() => {
+        // Non-fatal: clinician can still author or edit the conclusion.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [IS_RESULTS_API_MODE, assessmentId, setProfessionalNote]);
 
   const captured = Object.entries(observations).filter(
     ([key, value]) => key.startsWith(`${assessmentId}:`) && value && value !== 'false',
@@ -1206,7 +1210,7 @@ export function ClinicalReportScreen() {
           : 'Aperçu du rapport clinique · تقرير تجريبي للمراجعة فقط'
       }
       activeKey="reports"
-      backHref={routePaths.results(assessmentId)}
+      backHref={routePaths.reportsList}
       contentClassName="w-full min-w-0 pb-[50px]"
       printMode={printMode}
     >
@@ -1350,14 +1354,11 @@ export function ClinicalReportScreen() {
           <FormTextField
             label="النص التحريري لاستنتاج المختص"
             value={professionalNotes[assessmentId] ?? ''}
-            onChange={() => undefined}
-            editable={false}
+            onChange={(value) => setProfessionalNote(assessmentId, value)}
+            editable={!reportLocked}
             multiline
-            placeholder="لا يوجد استنتاج مسجل. يحرره المختص في مساحة النتائج."
+            placeholder="اكتب الاستنتاج السريري للمختص بالعربية أو الفرنسية أو الإنجليزية..."
           />
-          <span className={`text-[11px] leading-[19px] text-start ${dark ? 'text-[#C0CAD8]' : 'text-[#687488]'}`}>
-            {t('يُحرر الاستنتاج المهني من شاشة تحليل النتائج؛ لا تُنشأ استنتاجات تلقائياً.')}
-          </span>
         </PageSection>
 
         <CheckField
@@ -1374,8 +1375,15 @@ export function ClinicalReportScreen() {
           <ReportFinalizeSection
             key={assessmentId}
             assessmentId={assessmentId}
-            prefillConclusion={severityForms[assessmentId]?.scaleNote ?? severityForms[assessmentId]?.notes ?? ''}
-            prefillIsSessionOnly={!severityForms[assessmentId]?.scaleNote && !!severityForms[assessmentId]?.notes}
+            prefillConclusion={
+              professionalNotes[assessmentId] ??
+              severityForms[assessmentId]?.scaleNote ??
+              severityForms[assessmentId]?.notes ??
+              ''
+            }
+            prefillIsSessionOnly={!professionalNotes[assessmentId] && !severityForms[assessmentId]?.scaleNote && !!severityForms[assessmentId]?.notes}
+            onConclusionChange={(value) => setProfessionalNote(assessmentId, value)}
+            onFinalized={() => setReportLocked(true)}
           />
         ) : null}
       </div>
@@ -1383,10 +1391,16 @@ export function ClinicalReportScreen() {
       {!printMode && (
         <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
           <ActionButton
-            label="العودة إلى تحليل النتائج"
+            label="العودة إلى الملفات والتقارير"
+            icon="folder-multiple-outline"
+            variant="secondary"
+            onPress={() => navigate(routePaths.reportsList)}
+          />
+          <ActionButton
+            label="العودة إلى مساحة العمل"
             icon="arrow-right"
             variant="secondary"
-            onPress={() => navigate(routePaths.results(assessmentId))}
+            onPress={() => navigate(routePaths.assessment(assessmentId))}
           />
           <div className="flex-1" />
           <ActionButton label={confirmed ? 'تم التأكيد محلياً' : 'تأكيد التقرير'} icon="check-circle-outline" onPress={confirm} />
@@ -1428,16 +1442,30 @@ function ReportFinalizeSection({
   assessmentId,
   prefillConclusion,
   prefillIsSessionOnly,
+  onConclusionChange,
+  onFinalized,
 }: {
   assessmentId: string;
   prefillConclusion: string;
   prefillIsSessionOnly: boolean;
+  onConclusionChange?: (value: string) => void;
+  onFinalized?: () => void;
 }) {
   const [snapshot, setSnapshot] = useState<ReportFinalizeSnapshot>(REPORT_FINALIZE_IDLE);
   const [conclusion, setConclusion] = useState(prefillConclusion);
   const [recommendations, setRecommendations] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  const [draftSaving, setDraftSaving] = useState(false);
+  const [draftNotice, setDraftNotice] = useState<{ tone: 'info' | 'warning' | 'success'; text: string } | null>(null);
   const controllerRef = useRef<ReportFinalizeController | null>(null);
+
+  useEffect(() => {
+    if (snapshot.state !== 'finalized' && prefillConclusion !== conclusion) {
+      setConclusion(prefillConclusion);
+    }
+    // Sync when Section 7 or loaded response updates prefillConclusion
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefillConclusion]);
   if (!controllerRef.current) {
     controllerRef.current = new ReportFinalizeController(
       {
@@ -1496,33 +1524,97 @@ function ReportFinalizeSection({
     }
     if (snapshot.state === 'finalized') {
       clearStoredDraft(draftStorage, assessmentId);
+      onFinalized?.();
     }
-  }, [snapshot.state, snapshot.reportId, snapshot.version, assessmentId, draftStorage]);
+  }, [snapshot.state, snapshot.reportId, snapshot.version, assessmentId, draftStorage, onFinalized]);
 
   const conclusionReady = conclusion.trim().length > 0;
-  const inFlight = snapshot.state === 'creatingDraft' || snapshot.state === 'finalizing';
+  const inFlight = draftSaving || snapshot.state === 'creatingDraft' || snapshot.state === 'finalizing';
   const fieldsLocked = inFlight || snapshot.state === 'finalized';
   const helperColor = dark ? 'text-[#C0CAD8]' : 'text-[#687488]';
+
+  const saveDraftOnly = async () => {
+    if (!conclusionReady || inFlight || snapshot.state === 'finalized') {
+      setDraftNotice({
+        tone: 'warning',
+        text: 'أضف استنتاج المختص أولاً قبل حفظ المسودة.',
+      });
+      return;
+    }
+    setDraftSaving(true);
+    setDraftNotice(null);
+    try {
+      await api.put(`/assessments/${encodeURIComponent(assessmentId)}/questionnaire/responses`, {
+        questionId: 'report:conclusion',
+        answerValue: conclusion.trim(),
+        responseState: 'ANSWERED',
+      });
+      let reportId = snapshot.reportId;
+      let version = snapshot.version ?? 1;
+      if (!reportId) {
+        const draft = await api.post<{ id: string; version: number }>(
+          `/assessments/${encodeURIComponent(assessmentId)}/reports/draft`,
+          {},
+        );
+        reportId = draft.id;
+        version = draft.version;
+        storeDraft(draftStorage, assessmentId, { reportId, version });
+        controller.rehydrate({ id: reportId, version, status: 'DRAFT', finalizedAt: null });
+      }
+      setDraftNotice({
+        tone: 'success',
+        text: `تم حفظ مسودة التقرير (الإصدار ${version}) واستنتاج المختص على الخادم دون اعتماد نهائي.`,
+      });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'تعذر حفظ المسودة';
+      setDraftNotice({ tone: 'warning', text: `تعذر حفظ المسودة: ${msg}` });
+    } finally {
+      setDraftSaving(false);
+    }
+  };
 
   return (
     <PageSection title="إنشاء مسودة واعتماد التقرير (على الخادم)">
       <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-4">
         <span className={`text-[11px] leading-[19px] text-start ${helperColor}`}>
-          يُنشئ هذا الإجراء مسودة تقرير على الخادم ثم يعتمدها نهائياً بعد تأكيدك الصريح. الاعتماد نهائي ولا يمكن التراجع عنه أو حذف التقرير بعده.
+          يمكنك حفظ مسودة واستكمال تعديلها لاحقاً، أو المتابعة للاعتماد النهائي بعد مراجعة التقرير.
         </span>
+
+        {draftNotice ? <InlineNotice tone={draftNotice.tone} text={draftNotice.text} /> : null}
 
         {snapshot.state === 'idle' ? (
           <>
-            <ActionButton
-              label="إنشاء مسودة واعتماد التقرير"
-              icon="file-document-outline"
-              onPress={() => controller.begin()}
-              disabled={!conclusionReady}
-            />
+            <div className="flex flex-row flex-wrap gap-2">
+              <ActionButton
+                label={draftSaving ? 'جارٍ حفظ المسودة...' : 'حفظ مسودة (بدون اعتماد)'}
+                icon="content-save-outline"
+                variant="secondary"
+                onPress={() => void saveDraftOnly()}
+                disabled={!conclusionReady || inFlight}
+              />
+              <ActionButton
+                label="إنشاء مسودة واعتماد التقرير"
+                icon="file-document-outline"
+                onPress={() => controller.begin()}
+                disabled={!conclusionReady || inFlight}
+              />
+            </div>
             {!conclusionReady ? (
-              <InlineNotice tone="warning" text="أضف أولاً خلاصة المختص (ملاحظة تقييم الشدة) قبل إنشاء التقرير؛ لا يمكن الاعتماد بدون خلاصة." />
+              <InlineNotice tone="warning" text="أضف أولاً استنتاج المختص في القسم 7 أعلاه قبل حفظ المسودة أو الاعتماد." />
             ) : null}
           </>
+        ) : null}
+
+        {snapshot.state === 'draftRecovered' ? (
+          <div className="flex flex-row flex-wrap gap-2">
+            <ActionButton
+              label={draftSaving ? 'جارٍ تحديث المسودة...' : 'حفظ تعديلات المسودة'}
+              icon="content-save-outline"
+              variant="secondary"
+              onPress={() => void saveDraftOnly()}
+              disabled={!conclusionReady || inFlight}
+            />
+          </div>
         ) : null}
 
         {snapshot.state === 'creatingDraft' ? (
@@ -1574,7 +1666,10 @@ function ReportFinalizeSection({
             <FormTextField
               label="خلاصة المختص (إلزامية — تُحفظ في التقرير عند الاعتماد)"
               value={conclusion}
-              onChange={setConclusion}
+              onChange={(value) => {
+                setConclusion(value);
+                onConclusionChange?.(value);
+              }}
               multiline
               editable={!fieldsLocked}
               placeholder="اكتب الخلاصة السريرية الصادرة عنك كما هي — لا استنتاج آلي..."

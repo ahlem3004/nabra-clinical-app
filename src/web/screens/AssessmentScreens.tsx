@@ -295,12 +295,6 @@ export function ClinicalWorkspaceScreen() {
           onPress={() => navigate(routePaths.dysarthriaClassification(assessmentId))}
         />
         <ActionButton
-          label="مقارنة الأنماط السريرية"
-          icon="compare-horizontal"
-          variant="secondary"
-          onPress={() => navigate(routePaths.comparison(assessmentId))}
-        />
-        <ActionButton
           label="تقييم الشدة"
           icon="tune-variant"
           variant="secondary"
