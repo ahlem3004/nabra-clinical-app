@@ -41,7 +41,7 @@ describe('RecordDecisionDto (HTTP validation pipe parity)', () => {
   it('ALTERNATE with valid subtypes + justification validates', async () => {
     const errors = await validateBody({
       kind: 'ALTERNATE',
-      subtypes: ['flaccid'],
+      subtypes: ['D01'],
       justification: 'تأكيد بعد الفحص',
     });
     expect(errors).toHaveLength(0);
@@ -50,7 +50,7 @@ describe('RecordDecisionDto (HTTP validation pipe parity)', () => {
   it('ALTERNATE with a non-array subtypes field is rejected', async () => {
     const errors = await validateBody({
       kind: 'ALTERNATE',
-      subtypes: 'flaccid',
+      subtypes: 'D01',
       justification: 'x',
     });
     expect(errors.map((e) => e.property)).toContain('subtypes');

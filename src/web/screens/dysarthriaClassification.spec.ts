@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assessedCount,
+  extractLegacySigns,
   findingsFromRows,
   findingsPayload,
   initialFindings,
@@ -15,7 +16,7 @@ import {
   STATUS_LABEL_KEYS,
   type FindingsMap,
 } from './DysarthriaClassificationScreen';
-import { SIGN_CATALOGUE } from '../state/dysarthriaCatalogue';
+import { SIGN_CATALOGUE, displayTypeLabel } from '../state/dysarthriaCatalogue';
 
 describe('initialFindings', () => {
   it('covers every catalogue sign as NOT_EVALUATED with an empty note', () => {
@@ -98,5 +99,26 @@ describe('label key maps (i18n coverage depends on these exact keys)', () => {
     expect(Object.keys(DECISION_KIND_LABEL_KEYS).sort()).toEqual(
       ['ENGINE_CONFIRMED', 'MIXED', 'REJECTED', 'SPECIFIC', 'UNDETERMINED'].sort(),
     );
+  });
+});
+
+describe('historical data preservation helpers', () => {
+  it('extracts legacy ClinicalSign rows not in the 65-sign catalogue for read-only display', () => {
+    const legacy = extractLegacySigns([
+      { domainCode: 'PHO', signCode: 'PHO001', status: 'OBSERVED', notes: null },
+      { domainCode: 'respiration', signCode: 'resp-short-phrase-length', status: 'OBSERVED', notes: 'legacy' },
+      { domainCode: 'articulation', signCode: 'art-slow-alternate-motion', status: 'NOT_EVALUATED', notes: null },
+    ]);
+    expect(legacy).toHaveLength(2);
+    expect(legacy.map((r) => r.signCode)).toEqual([
+      'resp-short-phrase-length',
+      'art-slow-alternate-motion',
+    ]);
+  });
+
+  it('resolves both unified D01-D07 and legacy subtype codes cleanly', () => {
+    expect(displayTypeLabel('D03').fr).toBe('Dysarthrie ataxique');
+    expect(displayTypeLabel('ataxic').fr).toBe('Dysarthrie ataxique');
+    expect(displayTypeLabel('flaccid').ar).toBe('الديسارثريا الرخوة');
   });
 });

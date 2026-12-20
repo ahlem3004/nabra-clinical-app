@@ -57,6 +57,25 @@ export const OUTCOME_LABELS: Record<'undetermined' | 'mixed', Trilingual> = {
   mixed: TYPE_DISPLAY_NAMES.D07,
 };
 
+/**
+ * Read-only display fallback for historical `DysarthriaClassification` rows
+ * created before the D01–D07 unification (never used as active options).
+ */
+export const LEGACY_TYPE_DISPLAY_NAMES: Record<string, Trilingual> = {
+  flaccid: TYPE_DISPLAY_NAMES.D01,
+  spastic: TYPE_DISPLAY_NAMES.D02,
+  ataxic: TYPE_DISPLAY_NAMES.D03,
+  hypokinetic: TYPE_DISPLAY_NAMES.D04,
+  hyperkinetic: TYPE_DISPLAY_NAMES.D05,
+  uumn: TYPE_DISPLAY_NAMES.D06,
+  mixed: TYPE_DISPLAY_NAMES.D07,
+  undetermined: OUTCOME_LABELS.undetermined,
+};
+
+export function displayTypeLabel(code: string): Trilingual {
+  return TYPE_DISPLAY_NAMES[code] ?? LEGACY_TYPE_DISPLAY_NAMES[code] ?? { ar: code, fr: code, en: code };
+}
+
 export interface SignDef {
   code: string;
   domainCode: UnifiedDomainCode;

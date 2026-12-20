@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { SessionGuard } from '../../common/guards/session.guard.js';
 import { ClinicRoleGuard } from '../../common/guards/clinic-role.guard.js';
+import { Roles } from '../../common/decorators/roles.decorator.js';
 import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import type { SessionPayload } from '../../common/decorators/current-user.decorator.js';
 import { ClassificationService } from './classification.service.js';
@@ -37,6 +38,7 @@ export class ClassificationController {
   }
 
   @Put('findings')
+  @Roles('OWNER', 'ADMIN', 'ORTHOPHONIST')
   saveFindings(
     @CurrentUser() session: SessionPayload,
     @Param('assessmentId') assessmentId: string,
@@ -46,6 +48,7 @@ export class ClassificationController {
   }
 
   @Post('analyze')
+  @Roles('OWNER', 'ADMIN', 'ORTHOPHONIST')
   analyze(
     @CurrentUser() session: SessionPayload,
     @Param('assessmentId') assessmentId: string,
@@ -54,6 +57,7 @@ export class ClassificationController {
   }
 
   @Post('decision')
+  @Roles('OWNER', 'ADMIN', 'ORTHOPHONIST')
   recordDecision(
     @CurrentUser() session: SessionPayload,
     @Param('assessmentId') assessmentId: string,
