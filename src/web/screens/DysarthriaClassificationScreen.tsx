@@ -12,11 +12,16 @@ import {
 } from '../services/classificationApi';
 import {
   ASSESSMENT_DOMAINS,
+  CATEGORY_LABELS,
   CLASSIFICATION_TYPES,
   REFERENCE_LABELS,
   SIGN_CATALOGUE,
   TYPE_DISPLAY_NAMES,
+  buildSignsFromBackend,
+  displayTypeLabel,
   signByCode,
+  type SignDef,
+  type UnifiedDomainCode,
 } from '../state/dysarthriaCatalogue';
 import { APP_MODE } from '../state/appMode';
 import { useDemoClinicalStore } from '../state/DemoClinicalStore';
@@ -70,19 +75,20 @@ export const DECISION_KIND_LABEL_KEYS: Record<string, string> = {
 };
 
 /** All catalogue signs start NOT_EVALUATED with an empty note. */
-export function initialFindings(): FindingsMap {
+export function initialFindings(signs: readonly SignDef[] = SIGN_CATALOGUE): FindingsMap {
   const map: FindingsMap = {};
-  for (const sign of SIGN_CATALOGUE) {
+  for (const sign of signs) {
     map[sign.code] = { status: 'NOT_EVALUATED', notes: '' };
   }
   return map;
 }
 
-/** Prefill from stored ClinicalSign rows (catalogue codes only). */
+/** Prefill from stored ClinicalSign rows (catalogue codes + legacy read-only rows preserved). */
 export function findingsFromRows(
   rows: { domainCode: string; signCode: string; status: string; notes: string | null }[],
+  signs: readonly SignDef[] = SIGN_CATALOGUE,
 ): FindingsMap {
-  const map = initialFindings();
+  const map = initialFindings(signs);
   for (const row of rows) {
     const known = map[row.signCode];
     if (!known) continue;
@@ -95,9 +101,12 @@ export function findingsFromRows(
 }
 
 /** Batch payload: only notes that carry content (backend stores '' verbatim). */
-export function findingsPayload(findings: FindingsMap): FindingsEntryDto[] {
+export function findingsPayload(
+  findings: FindingsMap,
+  signs: readonly SignDef[] = SIGN_CATALOGUE,
+): FindingsEntryDto[] {
   const payload: FindingsEntryDto[] = [];
-  for (const sign of SIGN_CATALOGUE) {
+  for (const sign of signs) {
     const entry = findings[sign.code];
     if (!entry) continue;
     const notes = entry.notes.trim();
@@ -109,6 +118,22 @@ export function findingsPayload(findings: FindingsMap): FindingsEntryDto[] {
     });
   }
   return payload;
+}
+
+/** Extract historical legacy ClinicalSign rows not present in the unified 65-sign catalogue (read-only display). */
+export interface LegacySignRow {
+  domainCode: string;
+  signCode: string;
+  status: string;
+  notes: string | null;
+}
+
+export function extractLegacySigns(
+  rows: readonly LegacySignRow[],
+  unifiedSigns: readonly SignDef[] = SIGN_CATALOGUE,
+): LegacySignRow[] {
+  const unifiedCodes = new Set(unifiedSigns.map((s) => s.code));
+  return rows.filter((r) => !unifiedCodes.has(r.signCode));
 }
 
 /** Signs actually assessed (OBSERVED or ABSENT_AFTER_ASSESSMENT). */
@@ -130,9 +155,15 @@ const STATUS_COLORS: Record<SignStatusValue, string> = {
 // example of the decision-support output shape — NOT a live analysis.
 // --------------------------------------------------------------------------------
 const DEMO_SUGGESTION: EngineSuggestionDto = {
-  algorithmVersion: 'nabra-classification-1.0.0',
-  primary: { kind: 'SPECIFIC', type: 'ataxic' },
-  headline: { ar: 'المخيخي', fr: 'Ataxique', en: 'Ataxic' },
+  algorithmVersion: 'nabra-classification-2.0.0',
+  validationBlocked: true,
+  pendingValidationCount: 77,
+  primary: { kind: 'UNDETERMINED' },
+  headline: {
+    ar: 'غير محدد — بيانات عرض تجريبية',
+    fr: 'Indéterminé — données de démonstration',
+    en: 'Undetermined — demo data',
+  },
   candidates: [],
   primarySupporting: [],
   primaryContra: [],
@@ -189,8 +220,15 @@ export function DysarthriaClassificationScreen() {
     : undefined;
 
   const [step, setStep] = useState<'intro' | 'domains' | 'review' | 'analysis' | 'locked'>('intro');
-  const [findings, setFindings] = useState<FindingsMap>(() => initialFindings());
-  const [activeDomain, setActiveDomain] = useState<string>('respiration');
+  const [activeSigns, setActiveSigns] = useState<SignDef[]>(IS_API_MODE ? [] : SIGN_CATALOGUE);
+  const [catalogueStatus, setCatalogueStatus] = useState<'loading' | 'ready' | 'error'>(
+    IS_API_MODE ? 'loading' : 'ready',
+  );
+  const [legacySigns, setLegacySigns] = useState<LegacySignRow[]>([]);
+  const [findings, setFindings] = useState<FindingsMap>(() =>
+    IS_API_MODE ? {} : initialFindings(SIGN_CATALOGUE),
+  );
+  const [activeDomain, setActiveDomain] = useState<string>('RESP');
   const [noteOpenFor, setNoteOpenFor] = useState<string | null>(null);
   const [state, setState] = useState<ClassificationStateDto | null>(null);
   const [notice, setNotice] = useState<{ tone: 'info' | 'warning' | 'success'; text: string } | null>(null);
@@ -204,22 +242,30 @@ export function DysarthriaClassificationScreen() {
   const assessed = useMemo(() => assessedCount(findings), [findings]);
   const suggestion = state?.engineSuggestion ?? (IS_API_MODE ? null : DEMO_SUGGESTION);
 
-  // Load existing state + stored signs to prefill the stepper (API mode).
+  // Load unified 65-sign catalogue + existing state + stored signs (API mode).
   const load = useCallback(async () => {
     if (!IS_API_MODE || !assessmentId) return;
+    setCatalogueStatus('loading');
+    setNotice(null);
     try {
-      const [classificationState, signRows] = await Promise.all([
+      const [catalogue, classificationState, signRows] = await Promise.all([
+        classificationApi.getReferenceCatalogue(),
         classificationApi.getState(assessmentId),
-        api.get<{ domainCode: string; signCode: string; status: string; notes: string | null }[]>(
+        api.get<LegacySignRow[]>(
           `/assessments/${encodeURIComponent(assessmentId)}/signs`,
         ),
       ]);
+      const backendSigns = buildSignsFromBackend(catalogue);
+      setActiveSigns(backendSigns);
+      setFindings(findingsFromRows(signRows, backendSigns));
+      setLegacySigns(extractLegacySigns(signRows, backendSigns));
       setState(classificationState);
-      setFindings(findingsFromRows(signRows));
+      setCatalogueStatus('ready');
       if (classificationState.decisionStatus === 'CONFIRMED') setStep('locked');
       else if (classificationState.engineSuggestion) setStep('analysis');
     } catch {
-      setNotice({ tone: 'warning', text: t('تعذر تحميل حالة التصنيف. تحقق من الاتصال وأعد المحاولة.') });
+      setCatalogueStatus('error');
+      setNotice({ tone: 'warning', text: t('تعذر تحميل المرجع السريري الموحّد أو حالة التصنيف من الخادم. تحقق من الاتصال وأعد المحاولة.') });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assessmentId]);
@@ -257,7 +303,7 @@ export function DysarthriaClassificationScreen() {
       return;
     }
     try {
-      await classificationApi.saveFindings(assessmentId, findingsPayload(findings));
+      await classificationApi.saveFindings(assessmentId, findingsPayload(findings, activeSigns));
     } catch (error) {
       setNotice({
         tone: 'warning',
@@ -321,8 +367,12 @@ export function DysarthriaClassificationScreen() {
   const tril = (value: { ar: string; fr: string; en: string }) =>
     locale === 'fr' ? value.fr : locale === 'en' ? value.en : value.ar;
 
-  const domainSigns = SIGN_CATALOGUE.filter((s) => s.domainCode === activeDomain);
+  const domainSigns = activeSigns.filter((s) => s.domainCode === activeDomain);
   const domainIdx = ASSESSMENT_DOMAINS.indexOf(activeDomain as (typeof ASSESSMENT_DOMAINS)[number]);
+  const categoryLabel = (domainCode: string) => {
+    const cat = CATEGORY_LABELS[domainCode as UnifiedDomainCode];
+    return cat ? tril(cat) : t(DOMAIN_LABEL_KEYS[domainCode] ?? domainCode);
+  };
 
   const shellTitle = t('تحليل عسر النطق');
 
@@ -341,6 +391,32 @@ export function DysarthriaClassificationScreen() {
         />
       )}
       {notice && <InlineNotice tone={notice.tone} text={notice.text} />}
+      {IS_API_MODE && catalogueStatus === 'loading' && (
+        <InlineNotice tone="info" text={t('جارٍ تحميل المرجع السريري الموحّد (65 علامة / D01–D07) من الخادم...')} />
+      )}
+      {IS_API_MODE && catalogueStatus === 'error' && (
+        <div className="flex flex-row flex-wrap gap-2">
+          <ActionButton label={t('إعادة تحميل المرجع')} icon="refresh" variant="secondary" onPress={() => void load()} />
+        </div>
+      )}
+      {legacySigns.length > 0 && (
+        <Surface className="p-3 flex flex-col gap-1.5">
+          <p className="text-[12px] font-semibold">
+            {t('العلامات السريرية التاريخية المحفوظة (للقراءة فقط)')} ({legacySigns.length})
+          </p>
+          <div className="flex flex-row flex-wrap gap-1.5">
+            {legacySigns.map((ls) => (
+              <span
+                key={`${ls.domainCode}:${ls.signCode}`}
+                className="px-2 py-0.5 rounded-full border text-[10px]"
+                style={{ borderColor: dark ? '#35445A' : '#CBD5E1' }}
+              >
+                {ls.signCode} · {t(STATUS_LABEL_KEYS[ls.status as SignStatusValue] ?? ls.status)}
+              </span>
+            ))}
+          </div>
+        </Surface>
+      )}
 
       {/* Workflow steps indicator (9-step clinical workflow condensed to 5 stages) */}
       <div className="w-full min-w-0 flex flex-row flex-wrap items-center gap-[6px]">
@@ -408,7 +484,7 @@ export function DysarthriaClassificationScreen() {
         >
           <div className="w-full min-w-0 flex flex-row flex-wrap gap-[6px]">
             {ASSESSMENT_DOMAINS.map((domain) => {
-              const domainSignsAll = SIGN_CATALOGUE.filter((s) => s.domainCode === domain);
+              const domainSignsAll = activeSigns.filter((s) => s.domainCode === domain);
               const done = domainSignsAll.filter(
                 (s) => findings[s.code]?.status === 'OBSERVED' || findings[s.code]?.status === 'ABSENT_AFTER_ASSESSMENT',
               ).length;
@@ -425,7 +501,7 @@ export function DysarthriaClassificationScreen() {
                     color: active ? (dark ? '#93C5FD' : '#0037B0') : dark ? '#CBD5E1' : '#334155',
                   }}
                 >
-                  {t(DOMAIN_LABEL_KEYS[domain])} · {done}/{domainSignsAll.length}
+                  {categoryLabel(domain)} ({domain}) · {done}/{domainSignsAll.length}
                 </button>
               );
             })}
@@ -504,7 +580,7 @@ export function DysarthriaClassificationScreen() {
               <ActionButton label={t('مراجعة النتائج')} icon="clipboard-check-outline" onPress={() => setStep('review')} />
             )}
             <span className="text-[11px] font-semibold opacity-80">
-              {t('تم تقييم')} {assessed} / {SIGN_CATALOGUE.length}
+              {t('تم تقييم')} {assessed} / {activeSigns.length}
             </span>
           </div>
         </PageSection>
@@ -520,7 +596,7 @@ export function DysarthriaClassificationScreen() {
             <InlineNotice tone="warning" text={t('لا توجد علامات مُلاحَظة أو غائبة بعد الفحص. وثّق الملاحظات أولاً — وإلا سيبقى التصنيف غير محدد.')} />
           )}
           <div className="w-full min-w-0 flex flex-col gap-[6px]">
-            {SIGN_CATALOGUE.filter((s) => findings[s.code]?.status !== 'NOT_EVALUATED').map((sign) => {
+            {activeSigns.filter((s) => findings[s.code]?.status !== 'NOT_EVALUATED').map((sign) => {
               const entry = findings[sign.code];
               return (
                 <div
@@ -530,7 +606,7 @@ export function DysarthriaClassificationScreen() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-[12px] font-semibold">{tril(sign.labels)}</p>
-                    <p className="text-[10px] opacity-70">{t(DOMAIN_LABEL_KEYS[sign.domainCode])}</p>
+                    <p className="text-[10px] opacity-70">{categoryLabel(sign.domainCode)}</p>
                     {entry?.notes && <p className="text-[10px] opacity-80 mt-[2px]">📝 {entry.notes}</p>}
                   </div>
                   <span
@@ -705,7 +781,7 @@ export function DysarthriaClassificationScreen() {
                   <div className="flex flex-col gap-[6px]">
                     <p className="text-[11px] font-semibold">{t('اختر النوع (نوعان أو أكثر = نمط مختلط):')}</p>
                     <div className="flex flex-row flex-wrap gap-[6px]">
-                      {CLASSIFICATION_TYPES.filter((code) => code !== 'mixed' && code !== 'undetermined').map((code) => {
+                      {CLASSIFICATION_TYPES.filter((code) => code !== 'D07').map((code) => {
                         const selected = selectedTypes.includes(code);
                         return (
                           <button
@@ -768,7 +844,7 @@ export function DysarthriaClassificationScreen() {
               {state.clinicianDecision.subtypes && state.clinicianDecision.subtypes.length > 0 && (
                 <p className="text-[12px] font-semibold">
                   {state.clinicianDecision.subtypes
-                    .map((code) => tril(TYPE_DISPLAY_NAMES[code] ?? { ar: code, fr: code, en: code }))
+                    .map((code) => tril(displayTypeLabel(code)))
                     .join(' + ')}
                 </p>
               )}
