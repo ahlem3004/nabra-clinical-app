@@ -30,46 +30,46 @@ describe('initialFindings', () => {
 describe('findingsFromRows', () => {
   it('prefills stored catalogue rows and ignores non-catalogue codes', () => {
     const map = findingsFromRows([
-      { domainCode: 'phonation', signCode: 'phon-breathy-voice', status: 'OBSERVED', notes: 'خشن أثناء قراءة النص' },
-      { domainCode: 'phonation', signCode: 'phon-strained-strangled', status: 'ABSENT_AFTER_ASSESSMENT', notes: '' },
-      { domainCode: 'oral-motor', signCode: 'weak palate lift', status: 'OBSERVED', notes: 'non-catalogue row' },
-      { domainCode: 'prosody', signCode: 'pros-slow-rate', status: 'NOT_EVALUATED', notes: 'x' },
-      { domainCode: 'prosody', signCode: 'made-up', status: 'OBSERVED', notes: 'ignored' },
+      { domainCode: 'PHO', signCode: 'PHO001', status: 'OBSERVED', notes: 'خشن أثناء قراءة النص' },
+      { domainCode: 'PHO', signCode: 'PHO003', status: 'ABSENT_AFTER_ASSESSMENT', notes: '' },
+      { domainCode: 'NEU', signCode: 'weak palate lift', status: 'OBSERVED', notes: 'non-catalogue row' },
+      { domainCode: 'PRO', signCode: 'PRO001', status: 'NOT_EVALUATED', notes: 'x' },
+      { domainCode: 'PRO', signCode: 'made-up', status: 'OBSERVED', notes: 'ignored' },
     ]);
-    expect(map['phon-breathy-voice']).toEqual({ status: 'OBSERVED', notes: 'خشن أثناء قراءة النص' });
-    expect(map['phon-strained-strangled']?.status).toBe('ABSENT_AFTER_ASSESSMENT');
-    expect(map['pros-slow-rate']?.status).toBe('NOT_EVALUATED'); // stored NOT_EVALUATED stays
-    expect(map['pros-slow-rate']?.notes).toBe('x');
+    expect(map['PHO001']).toEqual({ status: 'OBSERVED', notes: 'خشن أثناء قراءة النص' });
+    expect(map['PHO003']?.status).toBe('ABSENT_AFTER_ASSESSMENT');
+    expect(map['PRO001']?.status).toBe('NOT_EVALUATED'); // stored NOT_EVALUATED stays
+    expect(map['PRO001']?.notes).toBe('x');
     expect(Object.keys(map)).toHaveLength(SIGN_CATALOGUE.length); // no rogue keys
   });
 
   it('maps an invalid stored status to the default (defensive)', () => {
     const map = findingsFromRows([
-      { domainCode: 'phonation', signCode: 'phon-breathy-voice', status: 'WEIRD', notes: null },
+      { domainCode: 'PHO', signCode: 'PHO001', status: 'WEIRD', notes: null },
     ]);
-    expect(map['phon-breathy-voice']?.status).toBe('NOT_EVALUATED');
+    expect(map['PHO001']?.status).toBe('NOT_EVALUATED');
   });
 });
 
 describe('findingsPayload', () => {
   it('emits one entry per catalogue sign with trimmed notes (empty notes omitted)', () => {
     const findings: FindingsMap = initialFindings();
-    findings['art-distorted-vowels'] = { status: 'OBSERVED', notes: '  distorted on AMR  ' };
-    findings['pros-slow-rate'] = { status: 'ABSENT_AFTER_ASSESSMENT', notes: '   ' };
+    findings['ART003'] = { status: 'OBSERVED', notes: '  distorted on AMR  ' };
+    findings['PRO001'] = { status: 'ABSENT_AFTER_ASSESSMENT', notes: '   ' };
     const payload = findingsPayload(findings);
     expect(payload).toHaveLength(SIGN_CATALOGUE.length);
-    const distorted = payload.find((p) => p.signCode === 'art-distorted-vowels');
+    const distorted = payload.find((p) => p.signCode === 'ART003');
     expect(distorted).toEqual({
-      domainCode: 'articulation',
-      signCode: 'art-distorted-vowels',
+      domainCode: 'ART',
+      signCode: 'ART003',
       status: 'OBSERVED',
       notes: 'distorted on AMR',
     });
     // whitespace-only notes are omitted entirely (backend stores '' verbatim)
-    const slow = payload.find((p) => p.signCode === 'pros-slow-rate');
+    const slow = payload.find((p) => p.signCode === 'PRO001');
     expect(slow).toEqual({
-      domainCode: 'prosody',
-      signCode: 'pros-slow-rate',
+      domainCode: 'PRO',
+      signCode: 'PRO001',
       status: 'ABSENT_AFTER_ASSESSMENT',
     });
   });
@@ -79,10 +79,10 @@ describe('assessedCount', () => {
   it('counts OBSERVED + ABSENT_AFTER_ASSESSMENT only (missing ≠ absent)', () => {
     const findings = initialFindings();
     expect(assessedCount(findings)).toBe(0);
-    findings['phon-breathy-voice'].status = 'OBSERVED';
-    findings['phon-strained-strangled'].status = 'ABSENT_AFTER_ASSESSMENT';
-    findings['pros-slow-rate'].status = 'NOT_EVALUATED';
-    findings['pros-fast-rate'].status = 'UNKNOWN';
+    findings['PHO001'].status = 'OBSERVED';
+    findings['PHO003'].status = 'ABSENT_AFTER_ASSESSMENT';
+    findings['PRO001'].status = 'NOT_EVALUATED';
+    findings['PRO002'].status = 'UNKNOWN';
     expect(assessedCount(findings)).toBe(2);
   });
 });

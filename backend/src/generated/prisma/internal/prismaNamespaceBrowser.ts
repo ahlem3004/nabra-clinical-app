@@ -84,7 +84,14 @@ export const ModelName = {
   DspMeasurement: 'DspMeasurement',
   TherapyNote: 'TherapyNote',
   NotificationRead: 'NotificationRead',
-  NotificationDismissal: 'NotificationDismissal'
+  NotificationDismissal: 'NotificationDismissal',
+  SourceScientifique: 'SourceScientifique',
+  TypeDysarthrie: 'TypeDysarthrie',
+  SigneClinique: 'SigneClinique',
+  CorrespondanceSigneType: 'CorrespondanceSigneType',
+  PatientSigne: 'PatientSigne',
+  RegleProfilage: 'RegleProfilage',
+  ResultatProfilage: 'ResultatProfilage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -606,6 +613,130 @@ export const NotificationDismissalScalarFieldEnum = {
 } as const
 
 export type NotificationDismissalScalarFieldEnum = (typeof NotificationDismissalScalarFieldEnum)[keyof typeof NotificationDismissalScalarFieldEnum]
+
+
+export const SourceScientifiqueScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  citation: 'citation',
+  url: 'url',
+  annee: 'annee',
+  createdAt: 'createdAt'
+} as const
+
+export type SourceScientifiqueScalarFieldEnum = (typeof SourceScientifiqueScalarFieldEnum)[keyof typeof SourceScientifiqueScalarFieldEnum]
+
+
+export const TypeDysarthrieScalarFieldEnum = {
+  id: 'id',
+  typeId: 'typeId',
+  nomFr: 'nomFr',
+  nomAr: 'nomAr',
+  descriptionFr: 'descriptionFr',
+  descriptionAr: 'descriptionAr',
+  deriveDeCombinaisons: 'deriveDeCombinaisons',
+  actif: 'actif',
+  createdAt: 'createdAt'
+} as const
+
+export type TypeDysarthrieScalarFieldEnum = (typeof TypeDysarthrieScalarFieldEnum)[keyof typeof TypeDysarthrieScalarFieldEnum]
+
+
+export const SigneCliniqueScalarFieldEnum = {
+  id: 'id',
+  signId: 'signId',
+  categorie: 'categorie',
+  nomFr: 'nomFr',
+  nomAr: 'nomAr',
+  definitionFr: 'definitionFr',
+  definitionAr: 'definitionAr',
+  typeObservation: 'typeObservation',
+  referenceId: 'referenceId',
+  statutValidation: 'statutValidation',
+  actif: 'actif',
+  createdAt: 'createdAt'
+} as const
+
+export type SigneCliniqueScalarFieldEnum = (typeof SigneCliniqueScalarFieldEnum)[keyof typeof SigneCliniqueScalarFieldEnum]
+
+
+export const CorrespondanceSigneTypeScalarFieldEnum = {
+  id: 'id',
+  signId: 'signId',
+  typeId: 'typeId',
+  natureAssociation: 'natureAssociation',
+  justification: 'justification',
+  referenceKey: 'referenceKey',
+  statutValidation: 'statutValidation',
+  version: 'version',
+  valideParMembershipId: 'valideParMembershipId',
+  valideAt: 'valideAt',
+  createdAt: 'createdAt'
+} as const
+
+export type CorrespondanceSigneTypeScalarFieldEnum = (typeof CorrespondanceSigneTypeScalarFieldEnum)[keyof typeof CorrespondanceSigneTypeScalarFieldEnum]
+
+
+export const PatientSigneScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  patientId: 'patientId',
+  signId: 'signId',
+  statutClinique: 'statutClinique',
+  localisation: 'localisation',
+  lateralite: 'lateralite',
+  temporalite: 'temporalite',
+  contexte: 'contexte',
+  sourcesObservation: 'sourcesObservation',
+  commentaire: 'commentaire',
+  dateObservation: 'dateObservation',
+  valideParMembershipId: 'valideParMembershipId',
+  valideAt: 'valideAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PatientSigneScalarFieldEnum = (typeof PatientSigneScalarFieldEnum)[keyof typeof PatientSigneScalarFieldEnum]
+
+
+export const RegleProfilageScalarFieldEnum = {
+  id: 'id',
+  typeId: 'typeId',
+  signesRequis: 'signesRequis',
+  signesCompatibles: 'signesCompatibles',
+  signesContradictoires: 'signesContradictoires',
+  conditionsCliniques: 'conditionsCliniques',
+  referenceKey: 'referenceKey',
+  statutValidation: 'statutValidation',
+  versionRegle: 'versionRegle',
+  createdAt: 'createdAt'
+} as const
+
+export type RegleProfilageScalarFieldEnum = (typeof RegleProfilageScalarFieldEnum)[keyof typeof RegleProfilageScalarFieldEnum]
+
+
+export const ResultatProfilageScalarFieldEnum = {
+  id: 'id',
+  clinicId: 'clinicId',
+  patientId: 'patientId',
+  ficheEvaluationId: 'ficheEvaluationId',
+  typePropose: 'typePropose',
+  justification: 'justification',
+  signesSoutenant: 'signesSoutenant',
+  signesContradictoires: 'signesContradictoires',
+  donneesManquantes: 'donneesManquantes',
+  statutProfil: 'statutProfil',
+  typeFinal: 'typeFinal',
+  commentaire: 'commentaire',
+  orthophonisteMembershipId: 'orthophonisteMembershipId',
+  engineAlgorithmVersion: 'engineAlgorithmVersion',
+  dateProfilage: 'dateProfilage',
+  decidedAt: 'decidedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResultatProfilageScalarFieldEnum = (typeof ResultatProfilageScalarFieldEnum)[keyof typeof ResultatProfilageScalarFieldEnum]
 
 
 export const SortOrder = {

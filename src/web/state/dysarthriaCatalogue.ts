@@ -1,14 +1,20 @@
 /**
- * Web mirror of the backend dysarthria sign catalogue (Phase 2).
+ * Unified 65-sign / 7-type clinical reference helpers (D01–D07, 6 categories).
  *
- * The catalogue body below is copied VERBATIM from
- * backend/src/clinical/classification/sign-catalogue.ts and
- * backend/src/clinical/classification/subtypes.ts (CLASSIFICATION_TYPES +
- * TYPE_DISPLAY_NAMES). Drift is impossible without failing
- * dysarthriaCatalogue.spec.ts, which deep-compares this mirror against the
- * backend modules. The catalogue is the single vocabulary for both the
- * assessment UI and the classification rules (requiresClinicalReview).
+ * In API mode, the authoritative 65 signs (`SigneClinique`) and 7 dysarthria
+ * types (`TypeDysarthrie` D01–D07) are loaded directly from PostgreSQL via
+ * `GET /api/clinical/reference/catalogue`.
+ *
+ * This module provides:
+ *  - The 6 canonical categories: RESP (6), PHO (16), REZ (4), ART (4), PRO (9), NEU (26).
+ *  - The 7 canonical dysarthria types: D01–D07 (`undetermined` is a profiling
+ *    outcome, never an 8th clinical type).
+ *  - Trilingual display labels (FR / AR / EN) keyed by `signId` (`RESP001`..`NEU026`)
+ *    and `typeId` (`D01`..`D07`) without inventing or modifying clinical content.
+ *  - Demo-mode fallback catalogue mirroring the exact 65 production signs.
  */
+
+import type { ReferenceCatalogueDto } from '../services/classificationApi';
 
 export interface Trilingual {
   ar: string;
@@ -16,106 +22,180 @@ export interface Trilingual {
   en: string;
 }
 
-export interface SignDef {
-  code: string;
-  domainCode: string;
-  labels: Trilingual;
-  description: string;
-}
+export const ASSESSMENT_DOMAINS = ['RESP', 'PHO', 'REZ', 'ART', 'PRO', 'NEU'] as const;
+export type UnifiedDomainCode = (typeof ASSESSMENT_DOMAINS)[number];
 
-export const ASSESSMENT_DOMAINS = [
-  'respiration',
-  'phonation',
-  'articulation',
-  'resonance',
-  'prosody',
-  'oral-motor',
-] as const;
-
-export const SPEECH_SUBSYSTEMS = ['respiration', 'phonation', 'articulation', 'resonance', 'prosody'] as const;
-
-export const SIGN_CATALOGUE: SignDef[] = [
-  // ---- Respiration ----
-  { code: 'resp-short-phrase-length', domainCode: 'respiration', labels: { ar: 'مجموعات نفس قصيرة / عبارات منقطعة', fr: 'Groupes respiratoires courts / phrases interrompues', en: 'Short breath groups / phrases cut short' }, description: 'Speech phrases are shorter than expected from breath support.' },
-  { code: 'resp-loudness-decay', domainCode: 'respiration', labels: { ar: 'تضاءل الشدة عبر العبارة', fr: 'Décroissance de l’intensité en cours de phrase', en: 'Loudness decays across phrases' }, description: 'Loudness fades toward the end of utterances.' },
-  { code: 'resp-shallow-support', domainCode: 'respiration', labels: { ar: 'دعم تنفسي ضحل / منخفض', fr: 'Support respiratoire superficiel / réduit', en: 'Shallow / reduced breath support' }, description: 'Reduced inspiratory depth or breath support observed.' },
-  { code: 'resp-normal-support', domainCode: 'respiration', labels: { ar: 'دعم تنفسي طبيعي', fr: 'Support respiratoire normal', en: 'Normal breath support' }, description: 'Breath support adequate for typical phrase length.' },
-  // ---- Phonation ----
-  { code: 'phon-breathy-voice', domainCode: 'phonation', labels: { ar: 'صوت لاهث (نفسي) متواصل', fr: 'Voix soufflée continue', en: 'Continuous breathy voice' }, description: 'Persistent audible air escape during phonation.' },
-  { code: 'phon-harsh-voice', domainCode: 'phonation', labels: { ar: 'صوت أجش', fr: 'Voix éraillée', en: 'Harsh voice' }, description: 'Rough, raspy phonation without clear air escape.' },
-  { code: 'phon-hoarse-rough-voice', domainCode: 'phonation', labels: { ar: 'صوت مبحوح / خشن', fr: 'Voix rauque / rugueuse', en: 'Hoarse / rough voice' }, description: 'Roughness or hoarseness of phonation.' },
-  { code: 'phon-strained-strangled', domainCode: 'phonation', labels: { ar: 'صوت مجهد / مختنق', fr: 'Voix forcée / étranglée', en: 'Strained-strangled voice' }, description: 'Compressed, effortful phonation quality.' },
-  { code: 'phon-voice-tremor', domainCode: 'phonation', labels: { ar: 'رجفان صوتي', fr: 'Tremblement vocal', en: 'Voice tremor' }, description: 'Rhythmic oscillation of pitch or loudness in phonation.' },
-  { code: 'phon-pitch-breaks', domainCode: 'phonation', labels: { ar: 'انقطاعات طبقة الصوت', fr: 'Cassures de hauteur tonale', en: 'Pitch breaks' }, description: 'Sudden uncontrolled shifts of pitch.' },
-  { code: 'phon-phonation-breaks', domainCode: 'phonation', labels: { ar: 'توقفات صوتية / انقطاع الفونيمات', fr: 'Arrêts / interruptions phonatoires', en: 'Phonation stoppages / breaks' }, description: 'Voice stops or interruptions within utterances.' },
-  { code: 'phon-low-pitch', domainCode: 'phonation', labels: { ar: 'طبقة صوت منخفضة / مدى طبقي منخفض', fr: 'Hauteur tonale basse / gamme réduite', en: 'Low pitch / reduced pitch range' }, description: 'Pitch noticeably low or with reduced variability.' },
-  { code: 'phon-loudness-varability-excess', domainCode: 'phonation', labels: { ar: 'تقلب مفرط وغير متوقع في الشدة', fr: 'Variabilité d’intensité excessive et imprévisible', en: 'Excess, unpredictable loudness variability' }, description: 'Uncontrolled swings of loudness across speech.' },
-  { code: 'phon-normal-voice', domainCode: 'phonation', labels: { ar: 'جودة صوت طبيعية', fr: 'Qualité vocale normale', en: 'Normal voice quality' }, description: 'No perceptual voice abnormality noted.' },
-  // ---- Articulation ----
-  { code: 'art-imprecise-consonants', domainCode: 'articulation', labels: { ar: 'دقة نطق أقل للحروف الساكنة', fr: 'Consonnes imprécises', en: 'Imprecise consonant production' }, description: 'Consonants produced with reduced precision.' },
-  { code: 'art-distorted-vowels', domainCode: 'articulation', labels: { ar: 'تشويه الحروف المتحركة', fr: 'Distorsion des voyelles', en: 'Vowel distortions' }, description: 'Vowels perceptibly distorted (neutralized or off-target).' },
-  { code: 'art-irregular-breakdowns', domainCode: 'articulation', labels: { ar: 'انحرافات نطقية غير منتظمة / غير متوقعة', fr: 'Déviations articulatoires irrégulières / imprévisibles', en: 'Irregular, unpredictable articulatory breakdowns' }, description: 'Articulatory errors vary unpredictably across repetitions.' },
-  { code: 'art-prolonged-phonemes', domainCode: 'articulation', labels: { ar: 'إطالة الأصوات / المقاطع', fr: 'Prolongation des phonèmes / syllabes', en: 'Prolonged phonemes / segments' }, description: 'Segments noticeably lengthened.' },
-  { code: 'art-slow-alternate-motion', domainCode: 'articulation', labels: { ar: 'بطء الحركات التناوبية (AMR/SMR)', fr: 'Ralentissement des mouvements alternatifs (AMR/SMR)', en: 'Slowed alternate motion rates (AMR/SMR)' }, description: 'Diadochokinetic rates slower than expected.' },
-  { code: 'art-imprecise-alternate-motion', domainCode: 'articulation', labels: { ar: 'عدم دقة الحركات التناوبية (AMR/SMR)', fr: 'Imprécision des mouvements alternatifs (AMR/SMR)', en: 'Imprecise alternate motion rates (AMR/SMR)' }, description: 'Diadochokinetic productions imprecise or irregular.' },
-  { code: 'art-normal-articulation', domainCode: 'articulation', labels: { ar: 'دقة نطق طبيعية', fr: 'Articulation normale', en: 'Normal articulatory precision' }, description: 'No articulatory imprecision noted.' },
-  // ---- Resonance ----
-  { code: 'res-hypernasality', domainCode: 'resonance', labels: { ar: 'فرط الأنفية', fr: 'Hypernasalité', en: 'Hypernasality' }, description: 'Excessive nasal resonance on vowels/voiced consonants.' },
-  { code: 'res-nasal-emission', domainCode: 'resonance', labels: { ar: 'تسرب هواء أنفي', fr: 'Émission nasale d’air', en: 'Nasal air emission' }, description: 'Audible air escape through the nose on pressure consonants.' },
-  { code: 'res-weak-pressure-consonants', domainCode: 'resonance', labels: { ar: 'ضعف الحروف الساكنة الضغطية', fr: 'Affaiblissement des consonnes occlusives', en: 'Weak pressure consonants' }, description: 'Reduced intraoral pressure audible on plosives/fricatives.' },
-  { code: 'res-hyponasality', domainCode: 'resonance', labels: { ar: 'نقص الأنفية', fr: 'Hyponasalité', en: 'Hyponasality' }, description: 'Denasal resonance, as with nasal obstruction.' },
-  { code: 'res-normal-resonance', domainCode: 'resonance', labels: { ar: 'رنين طبيعي', fr: 'Résonance normale', en: 'Normal resonance' }, description: 'No resonance abnormality noted.' },
-  // ---- Prosody ----
-  { code: 'pros-slow-rate', domainCode: 'prosody', labels: { ar: 'بطء سرعة الكلام', fr: 'Débit de parole ralenti', en: 'Slow speech rate' }, description: 'Overall speaking rate slower than expected.' },
-  { code: 'pros-fast-rate', domainCode: 'prosody', labels: { ar: 'تسارع سرعة الكلام', fr: 'Débit de parole accéléré', en: 'Accelerated speech rate' }, description: 'Speaking rate faster than expected, possibly with rushes.' },
-  { code: 'pros-irregular-rate', domainCode: 'prosody', labels: { ar: 'سرعة كلام غير منتظمة / متقلبة', fr: 'Débit irrégulier / fluctuant', en: 'Irregular, fluctuating speech rate' }, description: 'Rate varies unpredictably within and across utterances.' },
-  { code: 'pros-reduced-stress', domainCode: 'prosody', labels: { ar: 'ضعف النبر / التشديد', fr: 'Réduction de l’accentuation', en: 'Reduced (lexical/sentential) stress' }, description: 'Lexical or sentential stress diminished or absent.' },
-  { code: 'pros-monopitch', domainCode: 'prosody', labels: { ar: 'رتابة الطبقة (Monopitch)', fr: 'Monotonie de hauteur (monopitch)', en: 'Monopitch' }, description: 'Reduced pitch variation across speech.' },
-  { code: 'pros-monoloudness', domainCode: 'prosody', labels: { ar: 'رتابة الشدة (Monoloudness)', fr: 'Monotonie d’intensité (monoloudness)', en: 'Monoloudness' }, description: 'Reduced loudness variation across speech.' },
-  { code: 'pros-equal-stress-excess', domainCode: 'prosody', labels: { ar: 'إفراط في التساوي النبري (Equal/Excess stress)', fr: 'Accentuation égale / excessive (equal/excess stress)', en: 'Excess and equal stress' }, description: 'Syllables given undue, equal prominence.' },
-  { code: 'pros-excess-loudness-variation', domainCode: 'prosody', labels: { ar: 'تقلب مفرط في الشدة عبر الكلام', fr: 'Variation d’intensité excessive dans la parole', en: 'Excess loudness variation across speech' }, description: 'Loudness swings beyond normal emphasis.' },
-  { code: 'pros-normal-prosody', domainCode: 'prosody', labels: { ar: 'تنغيم وإيقاع طبيعيان', fr: 'Prosodie normale', en: 'Normal prosody' }, description: 'Rate, stress and melody within normal range.' },
-  // ---- Oral-motor ----
-  { code: 'om-tongue-atrophy', domainCode: 'oral-motor', labels: { ar: 'ضمور اللسان', fr: 'Atrophie linguale', en: 'Tongue atrophy' }, description: 'Visible loss of tongue muscle bulk.' },
-  { code: 'om-fasciculations', domainCode: 'oral-motor', labels: { ar: 'تقلصات حزمية باللسان أو الوجه', fr: 'Fasciculations linguales / faciales', en: 'Fasciculations of tongue / face' }, description: 'Fine rippling involuntary movements at rest.' },
-  { code: 'om-facial-weakness-uni', domainCode: 'oral-motor', labels: { ar: 'ضعف وجهي سفلي أحادي الجانب', fr: 'Faiblesse faciale inférieure unilatérale', en: 'Unilateral lower facial weakness' }, description: 'Lower-face weakness on one side.' },
-  { code: 'om-tongue-weakness-uni', domainCode: 'oral-motor', labels: { ar: 'ضعف لساني أحادي الجانب', fr: 'Faiblesse linguale unilatérale', en: 'Unilateral tongue weakness' }, description: 'Tongue weakness lateralized to one side.' },
-  { code: 'om-bilateral-facial-weakness', domainCode: 'oral-motor', labels: { ar: 'ضعف وجهي ثنائي الجانب', fr: 'Faiblesse faciale bilatérale', en: 'Bilateral facial weakness' }, description: 'Facial weakness on both sides.' },
-  { code: 'om-reduced-lip-tongue-strength', domainCode: 'oral-motor', labels: { ar: 'قوة شفوية / لسانية منخفضة', fr: 'Force labiale / linguale réduite', en: 'Reduced lip / tongue strength' }, description: 'Reduced strength on manual motor examination.' },
-  { code: 'om-normal-oral-motor', domainCode: 'oral-motor', labels: { ar: 'فحص فموي وجهي طبيعي', fr: 'Examen oro-facial normal', en: 'Normal oral-motor examination' }, description: 'No structural or motor abnormality noted.' },
-];
-
-export const CLASSIFICATION_TYPES = [
-  'flaccid',
-  'spastic',
-  'ataxic',
-  'hypokinetic',
-  'hyperkinetic',
-  'uumn',
-  'mixed',
-  'undetermined',
-] as const;
-
-export const TYPE_DISPLAY_NAMES: Record<string, Trilingual> = {
-  flaccid: { ar: 'الرخو', fr: 'Flasque', en: 'Flaccid' },
-  spastic: { ar: 'التشنجي', fr: 'Spastique', en: 'Spastic' },
-  ataxic: { ar: 'المخيخي', fr: 'Ataxique', en: 'Ataxic' },
-  hypokinetic: { ar: 'نقص الحركة', fr: 'Hypocinétique', en: 'Hypokinetic' },
-  hyperkinetic: { ar: 'فرط الحركة', fr: 'Hypercinétique', en: 'Hyperkinetic' },
-  uumn: { ar: 'العصبون العلوي أحادي الجانب', fr: 'Motoneurone supérieur unilatéral', en: 'Unilateral Upper Motor Neuron' },
-  mixed: { ar: 'مختلط', fr: 'Mixte', en: 'Mixed' },
-  undetermined: { ar: 'غير محدد', fr: 'Indéterminé', en: 'Undetermined' },
+export const CATEGORY_LABELS: Record<UnifiedDomainCode, Trilingual> = {
+  RESP: { ar: 'التنفس', fr: 'Respiration', en: 'Respiration' },
+  PHO: { ar: 'التصويت / الصوت', fr: 'Phonation', en: 'Phonation' },
+  REZ: { ar: 'الرنين', fr: 'Résonance', en: 'Resonance' },
+  ART: { ar: 'النطق', fr: 'Articulation', en: 'Articulation' },
+  PRO: { ar: 'التنغيم والإيقاع', fr: 'Prosodie', en: 'Prosody' },
+  NEU: { ar: 'العلامات العصبية الحركية', fr: 'Signes neuromoteurs', en: 'Neuromotor signs' },
 };
 
+export const CLASSIFICATION_TYPES = ['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07'] as const;
+export type UnifiedTypeCode = (typeof CLASSIFICATION_TYPES)[number];
 
-export function signByCode(code: string): SignDef | undefined {
-  return SIGN_CATALOGUE.find((s) => s.code === code);
+export const TYPE_DISPLAY_NAMES: Record<string, Trilingual> = {
+  D01: { ar: 'الديسارثريا الرخوة', fr: 'Dysarthrie flasque', en: 'Flaccid dysarthria' },
+  D02: { ar: 'الديسارثريا التشنجية', fr: 'Dysarthrie spastique', en: 'Spastic dysarthria' },
+  D03: { ar: 'الديسارثريا الترنحية', fr: 'Dysarthrie ataxique', en: 'Ataxic dysarthria' },
+  D04: { ar: 'الديسارثريا ناقصة الحركة', fr: 'Dysarthrie hypokinétique', en: 'Hypokinetic dysarthria' },
+  D05: { ar: 'الديسارثريا مفرطة الحركة', fr: 'Dysarthrie hyperkinétique', en: 'Hyperkinetic dysarthria' },
+  D06: {
+    ar: 'ديسارثريا العصبون الحركي العلوي أحادية الجانب',
+    fr: 'Dysarthrie unilatérale du motoneurone supérieur',
+    en: 'Unilateral upper motor neuron dysarthria',
+  },
+  D07: { ar: 'الديسارثريا المختلطة', fr: 'Dysarthrie mixte', en: 'Mixed dysarthria' },
+};
+
+/** Profiling outcome labels (`undetermined` is an outcome, NEVER an 8th clinical type). */
+export const OUTCOME_LABELS: Record<'undetermined' | 'mixed', Trilingual> = {
+  undetermined: { ar: 'غير محدد', fr: 'Indéterminé', en: 'Undetermined' },
+  mixed: TYPE_DISPLAY_NAMES.D07,
+};
+
+export interface SignDef {
+  code: string;
+  domainCode: UnifiedDomainCode;
+  labels: Trilingual;
+  description: string;
+  statutValidation?: string;
 }
 
-/** Short citation labels for the engine evidence references (REFERENCES keys
- *  in subtypes.ts; mirrored here for display only). */
+const RAW_65_SIGNS: Array<readonly [string, UnifiedDomainCode, string, string, string]> = [
+  // ---- RESP (6) ----
+  ['RESP001', 'RESP', 'Phrases courtes', 'جمل قصيرة', 'Short phrases'],
+  ['RESP002', 'RESP', 'Parole sur l’inspiration', 'الكلام أثناء الشهيق', 'Speech on inspiration'],
+  ['RESP003', 'RESP', 'Inspiration audible', 'شهيق مسموع', 'Audible inspiration'],
+  ['RESP004', 'RESP', 'Stridor inspiratoire', 'صرير شهيقي', 'Inspiratory stridor'],
+  ['RESP005', 'RESP', 'Inspiration brusque et forcée', 'شهيق مفاجئ وقسري', 'Sudden forced inspiration'],
+  ['RESP006', 'RESP', 'Expiration brusque et forcée', 'زفير مفاجئ وقسري', 'Sudden forced expiration'],
+  // ---- PHO (16) ----
+  ['PHO001', 'PHO', 'Voix soufflée continue', 'صوت مصحوب بهواء مستمر', 'Continuous breathy voice'],
+  ['PHO002', 'PHO', 'Voix soufflée intermittente', 'صوت مصحوب بهواء متقطع', 'Intermittent breathy voice'],
+  ['PHO003', 'PHO', 'Voix étranglée / forcée', 'صوت مخنوق / مجهَد', 'Strained / forced voice'],
+  ['PHO004', 'PHO', 'Voix rauque ou harsh', 'صوت أجش أو خشن', 'Hoarse or harsh voice'],
+  ['PHO005', 'PHO', 'Diplophonie', 'ازدواجية الصوت (Diplophonie)', 'Diplophonia'],
+  ['PHO006', 'PHO', 'Monopitch', 'رتابة الطبقة الصوتية (Monopitch)', 'Monopitch'],
+  ['PHO007', 'PHO', 'Monoloudness', 'رتابة الشدة الصوتية (Monoloudness)', 'Monoloudness'],
+  ['PHO008', 'PHO', 'Loudness decay', 'تضاؤل الشدة الصوتية', 'Loudness decay'],
+  ['PHO009', 'PHO', 'Réduction de l’intensité vocale', 'انخفاض الشدة الصوتية', 'Reduced vocal loudness'],
+  ['PHO010', 'PHO', 'Variations excessives de l’intensité vocale', 'تقلبات مفرطة في الشدة الصوتية', 'Excessive loudness variations'],
+  ['PHO011', 'PHO', 'Ruptures de hauteur vocale', 'انكسارات في طبقة الصوت', 'Pitch breaks'],
+  ['PHO012', 'PHO', 'Tremblement vocal', 'ارتجاف صوتي', 'Vocal tremor'],
+  ['PHO013', 'PHO', 'Arrêts vocaux', 'توقفات صوتية', 'Voice stoppages'],
+  ['PHO014', 'PHO', 'Prolongation vocalique myoclonique', 'إطالة صوتية رمعية', 'Myoclonic vowel prolongation'],
+  ['PHO015', 'PHO', 'Segments aphoniques intermittents', 'مقاطع لاصوتية متقطعة', 'Intermittent aphonic segments'],
+  ['PHO016', 'PHO', 'Bruits vocaux inappropriés', 'أصوات حنجرية غير ملائمة', 'Inappropriate vocal noises'],
+  // ---- REZ (4) ----
+  ['REZ001', 'REZ', 'Hypernasalité', 'فرط الأنفية', 'Hypernasality'],
+  ['REZ002', 'REZ', 'Hyponasalité / dénasalité', 'نقص الأنفية', 'Hyponasality / denasality'],
+  ['REZ003', 'REZ', 'Émission nasale audible', 'تسرب أنفي مسموع', 'Audible nasal emission'],
+  ['REZ004', 'REZ', 'Hypernasalité intermittente', 'فرط أنفية متقطع', 'Intermittent hypernasality'],
+  // ---- ART (4) ----
+  ['ART001', 'ART', 'Imprécision articulatoire', 'عدم دقة النطق', 'Articulatory imprecision'],
+  ['ART002', 'ART', 'Décompositions articulatoires irrégulières', 'تفكك نطقي غير منتظم', 'Irregular articulatory breakdowns'],
+  ['ART003', 'ART', 'Distorsion des voyelles', 'تشويه الحروف المتحركة', 'Vowel distortion'],
+  ['ART004', 'ART', 'Télescopage / slurring des syllabes', 'تداخل / إدغام المقاطع', 'Syllable telescoping / slurring'],
+  // ---- PRO (9) ----
+  ['PRO001', 'PRO', 'Débit lent', 'تدفق كلامي بطيء', 'Slow speech rate'],
+  ['PRO002', 'PRO', 'Débit rapide / accéléré', 'تدفق كلامي سريع / متسارع', 'Rapid / accelerated speech rate'],
+  ['PRO003', 'PRO', 'Accentuation excessive ou égale', 'تشديد مفرط أو متساوٍ', 'Excessive or equal stress'],
+  ['PRO004', 'PRO', 'Réduction de l’accentuation', 'انخفاض التشديد النبري', 'Reduced stress'],
+  ['PRO005', 'PRO', 'Intervalles prolongés', 'فترات توقف مطوّلة', 'Prolonged intervals'],
+  ['PRO006', 'PRO', 'Pauses inappropriées', 'وقفات غير ملائمة', 'Inappropriate pauses'],
+  ['PRO007', 'PRO', 'Palilalie', 'تكرار قسري للكلمات (Palilalie)', 'Palilalia'],
+  ['PRO008', 'PRO', 'Dégradation avec l’augmentation du débit', 'تدهور النطق مع تسارع التدفق', 'Deterioration with increased rate'],
+  ['PRO009', 'PRO', 'Dégradation avec l’utilisation et récupération au repos', 'تدهور مع الاستخدام وتحسن بالراحة', 'Fatigue with use and recovery at rest'],
+  // ---- NEU (26) ----
+  ['NEU001', 'NEU', 'Faiblesse musculaire', 'ضعف عضلي', 'Muscle weakness'],
+  ['NEU002', 'NEU', 'Flaccidité musculaire', 'رخاوة عضلية', 'Muscle flaccidity'],
+  ['NEU003', 'NEU', 'Atrophie musculaire', 'ضمور عضلي', 'Muscle atrophy'],
+  ['NEU004', 'NEU', 'Fasciculations', 'تقلصات حزمية (Fasciculations)', 'Fasciculations'],
+  ['NEU005', 'NEU', 'Hypoactivité du réflexe nauséeux', 'نقص منعكس القيء', 'Hypoactive gag reflex'],
+  ['NEU006', 'NEU', 'Myokymies faciales', 'تقلصات عضلية وجهية (Myokymies)', 'Facial myokymia'],
+  ['NEU007', 'NEU', 'Fatigabilité musculaire', 'قابلية التعب العضلي', 'Muscle fatigability'],
+  ['NEU008', 'NEU', 'Synkinésies', 'حركات مصاحبة لاإرادية (Synkinésies)', 'Synkinesis'],
+  ['NEU009', 'NEU', 'Hypertonie', 'فرط التوتر العضلي', 'Hypertonia'],
+  ['NEU010', 'NEU', 'Hyperactivité du réflexe nauséeux', 'فرط منعكس القيء', 'Hyperactive gag reflex'],
+  ['NEU011', 'NEU', 'Réflexes oraux pathologiques', 'منعكسات فموية مرضية', 'Pathological oral reflexes'],
+  ['NEU012', 'NEU', 'Dysmétrie', 'خلل القياس الحركي (Dysmétrie)', 'Dysmetria'],
+  ['NEU013', 'NEU', 'Tremblement de la tête', 'ارتجاف الرأس', 'Head tremor'],
+  ['NEU014', 'NEU', 'Hypomimie faciale', 'نقص تعابير الوجه', 'Facial hypomimia'],
+  ['NEU015', 'NEU', 'Tremblement de la mâchoire, des lèvres ou de la langue', 'ارتجاف الفك أو الشفاه أو اللسان', 'Jaw, lip, or tongue tremor'],
+  ['NEU016', 'NEU', 'Réduction de l’amplitude des mouvements pendant AMR', 'نقص سعة الحركة أثناء AMR', 'Reduced movement amplitude during AMR'],
+  ['NEU017', 'NEU', 'Tremblement de repos', 'ارتجاف الراحة', 'Resting tremor'],
+  ['NEU018', 'NEU', 'Rigidité', 'تيبّس / صلابة عضلية', 'Rigidity'],
+  ['NEU019', 'NEU', 'Mouvements involontaires', 'حركات لاإرادية', 'Involuntary movements'],
+  ['NEU020', 'NEU', 'Déviation soutenue de la tête', 'انحراف مستمر للرأس', 'Sustained head deviation'],
+  ['NEU021', 'NEU', 'Tics moteurs multiples', 'عرات حركية متعددة', 'Multiple motor tics'],
+  ['NEU022', 'NEU', 'Myoclonies', 'رمع عضلي (Myoclonies)', 'Myoclonus'],
+  ['NEU023', 'NEU', 'Tremblement oro-facial ou pharyngé', 'ارتجاف فموي وجهي أو بلعومي', 'Oro-facial or pharyngeal tremor'],
+  ['NEU024', 'NEU', 'Grimaces faciales pendant la parole', 'تقلصات / تكشيرات وجهية أثناء الكلام', 'Facial grimacing during speech'],
+  ['NEU025', 'NEU', 'Faiblesse unilatérale de la partie inférieure du visage', 'ضعف أحادي الجانب في أسفل الوجه', 'Unilateral lower facial weakness'],
+  ['NEU026', 'NEU', 'Faiblesse unilatérale de la langue sans atrophie ni fasciculations', 'ضعف أحادي الجانب للسان دون ضمور أو تقلصات حزمية', 'Unilateral tongue weakness without atrophy or fasciculations'],
+];
+
+export const SIGN_CATALOGUE: SignDef[] = RAW_65_SIGNS.map(([code, domainCode, fr, ar, en]) => ({
+  code,
+  domainCode,
+  labels: { fr, ar, en },
+  description: fr,
+}));
+
+const SIGN_BY_CODE = new Map(SIGN_CATALOGUE.map((s) => [s.code, s]));
+
+export function signByCode(code: string): SignDef | undefined {
+  return SIGN_BY_CODE.get(code);
+}
+
+/**
+ * Merges the authoritative backend `GET /api/clinical/reference/catalogue`
+ * payload with trilingual display labels while preserving DB codes, categories,
+ * and validation status verbatim.
+ */
+export function buildSignsFromBackend(catalogue: ReferenceCatalogueDto): SignDef[] {
+  return catalogue.signs.map((s) => {
+    const local = SIGN_BY_CODE.get(s.signId);
+    const domain = (ASSESSMENT_DOMAINS as readonly string[]).includes(s.categorie)
+      ? (s.categorie as UnifiedDomainCode)
+      : 'NEU';
+    return {
+      code: s.signId,
+      domainCode: domain,
+      labels: {
+        fr: s.nomFr,
+        ar: s.nomAr?.trim() ? s.nomAr : (local?.labels.ar ?? s.nomFr),
+        en: local?.labels.en ?? s.nomFr,
+      },
+      description: s.definitionFr ?? s.nomFr,
+      statutValidation: s.statutValidation,
+    };
+  });
+}
+
 export const REFERENCE_LABELS: Record<string, Trilingual> = {
-  duffyMsd: { ar: 'دوفي — اضطرابات النطق الحركي', fr: 'Duffy — Motor Speech Disorders', en: 'Duffy — Motor Speech Disorders' },
-  ashaAdults: { ar: 'بوابة ممارسة ASHA — عسر النطق عند البالغين', fr: 'ASHA Practice Portal — Dysarthria in Adults', en: 'ASHA Practice Portal — Dysarthria in Adults' },
-  ashaPerceptual: { ar: 'ASHA — التقييم الإدراكي السمعي', fr: 'ASHA — Évaluation perceptuelle auditive', en: 'ASHA — Auditory-perceptual assessment' },
+  'asha-duffy-2020': {
+    ar: 'ASHA — دوفي (2020)',
+    fr: 'ASHA adaptée de Duffy (2020)',
+    en: 'ASHA adapted from Duffy (2020)',
+  },
+  duffyMsd: {
+    ar: 'دوفي — اضطرابات النطق الحركي',
+    fr: 'Duffy — Motor Speech Disorders',
+    en: 'Duffy — Motor Speech Disorders',
+  },
+  ashaAdults: {
+    ar: 'بوابة ممارسة ASHA — عسر النطق عند البالغين',
+    fr: 'ASHA Practice Portal — Dysarthria in Adults',
+    en: 'ASHA Practice Portal — Dysarthria in Adults',
+  },
+  ashaPerceptual: {
+    ar: 'ASHA — التقييم الإدراكي السمعي',
+    fr: 'ASHA — Évaluation perceptuelle auditive',
+    en: 'ASHA — Auditory-perceptual assessment',
+  },
 };

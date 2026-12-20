@@ -215,3 +215,38 @@ export type NotificationRead = Prisma.NotificationReadModel
  * 
  */
 export type NotificationDismissal = Prisma.NotificationDismissalModel
+/**
+ * Model SourceScientifique
+ * 
+ */
+export type SourceScientifique = Prisma.SourceScientifiqueModel
+/**
+ * Model TypeDysarthrie
+ * 
+ */
+export type TypeDysarthrie = Prisma.TypeDysarthrieModel
+/**
+ * Model SigneClinique
+ * 
+ */
+export type SigneClinique = Prisma.SigneCliniqueModel
+/**
+ * Model CorrespondanceSigneType
+ * 
+ */
+export type CorrespondanceSigneType = Prisma.CorrespondanceSigneTypeModel
+/**
+ * Model PatientSigne
+ * 
+ */
+export type PatientSigne = Prisma.PatientSigneModel
+/**
+ * Model RegleProfilage
+ * 
+ */
+export type RegleProfilage = Prisma.RegleProfilageModel
+/**
+ * Model ResultatProfilage
+ * 
+ */
+export type ResultatProfilage = Prisma.ResultatProfilageModel

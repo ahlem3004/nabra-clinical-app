@@ -8,20 +8,21 @@ import { AuditService } from '../../common/audit.service.js';
 import { assessmentAccessWhere, assessmentWriteWhere } from '../../common/access.js';
 import type { SessionPayload } from '../../common/decorators/current-user.decorator.js';
 import {
-  classifyDysarthria,
   CLASSIFICATION_ALGORITHM_VERSION,
+  evaluateUnifiedProfiling,
   type EngineFinding,
   type ClassificationSuggestion,
 } from './classification-engine.js';
-import { SIGN_CATALOGUE, signByCode } from './sign-catalogue.js';
-import { CLASSIFICATION_TYPES } from './subtypes.js';
 import {
   RecordDecisionDto,
   SaveFindingsDto,
 } from './dto/classification.dto.js';
 
-/** Catalogue codes (stable, unique) — used to scope batch sign sync. */
-const CATALOGUE_CODES: string[] = SIGN_CATALOGUE.map((s) => s.code);
+/**
+ * Clinical reference vocabulary is loaded dynamically from PostgreSQL
+ * (`SigneClinique` 65 signs, `TypeDysarthrie` D01–D07, `CorrespondanceSigneType`,
+ * `RegleProfilage`) — zero hardcoded clinical catalogues in active execution.
+ */
 
 /**
  * Human-readable labels for the DSP metrics produced by nabra-dsp-1.0.0.
@@ -123,14 +124,20 @@ export class ClassificationService {
     const assessment = await this.assertAssessment(session, assessmentId, true);
     await this.assertNotConfirmed(assessment.id);
 
-    // Validate against the catalogue: unknown codes and domain mismatches are
-    // rejected rather than silently stored (the engine ignores unknown codes,
-    // but writing them would corrupt the clinical record).
+    // Validate against the unified 65-sign catalogue in PostgreSQL: unknown codes
+    // and category mismatches are rejected rather than silently stored.
+    const dbSigns = await this.prisma.signeClinique.findMany({
+      where: { actif: true },
+      select: { signId: true, categorie: true },
+    });
+    const signById = new Map(dbSigns.map((s) => [s.signId, s]));
+    const unifiedSignIds = dbSigns.map((s) => s.signId);
+
     for (const entry of dto.signs) {
-      const sign = signByCode(entry.signCode);
-      if (!sign || sign.domainCode !== entry.domainCode) {
+      const sign = signById.get(entry.signCode);
+      if (!sign || sign.categorie !== entry.domainCode) {
         throw new BadRequestException(
-          `Unknown sign "${entry.signCode}" for domain "${entry.domainCode}"`,
+          `Unknown sign "${entry.signCode}" for category "${entry.domainCode}"`,
         );
       }
     }
@@ -163,14 +170,14 @@ export class ClassificationService {
                ${entry.notes ?? null}, now())`;
         }
       }
-      // Remove catalogue sign rows the clinician cleared from the payload.
-      // Scoped strictly to catalogue codes; rows recorded outside the
-      // catalogue (general findings panel) are never touched.
+      // Remove unified catalogue sign rows the clinician cleared from the payload.
+      // Scoped strictly to unified SigneClinique codes; historical legacy
+      // ClinicalSign rows are NEVER modified or deleted.
       const submittedCodes = dto.signs.map((s) => s.signCode);
       await tx.$executeRaw`
         DELETE FROM "ClinicalSign"
         WHERE "assessmentId" = ${assessment.id} AND "clinicId" = ${session.clinicId}
-          AND "signCode" = ANY(${CATALOGUE_CODES}::text[])
+          AND "signCode" = ANY(${unifiedSignIds}::text[])
           AND NOT ("signCode" = ANY(${submittedCodes}::text[]))`;
     });
 
@@ -211,15 +218,51 @@ export class ClassificationService {
       assessment.id,
     );
 
+    const [dbSigns, dbTypes, dbCorrespondences, dbRules] = await Promise.all([
+      this.prisma.signeClinique.findMany({
+        where: { actif: true },
+        select: { signId: true, categorie: true, nomFr: true, nomAr: true },
+      }),
+      this.prisma.typeDysarthrie.findMany({
+        where: { actif: true },
+        select: { typeId: true, nomFr: true, nomAr: true, deriveDeCombinaisons: true },
+      }),
+      this.prisma.correspondanceSigneType.findMany({
+        select: {
+          signId: true,
+          typeId: true,
+          natureAssociation: true,
+          justification: true,
+          referenceKey: true,
+          statutValidation: true,
+        },
+      }),
+      this.prisma.regleProfilage.findMany({
+        select: {
+          typeId: true,
+          signesRequis: true,
+          signesCompatibles: true,
+          signesContradictoires: true,
+          statutValidation: true,
+          referenceKey: true,
+        },
+      }),
+    ]);
+
     const engineFindings: EngineFinding[] = signs.map((s) => ({
       code: s.signCode,
-      domainCode: s.domainCode as EngineFinding['domainCode'],
+      domainCode: s.domainCode,
       status: s.status as EngineFinding['status'],
       notes: s.notes ?? undefined,
     }));
 
-    const suggestion = classifyDysarthria(engineFindings, {
-      severity: severityRow?.scaleCode ?? undefined,
+    const suggestion = evaluateUnifiedProfiling({
+      signs: dbSigns,
+      types: dbTypes,
+      correspondences: dbCorrespondences,
+      rules: dbRules,
+      findings: engineFindings,
+      severity: severityRow?.scaleCode ?? null,
       acousticObservations,
     });
 
@@ -311,9 +354,12 @@ export class ClassificationService {
       }
       case 'ALTERNATE': {
         const subtypes = dto.subtypes ?? [];
-        const unknown = subtypes.filter(
-          (t) => !(CLASSIFICATION_TYPES as readonly string[]).includes(t),
-        );
+        const activeTypes = await this.prisma.typeDysarthrie.findMany({
+          where: { actif: true },
+          select: { typeId: true },
+        });
+        const validTypeIds = new Set(activeTypes.map((t) => t.typeId));
+        const unknown = subtypes.filter((t) => !validTypeIds.has(t));
         if (unknown.length > 0) {
           throw new BadRequestException(`Unknown dysarthria type(s): ${unknown.join(', ')}`);
         }

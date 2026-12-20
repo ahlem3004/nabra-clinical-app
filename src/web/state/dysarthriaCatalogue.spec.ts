@@ -1,54 +1,90 @@
 /**
- * Phase 2 catalogue parity: the web mirror (dysarthriaCatalogue.ts) must stay
- * in EXACT sync with the backend sign catalogue and classification types —
- * the catalogue is the single vocabulary for both the assessment UI and the
- * engine rules. Any backend change without updating the mirror fails here.
+ * Unified 65-sign / 7-type catalogue integrity tests.
+ * Verifies exact counts (RESP: 6, PHO: 16, REZ: 4, ART: 4, PRO: 9, NEU: 26),
+ * exact 7 clinical types (D01–D07, no 8th type), and parity with backend
+ * UNIFIED_CATEGORIES / UNIFIED_TYPE_IDS.
  */
 import { describe, expect, it } from 'vitest';
-import { SIGN_CATALOGUE, CLASSIFICATION_TYPES, TYPE_DISPLAY_NAMES } from '../../../backend/src/clinical/classification/sign-catalogue.js';
 import {
-  CLASSIFICATION_TYPES as WEB_TYPES,
-  TYPE_DISPLAY_NAMES as WEB_NAMES,
-  SIGN_CATALOGUE as WEB_CATALOGUE,
+  UNIFIED_CATEGORIES,
+  UNIFIED_TYPE_IDS,
+} from '../../../backend/src/clinical/classification/unified-reference.service.js';
+import {
   ASSESSMENT_DOMAINS,
+  CLASSIFICATION_TYPES,
+  OUTCOME_LABELS,
+  SIGN_CATALOGUE,
+  TYPE_DISPLAY_NAMES,
+  buildSignsFromBackend,
   signByCode,
 } from './dysarthriaCatalogue';
 
-// The backend exports types from two modules; import for parity check.
-import { CLASSIFICATION_TYPES as BACKEND_TYPES, TYPE_DISPLAY_NAMES as BACKEND_NAMES } from '../../../backend/src/clinical/classification/subtypes.js';
+describe('unified 65-sign / 7-type dysarthria catalogue', () => {
+  it('contains exactly 65 unique signs distributed 6 / 16 / 4 / 4 / 9 / 26 across the 6 categories', () => {
+    expect([...ASSESSMENT_DOMAINS]).toEqual([...UNIFIED_CATEGORIES]);
+    expect(SIGN_CATALOGUE).toHaveLength(65);
+    expect(new Set(SIGN_CATALOGUE.map((s) => s.code)).size).toBe(65);
 
-describe('dysarthria catalogue web/backend parity', () => {
-  it('mirrors every backend sign with identical code, domain and labels', () => {
-    expect(WEB_CATALOGUE).toHaveLength(SIGN_CATALOGUE.length);
-    for (let i = 0; i < SIGN_CATALOGUE.length; i += 1) {
-      const backend = SIGN_CATALOGUE[i];
-      const web = WEB_CATALOGUE[i];
-      expect(web.code).toBe(backend.code);
-      expect(web.domainCode).toBe(backend.domainCode);
-      expect(web.labels).toEqual(backend.labels);
-      expect(web.description).toBe(backend.description);
+    const counts: Record<string, number> = {};
+    for (const sign of SIGN_CATALOGUE) {
+      counts[sign.domainCode] = (counts[sign.domainCode] ?? 0) + 1;
     }
+    expect(counts).toEqual({
+      RESP: 6,
+      PHO: 16,
+      REZ: 4,
+      ART: 4,
+      PRO: 9,
+      NEU: 26,
+    });
   });
 
-  it('mirrors the classification type list and display names verbatim', () => {
-    expect(WEB_TYPES).toEqual(BACKEND_TYPES);
-    expect(WEB_NAMES).toEqual(BACKEND_NAMES);
-    expect(WEB_TYPES).toHaveLength(8);
+  it('defines exactly 7 clinical types (D01–D07) with undetermined strictly as an outcome', () => {
+    expect([...CLASSIFICATION_TYPES]).toEqual([...UNIFIED_TYPE_IDS]);
+    expect(CLASSIFICATION_TYPES).toHaveLength(7);
+    expect((CLASSIFICATION_TYPES as readonly string[]).includes('undetermined')).toBe(false);
+    expect(Object.keys(TYPE_DISPLAY_NAMES).sort()).toEqual(['D01', 'D02', 'D03', 'D04', 'D05', 'D06', 'D07']);
+    expect(OUTCOME_LABELS.undetermined.fr).toBe('Indéterminé');
   });
 
-  it('keeps the domain vocabulary complete: every sign maps to a known domain', () => {
-    for (const sign of WEB_CATALOGUE) {
-      expect((ASSESSMENT_DOMAINS as readonly string[])).toContain(sign.domainCode);
-    }
+  it('builds signs from backend reference payload while preserving DB codes and categories', () => {
+    const built = buildSignsFromBackend({
+      categories: [...UNIFIED_CATEGORIES],
+      categoryCounts: { RESP: 1, PHO: 0, REZ: 0, ART: 0, PRO: 0, NEU: 0 },
+      signs: [
+        {
+          signId: 'RESP001',
+          categorie: 'RESP',
+          nomFr: 'Phrases courtes',
+          nomAr: null,
+          definitionFr: null,
+          definitionAr: null,
+          typeObservation: 'PERCEPTUAL',
+          referenceId: 'asha-duffy-2020',
+          statutValidation: 'PENDING_VALIDATION',
+        },
+      ],
+      types: [],
+      validationSummary: {
+        totalCorrespondences: 70,
+        validatedCorrespondences: 0,
+        pendingCorrespondences: 70,
+        totalRules: 7,
+        validatedRules: 0,
+        pendingRules: 7,
+      },
+    });
+    expect(built).toHaveLength(1);
+    expect(built[0].code).toBe('RESP001');
+    expect(built[0].domainCode).toBe('RESP');
+    expect(built[0].labels.fr).toBe('Phrases courtes');
+    expect(built[0].labels.ar).toBe('جمل قصيرة');
+    expect(built[0].statutValidation).toBe('PENDING_VALIDATION');
   });
 
-  it('signByCode resolves catalogue codes and rejects unknown ones', () => {
-    expect(signByCode(WEB_CATALOGUE[0].code)?.code).toBe(WEB_CATALOGUE[0].code);
+  it('signByCode resolves unified codes and rejects unknown ones', () => {
+    expect(signByCode('RESP001')?.domainCode).toBe('RESP');
+    expect(signByCode('NEU026')?.domainCode).toBe('NEU');
     expect(signByCode('not-in-catalogue')).toBeUndefined();
-  });
-
-  it('codes are unique (stable identifiers)', () => {
-    const codes = WEB_CATALOGUE.map((s) => s.code);
-    expect(new Set(codes).size).toBe(codes.length);
   });
 });

@@ -61,8 +61,46 @@ export type EnginePrimary =
   | { kind: 'MIXED'; types: string[] }
   | { kind: 'UNDETERMINED' };
 
+export interface ReferenceSignDto {
+  signId: string;
+  categorie: string;
+  nomFr: string;
+  nomAr: string | null;
+  definitionFr: string | null;
+  definitionAr: string | null;
+  typeObservation: string;
+  referenceId: string | null;
+  statutValidation: string;
+}
+
+export interface ReferenceTypeDto {
+  typeId: string;
+  nomFr: string;
+  nomAr: string;
+  descriptionFr: string | null;
+  descriptionAr: string | null;
+  deriveDeCombinaisons: boolean;
+}
+
+export interface ReferenceCatalogueDto {
+  categories: string[];
+  categoryCounts: Record<string, number>;
+  signs: ReferenceSignDto[];
+  types: ReferenceTypeDto[];
+  validationSummary: {
+    totalCorrespondences: number;
+    validatedCorrespondences: number;
+    pendingCorrespondences: number;
+    totalRules: number;
+    validatedRules: number;
+    pendingRules: number;
+  };
+}
+
 export interface EngineSuggestionDto {
   algorithmVersion: string;
+  validationBlocked?: boolean;
+  pendingValidationCount?: number;
   primary: EnginePrimary;
   headline: Trilingual;
   candidates: CandidateDto[];
@@ -141,6 +179,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const classificationApi = {
+  getReferenceCatalogue: () =>
+    request<ReferenceCatalogueDto>('/clinical/reference/catalogue'),
+
   getState: (assessmentId: string) =>
     request<ClassificationStateDto>(
       `/assessments/${encodeURIComponent(assessmentId)}/dysarthria-classification`,
