@@ -88,7 +88,7 @@ export function buildComparisonPayload(form: Record<string, string>): Record<str
  *  documented states — nothing here scores or interprets the answer. */
 export function responseStateFor(answerValue: string): 'ANSWERED' | 'NOT_EVALUATED' | 'UNKNOWN' {
   if (answerValue === 'unknown') return 'UNKNOWN';
-  if (answerValue === 'not_assessed') return 'NOT_EVALUATED';
+  if (answerValue === 'not_assessed' || answerValue === 'not_evaluated') return 'NOT_EVALUATED';
   return 'ANSWERED';
 }
 
