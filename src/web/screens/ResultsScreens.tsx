@@ -851,7 +851,7 @@ function ClinicalProfileComparisonContent({ assessmentId, compact }: { assessmen
               onChange={updateEvidence}
             />
           ) : (
-            <InlineNotice text="اختر قراءة مهنية يدوية لعرض خانات توثيق الأدلة؛ لا يختار التطبيق نمطاً تلقائياً." />
+            <InlineNotice text="اختر قراءة مهنية يدوية لعرض خانات توثيق الأدلة." />
           )}
           <FormTextField
             label="ملاحظات المختص القابلة للتعديل"
@@ -868,7 +868,6 @@ function ClinicalProfileComparisonContent({ assessmentId, compact }: { assessmen
               set('profileConfirmed', String(value));
             }}
           />
-          <InlineNotice text="لا توجد معايير أو نتائج مقارنة مُتحقق منها؛ كل الأدلة أعلاه يكتبها المختص." />
         </Surface>
       ) : (
         <div className="w-full min-w-0 flex flex-row items-start gap-[15px]">
@@ -1211,12 +1210,9 @@ export function ClinicalReportScreen() {
       contentClassName="w-full min-w-0 pb-[50px]"
       printMode={printMode}
     >
-      {!printMode &&
-        (IS_RESULTS_API_MODE ? (
-          <InlineNotice tone="info" text="هذه معاينة لتقرير محفوظ على الخادم؛ الاعتماد النهائي يتم عبر إجراء الاعتماد الموثق فقط." />
-        ) : (
-          <DemoNotice>هذه معاينة تقرير تجريبية وليست وثيقة طبية معتمدة. لا توجد قياسات صوتية أو استنتاجات تشخيصية.</DemoNotice>
-        ))}
+      {!printMode && !IS_RESULTS_API_MODE && (
+        <DemoNotice>هذه معاينة تقرير تجريبية وليست وثيقة طبية معتمدة.</DemoNotice>
+      )}
       {!printMode && (
         <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
           <ActionButton

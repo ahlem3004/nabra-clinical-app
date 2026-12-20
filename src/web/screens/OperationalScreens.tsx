@@ -650,7 +650,7 @@ export function SettingsScreen() {
             <CheckField
               label="التنبيهات والتذكيرات"
               value={preferences.notifications}
-              helper="عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت."
+              helper="عرض تذكيرات التقييمات المعلّقة وتحليل الصوت."
               onChange={(value) => void savePreference('notifications', value)}
             />
           </div>
@@ -688,7 +688,7 @@ export function SettingsScreen() {
             <CheckField
               label="التنبيهات والتذكيرات"
               value={preferences.notifications}
-              helper="عرض تذكيرات متابعة العلاج والتقييمات المعلّقة وتحليل الصوت."
+              helper="عرض تذكيرات التقييمات المعلّقة وتحليل الصوت."
               onChange={(value) => void savePreference('notifications', value)}
             />
           </div>

@@ -423,12 +423,6 @@ export function DysarthriaClassificationScreen() {
       backHref={routePaths.assessment(assessmentId)}
     >
       {!IS_API_MODE && <DemoNotice>{t('وضع العرض التجريبي: لا يتم استدعاء الخادم؛ النتائج ثابتة للعرض فقط.')}</DemoNotice>}
-      {IS_API_MODE && (
-        <InlineNotice
-          tone="info"
-          text={t('هذه أداة دعم قرار وفق قواعد معلنة — ليست تشخيصاً ولا نسباً رقمية. القرار النهائي دائماً للأخصائي.')}
-        />
-      )}
       {notice && <InlineNotice tone={notice.tone} text={notice.text} />}
       {state?.isStale && (
         <div className="w-full min-w-0 flex flex-col gap-2">
@@ -916,7 +910,7 @@ export function DysarthriaClassificationScreen() {
           )}
 
           {suggestion.acousticObservations.length > 0 && (
-            <PageSection title={t('الملاحظات الصوتية (سياق)')} subtitle={t('قياسات DSP معروضة كسياق فقط — لا تُطبق عليها عتبات مخترعة')}>
+            <PageSection title={t('الملاحظات الصوتية (سياق)')}>
               <div className="w-full min-w-0 grid grid-cols-2 md:grid-cols-3 gap-2">
                 {suggestion.acousticObservations.map((obs) => (
                   <div
@@ -961,7 +955,7 @@ export function DysarthriaClassificationScreen() {
             </PageSection>
           )}
 
-          <PageSection title={t('الأنواع المرشحة (مقارنة شفافة)')} subtitle={t('كل الأنواع الستة ودرجة توافقها — لا نسب رقمية، ترتيب ordinal فقط')}>
+          <PageSection title={t('الأنواع المرشحة (مقارنة شفافة)')}>
             <div className="w-full min-w-0 flex flex-col gap-[6px]">
               {suggestion.candidates.map((candidate) => (
                 <div
@@ -1110,7 +1104,6 @@ export function DysarthriaClassificationScreen() {
               {state.confirmedAt && (
                 <p className="text-[10px] opacity-60">{t('تاريخ الاعتماد')}: {new Date(state.confirmedAt).toLocaleString()}</p>
               )}
-              <p className="text-[10px] opacity-70">{t('التصنيف دعم قرار موثق بالأرشيف وليس تشخيصاً طبياً.')}</p>
             </Surface>
           ) : (
             <InlineNotice tone="info" text={t('سُجل قرارك النهائي وأُرشف على الخادم.')} />

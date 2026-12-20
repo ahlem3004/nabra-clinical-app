@@ -23,7 +23,6 @@ export const routePaths = {
   severity: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}/severity`,
   dysarthriaClassification: (assessmentId = DEMO_ASSESSMENT_ID) => `/assessments/${encodeURIComponent(assessmentId)}/dysarthria-classification`,
   report: (assessmentId = DEMO_ASSESSMENT_ID) => `/reports/${encodeURIComponent(assessmentId)}`,
-  therapy: '/therapy',
   settings: '/settings',
 } as const;
 
@@ -34,7 +33,6 @@ export const primaryNav = [
   { key: 'assessments', label: 'التقييمات السريرية', icon: 'clipboard-text-outline', href: routePaths.assessmentsList },
   { key: 'voice', label: 'تحليل الصوت', icon: 'waveform', href: routePaths.audioAnalysis },
   { key: 'reports', label: 'الملفات والتقارير', icon: 'folder-multiple-outline', href: routePaths.reportsList },
-  { key: 'therapy', label: 'متابعة العلاج', icon: 'trending-up', href: routePaths.therapy },
   { key: 'settings', label: 'الإعدادات', icon: 'cog-outline', href: routePaths.settings },
 ] as const;
 

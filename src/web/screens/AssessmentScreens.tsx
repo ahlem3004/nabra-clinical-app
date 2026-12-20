@@ -217,12 +217,10 @@ export function ClinicalWorkspaceScreen() {
       activeKey="assessments"
       backHref={routePaths.patient(patient.id)}
     >
-      {IS_API_MODE ? (
-        <InlineNotice tone="info" text="سجّل الملاحظات الوصفية؛ لا يُصدر التطبيق تشخيصاً أو شدة تلقائية. تُحفَظ الملاحظات على الخادم." />
-      ) : (
-        <DemoNotice>مساحة عرض محلية. سجّل الملاحظات الوصفية، ولا يُصدر التطبيق تشخيصاً أو شدة تلقائية.</DemoNotice>
+      {!IS_API_MODE && (
+        <DemoNotice>مساحة عرض محلية. سجّل الملاحظات الوصفية.</DemoNotice>
       )}
-      <PageSection title="أقسام التقييم" subtitle="ثمانية مجالات ضمن مسار واحد؛ التقييم المهني مسؤولية الأخصائي.">
+      <PageSection title="أقسام التقييم">
         <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {MODULES.map((module) => {
             const status = moduleStatuses[`${assessmentId}:${module.id}`] ?? initialStatusFor(assessmentId, module.id);
@@ -284,7 +282,7 @@ export function ClinicalWorkspaceScreen() {
           <LaunchCard
             title="تصنيف عسر النطق (دعم القرار)"
             icon="ear-hearing"
-            description="وثّق الملاحظات، ولّد تصنيفاً داعماً للقرار وفق قواعد معلنة، ثم سجّل قرارك."
+            description="تحليل العلامات السريرية وتحديد النمط المرجّح."
             onPress={() => navigate(routePaths.dysarthriaClassification(assessmentId))}
           />
         </div>
@@ -515,13 +513,8 @@ export function AssessmentModuleScreen({
       activeKey="assessments"
       backHref={routePaths.assessment(assessmentId)}
     >
-      {structuredFicheAny && isApiMode ? (
-        <InlineNotice
-          tone="info"
-          text="تُحفظ الإجابات تلقائياً على الخادم وتُستعاد عند إعادة فتح التقييم."
-        />
-      ) : (
-        <DemoNotice>{`${t(module.description)} ${t('لا تُحوّل القياسات إلى تشخيص، ولا تُعرض نتائج مُصطنعة.')}`}</DemoNotice>
+      {!(structuredFicheAny && isApiMode) && (
+        <DemoNotice>{t(module.description)}</DemoNotice>
       )}
       {fichePersistStatus && (
         <div className="flex flex-row items-center gap-2">

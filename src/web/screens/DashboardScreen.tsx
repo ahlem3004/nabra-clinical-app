@@ -34,7 +34,6 @@ const NAV_ITEMS: NavItem[] = [
   { label: ar.assessments, icon: 'clipboard-text-outline' },
   { label: ar.voiceAnalysis, icon: 'waveform' },
   { label: ar.reports, icon: 'folder-multiple-outline' },
-  { label: ar.therapy, icon: 'trending-up' },
   { label: ar.settings, icon: 'cog-outline' },
 ];
 
@@ -142,7 +141,6 @@ export function DashboardScreen() {
       [ar.assessments]: routePaths.assessmentsList,
       [ar.voiceAnalysis]: routePaths.audioAnalysis,
       [ar.reports]: routePaths.reportsList,
-      [ar.therapy]: routePaths.therapy,
       [ar.settings]: routePaths.settings,
     };
     navigate(routes[label] ?? routePaths.dashboard);

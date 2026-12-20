@@ -827,8 +827,7 @@ export function VoiceRecordingScreen() {
         ) : null}
       </PageSection>
 
-      {/* Honest clinical-safety footer */}
-      <InlineNotice tone="info" text={t('هذه قياسات دعم قرار فقط وليست تشخيصاً.')} />
+      {/* Acoustic calibration note */}
       <InlineNotice
         tone="info"
         text={t('قيم dBFS غير معايرة (بدون معايرة الميكروفون) — ليست ضغطاً صوتياً مطلقاً.')}

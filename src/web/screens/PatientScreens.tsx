@@ -572,20 +572,6 @@ export function PatientProfileScreen() {
           </Surface>
         </PageSection>
       </div>
-
-      <PageSection title="المتابعة السريرية">
-        <Surface contentClassName="flex flex-col items-start gap-[10px] !p-4">
-          <span className={`text-[12px] leading-[19px] text-start ${dark ? 'text-[#CBD5E1]' : 'text-[#677388]'}`}>
-            {t('المتابعة العلاجية منفصلة عن النتائج التشخيصية.')}
-          </span>
-          <ActionButton
-            label="عرض متابعة العلاج"
-            icon="trending-up"
-            variant="secondary"
-            onPress={() => navigate(routePaths.therapy)}
-          />
-        </Surface>
-      </PageSection>
     </WorkspaceShell>
   );
 }
