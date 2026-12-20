@@ -137,6 +137,11 @@ export const frFichePart2: Record<string, string> = {
   'المرشح البديل المدعوم بالأدلة السريرية المسجلة': 'Profil alternatif soutenu par les observations enregistrées',
   'العلامات السريرية الداعمة لهذا المرشح:': 'Signes cliniques appuyant ce candidat :',
   'ملاحظات متعارضة مع هذا المرشح:': 'Observations contradictoires pour ce candidat :',
+  'مراحل التصنيف السريري': 'Étapes de la classification clinique',
+  'وضع القراءة فقط: القرار النهائي معتمد ومقفول، يمكنك تصفح المراحل السابقة دون تعديل.': 'Mode lecture seule : la décision finale est confirmée et verrouillée. Vous pouvez consulter les étapes précédentes sans modification.',
+  'العودة إلى القرار النهائي': 'Retour à la décision finale',
+  'القرار النهائي معتمد': 'Décision finale confirmée',
+  'هذا التقييم مقفول بعد اعتماد القرار النهائي — يمكنك تصفح التحليل والمراحل السابقة للقراءة فقط.': 'Cette évaluation est verrouillée après confirmation de la décision finale — vous pouvez consulter l’analyse et les étapes précédentes en lecture seule.',
 };
 
 export const enFichePart2: Record<string, string> = {
@@ -272,4 +277,9 @@ export const enFichePart2: Record<string, string> = {
   'المرشح البديل المدعوم بالأدلة السريرية المسجلة': 'Alternative candidate supported by recorded clinical evidence',
   'العلامات السريرية الداعمة لهذا المرشح:': 'Clinical signs supporting this candidate:',
   'ملاحظات متعارضة مع هذا المرشح:': 'Contradictory observations for this candidate:',
+  'مراحل التصنيف السريري': 'Clinical classification steps',
+  'وضع القراءة فقط: القرار النهائي معتمد ومقفول، يمكنك تصفح المراحل السابقة دون تعديل.': 'Read-only mode: the final decision is confirmed and locked. You may browse previous stages without modifying them.',
+  'العودة إلى القرار النهائي': 'Return to final decision',
+  'القرار النهائي معتمد': 'Final decision confirmed',
+  'هذا التقييم مقفول بعد اعتماد القرار النهائي — يمكنك تصفح التحليل والمراحل السابقة للقراءة فقط.': 'This assessment is locked after confirming the final decision — you may view the analysis and previous steps in read-only mode.',
 };

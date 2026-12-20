@@ -435,37 +435,65 @@ export function DysarthriaClassificationScreen() {
       )}
 
       {/* Workflow steps indicator (9-step clinical workflow condensed to 5 stages) */}
-      <div className="w-full min-w-0 flex flex-row flex-wrap items-center gap-[6px]">
-        {([
-          ['intro', 'البداية'],
-          ['domains', 'توثيق الملاحظات'],
-          ['review', 'مراجعة النتائج'],
-          ['analysis', 'التحليل'],
-          ['locked', 'القرار النهائي'],
-        ] as const).map(([key, label], idx) => {
-          const active = step === key || (key === 'analysis' && step === 'review' && suggestion);
-          const reached =
-            step === 'locked' ||
-            (step === 'analysis' && idx <= 3) ||
-            (step === 'review' && idx <= 2) ||
-            (step === 'domains' && idx <= 1) ||
-            key === 'intro';
-          return (
-            <span
-              key={key}
-              className="px-[9px] py-[4px] rounded-full border text-[10px] font-semibold"
-              style={{
-                borderColor: active ? (dark ? '#60A5FA' : '#0037B0') : dark ? '#35445A' : '#E2E8F0',
-                color: active ? (dark ? '#93C5FD' : '#0037B0') : dark ? '#94A3B8' : '#64748B',
-                backgroundColor: active ? (dark ? '#1D2D45' : '#0037B014') : 'transparent',
-                opacity: reached ? 1 : 0.55,
-              }}
-            >
-              {idx + 1}. {t(label)}
-            </span>
-          );
-        })}
-      </div>
+      {(() => {
+        const isLocked = state?.decisionStatus === 'CONFIRMED';
+        return (
+          <div className="w-full min-w-0 flex flex-row flex-wrap items-center gap-[6px]" role="navigation" aria-label={t('مراحل التصنيف السريري')}>
+            {([
+              ['intro', 'البداية'],
+              ['domains', 'توثيق الملاحظات'],
+              ['review', 'مراجعة النتائج'],
+              ['analysis', 'التحليل'],
+              ['locked', 'القرار النهائي'],
+            ] as const).map(([key, label], idx) => {
+              const active = step === key;
+              const canNavigate =
+                key === 'intro' ||
+                key === 'domains' ||
+                key === 'review' ||
+                (key === 'analysis' && Boolean(suggestion)) ||
+                (key === 'locked' && isLocked);
+              const reached =
+                isLocked ||
+                Boolean(suggestion && idx <= 3) ||
+                step === 'locked' ||
+                (step === 'analysis' && idx <= 3) ||
+                (step === 'review' && idx <= 2) ||
+                (step === 'domains' && idx <= 1) ||
+                key === 'intro';
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  disabled={!canNavigate}
+                  aria-current={active ? 'step' : undefined}
+                  onClick={() => {
+                    if (canNavigate) setStep(key);
+                  }}
+                  className={`px-[9px] py-[4px] rounded-full border text-[10px] font-semibold transition-opacity ${
+                    canNavigate ? 'cursor-pointer hover:opacity-90' : 'cursor-not-allowed'
+                  }`}
+                  style={{
+                    borderColor: active ? (dark ? '#60A5FA' : '#0037B0') : dark ? '#35445A' : '#E2E8F0',
+                    color: active ? (dark ? '#93C5FD' : '#0037B0') : dark ? '#94A3B8' : '#64748B',
+                    backgroundColor: active ? (dark ? '#1D2D45' : '#0037B014') : 'transparent',
+                    opacity: reached || canNavigate ? 1 : 0.45,
+                  }}
+                >
+                  {idx + 1}. {t(label)}
+                </button>
+              );
+            })}
+          </div>
+        );
+      })()}
+
+      {state?.decisionStatus === 'CONFIRMED' && step !== 'locked' && (
+        <InlineNotice
+          tone="info"
+          text={t('وضع القراءة فقط: القرار النهائي معتمد ومقفول، يمكنك تصفح المراحل السابقة دون تعديل.')}
+        />
+      )}
 
       {/* ------------------------------- INTRO ------------------------------- */}
       {step === 'intro' && (
@@ -540,8 +568,11 @@ export function DysarthriaClassificationScreen() {
                           <button
                             key={status}
                             type="button"
+                            disabled={state?.decisionStatus === 'CONFIRMED'}
                             onClick={() => setFindingStatus(sign.code, status)}
-                            className="px-[8px] py-[3px] rounded-full border text-[10px] font-semibold cursor-pointer"
+                            className={`px-[8px] py-[3px] rounded-full border text-[10px] font-semibold ${
+                              state?.decisionStatus === 'CONFIRMED' ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'
+                            }`}
                             style={{
                               borderColor: selected ? STATUS_COLORS[status] : dark ? '#35445A' : '#E2E8F0',
                               backgroundColor: selected ? `${STATUS_COLORS[status]}18` : 'transparent',
@@ -558,6 +589,7 @@ export function DysarthriaClassificationScreen() {
                     <textarea
                       value={entry.notes}
                       maxLength={4000}
+                      readOnly={state?.decisionStatus === 'CONFIRMED'}
                       onChange={(event) => setFindingNotes(sign.code, event.target.value)}
                       placeholder={t('ملاحظة (اختياري) — وصف سياق الملاحظة أو شدتها')}
                       className="w-full min-w-0 p-2 rounded-[8px] border text-[11px] leading-[17px] bg-transparent"
@@ -640,12 +672,16 @@ export function DysarthriaClassificationScreen() {
           </div>
           <div className="flex flex-row flex-wrap gap-2">
             <ActionButton label={t('العودة لتعديل الملاحظات')} icon="pencil-outline" variant="secondary" onPress={() => setStep('domains')} />
-            <ActionButton
-              label={busy === 'analyze' ? t('جارٍ توليد التحليل...') : t('توليد التحليل')}
-              icon="waves"
-              disabled={busy !== null}
-              onPress={() => void runAnalysis()}
-            />
+            {state?.decisionStatus === 'CONFIRMED' ? (
+              <ActionButton label={t('العودة إلى القرار النهائي')} icon="check-circle-outline" onPress={() => setStep('locked')} />
+            ) : (
+              <ActionButton
+                label={busy === 'analyze' ? t('جارٍ توليد التحليل...') : t('توليد التحليل')}
+                icon="waves"
+                disabled={busy !== null}
+                onPress={() => void runAnalysis()}
+              />
+            )}
           </div>
         </PageSection>
       )}
@@ -917,6 +953,14 @@ export function DysarthriaClassificationScreen() {
           </PageSection>
 
           {/* ---------------------------- DECISION ---------------------------- */}
+          {state?.decisionStatus === 'CONFIRMED' ? (
+            <PageSection
+              title={t('القرار النهائي معتمد')}
+              subtitle={t('هذا التقييم مقفول بعد اعتماد القرار النهائي — يمكنك تصفح التحليل والمراحل السابقة للقراءة فقط.')}
+            >
+              <ActionButton label={t('العودة إلى القرار النهائي')} icon="check-circle-outline" onPress={() => setStep('locked')} />
+            </PageSection>
+          ) : (
           <PageSection
             title={t('قرارك النهائي مطلوب')}
             subtitle={t('القرار النهائي للأخصائي؛ الاقتراح آلي داعم للقرار فقط. بعد الاعتماد يُقفل التصنيف ويُؤرشف.')}
@@ -994,6 +1038,7 @@ export function DysarthriaClassificationScreen() {
               </div>
             )}
           </PageSection>
+          )}
         </>
       )}
 
