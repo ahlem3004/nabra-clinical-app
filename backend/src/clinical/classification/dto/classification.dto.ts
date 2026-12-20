@@ -82,3 +82,14 @@ export class RecordDecisionDto {
   @MaxLength(4000)
   justification?: string;
 }
+
+/**
+ * Reopens a CONFIRMED classification for clinical correction while preserving
+ * the previous confirmed decision as an immutable historical revision.
+ */
+export class ReopenClassificationDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(2000)
+  reason!: string;
+}

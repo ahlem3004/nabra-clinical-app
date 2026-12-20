@@ -14,6 +14,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import type { SessionPayload } from '../../common/decorators/current-user.decorator.js';
 import { ClassificationService } from './classification.service.js';
 import {
+  ReopenClassificationDto,
   RecordDecisionDto,
   SaveFindingsDto,
 } from './dto/classification.dto.js';
@@ -64,5 +65,15 @@ export class ClassificationController {
     @Body() dto: RecordDecisionDto,
   ) {
     return this.classification.recordDecision(session, assessmentId, dto);
+  }
+
+  @Post('reopen')
+  @Roles('OWNER', 'ADMIN', 'ORTHOPHONIST')
+  reopen(
+    @CurrentUser() session: SessionPayload,
+    @Param('assessmentId') assessmentId: string,
+    @Body() dto: ReopenClassificationDto,
+  ) {
+    return this.classification.reopen(session, assessmentId, dto);
   }
 }

@@ -232,12 +232,14 @@ export function DysarthriaClassificationScreen() {
   const [noteOpenFor, setNoteOpenFor] = useState<string | null>(null);
   const [state, setState] = useState<ClassificationStateDto | null>(null);
   const [notice, setNotice] = useState<{ tone: 'info' | 'warning' | 'success'; text: string } | null>(null);
-  const [busy, setBusy] = useState<'save' | 'analyze' | 'decision' | null>(null);
+  const [busy, setBusy] = useState<'save' | 'analyze' | 'decision' | 'reopen' | null>(null);
 
   // Decision form state
   const [decisionMode, setDecisionMode] = useState<'idle' | 'ALTERNATE' | 'UNDETERMINED' | 'REJECTED'>('idle');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [justification, setJustification] = useState('');
+  const [reopenMode, setReopenMode] = useState(false);
+  const [reopenReason, setReopenReason] = useState('');
 
   const assessed = useMemo(() => assessedCount(findings), [findings]);
   const suggestion = state?.engineSuggestion ?? (IS_API_MODE ? null : DEMO_SUGGESTION);
@@ -359,6 +361,43 @@ export function DysarthriaClassificationScreen() {
       setNotice({ tone: 'success', text: t('سُجل قرارك النهائي وأُرشف على الخادم. التصنيف الآن مقفول.') });
     } catch {
       setNotice({ tone: 'warning', text: t('تعذر تسجيل القرار. تحقق من الاتصال وأعد المحاولة.') });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const reopenForCorrection = async () => {
+    if (!IS_API_MODE) {
+      setNotice({ tone: 'info', text: t('وضع العرض التجريبي: إعادة الفتح متاحة عند الاتصال بالخادم فقط.') });
+      return;
+    }
+    const reason = reopenReason.trim();
+    if (!reason) {
+      setNotice({ tone: 'warning', text: t('يرجى إدخال سبب التصحيح قبل إعادة فتح التقييم.') });
+      return;
+    }
+    setBusy('reopen');
+    setNotice(null);
+    try {
+      const reopened = await classificationApi.reopen(assessmentId, reason);
+      setState(reopened);
+      setReopenMode(false);
+      setReopenReason('');
+      setDecisionMode('idle');
+      setStep('domains');
+      setNotice({
+        tone: 'info',
+        text: t('تمت إعادة فتح التقييم للتصحيح مع حفظ القرار السابق في سجل المراجعات. يمكنك تعديل العلامات وإعادة التحليل ثم اعتماد القرار الجديد.'),
+      });
+    } catch (error) {
+      const status = error instanceof ClassificationApiError ? error.status : null;
+      setNotice({
+        tone: 'warning',
+        text:
+          status === 403
+            ? t('ليست لديك صلاحية إعادة فتح التقييم للتصحيح.')
+            : t('تعذر إعادة فتح التقييم للتصحيح. تحقق من السبب والصلاحيات وأعد المحاولة.'),
+      });
     } finally {
       setBusy(null);
     }
@@ -1076,7 +1115,91 @@ export function DysarthriaClassificationScreen() {
           ) : (
             <InlineNotice tone="info" text={t('سُجل قرارك النهائي وأُرشف على الخادم.')} />
           )}
-          <ActionButton label={t('العودة إلى مساحة العمل')} icon="arrow-right" variant="secondary" onPress={() => navigate(routePaths.assessment(assessmentId))} />
+          <div className="flex flex-row flex-wrap gap-2">
+            <ActionButton
+              label={t('إعادة فتح التقييم للتصحيح')}
+              icon="pencil-outline"
+              disabled={busy !== null}
+              onPress={() => setReopenMode(true)}
+            />
+            <ActionButton label={t('العودة إلى مساحة العمل')} icon="arrow-right" variant="secondary" onPress={() => navigate(routePaths.assessment(assessmentId))} />
+          </div>
+
+          {reopenMode && (
+            <Surface className="p-4 flex flex-col gap-2">
+              <p className="text-[12px] font-semibold">
+                {t('إعادة فتح التقييم للتصحيح (يحفظ القرار السابق في السجل التاريخي)')}
+              </p>
+              <textarea
+                value={reopenReason}
+                maxLength={2000}
+                onChange={(event) => setReopenReason(event.target.value)}
+                rows={3}
+                placeholder={t('سبب التصحيح (إلزامي)...')}
+                className="w-full min-w-0 p-2 rounded-[8px] border text-[11px] leading-[17px] bg-transparent"
+                style={{ borderColor: dark ? '#35445A' : '#E2E8F0' }}
+              />
+              <div className="flex flex-row flex-wrap gap-2">
+                <ActionButton
+                  label={busy === 'reopen' ? t('جارٍ إعادة الفتح...') : t('تأكيد إعادة الفتح للتصحيح')}
+                  icon="check-circle-outline"
+                  disabled={busy !== null}
+                  onPress={() => void reopenForCorrection()}
+                />
+                <ActionButton
+                  label={t('إلغاء')}
+                  variant="quiet"
+                  disabled={busy !== null}
+                  onPress={() => {
+                    setReopenMode(false);
+                    setReopenReason('');
+                  }}
+                />
+              </div>
+            </Surface>
+          )}
+        </PageSection>
+      )}
+
+      {state?.revisions && state.revisions.length > 0 && (
+        <PageSection
+          title={t('سجل المراجعات السابقة (محفوظ للرجوع والتدقيق)')}
+          subtitle={t('القرارات المؤكدة السابقة تبقى محفوظة هنا بشكل دائم ومنفصل عن النتيجة المراجعة الحالية.')}
+        >
+          <div className="w-full min-w-0 flex flex-col gap-2">
+            {state.revisions.map((rev) => (
+              <Surface key={rev.id} className="p-3.5 flex flex-col gap-1">
+                <div className="w-full min-w-0 flex flex-row items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[12px] font-bold">
+                    {t('مراجعة')} #{rev.revisionNumber}
+                  </span>
+                  <span className="text-[10px] opacity-65">
+                    {new Date(rev.reopenedAt).toLocaleString()}
+                  </span>
+                </div>
+                <p className="text-[11px] leading-[17px]">
+                  <span className="font-semibold">{t('سبب إعادة الفتح')}:</span> {rev.reason}
+                </p>
+                {rev.previousClinicianDecision && (
+                  <p className="text-[11px] leading-[17px] opacity-90">
+                    <span className="font-semibold">{t('القرار المؤكد السابق')}:</span>{' '}
+                    {t(DECISION_KIND_LABEL_KEYS[rev.previousClinicianDecision.kind] ?? rev.previousClinicianDecision.kind)}
+                    {rev.previousClinicianDecision.subtypes?.length
+                      ? ` (${rev.previousClinicianDecision.subtypes.join(' + ')})`
+                      : ''}
+                    {rev.previousClinicianDecision.justification
+                      ? ` — ${rev.previousClinicianDecision.justification}`
+                      : ''}
+                  </p>
+                )}
+                {rev.previousEngineSuggestion && (
+                  <p className="text-[10px] opacity-75">
+                    {t('نتيجة المحرك السابقة')}: {tril(rev.previousEngineSuggestion.headline)} · {rev.previousEngineAlgorithmVersion ?? rev.previousEngineSuggestion.algorithmVersion}
+                  </p>
+                )}
+              </Surface>
+            ))}
+          </div>
         </PageSection>
       )}
     </WorkspaceShell>

@@ -15,6 +15,7 @@ import {
 } from './classification-engine.js';
 import { deriveSignsFromFicheResponses } from './fiche-to-signs.js';
 import {
+  ReopenClassificationDto,
   RecordDecisionDto,
   SaveFindingsDto,
 } from './dto/classification.dto.js';
@@ -104,9 +105,13 @@ export class ClassificationService {
         confirmedByMembershipId: null,
         confirmedAt: null,
         updatedAt: null,
+        revisions: [],
       };
     }
-    const state = this.toState(row);
+    const [state, revisions] = await Promise.all([
+      Promise.resolve(this.toState(row)),
+      this.loadRevisions(session.clinicId, row.id),
+    ]);
     if (row.decisionStatus === 'DRAFT' && row.updatedAt) {
       const [latestSign, latestQ] = await Promise.all([
         this.prisma.clinicalSign.findFirst({
@@ -127,9 +132,10 @@ export class ClassificationService {
       return {
         ...state,
         isStale: latestObsAt > row.updatedAt.getTime() + 50,
+        revisions,
       };
     }
-    return { ...state, isStale: false };
+    return { ...state, isStale: false, revisions };
   }
 
   // ---- Findings (batch sign sync from the stepper) ----
@@ -351,7 +357,8 @@ export class ClassificationService {
         signCount: signs.length,
       },
     );
-    return { ...this.toState(rows[0]), isStale: false };
+    const revisions = await this.loadRevisions(session.clinicId, rows[0].id);
+    return { ...this.toState(rows[0]), isStale: false, revisions };
   }
 
   // ---- Clinician decision ----
@@ -451,7 +458,134 @@ export class ClassificationService {
       rows[0].id,
       { decisionKind: decision.kind },
     );
-    return { ...this.toState(rows[0]), isStale: false };
+    const revisions = await this.loadRevisions(session.clinicId, rows[0].id);
+    return { ...this.toState(rows[0]), isStale: false, revisions };
+  }
+
+  // ---- Reopen for correction ----
+
+  /**
+   * Reopens a CONFIRMED classification for clinical correction without
+   * creating a new assessment. Archives the previous confirmed decision,
+   * engine suggestion, and findings as an immutable AuditLog revision.
+   */
+  async reopen(
+    session: SessionPayload,
+    assessmentId: string,
+    dto: ReopenClassificationDto,
+  ) {
+    const assessment = await this.assertAssessment(session, assessmentId, true);
+    const reason = dto.reason?.trim();
+    if (!reason) {
+      throw new BadRequestException(
+        'A correction reason is required to reopen a confirmed classification',
+      );
+    }
+
+    const rows = await this.prisma.$queryRaw<ClassificationRow[]>`
+      SELECT "id", "clinicId", "assessmentId", "findings", "engineSuggestion",
+             "engineAlgorithmVersion", "clinicianDecision", "decisionStatus",
+             "confirmedByMembershipId", "confirmedAt", "createdAt", "updatedAt"
+      FROM "DysarthriaClassification"
+      WHERE "assessmentId" = ${assessment.id} AND "clinicId" = ${session.clinicId}
+      LIMIT 1`;
+    const row = rows[0];
+    if (!row || row.decisionStatus !== 'CONFIRMED') {
+      throw new BadRequestException(
+        'Only a confirmed classification can be reopened for correction',
+      );
+    }
+
+    const existingRevisions = await this.loadRevisions(session.clinicId, row.id);
+    const revisionNumber = existingRevisions.length + 1;
+    const reopenedAt = new Date().toISOString();
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await tx.auditLog.create({
+        data: {
+          clinicId: session.clinicId,
+          actorUserId: session.userId,
+          actorMembershipId: session.membershipId,
+          action: 'CLASSIFICATION_REOPEN_REVISION',
+          resourceType: 'DysarthriaClassification',
+          resourceId: row.id,
+          metadata: {
+            assessmentId: assessment.id,
+            revisionNumber,
+            reason,
+            reopenedAt,
+            reopenedByMembershipId: session.membershipId,
+            previousDecisionStatus: row.decisionStatus,
+            previousClinicianDecision: row.clinicianDecision,
+            previousEngineSuggestion: row.engineSuggestion,
+            previousEngineAlgorithmVersion: row.engineAlgorithmVersion,
+            previousConfirmedByMembershipId: row.confirmedByMembershipId,
+            previousConfirmedAt: row.confirmedAt ? row.confirmedAt.toISOString() : null,
+            previousFindings: row.findings,
+          } as any,
+        },
+      });
+
+      const nextRows = await tx.$queryRaw<ClassificationRow[]>`
+        UPDATE "DysarthriaClassification"
+        SET "decisionStatus" = 'DRAFT'::"DecisionStatus",
+            "clinicianDecision" = NULL,
+            "confirmedByMembershipId" = NULL,
+            "confirmedAt" = NULL,
+            "updatedAt" = clock_timestamp()
+        WHERE "id" = ${row.id} AND "clinicId" = ${session.clinicId}
+        RETURNING "id", "clinicId", "assessmentId", "findings", "engineSuggestion",
+                  "engineAlgorithmVersion", "clinicianDecision", "decisionStatus",
+                  "confirmedByMembershipId", "confirmedAt", "createdAt", "updatedAt"`;
+      return nextRows[0];
+    });
+
+    const revisions = await this.loadRevisions(session.clinicId, row.id);
+    return { ...this.toState(updated), isStale: false, revisions };
+  }
+
+  private async loadRevisions(clinicId: string, classificationId: string) {
+    if (!this.prisma.auditLog?.findMany) return [];
+    const logs = await this.prisma.auditLog.findMany({
+      where: {
+        clinicId,
+        resourceType: 'DysarthriaClassification',
+        resourceId: classificationId,
+        action: 'CLASSIFICATION_REOPEN_REVISION',
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        actorMembershipId: true,
+        metadata: true,
+        createdAt: true,
+      },
+    });
+    return logs.map((log) => {
+      const m = (log.metadata ?? {}) as Record<string, unknown>;
+      return {
+        id: log.id,
+        revisionNumber: typeof m.revisionNumber === 'number' ? m.revisionNumber : 1,
+        reason: typeof m.reason === 'string' ? m.reason : '',
+        reopenedAt: typeof m.reopenedAt === 'string' ? m.reopenedAt : log.createdAt.toISOString(),
+        reopenedByMembershipId:
+          typeof m.reopenedByMembershipId === 'string'
+            ? m.reopenedByMembershipId
+            : log.actorMembershipId,
+        previousClinicianDecision: m.previousClinicianDecision ?? null,
+        previousEngineSuggestion: m.previousEngineSuggestion ?? null,
+        previousEngineAlgorithmVersion:
+          typeof m.previousEngineAlgorithmVersion === 'string'
+            ? m.previousEngineAlgorithmVersion
+            : null,
+        previousConfirmedByMembershipId:
+          typeof m.previousConfirmedByMembershipId === 'string'
+            ? m.previousConfirmedByMembershipId
+            : null,
+        previousConfirmedAt:
+          typeof m.previousConfirmedAt === 'string' ? m.previousConfirmedAt : null,
+      };
+    });
   }
 
   // ---- Internals ----

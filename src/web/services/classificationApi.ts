@@ -134,6 +134,19 @@ export interface ClinicianDecisionDto {
   justification?: string | null;
 }
 
+export interface ClassificationRevisionDto {
+  id: string;
+  revisionNumber: number;
+  reason: string;
+  reopenedAt: string;
+  reopenedByMembershipId: string | null;
+  previousClinicianDecision: ClinicianDecisionDto | null;
+  previousEngineSuggestion: EngineSuggestionDto | null;
+  previousEngineAlgorithmVersion: string | null;
+  previousConfirmedByMembershipId: string | null;
+  previousConfirmedAt: string | null;
+}
+
 export interface ClassificationStateDto {
   assessmentId: string;
   exists: boolean;
@@ -146,6 +159,7 @@ export interface ClassificationStateDto {
   confirmedAt: string | null;
   updatedAt: string | null;
   isStale?: boolean;
+  revisions?: ClassificationRevisionDto[];
 }
 
 export interface FindingsEntryDto {
@@ -213,5 +227,11 @@ export const classificationApi = {
     request<ClassificationStateDto>(
       `/assessments/${encodeURIComponent(assessmentId)}/dysarthria-classification/decision`,
       { method: 'POST', body: JSON.stringify(decision) },
+    ),
+
+  reopen: (assessmentId: string, reason: string) =>
+    request<ClassificationStateDto>(
+      `/assessments/${encodeURIComponent(assessmentId)}/dysarthria-classification/reopen`,
+      { method: 'POST', body: JSON.stringify({ reason }) },
     ),
 };
