@@ -118,6 +118,12 @@ describe('localization dictionaries (fr/en) — integrity', () => {
       }
     }
   });
+
+  it('translate() safely handles undefined/null without throwing on .includes()', () => {
+    expect(translate(undefined as unknown as string, 'fr')).toBe('');
+    expect(translate(null as unknown as string, 'en')).toBe('');
+    expect(translate(undefined as unknown as string, 'ar')).toBe('');
+  });
 });
 
 function arabicPresent(text: string): boolean {

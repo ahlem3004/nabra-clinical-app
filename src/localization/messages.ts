@@ -101,6 +101,7 @@ const dictionaries: Record<'fr' | 'en', Record<string, string>> = {
 const dictionaryEntries = { fr: Object.entries(dictionaries.fr).sort(([a], [b]) => b.length - a.length), en: Object.entries(dictionaries.en).sort(([a], [b]) => b.length - a.length) };
 
 export function translate(value: string, locale: LocaleCode): string {
+  if (typeof value !== 'string' || !value) return typeof value === 'string' ? value : '';
   if (locale === 'ar') return value;
   const dictionary = dictionaries[locale];
   const exact = dictionary[value];

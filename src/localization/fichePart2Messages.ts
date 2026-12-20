@@ -158,6 +158,7 @@ export const frFichePart2: Record<string, string> = {
   'سبب إعادة الفتح': 'Motif de réouverture',
   'القرار المؤكد السابق': 'Décision confirmée précédente',
   'نتيجة المحرك السابقة': 'Résultat moteur précédent',
+  'سُجل قرارك النهائي وأُرشف على الخادم.': 'Votre décision finale a été enregistrée et archivée sur le serveur.',
 };
 
 export const enFichePart2: Record<string, string> = {
@@ -314,4 +315,5 @@ export const enFichePart2: Record<string, string> = {
   'سبب إعادة الفتح': 'Reopen reason',
   'القرار المؤكد السابق': 'Previous confirmed decision',
   'نتيجة المحرك السابقة': 'Previous engine result',
+  'سُجل قرارك النهائي وأُرشف على الخادم.': 'Your final decision has been recorded and archived on the server.',
 };

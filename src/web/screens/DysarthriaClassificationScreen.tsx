@@ -51,6 +51,12 @@ export const STATUS_LABEL_KEYS: Record<SignStatusValue, string> = {
 };
 
 const DOMAIN_LABEL_KEYS: Record<string, string> = {
+  RESP: 'التنفس',
+  PHO: 'التصويت والصوت',
+  REZ: 'الرنين',
+  ART: 'النطق',
+  PRO: 'التنغيم والإيقاع',
+  NEU: 'العلامات الجسدية والعصبية الحركية',
   respiration: 'التنفس',
   phonation: 'الصوت والحنجرة',
   articulation: 'النطق',
@@ -403,8 +409,10 @@ export function DysarthriaClassificationScreen() {
     }
   };
 
-  const tril = (value: { ar: string; fr: string; en: string }) =>
-    locale === 'fr' ? value.fr : locale === 'en' ? value.en : value.ar;
+  const tril = (value: { ar: string; fr: string; en: string } | undefined | null) => {
+    if (!value) return '';
+    return locale === 'fr' ? (value.fr ?? value.ar ?? '') : locale === 'en' ? (value.en ?? value.fr ?? value.ar ?? '') : (value.ar ?? '');
+  };
 
   const domainSigns = activeSigns.filter((s) => s.domainCode === activeDomain);
   const domainIdx = ASSESSMENT_DOMAINS.indexOf(activeDomain as (typeof ASSESSMENT_DOMAINS)[number]);
@@ -902,7 +910,7 @@ export function DysarthriaClassificationScreen() {
                     style={{ borderColor: dark ? '#35445A' : '#E2E8F0' }}
                   >
                     <span className="font-semibold">{tril(item.labels)}</span>
-                    <span className="opacity-70"> · {t(DOMAIN_LABEL_KEYS[item.domainCode])}</span>
+                    <span className="opacity-70"> · {categoryLabel(item.domainCode)}</span>
                   </div>
                 ))}
               </div>
