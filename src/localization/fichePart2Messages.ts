@@ -159,6 +159,12 @@ export const frFichePart2: Record<string, string> = {
   'القرار المؤكد السابق': 'Décision confirmée précédente',
   'نتيجة المحرك السابقة': 'Résultat moteur précédent',
   'سُجل قرارك النهائي وأُرشف على الخادم.': 'Votre décision finale a été enregistrée et archivée sur le serveur.',
+  'مجالات تتطلب معلومات إضافية / لم تُسجل بعد': 'Domaines nécessitant des informations complémentaires / non encore renseignés',
+  'سؤال تفاعلي': 'Question interactive',
+  'إجابات محلية': 'réponses locales',
+  'تم الحفظ على الخادم ✓': 'Enregistré sur le serveur ✓',
+  'جارٍ الحفظ على الخادم...': 'Enregistrement sur le serveur...',
+  'فشل الحفظ — أعد المحاولة': 'Échec de l’enregistrement — réessayez',
 };
 
 export const enFichePart2: Record<string, string> = {
@@ -316,4 +322,10 @@ export const enFichePart2: Record<string, string> = {
   'القرار المؤكد السابق': 'Previous confirmed decision',
   'نتيجة المحرك السابقة': 'Previous engine result',
   'سُجل قرارك النهائي وأُرشف على الخادم.': 'Your final decision has been recorded and archived on the server.',
+  'مجالات تتطلب معلومات إضافية / لم تُسجل بعد': 'Domains needing additional information / not yet recorded',
+  'سؤال تفاعلي': 'Interactive question',
+  'إجابات محلية': 'local answers',
+  'تم الحفظ على الخادم ✓': 'Saved to server ✓',
+  'جارٍ الحفظ على الخادم...': 'Saving to server...',
+  'فشل الحفظ — أعد المحاولة': 'Save failed — please retry',
 };

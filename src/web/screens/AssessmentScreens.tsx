@@ -1251,20 +1251,38 @@ export function AdaptiveQuestionnaireScreen() {
   const { assessmentId = DEMO_ASSESSMENT_ID } = useParams<{ assessmentId: string }>();
   const navigate = useNavigate();
   const { t, dark } = useTranslation();
-  const { questionnaireAnswers, setQuestionnaireAnswer, observations, moduleStatuses } = useDemoClinicalStore();
+  const { questionnaireAnswers, setQuestionnaireAnswer, observations, moduleStatuses, persistState } = useDemoClinicalStore();
   const [history, setHistory] = useState<QuestionId[]>(['q3']);
   const [review, setReview] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  const isApiMode = APP_MODE === 'api';
   const currentId = history[history.length - 1];
-  const question = QUESTIONS.find((item) => item.id === currentId)!;
+  const question = QUESTIONS.find((item) => item.id === currentId) ?? QUESTIONS[0];
   const answer = questionnaireAnswers[`${assessmentId}:${currentId}`] ?? '';
+  const q3Answer = questionnaireAnswers[`${assessmentId}:q3`] ?? '';
+  const currentPersist = persistState[`questionnaire:${assessmentId}:${currentId}`];
 
   const nextId = (): QuestionId => {
     if (currentId === 'q3') return answer === 'breathy' ? 'q3_breathy' : answer === 'hoarse' ? 'q3_hoarse' : 'q4';
     if (currentId === 'q3_breathy' || currentId === 'q3_hoarse') return 'q4';
     return 'q4';
   };
-  const changeAnswer = (value: string) => setQuestionnaireAnswer(assessmentId, currentId, value);
+  const changeAnswer = (value: string) => {
+    setQuestionnaireAnswer(assessmentId, currentId, value);
+    if (currentId === 'q3') {
+      if (value !== 'breathy') {
+        if (questionnaireAnswers[`${assessmentId}:q3_breathy`]) setQuestionnaireAnswer(assessmentId, 'q3_breathy', '');
+        if (questionnaireAnswers[`${assessmentId}:followup_breathy`]) setQuestionnaireAnswer(assessmentId, 'followup_breathy', '');
+      }
+      if (value !== 'hoarse') {
+        if (questionnaireAnswers[`${assessmentId}:q3_hoarse`]) setQuestionnaireAnswer(assessmentId, 'q3_hoarse', '');
+        if (questionnaireAnswers[`${assessmentId}:followup_hoarse`]) setQuestionnaireAnswer(assessmentId, 'followup_hoarse', '');
+      }
+      if (value !== 'strained' && questionnaireAnswers[`${assessmentId}:followup_strained`]) {
+        setQuestionnaireAnswer(assessmentId, 'followup_strained', '');
+      }
+    }
+  };
   const goNext = () => {
     if (!answer) return;
     if (currentId === 'q4') {
@@ -1272,7 +1290,11 @@ export function AdaptiveQuestionnaireScreen() {
       return;
     }
     const next = nextId();
-    setHistory((items) => [...items.slice(0, history.length), next]);
+    if (currentId === 'q3') {
+      setHistory(['q3', next]);
+    } else {
+      setHistory((items) => (items[items.length - 1] === next ? items : [...items, next]));
+    }
   };
   const goPrevious = () => {
     if (history.length > 1) setHistory((items) => items.slice(0, -1));
@@ -1295,7 +1317,14 @@ export function AdaptiveQuestionnaireScreen() {
     return { module, documented: documented || status === 'completed' };
   });
 
-  const recordedAnswers = QUESTIONS.filter((item) => Boolean(questionnaireAnswers[`${assessmentId}:${item.id}`]));
+  const isConditionActive = (id: QuestionId) => {
+    if (id === 'q3_breathy') return q3Answer === 'breathy';
+    if (id === 'q3_hoarse') return q3Answer === 'hoarse';
+    return true;
+  };
+  const recordedAnswers = QUESTIONS.filter(
+    (item) => isConditionActive(item.id) && Boolean(questionnaireAnswers[`${assessmentId}:${item.id}`]),
+  );
   const unknownAnswers = recordedAnswers.filter((item) => ['unknown', 'not_assessed'].includes(questionnaireAnswers[`${assessmentId}:${item.id}`]));
   const confirmedAnswers = recordedAnswers.filter((item) => !['unknown', 'not_assessed'].includes(questionnaireAnswers[`${assessmentId}:${item.id}`]));
   const missingDomains = coverage.filter((item) => !item.documented);
@@ -1304,11 +1333,13 @@ export function AdaptiveQuestionnaireScreen() {
   return (
     <WorkspaceShell
       title="الاستبيان السريري التكيفي"
-      subtitle={`سؤال تفاعلي · ${assessmentId} · إجابات محلية`}
+      subtitle={`${t('سؤال تفاعلي')} · ${assessmentId}${isApiMode ? '' : ` · ${t('إجابات محلية')}`}`}
       activeKey="assessments"
       backHref={routePaths.assessment(assessmentId)}
     >
-      <DemoNotice>الأسئلة تساعد على تنظيم المقابلة فقط. لا تكفي إجابة منفردة لتحديد نوع عسر التلفظ ولا تُنتج تشخيصاً.</DemoNotice>
+      {!isApiMode && (
+        <DemoNotice>الأسئلة تساعد على تنظيم المقابلة فقط. لا تكفي إجابة منفردة لتحديد نوع عسر التلفظ ولا تُنتج تشخيصاً.</DemoNotice>
+      )}
 
       <PageSection
         title="تغطية المجالات السريرية الثمانية"
@@ -1353,7 +1384,7 @@ export function AdaptiveQuestionnaireScreen() {
       </PageSection>
 
       {!review ? (
-        <PageSection title={question.text} subtitle={`${t(question.num)} · ${t(question.domain)} (${question.french})`}>
+        <PageSection title={t(question.text)} subtitle={`${t(question.num)} · ${t(question.domain)} (${question.french})`}>
           <Surface contentClassName="w-full min-w-0 flex flex-col gap-[18px] !p-[18px]">
             <p className={`w-full text-[12px] leading-[21px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#647086]'}`}>
               {t(question.description)}
@@ -1422,12 +1453,27 @@ export function AdaptiveQuestionnaireScreen() {
                 label="حفظ التقدم"
                 icon="content-save-outline"
                 variant="secondary"
-                onPress={() => setSaveMessage('حُفظت الإجابات في ذاكرة هذه الجلسة فقط.')}
+                onPress={() => {
+                  if (answer) setQuestionnaireAnswer(assessmentId, currentId, answer);
+                  setSaveMessage(
+                    isApiMode
+                      ? currentPersist === 'error'
+                        ? t('فشل الحفظ — أعد المحاولة')
+                        : t('تم الحفظ على الخادم ✓')
+                      : t('حُفظت الإجابات في ذاكرة هذه الجلسة فقط.'),
+                  );
+                }}
               />
               <ActionButton label="عرض الملخص" icon="clipboard-list-outline" variant="quiet" onPress={() => setReview(true)} />
               <ActionButton label={currentId === 'q4' ? 'إنهاء الأسئلة' : 'السؤال التالي'} icon="arrow-left" onPress={goNext} disabled={!answer} />
             </div>
-            {saveMessage ? <InlineNotice tone="success" text={saveMessage} /> : null}
+            {isApiMode && currentPersist === 'saving' ? (
+              <InlineNotice tone="info" text={t('جارٍ الحفظ على الخادم...')} />
+            ) : isApiMode && currentPersist === 'error' ? (
+              <InlineNotice tone="warning" text={t('فشل الحفظ — أعد المحاولة')} />
+            ) : saveMessage ? (
+              <InlineNotice tone="success" text={saveMessage} />
+            ) : null}
           </Surface>
         </PageSection>
       ) : (
@@ -1575,11 +1621,20 @@ export function BreathinessFollowupScreen() {
   const selectBranch = (next: typeof branch) => {
     setBranch(next);
     // R16 fix: 'skip' only skips the follow-up — it must not fabricate or
-    // overwrite the persisted q3 answer. Previously it rewrote ANY q3 value
-    // to 'normal', silently converting recorded 'unknown'/'not_assessed'
-    // answers into a definite 'normal' and persisting that. Only branch
-    // values that genuinely represent q3 answers write through.
+    // overwrite the persisted q3 answer. Clear stale follow-up answers for
+    // branches that are no longer active.
     if (next !== 'skip') setQuestionnaireAnswer(assessmentId, 'q3', next);
+    if (next !== 'breathy') {
+      if (questionnaireAnswers[`${assessmentId}:followup_breathy`]) setQuestionnaireAnswer(assessmentId, 'followup_breathy', '');
+      if (questionnaireAnswers[`${assessmentId}:q3_breathy`]) setQuestionnaireAnswer(assessmentId, 'q3_breathy', '');
+    }
+    if (next !== 'hoarse') {
+      if (questionnaireAnswers[`${assessmentId}:followup_hoarse`]) setQuestionnaireAnswer(assessmentId, 'followup_hoarse', '');
+      if (questionnaireAnswers[`${assessmentId}:q3_hoarse`]) setQuestionnaireAnswer(assessmentId, 'q3_hoarse', '');
+    }
+    if (next !== 'strained' && questionnaireAnswers[`${assessmentId}:followup_strained`]) {
+      setQuestionnaireAnswer(assessmentId, 'followup_strained', '');
+    }
   };
 
   const advance = () => {
@@ -1621,7 +1676,7 @@ export function BreathinessFollowupScreen() {
       </PageSection>
 
       {!review ? (
-        <PageSection title={q.text} subtitle={`${t(q.num)} · ${t(q.domain)} (${q.french})`}>
+        <PageSection title={t(q.text)} subtitle={`${t(q.num)} · ${t(q.domain)} (${q.french})`}>
           <Surface contentClassName="w-full min-w-0 flex flex-col gap-[18px] !p-[18px]">
             <p className={`w-full text-[12px] leading-[21px] text-start m-0 ${dark ? 'text-[#CBD5E1]' : 'text-[#647086]'}`}>{t(q.desc)}</p>
             {branch === 'skip' && <InlineNotice text="تم تخطي أسئلة المتابعة الصوتية المرتبطة بمسارات أخرى." />}
