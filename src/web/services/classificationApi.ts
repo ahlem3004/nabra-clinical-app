@@ -54,6 +54,8 @@ export interface CandidateDto {
   supporting: EvidenceItemDto[];
   contra: EvidenceItemDto[];
   missing: MissingItemDto[];
+  explanation?: Trilingual;
+  hyperkineticSubtypeHint?: 'dystonia' | 'chorea' | 'both' | null;
 }
 
 export type EnginePrimary =
@@ -99,11 +101,14 @@ export interface ReferenceCatalogueDto {
 
 export interface EngineSuggestionDto {
   algorithmVersion: string;
+  isProvisional?: boolean;
+  validationStatus?: 'VALIDATED' | 'PROVISIONAL_PENDING_VALIDATION';
   validationBlocked?: boolean;
   pendingValidationCount?: number;
   primary: EnginePrimary;
   headline: Trilingual;
   candidates: CandidateDto[];
+  alternativeCandidates?: CandidateDto[];
   primarySupporting: EvidenceItemDto[];
   primaryContra: EvidenceItemDto[];
   missingInformation: MissingItemDto[];
@@ -139,6 +144,7 @@ export interface ClassificationStateDto {
   confirmedByMembershipId: string | null;
   confirmedAt: string | null;
   updatedAt: string | null;
+  isStale?: boolean;
 }
 
 export interface FindingsEntryDto {

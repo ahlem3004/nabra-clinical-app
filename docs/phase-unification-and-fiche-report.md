@@ -13,8 +13,8 @@
 - **`UNDETERMINED`:** Strictly a profiling outcome, never an eighth clinical type.
 
 ## 2. Clinical Validation Safeguards & Historical Data Preservation
-- `evaluateUnifiedProfiling` (`nabra-classification-2.0.0`) only activates `CorrespondanceSigneType` and `RegleProfilage` rows whose `statutValidation === 'VALIDATED'`.
-- All 70 correspondences and 7 rules in production remain `PENDING_VALIDATION`; therefore `POST /api/assessments/:assessmentId/dysarthria-classification/analyze` currently returns `primary: { kind: 'UNDETERMINED' }` with `validationBlocked: true`.
+- `evaluateUnifiedProfiling` (`nabra-classification-2.1.0`) prioritizes `CorrespondanceSigneType` and `RegleProfilage` rows whose `statutValidation === 'VALIDATED'`. When no rules are `VALIDATED` yet, it transparently runs **provisional analysis** (`isProvisional: true`, `validationStatus: 'PROVISIONAL_PENDING_VALIDATION'`) on documented `PENDING_VALIDATION` rows while ignoring `REJECTED` and `NEEDS_REVIEW` rows.
+- All 70 correspondences and 7 rules in production remain `PENDING_VALIDATION` in the database until explicitly reviewed via `PATCH /api/clinical/reference/correspondences/:id/validation` or `PATCH /api/clinical/reference/rules/:id/validation` (`PENDING_VALIDATION | VALIDATED | REJECTED | NEEDS_REVIEW`).
 - `NOT_EVALUATED` and `UNKNOWN` are never coerced to `ABSENT_AFTER_ASSESSMENT`.
 - Clinician confirmation (`POST .../decision`) is a separate final act that locks the assessment (`decisionStatus = 'CONFIRMED'`) and never overwrites `engineSuggestion`.
 - Historical `ClinicalSign` (84 rows) and `DysarthriaClassification` (2 `CONFIRMED` rows) remain preserved; legacy subtype labels (`flaccid`, `ataxic`, etc.) and legacy signs render safely in read-only history views.
@@ -23,7 +23,7 @@
 - `ClassificationController`:
   - `GET /api/assessments/:assessmentId/dysarthria-classification` — clinic-scoped read (`assessmentAccessWhere`).
   - `PUT .../findings`, `POST .../analyze`, `POST .../decision` — restricted to `@Roles('OWNER', 'ADMIN', 'ORTHOPHONIST')` via `ClinicRoleGuard` and `assessmentWriteWhere`; `ASSISTANT` is blocked (`403 Forbidden`) from clinical classification writes.
-- `UnifiedReferenceController`: `GET /api/clinical/reference/catalogue` — authenticated read-only access; no write endpoints exist for ordinary users to alter reference tables or activate pending mappings.
+- `UnifiedReferenceController`: `GET /api/clinical/reference/catalogue` — authenticated read-only access; `PATCH /api/clinical/reference/correspondences/:id/validation` and `PATCH /api/clinical/reference/rules/:id/validation` restricted to `@Roles('OWNER', 'ADMIN', 'ORTHOPHONIST')` with audit logging.
 
 ## 4. 18-Page Fiche d’Évaluation & Assessment Workflow
 - **Pages 1–2 (Intake):** Patient demographics, consultation reason options, medical history, symptom onset date, medical evaluation/exams, imaging modalities & report (`20261221000000_patient_intake_sections`, already applied in production).
@@ -33,7 +33,7 @@
   - Pages 12–14: Nonword repetition structure (2, 3, 4 syllables) — **pending original PDF pages 12–14**; no nonwords invented.
   - Page 15: Prosody (8 criteria) + DDK AMR (4) & SMR (3).
   - Page 16: Automatic speech series (3 exercises × 6 criteria).
-  - Page 17: Spontaneous speech (words per minute, latency, 7 clinical indicators, notes) — **3 supplied images integrated** (`spontaneous-speech-1-sleeping-bed.jpg`, `spontaneous-speech-2-burning-house.jpg`, `spontaneous-speech-3-kitchen-scene.jpg`), **slot 4 remains a clearly marked placeholder awaiting its original picture**.
+  - Page 17: Spontaneous speech (words per minute, latency, 7 clinical indicators, notes) — **3 supplied images integrated** (`spontaneous-speech-1-sleeping-bed.jpg`, `spontaneous-speech-2-burning-house.jpg`, `spontaneous-speech-3-kitchen-scene.jpg`) with per-scene observation fields (no 4th placeholder).
   - Page 18: Intelligibility (8 questions + observations).
 
 ## 5. Multilingual Support & Audio Recording
@@ -41,7 +41,7 @@
 - **Audio recording (`VoiceRecordingScreen`):** Browser `MediaRecorder` / `getUserMedia` permission handling, start/pause/resume/stop controls, WAV encoding, clinic-scoped upload & playback (`/api/recordings/:id/binary`), consent verification, and Praat/DSP integration — no public unauthenticated audio exposure.
 
 ## 6. Pending Items & Production Reminders
-- **Clinical source material still required:** Original PDF pages 12–14 nonword lists and the 4th picture for page 17.
+- **Clinical source material still required:** Original PDF pages 12–14 nonword lists.
 - **Clinical validation:** Clinician validation of the 70 `CorrespondanceSigneType` and 7 `RegleProfilage` rows before enabling automated proposals.
 - **Production deployment & DB operations (not run automatically):**
   - Merge/push `main` to origin and deploy only upon explicit approval.

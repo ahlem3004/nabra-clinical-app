@@ -13,6 +13,7 @@ import {
   type EngineFinding,
   type ClassificationSuggestion,
 } from './classification-engine.js';
+import { deriveSignsFromFicheResponses } from './fiche-to-signs.js';
 import {
   RecordDecisionDto,
   SaveFindingsDto,
@@ -105,7 +106,30 @@ export class ClassificationService {
         updatedAt: null,
       };
     }
-    return this.toState(row);
+    const state = this.toState(row);
+    if (row.decisionStatus === 'DRAFT' && row.updatedAt) {
+      const [latestSign, latestQ] = await Promise.all([
+        this.prisma.clinicalSign.findFirst({
+          where: { clinicId: session.clinicId, assessmentId: assessment.id },
+          orderBy: { updatedAt: 'desc' },
+          select: { updatedAt: true },
+        }),
+        this.prisma.questionnaireResponse.findFirst({
+          where: { clinicId: session.clinicId, assessmentId: assessment.id },
+          orderBy: { answeredAt: 'desc' },
+          select: { answeredAt: true },
+        }),
+      ]);
+      const latestObsAt = Math.max(
+        latestSign?.updatedAt?.getTime() ?? 0,
+        latestQ?.answeredAt?.getTime() ?? 0,
+      );
+      return {
+        ...state,
+        isStale: latestObsAt > row.updatedAt.getTime() + 50,
+      };
+    }
+    return { ...state, isStale: false };
   }
 
   // ---- Findings (batch sign sync from the stepper) ----
@@ -203,20 +227,21 @@ export class ClassificationService {
     const assessment = await this.assertAssessment(session, assessmentId, true);
     await this.assertNotConfirmed(assessment.id);
 
-    const signs = await this.prisma.clinicalSign.findMany({
-      where: { clinicId: session.clinicId, assessmentId: assessment.id },
-      orderBy: { createdAt: 'asc' },
-    });
-
-    const severityRow = await this.prisma.severityAssessment.findFirst({
-      where: { clinicId: session.clinicId, assessmentId: assessment.id },
-      select: { scaleCode: true },
-    });
-
-    const acousticObservations = await this.collectAcousticObservations(
-      session.clinicId,
-      assessment.id,
-    );
+    const [signs, questionnaireRows, severityRow, acousticObservations] = await Promise.all([
+      this.prisma.clinicalSign.findMany({
+        where: { clinicId: session.clinicId, assessmentId: assessment.id },
+        orderBy: { createdAt: 'asc' },
+      }),
+      this.prisma.questionnaireResponse.findMany({
+        where: { clinicId: session.clinicId, assessmentId: assessment.id },
+        select: { questionId: true, answerValue: true, responseState: true },
+      }),
+      this.prisma.severityAssessment.findFirst({
+        where: { clinicId: session.clinicId, assessmentId: assessment.id },
+        select: { scaleCode: true },
+      }),
+      this.collectAcousticObservations(session.clinicId, assessment.id),
+    ]);
 
     const [dbSigns, dbTypes, dbCorrespondences, dbRules] = await Promise.all([
       this.prisma.signeClinique.findMany({
@@ -249,12 +274,32 @@ export class ClassificationService {
       }),
     ]);
 
-    const engineFindings: EngineFinding[] = signs.map((s) => ({
-      code: s.signCode,
-      domainCode: s.domainCode,
-      status: s.status as EngineFinding['status'],
-      notes: s.notes ?? undefined,
-    }));
+    const signCategoryMap = new Map(dbSigns.map((s) => [s.signId, s.categorie]));
+    const derivedFicheFindings = deriveSignsFromFicheResponses(
+      questionnaireRows,
+      signCategoryMap,
+    );
+
+    const explicitByCode = new Map<string, EngineFinding>();
+    for (const s of signs) {
+      explicitByCode.set(s.signCode, {
+        code: s.signCode,
+        domainCode: s.domainCode,
+        status: s.status as EngineFinding['status'],
+        notes: s.notes ?? undefined,
+        source: 'CLINICAL_SIGN',
+      });
+    }
+
+    // Explicit ClinicalSign entries take precedence; fill unassessed signs from Fiche responses.
+    for (const df of derivedFicheFindings) {
+      const existing = explicitByCode.get(df.code);
+      if (!existing || existing.status === 'NOT_EVALUATED' || existing.status === 'UNKNOWN') {
+        explicitByCode.set(df.code, df);
+      }
+    }
+
+    const engineFindings: EngineFinding[] = Array.from(explicitByCode.values());
 
     const suggestion = evaluateUnifiedProfiling({
       signs: dbSigns,
@@ -267,11 +312,12 @@ export class ClassificationService {
     });
 
     const findingsJson = JSON.stringify({
-      signs: signs.map((s) => ({
+      signs: engineFindings.map((s) => ({
         domainCode: s.domainCode,
-        signCode: s.signCode,
+        signCode: s.code,
         status: s.status,
         notes: s.notes ?? null,
+        source: s.source ?? 'CLINICAL_SIGN',
       })),
       severity: severityRow?.scaleCode ?? null,
       acousticObservations,
@@ -284,12 +330,12 @@ export class ClassificationService {
       VALUES
         (gen_random_uuid(), ${session.clinicId}, ${assessment.id},
          ${findingsJson}::jsonb, ${JSON.stringify(suggestion)}::jsonb,
-         ${CLASSIFICATION_ALGORITHM_VERSION}, 'DRAFT'::"DecisionStatus", now())
+         ${CLASSIFICATION_ALGORITHM_VERSION}, 'DRAFT'::"DecisionStatus", clock_timestamp())
       ON CONFLICT ("assessmentId") DO UPDATE SET
         "findings" = ${findingsJson}::jsonb,
         "engineSuggestion" = ${JSON.stringify(suggestion)}::jsonb,
         "engineAlgorithmVersion" = ${CLASSIFICATION_ALGORITHM_VERSION},
-        "updatedAt" = now()
+        "updatedAt" = clock_timestamp()
       RETURNING "id", "clinicId", "assessmentId", "findings", "engineSuggestion",
                 "engineAlgorithmVersion", "clinicianDecision", "decisionStatus",
                 "confirmedByMembershipId", "confirmedAt", "createdAt", "updatedAt"`;
@@ -305,7 +351,7 @@ export class ClassificationService {
         signCount: signs.length,
       },
     );
-    return this.toState(rows[0]);
+    return { ...this.toState(rows[0]), isStale: false };
   }
 
   // ---- Clinician decision ----
@@ -405,7 +451,7 @@ export class ClassificationService {
       rows[0].id,
       { decisionKind: decision.kind },
     );
-    return this.toState(rows[0]);
+    return { ...this.toState(rows[0]), isStale: false };
   }
 
   // ---- Internals ----

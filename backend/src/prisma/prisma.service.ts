@@ -18,7 +18,10 @@ export class PrismaService
       throw new Error('DATABASE_URL is not configured');
     }
 
-    const adapter = new PrismaPg({ connectionString });
+    const adapter = new PrismaPg({
+      connectionString,
+      options: '-c timezone=UTC',
+    });
 
     super({ adapter });
   }

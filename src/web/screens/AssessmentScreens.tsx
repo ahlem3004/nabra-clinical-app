@@ -292,6 +292,11 @@ export function ClinicalWorkspaceScreen() {
 
       <div className="w-full min-w-0 flex flex-row flex-wrap gap-2">
         <ActionButton
+          label={t('تحليل التقييم')}
+          icon="waves"
+          onPress={() => navigate(routePaths.dysarthriaClassification(assessmentId))}
+        />
+        <ActionButton
           label="مقارنة الأنماط السريرية"
           icon="compare-horizontal"
           variant="secondary"
@@ -904,6 +909,12 @@ export function AssessmentModuleScreen({
             <div className="flex-1 min-w-[8px]" />
             <ActionButton label="حفظ التقدم" icon="content-save-outline" variant="secondary" onPress={saveProgress} />
             <ActionButton label={`إتمام القسم ${module.number}`} icon="check-circle-outline" onPress={complete} />
+            <ActionButton
+              label={t('تحليل التقييم')}
+              icon="waves"
+              variant="secondary"
+              onPress={() => navigate(routePaths.dysarthriaClassification(assessmentId))}
+            />
             {next.id !== module.id && <ActionButton label="التالي" icon="arrow-left" onPress={() => go(next.id)} />}
           </div>
         </div>

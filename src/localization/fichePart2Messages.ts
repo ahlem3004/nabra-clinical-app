@@ -83,6 +83,11 @@ export const frFichePart2: Record<string, string> = {
   'رسم توضيحي لشخص نائم في سرير مع وسادة وغطاء.': 'Illustration en noir et blanc d’une personne dormant dans un lit avec un oreiller et une couverture.',
   'رسم توضيحي لمنزل يحترق ويتصاعد منه الدخان مع شخصين يركضان بعيداً.': 'Illustration en noir et blanc d’une maison en feu avec de la fumée et deux personnes qui s’enfuient en courant.',
   'مشهد مطبخ يظهر امرأة تفرد العجين ورجلاً يصفّي المعكرونة عند الحوض وقطة تأكل وأدوات مطبخ.': 'Scène de cuisine en noir et blanc montrant une femme étalant de la pâte, un homme égouttant des pâtes à l’évier, un chat qui mange et des ustensiles de cuisine.',
+  'صِف هذه الصورة (المشهد 1: شخص نائم في السرير) بأكبر قدر ممكن من التفاصيل.': 'Décrivez cette image (Scène 1 : personne dormant dans un lit) avec le plus de détails possible.',
+  'صِف هذه الصورة (المشهد 2: منزل يحترق) بأكبر قدر ممكن من التفاصيل.': 'Décrivez cette image (Scène 2 : maison en feu) avec le plus de détails possible.',
+  'صِف هذه الصورة (المشهد 3: مشهد المطبخ) بأكبر قدر ممكن من التفاصيل.': 'Décrivez cette image (Scène 3 : scène de cuisine) avec le plus de détails possible.',
+  'استجابة المريض وملاحظات المشهد': 'Réponse du patient et observations',
+  'دوّن وصف المريض والملاحظات لهذا المشهد...': 'Notez la description du patient et les observations pour cette scène...',
   'صورة': 'Image',
   'بانتظار الصورة الأصلية': 'Image originale en attente',
   'ب. قياسات الكلام': 'B. Mesures de la parole',
@@ -111,6 +116,20 @@ export const frFichePart2: Record<string, string> = {
   'هل تؤثر بنية الجمل في وضوح الكلام؟': 'La structure des phrases affecte-t-elle l’intelligibilité ?',
   'هل يؤثر الضجيج أو السياق في وضوح الكلام؟': 'Le bruit ou le contexte affecte-t-il l’intelligibilité ?',
   'ملاحظات حول وضوح الكلام...': 'Observations complémentaires sur l’intelligibilité...',
+
+  // Clinical analysis CTA & provisional classification UI
+  'تحليل التقييم': 'Analyser l’évaluation',
+  'تغيّرت الملاحظات السريرية منذ آخر تحليل — النتائج المعروضة قديمة وتحتاج إلى إعادة التحليل.': 'Les observations cliniques ont été modifiées depuis la dernière analyse — les résultats affichés sont obsolètes et doivent être recalculés.',
+  'إعادة التحليل الآن': 'Réanalyser maintenant',
+  'تحليل مؤقت (قواعد بانتظار المصادقة السريرية)': 'Analyse provisoire (règles en attente de validation clinique)',
+  'تحليل وفق قواعد مصادق عليها': 'Analyse selon des règles validées cliniquement',
+  'مؤشر فرعي: فرط الحركة التوتري (Dystonie)': 'Sous-type indicatif : hyperkinétique (Dystonie)',
+  'مؤشر فرعي: فرط الحركة الرقصي (Chorée)': 'Sous-type indicatif : hyperkinétique (Chorée)',
+  'مؤشر فرعي: مزيج توتري ورقصي (Dystonie + Chorée)': 'Sous-type indicatif : mixte (Dystonie + Chorée)',
+  'معاينة التقرير': 'Aperçu du rapport',
+  'طباعة / تصدير PDF': 'Imprimer / Exporter PDF',
+  'الأنماط المحتملة الأخرى': 'Autres profils possibles',
+  'أنماط أخرى أظهرت علامات داعمة وتستحق مراجعة الأخصائي': 'Autres profils présentant des signes compatibles à examiner par l’orthophoniste',
 };
 
 export const enFichePart2: Record<string, string> = {
@@ -192,6 +211,11 @@ export const enFichePart2: Record<string, string> = {
   'رسم توضيحي لشخص نائم في سرير مع وسادة وغطاء.': 'Black-and-white illustration of a person sleeping in a bed with a pillow and blanket.',
   'رسم توضيحي لمنزل يحترق ويتصاعد منه الدخان مع شخصين يركضان بعيداً.': 'Black-and-white illustration of a burning house with smoke and two people running away.',
   'مشهد مطبخ يظهر امرأة تفرد العجين ورجلاً يصفّي المعكرونة عند الحوض وقطة تأكل وأدوات مطبخ.': 'Black-and-white kitchen scene showing a woman rolling dough, a man draining pasta at the sink, a cat eating, and kitchen utensils.',
+  'صِف هذه الصورة (المشهد 1: شخص نائم في السرير) بأكبر قدر ممكن من التفاصيل.': 'Describe this picture (Scene 1: person sleeping in bed) in as much detail as possible.',
+  'صِف هذه الصورة (المشهد 2: منزل يحترق) بأكبر قدر ممكن من التفاصيل.': 'Describe this picture (Scene 2: burning house) in as much detail as possible.',
+  'صِف هذه الصورة (المشهد 3: مشهد المطبخ) بأكبر قدر ممكن من التفاصيل.': 'Describe this picture (Scene 3: kitchen scene) in as much detail as possible.',
+  'استجابة المريض وملاحظات المشهد': 'Patient response and scene observations',
+  'دوّن وصف المريض والملاحظات لهذا المشهد...': 'Record the patient’s description and observations for this scene...',
   'صورة': 'Picture',
   'بانتظار الصورة الأصلية': 'Awaiting original picture',
   'ب. قياسات الكلام': 'B. Speech measurements',
@@ -220,4 +244,18 @@ export const enFichePart2: Record<string, string> = {
   'هل تؤثر بنية الجمل في وضوح الكلام؟': 'Does sentence structure affect intelligibility?',
   'هل يؤثر الضجيج أو السياق في وضوح الكلام؟': 'Does noise or context affect intelligibility?',
   'ملاحظات حول وضوح الكلام...': 'Additional observations on intelligibility...',
+
+  // Clinical analysis CTA & provisional classification UI
+  'تحليل التقييم': 'Analyze assessment',
+  'تغيّرت الملاحظات السريرية منذ آخر تحليل — النتائج المعروضة قديمة وتحتاج إلى إعادة التحليل.': 'Clinical observations have changed since the last analysis — the displayed results are stale and should be re-analyzed.',
+  'إعادة التحليل الآن': 'Re-analyze now',
+  'تحليل مؤقت (قواعد بانتظار المصادقة السريرية)': 'Provisional analysis (rules pending clinical validation)',
+  'تحليل وفق قواعد مصادق عليها': 'Analysis using clinically validated rules',
+  'مؤشر فرعي: فرط الحركة التوتري (Dystonie)': 'Indicative subtype: hyperkinetic (Dystonia)',
+  'مؤشر فرعي: فرط الحركة الرقصي (Chorée)': 'Indicative subtype: hyperkinetic (Chorea)',
+  'مؤشر فرعي: مزيج توتري ورقصي (Dystonie + Chorée)': 'Indicative subtype: mixed (Dystonia + Chorea)',
+  'معاينة التقرير': 'Preview report',
+  'طباعة / تصدير PDF': 'Print / Export PDF',
+  'الأنماط المحتملة الأخرى': 'Other possible profiles',
+  'أنماط أخرى أظهرت علامات داعمة وتستحق مراجعة الأخصائي': 'Other profiles showing supporting signs for clinician review',
 };

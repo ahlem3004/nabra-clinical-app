@@ -1,31 +1,55 @@
 /**
- * NABRA unified dysarthria profiling engine (nabra-classification-2.0.0).
+ * NABRA unified dysarthria profiling engine (nabra-classification-2.1.0).
  *
- * Pure, deterministic decision-support over the unified 65-sign (`SigneClinique`)
- * and 7-type (`TypeDysarthrie` D01–D07) database reference model:
+ * Pure, deterministic, explainable decision-support over the unified 65-sign
+ * (`SigneClinique`) and 7-type (`TypeDysarthrie` D01–D07) database reference:
  *
- *  1. Pending validation gating: ONLY `CorrespondanceSigneType` and
- *     `RegleProfilage` rows with `statutValidation === 'VALIDATED'` may
- *     influence proposals. While mappings/rules are `PENDING_VALIDATION`,
- *     the engine returns `UNDETERMINED` with `validationBlocked: true` —
- *     never fabricating or activating unvalidated clinical rules.
- *  2. NOT_EVALUATED ≠ ABSENT: Only `OBSERVED` and `ABSENT_AFTER_ASSESSMENT`
- *     count as assessed. `NOT_EVALUATED` and `UNKNOWN` are surfaced in
- *     `missingInformation` and never treated as `ABSENT_AFTER_ASSESSMENT`.
- *  3. Contradictions & missing information: Explicitly preserved per candidate.
- *  4. D07 derived-only: `deriveDeCombinaisons === true` types (D07 Mixte)
- *     never qualify from a standalone rule; they are derived only when 2+
- *     distinct validated non-derived types qualify.
- *  5. `UNDETERMINED` is a profiling outcome, never an 8th clinical type.
+ *  1. Clinical Validation Lifecycle:
+ *     - Supports `VALIDATED`, `PENDING_VALIDATION`, `NEEDS_REVIEW`, `REJECTED`.
+ *     - When `VALIDATED` rules/correspondences exist, only `VALIDATED` rules run
+ *       (`validationStatus: 'VALIDATED'`, `isProvisional: false`).
+ *     - When NO rules/correspondences are `VALIDATED` yet, the engine evaluates
+ *       documented `PENDING_VALIDATION` correspondences/rules (never `REJECTED`)
+ *       and marks the output explicitly as **provisional**
+ *       (`isProvisional: true`, `validationStatus: 'PROVISIONAL_PENDING_VALIDATION'`).
+ *       It NEVER mutates DB validation status or claims a confirmed diagnosis.
+ *  2. Coherence Rules (no diagnosis from one nonspecific sign):
+ *     - Requires >= 2 observed documented signs spanning >= 2 distinct
+ *       categories (`RESP`, `PHO`, `REZ`, `ART`, `PRO`, `NEU`) and
+ *       `contraObserved <= 1`.
+ *     - Insufficient evidence returns `UNDETERMINED` with missing information.
+ *  3. NOT_EVALUATED ≠ ABSENT:
+ *     - Only `OBSERVED` and `ABSENT_AFTER_ASSESSMENT` count as assessed.
+ *     - `NOT_EVALUATED` / `UNKNOWN` are surfaced in `missingInformation`.
+ *  4. Subtype Fidelity:
+ *     - D05 (`Hyperkinétique`): preserves dystonia-associated vs. chorea-associated
+ *       observations (`hyperkineticSubtypeHint`) as distinct sub-facets.
+ *     - D06 (`Unilatérale du motoneurone supérieur`): distinct profile in the
+ *       ASHA/Duffy D01–D07 architecture (documented even though not a separate
+ *       column in the Page 106 matrix screenshot).
+ *     - D07 (`Mixte`): derived-only when 2+ distinct non-derived profiles qualify.
+ *     - `UNDETERMINED` is a profiling outcome, never an 8th clinical type.
  */
 
-export const CLASSIFICATION_ALGORITHM_VERSION = 'nabra-classification-2.0.0';
+export const CLASSIFICATION_ALGORITHM_VERSION = 'nabra-classification-2.1.0';
+
+export const PROFILING_COHERENCE_CONSTANTS = {
+  MIN_SUPPORTING_OBSERVED: 2,
+  MIN_CATEGORIES_SPANNED: 2,
+  MAX_CONTRA_OBSERVED: 1,
+} as const;
 
 export type FindingStatus =
   | 'OBSERVED'
   | 'ABSENT_AFTER_ASSESSMENT'
   | 'NOT_EVALUATED'
   | 'UNKNOWN';
+
+export type ValidationStatusValue =
+  | 'PENDING_VALIDATION'
+  | 'VALIDATED'
+  | 'REJECTED'
+  | 'NEEDS_REVIEW';
 
 export interface EngineSignRef {
   signId: string;
@@ -64,6 +88,7 @@ export interface EngineFinding {
   domainCode: string;
   status: FindingStatus;
   notes?: string | null;
+  source?: 'CLINICAL_SIGN' | 'FICHE_EVALUATION';
 }
 
 export interface Trilingual {
@@ -78,6 +103,7 @@ export interface EvidenceItem {
   status: FindingStatus;
   rationale: string;
   reference: string;
+  observationNote?: string | null;
 }
 
 export interface MissingItem {
@@ -104,10 +130,14 @@ export interface CandidateResult {
   supporting: EvidenceItem[];
   contra: EvidenceItem[];
   missing: MissingItem[];
+  explanation?: Trilingual;
+  hyperkineticSubtypeHint?: 'dystonia' | 'chorea' | 'both' | null;
 }
 
 export interface ClassificationSuggestion {
   algorithmVersion: string;
+  isProvisional: boolean;
+  validationStatus: 'VALIDATED' | 'PROVISIONAL_PENDING_VALIDATION';
   validationBlocked: boolean;
   pendingValidationCount: number;
   primary:
@@ -116,6 +146,7 @@ export interface ClassificationSuggestion {
     | { kind: 'UNDETERMINED' };
   headline: Trilingual;
   candidates: CandidateResult[];
+  alternativeCandidates: CandidateResult[];
   primarySupporting: EvidenceItem[];
   primaryContra: EvidenceItem[];
   missingInformation: MissingItem[];
@@ -127,9 +158,23 @@ export interface ClassificationSuggestion {
   requiresClinicalReview: true;
 }
 
+const DYSTONIA_SIGNS = new Set(['PHO003', 'NEU020']);
+const CHOREA_SIGNS = new Set(['PHO010', 'PHO013', 'RESP005', 'RESP006', 'NEU019', 'NEU024']);
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   return value.filter((v): v is string => typeof v === 'string');
+}
+
+function detectHyperkineticSubtypeHint(
+  observedCodes: readonly string[],
+): 'dystonia' | 'chorea' | 'both' | null {
+  const hasDystonia = observedCodes.some((c) => DYSTONIA_SIGNS.has(c));
+  const hasChorea = observedCodes.some((c) => CHOREA_SIGNS.has(c));
+  if (hasDystonia && hasChorea) return 'both';
+  if (hasDystonia) return 'dystonia';
+  if (hasChorea) return 'chorea';
+  return null;
 }
 
 export function evaluateUnifiedProfiling(params: {
@@ -161,20 +206,41 @@ export function evaluateUnifiedProfiling(params: {
     (c) => c.statutValidation === 'VALIDATED',
   );
   const validatedRules = rules.filter((r) => r.statutValidation === 'VALIDATED');
+  const hasValidated = validatedRules.length > 0 || validatedCorrespondences.length > 0;
+
   const pendingValidationCount =
-    correspondences.length -
-    validatedCorrespondences.length +
-    (rules.length - validatedRules.length);
+    correspondences.filter((c) => c.statutValidation === 'PENDING_VALIDATION').length +
+    rules.filter((r) => r.statutValidation === 'PENDING_VALIDATION').length;
 
-  const disclaimer: Trilingual = {
-    ar: 'هذا الاقتراح لأغراض دعم القرار السريري فقط ولا يُعدّ تشخيصاً طبياً. القرار النهائي للأخصائي.',
-    fr: 'Cette proposition est uniquement une aide à la décision clinique et ne constitue pas un diagnostic. La décision finale appartient à l’orthophoniste.',
-    en: 'This suggestion is for clinical decision support only and is not a diagnosis. The final decision belongs to the clinician.',
-  };
+  // Use VALIDATED rules/correspondences if available; otherwise fall back to
+  // documented PENDING_VALIDATION rules/correspondences for a strictly labelled
+  // PROVISIONAL analysis (never REJECTED or NEEDS_REVIEW).
+  const activeCorrespondences = hasValidated
+    ? validatedCorrespondences
+    : correspondences.filter((c) => c.statutValidation === 'PENDING_VALIDATION');
+  const activeRules = hasValidated
+    ? validatedRules
+    : rules.filter((r) => r.statutValidation === 'PENDING_VALIDATION');
 
-  // Strict clinical gating: if no rules AND no correspondences are VALIDATED,
-  // never use pending mappings to propose a dysarthria type.
-  if (validatedRules.length === 0 && validatedCorrespondences.length === 0) {
+  const isProvisional = !hasValidated;
+  const validationStatus: ClassificationSuggestion['validationStatus'] = hasValidated
+    ? 'VALIDATED'
+    : 'PROVISIONAL_PENDING_VALIDATION';
+
+  const disclaimer: Trilingual = isProvisional
+    ? {
+        ar: 'تحليل أولي استرشادي (بانتظار الاعتماد السريري الرسمي لقواعد الربط) — ليس تشخيصاً طبياً. القرار النهائي للأخصائي.',
+        fr: 'Analyse provisoire d’aide à la décision (règles en attente de validation clinique formelle) — ne constitue pas un diagnostic. La décision finale appartient à l’orthophoniste.',
+        en: 'Provisional decision-support analysis (mappings pending formal clinical validation) — not a diagnosis. The final decision belongs to the clinician.',
+      }
+    : {
+        ar: 'هذا الاقتراح لأغراض دعم القرار السريري فقط ولا يُعدّ تشخيصاً طبياً. القرار النهائي للأخصائي.',
+        fr: 'Cette proposition est uniquement une aide à la décision clinique et ne constitue pas un diagnostic. La décision finale appartient à l’orthophoniste.',
+        en: 'This suggestion is for clinical decision support only and is not a diagnosis. The final decision belongs to the clinician.',
+      };
+
+  // If neither validated nor pending documented rules exist, return UNDETERMINED.
+  if (activeRules.length === 0 && activeCorrespondences.length === 0) {
     const notEvaluatedMissing: MissingItem[] = signs
       .filter((s) => {
         const f = findingMap.get(s.signId);
@@ -192,30 +258,28 @@ export function evaluateUnifiedProfiling(params: {
         },
       }));
 
-    const observedCount = findings.filter((f) => f.status === 'OBSERVED').length;
-    const absentCount = findings.filter(
-      (f) => f.status === 'ABSENT_AFTER_ASSESSMENT',
-    ).length;
-
     return {
       algorithmVersion: CLASSIFICATION_ALGORITHM_VERSION,
+      isProvisional: true,
+      validationStatus: 'PROVISIONAL_PENDING_VALIDATION',
       validationBlocked: true,
       pendingValidationCount,
       primary: { kind: 'UNDETERMINED' },
       headline: {
-        ar: 'غير محدد — قواعد التصنيف بانتظار التحقق السريري',
-        fr: 'Indéterminé — correspondances en attente de validation clinique',
-        en: 'Undetermined — clinical mappings pending validation',
+        ar: 'غير محدد — لا تتوفر قواعد تصنيف فعّالة',
+        fr: 'Indéterminé — aucune règle de profilage active',
+        en: 'Undetermined — no active profiling rules',
       },
       candidates: [],
+      alternativeCandidates: [],
       primarySupporting: [],
       primaryContra: [],
       missingInformation: notEvaluatedMissing,
       conflictingFindings: [],
       summary: {
-        ar: `تم توثيق ${observedCount} علامة مُلاحَظة و${absentCount} علامة غائبة بعد الفحص (دون احتساب «لم تُقيَّم» كغائبة). تبقى جميع قواعد الربط السريري (${pendingValidationCount}) في حالة انتظار التحقق ولا تؤثر في التصنيف.`,
-        fr: `${observedCount} signe(s) observé(s) et ${absentCount} signe(s) absent(s) après évaluation documentés (« non évalué » n’est jamais traité comme absent). ${pendingValidationCount} règle(s)/correspondance(s) restent en attente de validation clinique et n’influencent pas le profilage.`,
-        en: `${observedCount} observed and ${absentCount} absent-after-assessment sign(s) recorded (NOT_EVALUATED is never treated as ABSENT). ${pendingValidationCount} clinical mapping(s)/rule(s) remain PENDING_VALIDATION and do not influence classification.`,
+        ar: 'لا توجد قواعد أو روابط سريرية نشطة حالياً لتوليد اقتراح.',
+        fr: 'Aucune règle ou correspondance clinique active n’est disponible pour générer une proposition.',
+        en: 'No active clinical rules or correspondences are available to generate a suggestion.',
       },
       severity: { recorded: severity, source: 'assessment-protocol' },
       acousticObservations,
@@ -224,14 +288,13 @@ export function evaluateUnifiedProfiling(params: {
     };
   }
 
-  // Evaluate ONLY validated non-derived types (deriveDeCombinaisons === false).
-  const validatedRuleByType = new Map(validatedRules.map((r) => [r.typeId, r]));
+  const activeRuleByType = new Map(activeRules.map((r) => [r.typeId, r]));
   const candidates: CandidateResult[] = [];
 
   for (const t of types) {
-    if (t.deriveDeCombinaisons) continue; // D07 Mixte is derived-only, never matched directly
-    const rule = validatedRuleByType.get(t.typeId);
-    const typeCorrs = validatedCorrespondences.filter((c) => c.typeId === t.typeId);
+    if (t.deriveDeCombinaisons) continue; // D07 Mixte is derived-only
+    const rule = activeRuleByType.get(t.typeId);
+    const typeCorrs = activeCorrespondences.filter((c) => c.typeId === t.typeId);
     if (!rule && typeCorrs.length === 0) continue;
 
     const requiredIds = asStringArray(rule?.signesRequis);
@@ -260,19 +323,20 @@ export function evaluateUnifiedProfiling(params: {
         domainsObserved.add(domainCode);
         if (requiredIds.includes(sid)) corePresent += 1;
         else supportingPresent += 1;
+        const corr = typeCorrs.find((c) => c.signId === sid);
         supporting.push({
           signCode: sid,
           domainCode,
           status,
           rationale:
-            typeCorrs.find((c) => c.signId === sid)?.justification ??
-            `${sid} observed for ${t.typeId}`,
-          reference: rule?.referenceKey ?? 'asha-duffy-2020',
+            corr?.justification ??
+            `${signDef?.nomFr ?? sid} (${sid}) — signe documenté compatible avec ${t.nomFr} (${t.typeId}).`,
+          reference: corr?.referenceKey ?? rule?.referenceKey ?? 'asha-duffy-2020',
+          observationNote: finding?.notes ?? null,
         });
       } else if (status === 'ABSENT_AFTER_ASSESSMENT') {
         assessed += 1;
       } else {
-        // NOT_EVALUATED or UNKNOWN — never treated as ABSENT
         missing.push({
           signCode: sid,
           domainCode,
@@ -294,31 +358,58 @@ export function evaluateUnifiedProfiling(params: {
           signCode: cid,
           domainCode: signDef?.categorie ?? 'UNKNOWN',
           status: 'OBSERVED',
-          rationale: `${cid} contradicts ${t.typeId}`,
+          rationale: `${signDef?.nomFr ?? cid} (${cid}) contredit ${t.typeId}`,
           reference: rule?.referenceKey ?? 'asha-duffy-2020',
+          observationNote: finding.notes ?? null,
         });
       }
     }
 
     const totalCriteria = supportingIds.length;
+    const totalObserved = corePresent + supportingPresent;
     const allRequiredMet = requiredIds.every(
       (rid) => findingMap.get(rid)?.status === 'OBSERVED',
     );
     const qualifies =
       allRequiredMet &&
-      corePresent + supportingPresent >= 2 &&
-      domainsObserved.size >= 2 &&
-      contra.length <= 1 &&
-      totalCriteria > 0 &&
-      assessed >= Math.ceil(0.4 * totalCriteria);
+      totalObserved >= PROFILING_COHERENCE_CONSTANTS.MIN_SUPPORTING_OBSERVED &&
+      domainsObserved.size >= PROFILING_COHERENCE_CONSTANTS.MIN_CATEGORIES_SPANNED &&
+      contra.length <= PROFILING_COHERENCE_CONSTANTS.MAX_CONTRA_OBSERVED &&
+      totalCriteria > 0;
 
     const compatibility: CandidateResult['compatibility'] = qualifies
-      ? contra.length === 0 && corePresent + supportingPresent >= 3
+      ? contra.length === 0 && totalObserved >= 3 && domainsObserved.size >= 2
         ? 'STRONG'
         : 'MODERATE'
-      : corePresent + supportingPresent > 0
+      : totalObserved > 0
         ? 'WEAK'
         : 'INSUFFICIENT';
+
+    const hyperkineticSubtypeHint =
+      t.typeId === 'D05'
+        ? detectHyperkineticSubtypeHint(supporting.map((s) => s.signCode))
+        : null;
+
+    const explanation: Trilingual = qualifies
+      ? {
+          ar: `يدعمه ${totalObserved} علامات سريرية مُلاحَظة موزّعة على ${domainsObserved.size} مجالات.`,
+          fr: `Soutenu par ${totalObserved} signe(s) observé(s) répartis sur ${domainsObserved.size} catégorie(s).`,
+          en: `Supported by ${totalObserved} observed sign(s) across ${domainsObserved.size} categories.`,
+        }
+      : {
+          ar:
+            totalObserved === 0
+              ? 'لا توجد علامات مُلاحَظة تدعم هذا النمط.'
+              : `أدلة غير كافية بعد (${totalObserved} علامة مُلاحَظة في ${domainsObserved.size} مجال؛ يتطلب ≥2 علامات في ≥2 مجالات).`,
+          fr:
+            totalObserved === 0
+              ? 'Aucun signe observé ne soutient ce profil.'
+              : `Preuves encore insuffisantes (${totalObserved} signe(s) dans ${domainsObserved.size} catégorie(s) ; requiert ≥2 signes dans ≥2 catégories).`,
+          en:
+            totalObserved === 0
+              ? 'No observed signs support this profile.'
+              : `Insufficient evidence (${totalObserved} sign(s) across ${domainsObserved.size} category/ies; requires ≥2 signs across ≥2 categories).`,
+        };
 
     candidates.push({
       type: t.typeId,
@@ -337,8 +428,22 @@ export function evaluateUnifiedProfiling(params: {
       supporting,
       contra,
       missing,
+      explanation,
+      hyperkineticSubtypeHint,
     });
   }
+
+  // Sort candidates deterministically by: qualifies desc, supporting count desc, domains desc, typeId asc
+  candidates.sort((a, b) => {
+    if (a.qualifies !== b.qualifies) return a.qualifies ? -1 : 1;
+    const aCount = a.counts.corePresent + a.counts.supportingPresent;
+    const bCount = b.counts.corePresent + b.counts.supportingPresent;
+    if (bCount !== aCount) return bCount - aCount;
+    if (b.counts.domainsSpanned !== a.counts.domainsSpanned) {
+      return b.counts.domainsSpanned - a.counts.domainsSpanned;
+    }
+    return a.type.localeCompare(b.type);
+  });
 
   const qualifying = candidates.filter((c) => c.qualifies);
   let primary: ClassificationSuggestion['primary'] = { kind: 'UNDETERMINED' };
@@ -347,32 +452,103 @@ export function evaluateUnifiedProfiling(params: {
     fr: 'Indéterminé — preuves insuffisantes',
     en: 'Undetermined — insufficient evidence',
   };
+  let summary: Trilingual;
 
   if (qualifying.length === 1) {
     primary = { kind: 'SPECIFIC', type: qualifying[0].type };
     headline = qualifying[0].displayName;
+    summary = {
+      ar: `يشير التحليل ${isProvisional ? 'الأولي ' : ''}إلى توافق مع ${qualifying[0].displayName.ar} (${qualifying[0].type}) بناءً على ${qualifying[0].supporting.length} علامات سريرية عبر ${qualifying[0].counts.domainsSpanned} مجالات.${qualifying[0].type === 'D06' ? ' ملاحظة تصنيفية: يمثل D06 نمطاً مستقلاً في منظومة ASHA/Duffy رغم عدم إدراجه كعمود منفصل في جدول الملحق ص 106.' : ''}`,
+      fr: `L’analyse ${isProvisional ? 'provisoire ' : ''}oriente vers ${qualifying[0].displayName.fr} (${qualifying[0].type}) sur la base de ${qualifying[0].supporting.length} signe(s) observé(s) sur ${qualifying[0].counts.domainsSpanned} catégorie(s).${qualifying[0].type === 'D06' ? ' Note taxinomique : D06 constitue un profil distinct dans l’architecture ASHA/Duffy bien qu’absent comme colonne dédiée du tableau p. 106.' : ''}`,
+      en: `${isProvisional ? 'Provisional analysis' : 'Analysis'} suggests ${qualifying[0].displayName.en} (${qualifying[0].type}) based on ${qualifying[0].supporting.length} observed sign(s) across ${qualifying[0].counts.domainsSpanned} categories.`,
+    };
   } else if (qualifying.length >= 2) {
     const mixedDef = types.find((t) => t.deriveDeCombinaisons);
     primary = { kind: 'MIXED', types: qualifying.map((q) => q.type) };
     headline = mixedDef
       ? { ar: mixedDef.nomAr, fr: mixedDef.nomFr, en: mixedDef.nomFr }
       : { ar: 'مختلط', fr: 'Mixte', en: 'Mixed' };
+    const compNamesFr = qualifying.map((q) => `${q.displayName.fr} (${q.type})`).join(' + ');
+    const compNamesAr = qualifying.map((q) => `${q.displayName.ar} (${q.type})`).join(' + ');
+    summary = {
+      ar: `تداخل سريري مبرّر: استوفى أكثر من نمط مستقل المعايير الموثقة (${compNamesAr})، ما يوجّه إلى ${headline.ar} (D07).`,
+      fr: `Chevauchement clinique justifié : plusieurs profils indépendants satisfont les critères documentés (${compNamesFr}), orientant vers ${headline.fr} (D07).`,
+      en: `Justified mixed profile: multiple independent profiles meet documented criteria (${qualifying.map((q) => q.type).join(' + ')}), indicating ${headline.en} (D07).`,
+    };
+  } else {
+    const observedTotal = findings.filter((f) => f.status === 'OBSERVED').length;
+    summary = {
+      ar: `الأدلة الموثقة حالياً (${observedTotal} علامة مُلاحَظة) غير كافية لاستيفاء معايير أي نمط (يتطلب ≥2 علامات متوافقة في ≥2 مجالات). العلامات غير المقيَّمة لا تُحتسب غائبة.`,
+      fr: `Les preuves actuelles (${observedTotal} signe(s) observé(s)) sont insuffisantes pour caractériser un profil (requiert ≥2 signes compatibles dans ≥2 catégories). Les signes non évalués ne sont jamais comptés comme absents.`,
+      en: `Current evidence (${observedTotal} observed sign(s)) is insufficient to characterize a profile (requires ≥2 compatible signs across ≥2 categories). Unassessed signs are never treated as absent.`,
+    };
   }
 
   const primaryCandidate = qualifying[0] ?? candidates[0];
+  const primarySet = new Set(
+    primary.kind === 'SPECIFIC'
+      ? [primary.type]
+      : primary.kind === 'MIXED'
+        ? primary.types
+        : [],
+  );
+  const alternativeCandidates = candidates.filter(
+    (c) => !primarySet.has(c.type) && (c.counts.corePresent + c.counts.supportingPresent > 0),
+  );
+
+  // Deduplicate missingInformation across qualifying/top candidates
+  const missingSeen = new Set<string>();
+  const missingInformation: MissingItem[] = [];
+  if (primaryCandidate) {
+    for (const m of primaryCandidate.missing) {
+      if (!missingSeen.has(m.signCode)) {
+        missingSeen.add(m.signCode);
+        missingInformation.push(m);
+      }
+    }
+  } else {
+    for (const s of signs.slice(0, 12)) {
+      const f = findingMap.get(s.signId);
+      if (!f || f.status === 'NOT_EVALUATED' || f.status === 'UNKNOWN') {
+        missingInformation.push({
+          signCode: s.signId,
+          domainCode: s.categorie,
+          reason: 'not-assessed',
+          labels: {
+            ar: s.nomAr?.trim() ? s.nomAr : s.nomFr,
+            fr: s.nomFr,
+            en: s.nomFr,
+          },
+        });
+      }
+    }
+  }
+
+  // Merge supporting signs across all qualifying types for MIXED
+  const primarySupporting =
+    primary.kind === 'MIXED'
+      ? Array.from(
+          new Map(
+            qualifying.flatMap((q) => q.supporting).map((e) => [`${e.signCode}:${e.rationale}`, e]),
+          ).values(),
+        )
+      : (primaryCandidate?.supporting ?? []);
 
   return {
     algorithmVersion: CLASSIFICATION_ALGORITHM_VERSION,
+    isProvisional,
+    validationStatus,
     validationBlocked: false,
     pendingValidationCount,
     primary,
     headline,
     candidates,
-    primarySupporting: primaryCandidate?.supporting ?? [],
+    alternativeCandidates,
+    primarySupporting,
     primaryContra: primaryCandidate?.contra ?? [],
-    missingInformation: primaryCandidate?.missing ?? [],
+    missingInformation,
     conflictingFindings: primaryCandidate?.contra ?? [],
-    summary: headline,
+    summary,
     severity: { recorded: severity, source: 'assessment-protocol' },
     acousticObservations,
     disclaimer,

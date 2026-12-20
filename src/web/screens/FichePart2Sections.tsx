@@ -10,7 +10,6 @@
  */
 import { useState } from 'react';
 import { FormTextField, InlineNotice, RadioGroupField } from '../components/ClinicalControls';
-import { Icon } from '../components/Icon';
 import { useTranslation } from '../components/LocaleHelpers';
 import { PageSection, Surface } from '../components/WorkspaceShell';
 import {
@@ -456,56 +455,45 @@ export function SpontaneousSpeechPage17Section({ assessmentId, qValue, setQ }: S
 
   return (
     <PageSection title="الكلام التلقائي (17)">
-      {/* A. Picture description task (3 supplied images + 1 placeholder awaiting source) */}
+      {/* A. Picture description task (3 supplied images only) */}
       <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
         <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
           {t('أ. مهمة وصف الصورة')}
         </h3>
         <InlineNotice tone="info" text="صِف هذه الصورة بأكبر قدر ممكن من التفاصيل." />
-        <InlineNotice
-          tone="warning"
-          text="تم إدراج الصور الثلاث المتوفرة من الصفحة 17؛ الموضع الرابع ما زال بانتظار صورته الأصلية."
-        />
-        <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {SPONTANEOUS_PICTURES.map((pic) =>
-            pic.src ? (
-              <figure
-                key={pic.slot}
-                className={`m-0 rounded-[12px] border p-3 flex flex-col gap-2 ${
-                  dark
-                    ? 'border-[#35445A] bg-[#172235]/65'
-                    : 'border-[rgba(196,197,215,0.55)] bg-white/85'
-                }`}
-              >
-                <div className="w-full rounded-[8px] bg-white p-2 flex items-center justify-center overflow-hidden">
-                  <img
-                    src={pic.src}
-                    alt={t(pic.altKey)}
-                    loading="lazy"
-                    className="w-full h-auto max-h-[260px] object-contain"
-                  />
-                </div>
-                <figcaption className={`text-[12px] font-semibold text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#0F172A]'}`}>
-                  {t('صورة')} {pic.slot}
-                </figcaption>
-              </figure>
-            ) : (
-              <div
-                key={pic.slot}
-                className={`min-h-[180px] rounded-[12px] border border-dashed flex flex-col items-center justify-center gap-2 p-4 ${
-                  dark
-                    ? 'border-[#4B6180] bg-[#172235]/50 text-[#94A3B8]'
-                    : 'border-[#94A3B8] bg-[#F1F5F9]/70 text-[#64748B]'
-                }`}
-              >
-                <Icon name="file-document-outline" size={28} color={dark ? '#60A5FA' : '#0037B0'} />
-                <span className="font-semibold text-[13px]">
-                  {t('صورة')} {pic.slot}
-                </span>
-                <span className="text-[11px] text-center">{t('بانتظار الصورة الأصلية')}</span>
+        <div className="w-full min-w-0 grid grid-cols-1 lg:grid-cols-3 gap-3">
+          {SPONTANEOUS_PICTURES.map((pic) => (
+            <figure
+              key={pic.slot}
+              className={`m-0 rounded-[12px] border p-3 flex flex-col gap-2.5 ${
+                dark
+                  ? 'border-[#35445A] bg-[#172235]/65'
+                  : 'border-[rgba(196,197,215,0.55)] bg-white/85'
+              }`}
+            >
+              <div className="w-full rounded-[8px] bg-white p-2 flex items-center justify-center overflow-hidden">
+                <img
+                  src={pic.src}
+                  alt={t(pic.altKey)}
+                  loading="lazy"
+                  className="w-full h-auto max-h-[240px] object-contain"
+                />
               </div>
-            ),
-          )}
+              <figcaption className={`text-[12px] font-semibold text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#0F172A]'}`}>
+                {t('صورة')} {pic.slot}
+              </figcaption>
+              <p className={`m-0 text-[11px] leading-[17px] text-start ${dark ? 'text-[#93C5FD]' : 'text-[#0037B0]'}`}>
+                {t(pic.promptKey)}
+              </p>
+              <FormTextField
+                label="استجابة المريض وملاحظات المشهد"
+                value={qValue(pic.observationQuestionId)}
+                onChange={(val) => setQ(pic.observationQuestionId, val)}
+                placeholder="دوّن وصف المريض والملاحظات لهذا المشهد..."
+                multiline
+              />
+            </figure>
+          ))}
         </div>
       </Surface>
 

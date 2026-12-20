@@ -391,6 +391,22 @@ export function DysarthriaClassificationScreen() {
         />
       )}
       {notice && <InlineNotice tone={notice.tone} text={notice.text} />}
+      {state?.isStale && (
+        <div className="w-full min-w-0 flex flex-col gap-2">
+          <InlineNotice
+            tone="warning"
+            text={t('تغيّرت الملاحظات السريرية منذ آخر تحليل — النتائج المعروضة قديمة وتحتاج إلى إعادة التحليل.')}
+          />
+          <div className="flex flex-row flex-wrap gap-2">
+            <ActionButton
+              label={busy === 'analyze' ? t('جارٍ توليد التحليل...') : t('إعادة التحليل الآن')}
+              icon="refresh"
+              disabled={busy !== null}
+              onPress={() => void runAnalysis()}
+            />
+          </div>
+        </div>
+      )}
       {IS_API_MODE && catalogueStatus === 'loading' && (
         <InlineNotice tone="info" text={t('جارٍ تحميل المرجع السريري الموحّد (65 علامة / D01–D07) من الخادم...')} />
       )}
@@ -640,9 +656,52 @@ export function DysarthriaClassificationScreen() {
           {/* HERO — the essential requirement: ONE most-compatible classification */}
           <PageSection title={t('نتيجة التحليل')} subtitle={`${t('نسخة الخوارزمية')}: ${suggestion.algorithmVersion}`}>
             <Surface className="p-5 flex flex-col gap-2 border-2" >
-              <p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">
-                {t('التصنيف الأكثر توافقاً')}
-              </p>
+              <div className="w-full min-w-0 flex flex-row flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">
+                  {t('التصنيف الأكثر توافقاً')}
+                </p>
+                <div className="flex flex-row flex-wrap items-center gap-1.5">
+                  <span
+                    className="px-[9px] py-[3px] rounded-full border text-[10px] font-semibold"
+                    style={{
+                      borderColor:
+                        suggestion.isProvisional || suggestion.validationStatus === 'PROVISIONAL_PENDING_VALIDATION'
+                          ? '#D9770688'
+                          : '#0F766E88',
+                      color:
+                        suggestion.isProvisional || suggestion.validationStatus === 'PROVISIONAL_PENDING_VALIDATION'
+                          ? '#B45309'
+                          : '#0F766E',
+                      backgroundColor:
+                        suggestion.isProvisional || suggestion.validationStatus === 'PROVISIONAL_PENDING_VALIDATION'
+                          ? '#FEF3C733'
+                          : '#CCFBF133',
+                    }}
+                  >
+                    {suggestion.isProvisional || suggestion.validationStatus === 'PROVISIONAL_PENDING_VALIDATION'
+                      ? t('تحليل مؤقت (قواعد بانتظار المصادقة السريرية)')
+                      : t('تحليل وفق قواعد مصادق عليها')}
+                  </span>
+                  {suggestion.primary.kind === 'SPECIFIC' && (
+                    <span
+                      dir="ltr"
+                      className="px-[8px] py-[3px] rounded-full border text-[10px] font-mono-code font-semibold"
+                      style={{ borderColor: dark ? '#60A5FA66' : '#0037B044', color: dark ? '#93C5FD' : '#0037B0' }}
+                    >
+                      {suggestion.primary.type}
+                    </span>
+                  )}
+                  {suggestion.primary.kind === 'MIXED' && (
+                    <span
+                      dir="ltr"
+                      className="px-[8px] py-[3px] rounded-full border text-[10px] font-mono-code font-semibold"
+                      style={{ borderColor: dark ? '#60A5FA66' : '#0037B044', color: dark ? '#93C5FD' : '#0037B0' }}
+                    >
+                      D07 · {suggestion.primary.types.join(' + ')}
+                    </span>
+                  )}
+                </div>
+              </div>
               <p className="text-[22px] leading-[30px] font-bold" style={{ color: dark ? '#60A5FA' : '#0037B0' }}>
                 {suggestion.primary.kind === 'SPECIFIC'
                   ? `${t('عسر النطق')} — ${tril(suggestion.headline)}`
@@ -650,6 +709,29 @@ export function DysarthriaClassificationScreen() {
                     ? `${tril(suggestion.headline)} — ${suggestion.primary.types.map((code) => tril(TYPE_DISPLAY_NAMES[code] ?? { ar: code, fr: code, en: code })).join(' + ')}`
                     : tril(suggestion.headline)}
               </p>
+              {(() => {
+                const primaryCand =
+                  suggestion.primary.kind === 'SPECIFIC'
+                    ? suggestion.candidates.find(
+                        (c) => c.type === (suggestion.primary as { kind: 'SPECIFIC'; type: string }).type,
+                      )
+                    : undefined;
+                if (!primaryCand?.hyperkineticSubtypeHint) return null;
+                const hintKey =
+                  primaryCand.hyperkineticSubtypeHint === 'dystonia'
+                    ? 'مؤشر فرعي: فرط الحركة التوتري (Dystonie)'
+                    : primaryCand.hyperkineticSubtypeHint === 'chorea'
+                      ? 'مؤشر فرعي: فرط الحركة الرقصي (Chorée)'
+                      : 'مؤشر فرعي: مزيج توتري ورقصي (Dystonie + Chorée)';
+                return (
+                  <span
+                    className="self-start px-[9px] py-[3px] rounded-full border text-[11px] font-semibold"
+                    style={{ borderColor: '#0284C766', color: '#0369A1' }}
+                  >
+                    {t(hintKey)}
+                  </span>
+                );
+              })()}
               {suggestion.primary.kind === 'MIXED' && (
                 <p className="text-[11px] leading-[17px] opacity-85">
                   {t('استوفت أنماط متعددة معايير التصنيف المستقلة في آن واحد — وفق القواعد المعتمدة يُسجل نمط مختلط بمكوناته المذكورة.')}
@@ -670,6 +752,20 @@ export function DysarthriaClassificationScreen() {
               )}
               <p className="text-[12px] leading-[20px] font-medium opacity-90">{tril(suggestion.summary)}</p>
               <p className="text-[10px] leading-[15px] opacity-70">{tril(suggestion.disclaimer)}</p>
+              <div className="flex flex-row flex-wrap gap-2 pt-2">
+                <ActionButton
+                  label={t('معاينة التقرير')}
+                  icon="file-document-outline"
+                  variant="secondary"
+                  onPress={() => navigate(routePaths.report(assessmentId))}
+                />
+                <ActionButton
+                  label={t('طباعة / تصدير PDF')}
+                  icon="printer-outline"
+                  variant="quiet"
+                  onPress={() => window.print()}
+                />
+              </div>
             </Surface>
           </PageSection>
 
@@ -713,6 +809,35 @@ export function DysarthriaClassificationScreen() {
                   >
                     <p className="font-semibold">{obs.label}</p>
                     <p className="opacity-80">{obs.value} {obs.unit}</p>
+                  </div>
+                ))}
+              </div>
+            </PageSection>
+          )}
+
+          {suggestion.alternativeCandidates && suggestion.alternativeCandidates.length > 0 && (
+            <PageSection
+              title={t('الأنماط المحتملة الأخرى')}
+              subtitle={t('أنماط أخرى أظهرت علامات داعمة وتستحق مراجعة الأخصائي')}
+            >
+              <div className="w-full min-w-0 flex flex-col gap-[6px]">
+                {suggestion.alternativeCandidates.map((alt) => (
+                  <div
+                    key={alt.type}
+                    className="w-full min-w-0 flex flex-col gap-1 px-3 py-[8px] rounded-[10px] border"
+                    style={{ borderColor: dark ? '#35445A' : '#CBD5E1' }}
+                  >
+                    <div className="w-full min-w-0 flex flex-row items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[12px] font-semibold">
+                        <span dir="ltr" className="font-mono-code opacity-75">{alt.type}</span> · {tril(alt.displayName)}
+                      </span>
+                      <span className="text-[10px] font-semibold opacity-80">
+                        {t(COMPATIBILITY_LABEL_KEYS[alt.compatibility])}
+                      </span>
+                    </div>
+                    {alt.explanation && (
+                      <p className="text-[11px] leading-[17px] opacity-85">{tril(alt.explanation)}</p>
+                    )}
                   </div>
                 ))}
               </div>

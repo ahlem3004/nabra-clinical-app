@@ -367,12 +367,12 @@ export const SPONTANEOUS_SPEECH_IDS = {
   notes: 'fiche:spont:notes',
 } as const;
 
-export const SPONTANEOUS_PICTURE_SLOTS: readonly number[] = [1, 2, 3, 4];
-
 export interface SpontaneousPictureDef {
-  slot: 1 | 2 | 3 | 4;
-  src: string | null;
+  slot: 1 | 2 | 3;
+  src: string;
   altKey: string;
+  promptKey: string;
+  observationQuestionId: string;
 }
 
 export const SPONTANEOUS_PICTURES: readonly SpontaneousPictureDef[] = [
@@ -380,21 +380,22 @@ export const SPONTANEOUS_PICTURES: readonly SpontaneousPictureDef[] = [
     slot: 1,
     src: '/images/spontaneous-speech/spontaneous-speech-1-sleeping-bed.jpg',
     altKey: 'رسم توضيحي لشخص نائم في سرير مع وسادة وغطاء.',
+    promptKey: 'صِف هذه الصورة (المشهد 1: شخص نائم في السرير) بأكبر قدر ممكن من التفاصيل.',
+    observationQuestionId: 'fiche:spont:pic:1:obs',
   },
   {
     slot: 2,
     src: '/images/spontaneous-speech/spontaneous-speech-2-burning-house.jpg',
     altKey: 'رسم توضيحي لمنزل يحترق ويتصاعد منه الدخان مع شخصين يركضان بعيداً.',
+    promptKey: 'صِف هذه الصورة (المشهد 2: منزل يحترق) بأكبر قدر ممكن من التفاصيل.',
+    observationQuestionId: 'fiche:spont:pic:2:obs',
   },
   {
     slot: 3,
     src: '/images/spontaneous-speech/spontaneous-speech-3-kitchen-scene.jpg',
     altKey: 'مشهد مطبخ يظهر امرأة تفرد العجين ورجلاً يصفّي المعكرونة عند الحوض وقطة تأكل وأدوات مطبخ.',
-  },
-  {
-    slot: 4,
-    src: null,
-    altKey: 'بانتظار الصورة الأصلية',
+    promptKey: 'صِف هذه الصورة (المشهد 3: مشهد المطبخ) بأكبر قدر ممكن من التفاصيل.',
+    observationQuestionId: 'fiche:spont:pic:3:obs',
   },
 ];
 
@@ -490,6 +491,7 @@ export function fichePart2QuestionIdsForModule(moduleId: FichePart2ModuleId): st
     SPONTANEOUS_SPEECH_IDS.wordsPerMinute,
     SPONTANEOUS_SPEECH_IDS.latencyBetweenWords,
     SPONTANEOUS_SPEECH_IDS.notes,
+    ...SPONTANEOUS_PICTURES.map((p) => p.observationQuestionId),
     ...SPONTANEOUS_INDICATORS.map((i) => i.questionId),
   ];
 }
