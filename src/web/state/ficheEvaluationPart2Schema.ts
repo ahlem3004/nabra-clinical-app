@@ -369,6 +369,35 @@ export const SPONTANEOUS_SPEECH_IDS = {
 
 export const SPONTANEOUS_PICTURE_SLOTS: readonly number[] = [1, 2, 3, 4];
 
+export interface SpontaneousPictureDef {
+  slot: 1 | 2 | 3 | 4;
+  src: string | null;
+  altKey: string;
+}
+
+export const SPONTANEOUS_PICTURES: readonly SpontaneousPictureDef[] = [
+  {
+    slot: 1,
+    src: '/images/spontaneous-speech/spontaneous-speech-1-sleeping-bed.jpg',
+    altKey: 'رسم توضيحي لشخص نائم في سرير مع وسادة وغطاء.',
+  },
+  {
+    slot: 2,
+    src: '/images/spontaneous-speech/spontaneous-speech-2-burning-house.jpg',
+    altKey: 'رسم توضيحي لمنزل يحترق ويتصاعد منه الدخان مع شخصين يركضان بعيداً.',
+  },
+  {
+    slot: 3,
+    src: '/images/spontaneous-speech/spontaneous-speech-3-kitchen-scene.jpg',
+    altKey: 'مشهد مطبخ يظهر امرأة تفرد العجين ورجلاً يصفّي المعكرونة عند الحوض وقطة تأكل وأدوات مطبخ.',
+  },
+  {
+    slot: 4,
+    src: null,
+    altKey: 'بانتظار الصورة الأصلية',
+  },
+];
+
 export const SPONTANEOUS_INDICATORS: readonly ArticulationItem[] = [
   { questionId: 'fiche:spont:ind:0', label: 'مبادرات كلامية / شروعات (Initiations)' },
   { questionId: 'fiche:spont:ind:1', label: 'محاولات تقريبية (Approximations)' },

@@ -33,7 +33,7 @@
   - Pages 12–14: Nonword repetition structure (2, 3, 4 syllables) — **pending original PDF pages 12–14**; no nonwords invented.
   - Page 15: Prosody (8 criteria) + DDK AMR (4) & SMR (3).
   - Page 16: Automatic speech series (3 exercises × 6 criteria).
-  - Page 17: Spontaneous speech (words per minute, latency, 7 clinical indicators, notes) — **4 image slots are clearly marked placeholders awaiting the original 4 pictures**.
+  - Page 17: Spontaneous speech (words per minute, latency, 7 clinical indicators, notes) — **3 supplied images integrated** (`spontaneous-speech-1-sleeping-bed.jpg`, `spontaneous-speech-2-burning-house.jpg`, `spontaneous-speech-3-kitchen-scene.jpg`), **slot 4 remains a clearly marked placeholder awaiting its original picture**.
   - Page 18: Intelligibility (8 questions + observations).
 
 ## 5. Multilingual Support & Audio Recording
@@ -41,7 +41,7 @@
 - **Audio recording (`VoiceRecordingScreen`):** Browser `MediaRecorder` / `getUserMedia` permission handling, start/pause/resume/stop controls, WAV encoding, clinic-scoped upload & playback (`/api/recordings/:id/binary`), consent verification, and Praat/DSP integration — no public unauthenticated audio exposure.
 
 ## 6. Pending Items & Production Reminders
-- **Clinical source material still required:** Original PDF pages 12–14 nonword lists and page 17 four pictures.
+- **Clinical source material still required:** Original PDF pages 12–14 nonword lists and the 4th picture for page 17.
 - **Clinical validation:** Clinician validation of the 70 `CorrespondanceSigneType` and 7 `RegleProfilage` rows before enabling automated proposals.
 - **Production deployment & DB operations (not run automatically):**
   - Merge/push `main` to origin and deploy only upon explicit approval.

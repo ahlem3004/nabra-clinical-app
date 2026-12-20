@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   AUTOMATIC_SPEECH_CRITERIA,
@@ -11,6 +13,7 @@ import {
   PRESENCE_TRI_OPTIONS,
   PROSODY_CRITERIA,
   SPONTANEOUS_INDICATORS,
+  SPONTANEOUS_PICTURES,
   SPONTANEOUS_PICTURE_SLOTS,
   SYLLABLE_STIMULI,
   SYLLABLE_STIMULI_RAW,
@@ -135,6 +138,18 @@ describe('ficheEvaluationPart2Schema (pages 10–18)', () => {
     expect(AUTOMATIC_SPEECH_EXERCISES).toHaveLength(3);
     expect(AUTOMATIC_SPEECH_CRITERIA).toHaveLength(6);
     expect(SPONTANEOUS_PICTURE_SLOTS).toEqual([1, 2, 3, 4]);
+    expect(SPONTANEOUS_PICTURES).toHaveLength(4);
+    expect(SPONTANEOUS_PICTURES[0].src).toBe('/images/spontaneous-speech/spontaneous-speech-1-sleeping-bed.jpg');
+    expect(SPONTANEOUS_PICTURES[1].src).toBe('/images/spontaneous-speech/spontaneous-speech-2-burning-house.jpg');
+    expect(SPONTANEOUS_PICTURES[2].src).toBe('/images/spontaneous-speech/spontaneous-speech-3-kitchen-scene.jpg');
+    expect(SPONTANEOUS_PICTURES[3].src).toBeNull();
+    // Every supplied image file exists in public/ and is unique
+    const supplied = SPONTANEOUS_PICTURES.filter((p) => p.src !== null);
+    expect(new Set(supplied.map((p) => p.src)).size).toBe(3);
+    for (const pic of supplied) {
+      const filePath = resolve(process.cwd(), 'public', pic.src!.replace(/^\//, ''));
+      expect(existsSync(filePath), `missing image asset ${filePath}`).toBe(true);
+    }
     expect(SPONTANEOUS_INDICATORS).toHaveLength(7);
     expect(INTELLIGIBILITY_QUESTIONS).toHaveLength(8);
     expect(PRESENCE_BINARY_OPTIONS.map((o) => o.code)).toEqual(['present', 'absent']);

@@ -27,7 +27,7 @@ import {
   PRESENCE_TRI_OPTIONS,
   PROSODY_CRITERIA,
   SPONTANEOUS_INDICATORS,
-  SPONTANEOUS_PICTURE_SLOTS,
+  SPONTANEOUS_PICTURES,
   SPONTANEOUS_SPEECH_IDS,
   STABILITY_OPTIONS,
   SYLLABLE_ERROR_TYPE_OPTIONS,
@@ -456,7 +456,7 @@ export function SpontaneousSpeechPage17Section({ assessmentId, qValue, setQ }: S
 
   return (
     <PageSection title="الكلام التلقائي (17)">
-      {/* A. Picture description task (4 placeholders — NO substituted images) */}
+      {/* A. Picture description task (3 supplied images + 1 placeholder awaiting source) */}
       <Surface contentClassName="w-full min-w-0 flex flex-col gap-3 !p-[18px]">
         <h3 className={`w-full min-w-0 font-semibold text-[14px] leading-[22px] text-start m-0 ${dark ? 'text-[#F1F5F9]' : 'text-[#0F172A]'}`}>
           {t('أ. مهمة وصف الصورة')}
@@ -464,25 +464,48 @@ export function SpontaneousSpeechPage17Section({ assessmentId, qValue, setQ }: S
         <InlineNotice tone="info" text="صِف هذه الصورة بأكبر قدر ممكن من التفاصيل." />
         <InlineNotice
           tone="warning"
-          text="الصور الأربع الأصلية غير متوفرة حالياً في المستودع أو المرفقات. أرفق صور الصفحة 17 الأصلية لإضافتها دون استبدالها بصور غير مرتبطة."
+          text="تم إدراج الصور الثلاث المتوفرة من الصفحة 17؛ الموضع الرابع ما زال بانتظار صورته الأصلية."
         />
         <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {SPONTANEOUS_PICTURE_SLOTS.map((slot) => (
-            <div
-              key={slot}
-              className={`min-h-[140px] rounded-[12px] border border-dashed flex flex-col items-center justify-center gap-2 p-4 ${
-                dark
-                  ? 'border-[#4B6180] bg-[#172235]/50 text-[#94A3B8]'
-                  : 'border-[#94A3B8] bg-[#F1F5F9]/70 text-[#64748B]'
-              }`}
-            >
-              <Icon name="file-document-outline" size={28} color={dark ? '#60A5FA' : '#0037B0'} />
-              <span className="font-semibold text-[13px]">
-                {t('صورة')} {slot}
-              </span>
-              <span className="text-[11px] text-center">{t('بانتظار الصورة الأصلية')}</span>
-            </div>
-          ))}
+          {SPONTANEOUS_PICTURES.map((pic) =>
+            pic.src ? (
+              <figure
+                key={pic.slot}
+                className={`m-0 rounded-[12px] border p-3 flex flex-col gap-2 ${
+                  dark
+                    ? 'border-[#35445A] bg-[#172235]/65'
+                    : 'border-[rgba(196,197,215,0.55)] bg-white/85'
+                }`}
+              >
+                <div className="w-full rounded-[8px] bg-white p-2 flex items-center justify-center overflow-hidden">
+                  <img
+                    src={pic.src}
+                    alt={t(pic.altKey)}
+                    loading="lazy"
+                    className="w-full h-auto max-h-[260px] object-contain"
+                  />
+                </div>
+                <figcaption className={`text-[12px] font-semibold text-start ${dark ? 'text-[#E2E8F0]' : 'text-[#0F172A]'}`}>
+                  {t('صورة')} {pic.slot}
+                </figcaption>
+              </figure>
+            ) : (
+              <div
+                key={pic.slot}
+                className={`min-h-[180px] rounded-[12px] border border-dashed flex flex-col items-center justify-center gap-2 p-4 ${
+                  dark
+                    ? 'border-[#4B6180] bg-[#172235]/50 text-[#94A3B8]'
+                    : 'border-[#94A3B8] bg-[#F1F5F9]/70 text-[#64748B]'
+                }`}
+              >
+                <Icon name="file-document-outline" size={28} color={dark ? '#60A5FA' : '#0037B0'} />
+                <span className="font-semibold text-[13px]">
+                  {t('صورة')} {pic.slot}
+                </span>
+                <span className="text-[11px] text-center">{t('بانتظار الصورة الأصلية')}</span>
+              </div>
+            ),
+          )}
         </div>
       </Surface>
 
