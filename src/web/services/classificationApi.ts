@@ -108,6 +108,7 @@ export interface EngineSuggestionDto {
   primary: EnginePrimary;
   headline: Trilingual;
   candidates: CandidateDto[];
+  secondPossibleCandidate?: CandidateDto | null;
   alternativeCandidates?: CandidateDto[];
   primarySupporting: EvidenceItemDto[];
   primaryContra: EvidenceItemDto[];

@@ -146,6 +146,7 @@ export interface ClassificationSuggestion {
     | { kind: 'UNDETERMINED' };
   headline: Trilingual;
   candidates: CandidateResult[];
+  secondPossibleCandidate: CandidateResult | null;
   alternativeCandidates: CandidateResult[];
   primarySupporting: EvidenceItem[];
   primaryContra: EvidenceItem[];
@@ -271,6 +272,7 @@ export function evaluateUnifiedProfiling(params: {
         en: 'Undetermined — no active profiling rules',
       },
       candidates: [],
+      secondPossibleCandidate: null,
       alternativeCandidates: [],
       primarySupporting: [],
       primaryContra: [],
@@ -446,6 +448,21 @@ export function evaluateUnifiedProfiling(params: {
   });
 
   const qualifying = candidates.filter((c) => c.qualifies);
+  const topQualifying = qualifying[0];
+  const topSignSet = new Set(topQualifying?.supporting.map((s) => s.signCode) ?? []);
+  const genuineMixed =
+    topQualifying && qualifying.length >= 2
+      ? [
+          topQualifying,
+          ...qualifying.slice(1).filter((q) => {
+            const hasDistinctSign = q.supporting.some((s) => !topSignSet.has(s.signCode));
+            const isStrongOrTied =
+              q.supporting.length >= 3 || q.supporting.length === topQualifying.supporting.length;
+            return hasDistinctSign && isStrongOrTied;
+          }),
+        ]
+      : [];
+
   let primary: ClassificationSuggestion['primary'] = { kind: 'UNDETERMINED' };
   let headline: Trilingual = {
     ar: 'غير محدد — أدلة غير كافية',
@@ -454,26 +471,26 @@ export function evaluateUnifiedProfiling(params: {
   };
   let summary: Trilingual;
 
-  if (qualifying.length === 1) {
+  if (genuineMixed.length >= 2) {
+    const mixedDef = types.find((t) => t.deriveDeCombinaisons);
+    primary = { kind: 'MIXED', types: genuineMixed.map((q) => q.type) };
+    headline = mixedDef
+      ? { ar: mixedDef.nomAr, fr: mixedDef.nomFr, en: mixedDef.nomFr }
+      : { ar: 'مختلط', fr: 'Mixte', en: 'Mixed' };
+    const compNamesFr = genuineMixed.map((q) => `${q.displayName.fr} (${q.type})`).join(' + ');
+    const compNamesAr = genuineMixed.map((q) => `${q.displayName.ar} (${q.type})`).join(' + ');
+    summary = {
+      ar: `تداخل سريري مبرّر: استوفى أكثر من نمط مستقل المعايير الموثقة (${compNamesAr})، ما يوجّه إلى ${headline.ar} (D07).`,
+      fr: `Chevauchement clinique justifié : plusieurs profils indépendants satisfont les critères documentés (${compNamesFr}), orientant vers ${headline.fr} (D07).`,
+      en: `Justified mixed profile: multiple independent profiles meet documented criteria (${genuineMixed.map((q) => q.type).join(' + ')}), indicating ${headline.en} (D07).`,
+    };
+  } else if (qualifying.length >= 1) {
     primary = { kind: 'SPECIFIC', type: qualifying[0].type };
     headline = qualifying[0].displayName;
     summary = {
       ar: `يشير التحليل ${isProvisional ? 'الأولي ' : ''}إلى توافق مع ${qualifying[0].displayName.ar} (${qualifying[0].type}) بناءً على ${qualifying[0].supporting.length} علامات سريرية عبر ${qualifying[0].counts.domainsSpanned} مجالات.${qualifying[0].type === 'D06' ? ' ملاحظة تصنيفية: يمثل D06 نمطاً مستقلاً في منظومة ASHA/Duffy رغم عدم إدراجه كعمود منفصل في جدول الملحق ص 106.' : ''}`,
       fr: `L’analyse ${isProvisional ? 'provisoire ' : ''}oriente vers ${qualifying[0].displayName.fr} (${qualifying[0].type}) sur la base de ${qualifying[0].supporting.length} signe(s) observé(s) sur ${qualifying[0].counts.domainsSpanned} catégorie(s).${qualifying[0].type === 'D06' ? ' Note taxinomique : D06 constitue un profil distinct dans l’architecture ASHA/Duffy bien qu’absent comme colonne dédiée du tableau p. 106.' : ''}`,
       en: `${isProvisional ? 'Provisional analysis' : 'Analysis'} suggests ${qualifying[0].displayName.en} (${qualifying[0].type}) based on ${qualifying[0].supporting.length} observed sign(s) across ${qualifying[0].counts.domainsSpanned} categories.`,
-    };
-  } else if (qualifying.length >= 2) {
-    const mixedDef = types.find((t) => t.deriveDeCombinaisons);
-    primary = { kind: 'MIXED', types: qualifying.map((q) => q.type) };
-    headline = mixedDef
-      ? { ar: mixedDef.nomAr, fr: mixedDef.nomFr, en: mixedDef.nomFr }
-      : { ar: 'مختلط', fr: 'Mixte', en: 'Mixed' };
-    const compNamesFr = qualifying.map((q) => `${q.displayName.fr} (${q.type})`).join(' + ');
-    const compNamesAr = qualifying.map((q) => `${q.displayName.ar} (${q.type})`).join(' + ');
-    summary = {
-      ar: `تداخل سريري مبرّر: استوفى أكثر من نمط مستقل المعايير الموثقة (${compNamesAr})، ما يوجّه إلى ${headline.ar} (D07).`,
-      fr: `Chevauchement clinique justifié : plusieurs profils indépendants satisfont les critères documentés (${compNamesFr}), orientant vers ${headline.fr} (D07).`,
-      en: `Justified mixed profile: multiple independent profiles meet documented criteria (${qualifying.map((q) => q.type).join(' + ')}), indicating ${headline.en} (D07).`,
     };
   } else {
     const observedTotal = findings.filter((f) => f.status === 'OBSERVED').length;
@@ -495,6 +512,8 @@ export function evaluateUnifiedProfiling(params: {
   const alternativeCandidates = candidates.filter(
     (c) => !primarySet.has(c.type) && (c.counts.corePresent + c.counts.supportingPresent > 0),
   );
+  const secondPossibleCandidate =
+    primary.kind === 'UNDETERMINED' ? null : (alternativeCandidates[0] ?? null);
 
   // Deduplicate missingInformation across qualifying/top candidates
   const missingSeen = new Set<string>();
@@ -529,7 +548,7 @@ export function evaluateUnifiedProfiling(params: {
     primary.kind === 'MIXED'
       ? Array.from(
           new Map(
-            qualifying.flatMap((q) => q.supporting).map((e) => [`${e.signCode}:${e.rationale}`, e]),
+            genuineMixed.flatMap((q) => q.supporting).map((e) => [`${e.signCode}:${e.rationale}`, e]),
           ).values(),
         )
       : (primaryCandidate?.supporting ?? []);
@@ -543,6 +562,7 @@ export function evaluateUnifiedProfiling(params: {
     primary,
     headline,
     candidates,
+    secondPossibleCandidate,
     alternativeCandidates,
     primarySupporting,
     primaryContra: primaryCandidate?.contra ?? [],

@@ -658,9 +658,27 @@ export function DysarthriaClassificationScreen() {
             <Surface className="p-5 flex flex-col gap-2 border-2" >
               <div className="w-full min-w-0 flex flex-row flex-wrap items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide opacity-70">
-                  {t('التصنيف الأكثر توافقاً')}
+                  {t('النمط المقترح الأساسي')}
                 </p>
                 <div className="flex flex-row flex-wrap items-center gap-1.5">
+                  {suggestion.primary.kind === 'SPECIFIC' && (
+                    <span
+                      dir="ltr"
+                      className="px-[8px] py-[3px] rounded-full border text-[10px] font-mono-code font-semibold"
+                      style={{ borderColor: dark ? '#60A5FA66' : '#0037B044', color: dark ? '#93C5FD' : '#0037B0' }}
+                    >
+                      {suggestion.primary.type}
+                    </span>
+                  )}
+                  {suggestion.primary.kind === 'MIXED' && (
+                    <span
+                      dir="ltr"
+                      className="px-[8px] py-[3px] rounded-full border text-[10px] font-mono-code font-semibold"
+                      style={{ borderColor: dark ? '#60A5FA66' : '#0037B044', color: dark ? '#93C5FD' : '#0037B0' }}
+                    >
+                      D07 · {suggestion.primary.types.join(' + ')}
+                    </span>
+                  )}
                   <span
                     className="px-[9px] py-[3px] rounded-full border text-[10px] font-semibold"
                     style={{
@@ -682,24 +700,6 @@ export function DysarthriaClassificationScreen() {
                       ? t('تحليل مؤقت (قواعد بانتظار المصادقة السريرية)')
                       : t('تحليل وفق قواعد مصادق عليها')}
                   </span>
-                  {suggestion.primary.kind === 'SPECIFIC' && (
-                    <span
-                      dir="ltr"
-                      className="px-[8px] py-[3px] rounded-full border text-[10px] font-mono-code font-semibold"
-                      style={{ borderColor: dark ? '#60A5FA66' : '#0037B044', color: dark ? '#93C5FD' : '#0037B0' }}
-                    >
-                      {suggestion.primary.type}
-                    </span>
-                  )}
-                  {suggestion.primary.kind === 'MIXED' && (
-                    <span
-                      dir="ltr"
-                      className="px-[8px] py-[3px] rounded-full border text-[10px] font-mono-code font-semibold"
-                      style={{ borderColor: dark ? '#60A5FA66' : '#0037B044', color: dark ? '#93C5FD' : '#0037B0' }}
-                    >
-                      D07 · {suggestion.primary.types.join(' + ')}
-                    </span>
-                  )}
                 </div>
               </div>
               <p className="text-[22px] leading-[30px] font-bold" style={{ color: dark ? '#60A5FA' : '#0037B0' }}>
@@ -770,10 +770,52 @@ export function DysarthriaClassificationScreen() {
           </PageSection>
 
           {suggestion.primarySupporting.length > 0 && (
-            <PageSection title={t('الأدلة الداعمة')} subtitle={t('العلامات المُلاحَظة التي استوفت معايير النوع الأكثر توافقاً')}>
+            <PageSection
+              title={t('الأدلة السريرية الداعمة للنمط الأساسي')}
+              subtitle={t('العلامات المُلاحَظة التي تدعم النمط المقترح الأساسي')}
+            >
               <EvidenceList items={suggestion.primarySupporting} tril={tril} t={t} dark={dark} />
             </PageSection>
           )}
+
+          {(() => {
+            const second = suggestion.secondPossibleCandidate ?? suggestion.alternativeCandidates?.[0] ?? null;
+            if (!second || second.supporting.length === 0) return null;
+            return (
+              <PageSection
+                title={t('النمط الثاني المحتمل')}
+                subtitle={t('المرشح البديل المدعوم بالأدلة السريرية المسجلة')}
+              >
+                <Surface className="p-4 flex flex-col gap-2.5">
+                  <div className="w-full min-w-0 flex flex-row items-center justify-between gap-2 flex-wrap">
+                    <p className="text-[15px] font-bold" style={{ color: dark ? '#93C5FD' : '#0F172A' }}>
+                      <span dir="ltr" className="font-mono-code opacity-80">{second.type}</span> · {tril(second.displayName)}
+                    </p>
+                    <span
+                      className="px-[8px] py-[3px] rounded-full border text-[10px] font-semibold"
+                      style={{
+                        borderColor: second.qualifies ? '#0F766E' : dark ? '#35445A' : '#CBD5E1',
+                        color: second.qualifies ? '#0F766E' : dark ? '#94A3B8' : '#64748B',
+                      }}
+                    >
+                      {t(COMPATIBILITY_LABEL_KEYS[second.compatibility])}
+                    </span>
+                  </div>
+                  {second.explanation && (
+                    <p className="text-[12px] leading-[19px] opacity-90">{tril(second.explanation)}</p>
+                  )}
+                  <p className="text-[11px] font-semibold opacity-75">{t('العلامات السريرية الداعمة لهذا المرشح:')}</p>
+                  <EvidenceList items={second.supporting} tril={tril} t={t} dark={dark} />
+                  {second.contra.length > 0 && (
+                    <>
+                      <p className="text-[11px] font-semibold opacity-75 mt-1">{t('ملاحظات متعارضة مع هذا المرشح:')}</p>
+                      <EvidenceList items={second.contra} tril={tril} t={t} dark={dark} tone="warning" />
+                    </>
+                  )}
+                </Surface>
+              </PageSection>
+            );
+          })()}
 
           {suggestion.conflictingFindings.length > 0 && (
             <PageSection title={t('النتائج المتضاربة')} subtitle={t('ملاحظات تتعارض مع النمط الأقرب — تُعرض بشفافية ولا تُخفى')}>

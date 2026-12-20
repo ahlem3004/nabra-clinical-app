@@ -130,6 +130,13 @@ export const frFichePart2: Record<string, string> = {
   'طباعة / تصدير PDF': 'Imprimer / Exporter PDF',
   'الأنماط المحتملة الأخرى': 'Autres profils possibles',
   'أنماط أخرى أظهرت علامات داعمة وتستحق مراجعة الأخصائي': 'Autres profils présentant des signes compatibles à examiner par l’orthophoniste',
+  'النمط المقترح الأساسي': 'Type principal suggéré',
+  'الأدلة السريرية الداعمة للنمط الأساسي': 'Signes cliniques appuyant le type principal',
+  'العلامات المُلاحَظة التي تدعم النمط المقترح الأساسي': 'Observations cliniques étayant le type principal suggéré',
+  'النمط الثاني المحتمل': 'Deuxième type possible',
+  'المرشح البديل المدعوم بالأدلة السريرية المسجلة': 'Profil alternatif soutenu par les observations enregistrées',
+  'العلامات السريرية الداعمة لهذا المرشح:': 'Signes cliniques appuyant ce candidat :',
+  'ملاحظات متعارضة مع هذا المرشح:': 'Observations contradictoires pour ce candidat :',
 };
 
 export const enFichePart2: Record<string, string> = {
@@ -258,4 +265,11 @@ export const enFichePart2: Record<string, string> = {
   'طباعة / تصدير PDF': 'Print / Export PDF',
   'الأنماط المحتملة الأخرى': 'Other possible profiles',
   'أنماط أخرى أظهرت علامات داعمة وتستحق مراجعة الأخصائي': 'Other profiles showing supporting signs for clinician review',
+  'النمط المقترح الأساسي': 'Primary suggested type',
+  'الأدلة السريرية الداعمة للنمط الأساسي': 'Clinical signs supporting the primary type',
+  'العلامات المُلاحَظة التي تدعم النمط المقترح الأساسي': 'Observed clinical signs supporting the primary suggested type',
+  'النمط الثاني المحتمل': 'Second possible type',
+  'المرشح البديل المدعوم بالأدلة السريرية المسجلة': 'Alternative candidate supported by recorded clinical evidence',
+  'العلامات السريرية الداعمة لهذا المرشح:': 'Clinical signs supporting this candidate:',
+  'ملاحظات متعارضة مع هذا المرشح:': 'Contradictory observations for this candidate:',
 };

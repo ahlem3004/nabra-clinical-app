@@ -225,4 +225,27 @@ describe('evaluateUnifiedProfiling — provisional & validated clinical integrit
     expect(rMixed.candidates.some((c) => c.type === 'D07')).toBe(false);
     expect(rMixed.primaryContra.length).toBeGreaterThanOrEqual(1);
   });
+
+  it('surfaces a SECOND POSSIBLE TYPE with its own supporting signs when primary is stronger than secondary', () => {
+    const result = evaluateUnifiedProfiling({
+      signs: SAMPLE_SIGNS,
+      types: TYPES_7,
+      correspondences: PENDING_CORRS,
+      rules: PENDING_RULES,
+      findings: [
+        { code: 'RESP001', domainCode: 'RESP', status: 'OBSERVED' },
+        { code: 'PHO001', domainCode: 'PHO', status: 'OBSERVED' },
+        { code: 'REZ001', domainCode: 'REZ', status: 'OBSERVED' },
+        { code: 'NEU001', domainCode: 'NEU', status: 'OBSERVED' },
+        // Secondary partial support for D06 (2 signs, weaker than D01's 4 signs)
+        { code: 'PRO001', domainCode: 'PRO', status: 'OBSERVED' },
+        { code: 'ART001', domainCode: 'ART', status: 'OBSERVED' },
+      ],
+    });
+    expect(result.primary).toEqual({ kind: 'SPECIFIC', type: 'D01' });
+    expect(result.secondPossibleCandidate?.type).toBe('D06');
+    expect(result.secondPossibleCandidate?.supporting.map((s) => s.signCode)).toEqual(
+      expect.arrayContaining(['PRO001', 'ART001']),
+    );
+  });
 });
